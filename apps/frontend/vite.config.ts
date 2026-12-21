@@ -13,7 +13,7 @@ export default defineConfig({
     },
     // @sportbot/render-contract держит zod 4.5.4 ради Remotion; во фронте схемы должны жить в одном
     // экземпляре zod с формами, иначе zodResolver и instanceof не узнают их
-    dedupe: ['zod', 'react'],
+    dedupe: ['zod', 'react', '@tanstack/react-query', '@tanstack/query-core'],
   },
   // Порт фиксирован: он в списке разрешённых origin CORS на сервере
   server: { port: 5173, strictPort: true },

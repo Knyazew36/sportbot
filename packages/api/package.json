@@ -8,7 +8,7 @@
   },
   "peerDependencies": {
     "@front-cmdt/utils": "*",
-    "@tanstack/react-query": "^5.104.1",
+    "@tanstack/react-query": "^5.104.5",
     "axios": "^1.20.0",
     "react": "^19",
     "zod": "^4"

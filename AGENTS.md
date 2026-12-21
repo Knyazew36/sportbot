@@ -61,3 +61,14 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 
 - Справочник (упражнения, растяжки, теги, программы) правим только по циклу из `apps/server/prisma/content/README.md`: выкачать прод → патч или `guides.json` → `--dry-run` → залить → `content:merge` в `catalog.json`.
 - `catalog.json` целиком на прод не импортируем: он затрёт правки, сделанные на проде.
+
+## Деплой
+
+- Прод: `root@185.200.176.192` (FirstVDS, Ubuntu 24.04), код в `/var/www/sportbot`, процессы в pm2: `sportbot-server`, `render`. `NODE_ENV=production`.
+- Вход только по ключу `~/.ssh/sportbot_deploy` (без парольной фразы, на машине разработчика): `ssh -i ~/.ssh/sportbot_deploy -o IdentitiesOnly=yes root@185.200.176.192`. Обычный `id_ed25519` закрыт фразой — в неинтерактивном запуске не работает.
+- Порядок: закоммитить → `git push origin main` → на сервере `cd /var/www/sportbot && ./deploy.sh`. Скрипт делает `git pull`, `yarn install`, `prisma migrate deploy`, сборку сервера, фронта и видео-бандла, затем `pm2 restart all`.
+- Деплой долгий (минуты): вывод пишем в файл (`./deploy.sh > /tmp/sportbot-deploy.log 2>&1`), а не держим в ssh-сессии.
+- Скрипт падает на первой ошибке (`set -e`): если сборка не прошла, `pm2 restart` не выполняется и прод остаётся на старой версии. После деплоя проверяем `pm2 ls` и `pm2 logs sportbot-server --lines 30`.
+- В рабочую копию прода руками ничего не кладём и не правим: только `git pull` через `deploy.sh`.
+- Мобилку `deploy.sh` не трогает — она доезжает отдельной сборкой (`build-apk.sh`).
+- Нет доступа по SSH — панель FirstVDS → «Виртуальные серверы» → «Консоль» (noVNC). Вставка из буфера там не работает, символы с Shift искажаются.
