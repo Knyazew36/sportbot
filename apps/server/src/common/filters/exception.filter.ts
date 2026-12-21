@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import * as Sentry from '@sentry/node';
 import { Response } from 'express';
 
 import { RequestWithOrganization } from '../types/request-with-organization';
@@ -36,6 +37,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const emoji = resolveEntityEmoji(request.url);
     const line = `${emoji} ${request.method} ${request.url} → ${status}`;
     if (status >= 500) {
+      Sentry.captureException(exception);
       this.logger.error(
         `${line}: ${exception instanceof Error ? exception.message : JSON.stringify(exception)}`,
         exception instanceof Error ? exception.stack : undefined,

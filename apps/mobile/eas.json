@@ -15,7 +15,8 @@
       "android": { "buildType": "apk" },
       "env": {
         "APP_VARIANT": "preview",
-        "EXPO_PUBLIC_API_URL": "https://knyazew.sv.clodocd.com/api"
+        "EXPO_PUBLIC_API_URL": "https://knyazew.sv.clodocd.com/api",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://a84716c3cad340719d44047ba8977cee@errors.185-200-176-192.sslip.io/3"
       }
     },
     "production": {
@@ -23,7 +24,8 @@
       "android": { "buildType": "app-bundle" },
       "env": {
         "APP_VARIANT": "production",
-        "EXPO_PUBLIC_API_URL": "https://knyazew.sv.clodocd.com/api"
+        "EXPO_PUBLIC_API_URL": "https://knyazew.sv.clodocd.com/api",
+        "EXPO_PUBLIC_SENTRY_DSN": "https://a84716c3cad340719d44047ba8977cee@errors.185-200-176-192.sslip.io/3"
       }
     },
     "production-rustore": {

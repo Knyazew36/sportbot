@@ -1,6 +1,7 @@
 // Первым импортом: часть настроек читается из process.env при загрузке модулей (лимит размера файла
 // в декораторах контроллеров) — раньше, чем ConfigModule успевает прочитать .env
 import 'dotenv/config';
+import './instrument';
 
 import {
   Logger,

@@ -1,4 +1,7 @@
+import * as Sentry from '@sentry/react'
 import { isRouteErrorResponse, useRouteError } from 'react-router'
+
+import { useEffect } from 'react'
 
 import NotFoundPage from '@/pages/not-found/NotFoundPage'
 import { StateView } from '@/shared/ui/kit/StateView'
@@ -8,6 +11,11 @@ import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 // Без неё приложение показывает белый экран
 const RouteError = () => {
   const error = useRouteError()
+
+  // Роутер перехватывает ошибку сам, до глобальных обработчиков она не доходит
+  useEffect(() => {
+    if (!isRouteErrorResponse(error)) Sentry.captureException(error)
+  }, [error])
 
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundPage />
 

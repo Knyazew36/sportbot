@@ -1,3 +1,4 @@
+import '@/shared/monitoring/instrument';
 import '../global.css';
 import '@/shared/api/setup';
 
@@ -5,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PortalHost } from '@rn-primitives/portal';
+import * as Sentry from '@sentry/react-native';
 import { useFonts } from '@expo-google-fonts/onest';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
@@ -23,6 +25,11 @@ import { IntroPoster } from '@/widgets/intro-splash/IntroPoster';
 
 // Ошибка рендера в любом экране: без границы пользователь увидел бы белый экран
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  // Ошибку перехватывает роутер, до глобального обработчика она не доходит
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
+
   return (
     <View className="bg-sb-paper flex-1 items-center justify-center gap-4 px-6">
       <Text className="text-center text-lg font-semibold">Что-то пошло не так</Text>
@@ -41,7 +48,7 @@ registerWorkoutQueue(queryClient);
 // Сплэш держим, пока не догрузились плакатные шрифты: без них первая отрисовка дёрнется
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-export default function LayoutRoot() {
+function LayoutRoot() {
   const [fontsLoaded, fontError] = useFonts(fontSources);
   const [persistOptions] = useState(getPersistOptions);
   // Заставка один раз на запуск, поверх экранов; кто просил систему меньше анимаций — сразу в приложение
@@ -81,3 +88,5 @@ export default function LayoutRoot() {
     </GestureHandlerRootView>
   );
 }
+
+export default Sentry.wrap(LayoutRoot);

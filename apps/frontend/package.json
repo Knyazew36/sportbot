@@ -21,6 +21,7 @@
     "@fontsource-variable/oswald": "^5.3.0",
     "@front-cmdt/utils": "^0.1.15",
     "@hookform/resolvers": "^5",
+    "@sentry/react": "^11.29.0",
     "@sportbot/api": "0.0.0",
     "@sportbot/render-contract": "0.0.0",
     "@sportbot/video": "0.0.0",

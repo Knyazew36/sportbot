@@ -1,6 +1,7 @@
 // Процесс рендера видео: pm2 start dist/src/main-render.js --name render
 // (локально — yarn start:render). Задачи ставит API, доставляет в чат основной процесс
 import 'dotenv/config';
+import './instrument';
 
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
