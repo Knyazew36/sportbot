@@ -72,3 +72,12 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 - В рабочую копию прода руками ничего не кладём и не правим: только `git pull` через `deploy.sh`.
 - Мобилку `deploy.sh` не трогает — она доезжает отдельной сборкой (`build-apk.sh`).
 - Нет доступа по SSH — панель FirstVDS → «Виртуальные серверы» → «Консоль» (noVNC). Вставка из буфера там не работает, символы с Shift искажаются.
+
+## Мониторинг ошибок (GlitchTip)
+
+- Свой GlitchTip: https://errors.185-200-176-192.sslip.io (поставлен 2026-12-21). Проекты `server`, `web`, `mobile`, команда одна. SDK `@sentry/*` шлют события сюда по DSN, в sentry.io ничего не уходит.
+- На проде: `/opt/glitchtip` (`compose.yml`, `.env`), свой Postgres, порт `127.0.0.1:8000`, nginx-сайт `glitchtip`, хранение событий 30 дней. `deploy.sh` его не трогает; обновление — `cd /opt/glitchtip && docker compose pull && docker compose up -d`.
+- Self-hosted Sentry не поставить: нужно 4 CPU и 16 ГБ RAM, на сервере 2 и 3.7. Адрес на `sslip.io`, потому что зону `clodocd.com` держит хостер, а ufw пускает только 80/443.
+- Код: `apps/server/src/instrument.ts`, `apps/frontend/src/instrument.ts`, `apps/mobile/src/shared/monitoring/instrument.ts`. Токены, заголовки, `initData` и пользователя вырезаем — новые поля с личными данными туда же.
+- DSN: `SENTRY_DSN` в `apps/server/.env`, `VITE_SENTRY_DSN` в `apps/frontend/.env.production` (на проде), `EXPO_PUBLIC_SENTRY_DSN` в `apps/mobile/eas.json` и `apps/mobile/.env`. Без DSN отправка выключена, мобилка шлёт только из release.
+- Уходят 5xx и необработанные ошибки; то, что только пишется в `logger.error`, не отправляется. Source maps не загружаются.
