@@ -497,6 +497,8 @@ export class WorkoutAppService {
       repsMin: item.repsMin,
       repsMax: item.repsMax,
       superset: item.superset,
+      targetWeight:
+        item.targetWeight === null ? null : Number(item.targetWeight),
       limitedZones: exercise.joints
         .filter((j) => limited.has(j.jointId))
         .map((j) => j.joint.name.toLowerCase()),

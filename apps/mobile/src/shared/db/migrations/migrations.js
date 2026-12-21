@@ -10,6 +10,7 @@ import m0005 from './0005_program_local.sql';
 import m0006 from './0006_profile_created.sql';
 import m0007 from './0007_templates.sql';
 import m0008 from './0008_low_mikhail_rasputin.sql';
+import m0009 from './0009_real_quasar.sql';
 
   export default {
     journal,
@@ -22,7 +23,8 @@ m0004,
 m0005,
 m0006,
 m0007,
-m0008
+m0008,
+m0009
     }
   }
   

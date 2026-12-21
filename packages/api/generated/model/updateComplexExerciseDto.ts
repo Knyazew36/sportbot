@@ -11,4 +11,9 @@ export interface UpdateComplexExerciseDto {
   repsMin: number;
   /** Повторы; у упражнения на время — секунды */
   repsMax: number;
+  /**
+     * Целевой вес, кг; null — убрать цель, не передан — не менять. У упражнения на время не задаётся
+     * @nullable
+     */
+  targetWeight?: number | null;
 }

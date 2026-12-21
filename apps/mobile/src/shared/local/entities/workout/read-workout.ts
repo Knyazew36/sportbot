@@ -204,6 +204,7 @@ export const workoutView = (db: Reader, loaded: LoadedWorkout): Workout | null =
           repsMin: item.repsMin,
           repsMax: item.repsMax,
           superset: item.superset,
+          targetWeight: item.targetWeight,
           limitedZones: zones(exercise.jointIds),
           sets: item.sets.map((s) => ({
             id: uiIdOf(s),

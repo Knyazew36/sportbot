@@ -120,6 +120,8 @@ export const complexExercises = sqliteTable(
     repsMin: integer('repsMin').notNull(),
     repsMax: integer('repsMax').notNull(),
     superset: integer('superset'),
+    /** Целевой вес плана, кг: подставляется в первый подход вместо прошлого результата */
+    targetWeight: real('targetWeight'),
     updatedAt: text('updatedAt').notNull(),
   },
   (t) => [index('complex_exercises_complex').on(t.complexClientId)],
@@ -188,6 +190,8 @@ export const workoutExercises = sqliteTable(
     repsMin: integer('repsMin').notNull(),
     repsMax: integer('repsMax').notNull(),
     superset: integer('superset'),
+    /** Снимок целевого веса комплекса на старте */
+    targetWeight: real('targetWeight'),
     replacedExerciseId: integer('replacedExerciseId'),
     updatedAt: text('updatedAt').notNull(),
   },

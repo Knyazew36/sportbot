@@ -9,12 +9,15 @@ import type {
   CopyComplexDto,
   CreateComplexDto,
   CreateProgramDto,
+  ImportProgramDto,
   ProgramControllerActivate200,
   ProgramControllerAddComplex200,
   ProgramControllerAddExercises200,
   ProgramControllerCopyComplex200,
   ProgramControllerCreate200,
   ProgramControllerDismissUpdate200,
+  ProgramControllerImportApply200,
+  ProgramControllerImportCheck200,
   ProgramControllerList200,
   ProgramControllerMakeNextComplex200,
   ProgramControllerPublish200,
@@ -51,6 +54,32 @@ import { customInstance } from '../../client/orval-mutator';
 
 
 
+  /**
+ * @summary Проверить план из файла экспорта: что изменится, без записи
+ */
+export const programControllerImportCheck = (
+    importProgramDto: ImportProgramDto,
+ ) => {
+      return customInstance<ProgramControllerImportCheck200>(
+      {url: `/program/import/check`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: importProgramDto
+    },
+      );
+    }
+  /**
+ * @summary Применить план из файла экспорта; прежняя программа остаётся копией
+ */
+export const programControllerImportApply = (
+    importProgramDto: ImportProgramDto,
+ ) => {
+      return customInstance<ProgramControllerImportApply200>(
+      {url: `/program/import/apply`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: importProgramDto
+    },
+      );
+    }
   /**
  * @summary Каталог: опубликованные шаблоны или программы пользователей с составом, фильтр по тегам и поиск
  */
@@ -393,7 +422,9 @@ export const programControllerView = (
     },
       );
     }
-  export type ProgramControllerTemplatesResult = NonNullable<Awaited<ReturnType<typeof programControllerTemplates>>>
+  export type ProgramControllerImportCheckResult = NonNullable<Awaited<ReturnType<typeof programControllerImportCheck>>>
+export type ProgramControllerImportApplyResult = NonNullable<Awaited<ReturnType<typeof programControllerImportApply>>>
+export type ProgramControllerTemplatesResult = NonNullable<Awaited<ReturnType<typeof programControllerTemplates>>>
 export type ProgramControllerTagGroupsResult = NonNullable<Awaited<ReturnType<typeof programControllerTagGroups>>>
 export type ProgramControllerTakeResult = NonNullable<Awaited<ReturnType<typeof programControllerTake>>>
 export type ProgramControllerShareResult = NonNullable<Awaited<ReturnType<typeof programControllerShare>>>

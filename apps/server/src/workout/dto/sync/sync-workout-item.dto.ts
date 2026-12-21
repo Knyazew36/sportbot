@@ -1,4 +1,11 @@
-import { IsInt, IsOptional, IsUUID, Min } from 'class-validator';
+import {
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsUUID,
+  Max,
+  Min,
+} from 'class-validator';
 
 /** Упражнение тренировки, созданное на телефоне при старте: план — копия комплекса. */
 export class SyncWorkoutItemDto {
@@ -26,4 +33,11 @@ export class SyncWorkoutItemDto {
   @IsOptional()
   @IsInt()
   superset: number | null;
+
+  /** Снимок целевого веса комплекса; старый клиент его не шлёт */
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(999)
+  targetWeight?: number | null;
 }

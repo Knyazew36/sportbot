@@ -6,6 +6,7 @@ import { CatalogModule } from '@/catalog/catalog.module';
 import { ProgramPublicationModule } from '@/program-publication/program-publication.module';
 import { ProgramTagModule } from '@/program-tag/program-tag.module';
 
+import { ProgramImportService } from './program-import.service';
 import { ProgramSyncService } from './program-sync.service';
 import { ProgramAppService } from './program-app.service';
 import { ProgramBot } from './program.bot';
@@ -21,7 +22,13 @@ import { ProgramService } from './program.service';
     SyncModule,
   ],
   controllers: [ProgramController],
-  providers: [ProgramService, ProgramAppService, ProgramSyncService, ProgramBot],
+  providers: [
+    ProgramService,
+    ProgramAppService,
+    ProgramImportService,
+    ProgramSyncService,
+    ProgramBot,
+  ],
   exports: [ProgramService, ProgramAppService],
 })
 export class ProgramModule {}

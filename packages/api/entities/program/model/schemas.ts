@@ -20,12 +20,22 @@ const count = (label: string, max: number) =>
     .transform(Number)
     .refine(v => v >= 1 && v <= max, `${label} — от 1 до ${max}`)
 
-// План упражнения в комплексе: «3 × 8–12»
+// Целевой вес: пустое поле — цели нет (null). Поля нет в форме — undefined, сервер цель не трогает
+const targetWeight = z
+  .string()
+  .trim()
+  .transform(v => v.replace(',', '.'))
+  .refine(v => v === '' || /^\d{1,3}(\.\d{1,2})?$/.test(v), 'Вес — число до 999, до двух знаков после точки')
+  .transform(v => (v === '' ? null : Number(v) || null))
+  .optional()
+
+// План упражнения в комплексе: «3 × 8–12» и, если задан, вес первого подхода
 export const complexExerciseSchema = z
   .object({
     sets: count('Подходы', 20),
     repsMin: count('Повторы', 200),
     repsMax: count('Повторы', 200),
+    targetWeight,
   })
   .refine(v => v.repsMin <= v.repsMax, { message: 'Диапазон повторов: от меньшего к большему', path: ['repsMax'] })
 
@@ -99,3 +109,14 @@ export const publishProgramSchema = (groups: { id: number; name: string; tagIds:
     })
 
 export type PublishProgramValues = z.infer<ReturnType<typeof publishProgramSchema>>
+
+// Импорт плана: ответ нейросети или файл экспорта целиком — блок плана сервер найдёт сам
+export const programImportSchema = z.object({
+  text: z
+    .string()
+    .trim()
+    .min(2, 'Вставь текст с планом')
+    .max(90_000, 'Текст слишком длинный — оставь только блок плана')
+    .refine(v => v.includes('sportbot.plan'), 'В тексте нет блока плана sportbot.plan из файла экспорта'),
+})
+export type ProgramImportValues = z.infer<typeof programImportSchema>

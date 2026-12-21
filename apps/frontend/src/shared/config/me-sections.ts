@@ -1,6 +1,7 @@
 import {
   BellRingIcon,
   ClapperboardIcon,
+  FileJsonIcon,
   HeartPulseIcon,
   type LucideIcon,
   PaletteIcon,
@@ -10,7 +11,7 @@ import {
 
 import { ROUTES } from './paths'
 
-export type MeSectionSlug = 'training' | 'body' | 'friends' | 'account' | 'app' | 'editor'
+export type MeSectionSlug = 'training' | 'body' | 'friends' | 'data' | 'account' | 'app' | 'editor'
 
 export type MeSection = {
   slug: MeSectionSlug
@@ -26,6 +27,7 @@ export const ME_SECTIONS: MeSection[] = [
   { slug: 'training', title: 'Тренировки', icon: BellRingIcon },
   { slug: 'body', title: 'Тело', icon: HeartPulseIcon },
   { slug: 'friends', title: 'Друзья', icon: UsersRoundIcon },
+  { slug: 'data', title: 'Данные', icon: FileJsonIcon },
   { slug: 'account', title: 'Аккаунт', icon: UserRoundIcon },
   { slug: 'app', title: 'Оформление', icon: PaletteIcon },
   { slug: 'editor', title: 'Редактор', icon: ClapperboardIcon, to: ROUTES.ME_EDITOR },

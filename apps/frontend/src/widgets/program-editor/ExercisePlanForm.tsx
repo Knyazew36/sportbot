@@ -60,11 +60,17 @@ export const ExercisePlanForm = ({ exercise, onPlanChange, children, className }
       sets: String(exercise.sets),
       repsMin: reps(exercise.repsMin),
       repsMax: reps(exercise.repsMax),
+      // Цель есть только у упражнений с весом: у остальных поля нет, и сервер её не трогает
+      ...(timed ? {} : { targetWeight: exercise.targetWeight ? String(exercise.targetWeight) : '' }),
     },
   })
 
   const save = handleSubmit(plan => {
-    const same = plan.sets === exercise.sets && plan.repsMin === exercise.repsMin && plan.repsMax === exercise.repsMax
+    const same =
+      plan.sets === exercise.sets &&
+      plan.repsMin === exercise.repsMin &&
+      plan.repsMax === exercise.repsMax &&
+      (plan.targetWeight === undefined || plan.targetWeight === exercise.targetWeight)
     if (same) return
     return onPlanChange(plan).catch(error => applyFieldErrors(error, setError))
   })
@@ -126,6 +132,19 @@ export const ExercisePlanForm = ({ exercise, onPlanChange, children, className }
           </div>
           <Caption>{single ? 'мин' : timed ? 'сек' : 'повт.'}</Caption>
         </div>
+        {!timed && (
+          <label className='ml-1.5 flex flex-col items-center gap-1'>
+            <Input
+              inputMode='decimal'
+              className={`${CELL} w-14`}
+              placeholder='—'
+              aria-label='Целевой вес, кг'
+              aria-invalid={!!errors.targetWeight}
+              {...register('targetWeight')}
+            />
+            <Caption>цель, кг</Caption>
+          </label>
+        )}
         {/* Enter на телефонной клавиатуре отправляет форму — отдельная кнопка не нужна */}
         <button
           type='submit'
@@ -135,7 +154,7 @@ export const ExercisePlanForm = ({ exercise, onPlanChange, children, className }
       </form>
       <ErrorText
         className='mt-2'
-        errors={[errors.sets, errors.repsMin, errors.repsMax]}
+        errors={[errors.sets, errors.repsMin, errors.repsMax, errors.targetWeight]}
       />
     </div>
   )

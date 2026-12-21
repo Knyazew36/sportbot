@@ -17,5 +17,10 @@ export interface SyncComplexExerciseRowDto {
   repsMax: number;
   /** @nullable */
   superset: number | null;
+  /**
+     * Целевой вес, кг
+     * @nullable
+     */
+  targetWeight: number | null;
   updatedAt: string;
 }

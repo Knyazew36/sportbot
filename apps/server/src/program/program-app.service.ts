@@ -542,7 +542,12 @@ export class ProgramAppService {
   public async updateItem(
     owner: ProgramOwner,
     itemId: number,
-    plan: { sets: number; repsMin: number; repsMax: number },
+    plan: {
+      sets: number;
+      repsMin: number;
+      repsMax: number;
+      targetWeight?: number | null;
+    },
   ) {
     const item = await this.programs.updatePlan(owner, itemId, plan);
     return this.view(owner, item.complex.programId);

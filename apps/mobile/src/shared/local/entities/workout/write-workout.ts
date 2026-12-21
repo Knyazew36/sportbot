@@ -133,6 +133,7 @@ const insertWorkout = (
     repsMin: p.repsMin,
     repsMax: p.repsMax,
     superset: p.superset,
+    targetWeight: p.targetWeight,
     updatedAt: vars.startedAt,
   }));
   tx.insert(workoutExercises).values(items).run();
@@ -149,6 +150,7 @@ const itemsPayload = (items: ItemRow[]) =>
     repsMin: i.repsMin,
     repsMax: i.repsMax,
     superset: i.superset,
+    targetWeight: i.targetWeight ?? null,
   }));
 
 export const startWorkout = (db: LocalDb, complexId?: number): WorkoutRow =>

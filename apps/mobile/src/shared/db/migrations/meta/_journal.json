@@ -64,6 +64,13 @@
       "when": 1793356100010,
       "tag": "0008_low_mikhail_rasputin",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1797873031176,
+      "tag": "0009_real_quasar",
+      "breakpoints": true
     }
   ]
 }

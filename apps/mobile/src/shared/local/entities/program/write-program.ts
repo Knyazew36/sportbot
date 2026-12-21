@@ -7,7 +7,17 @@ import { normalizeSupersets } from '@sportbot/api/lib/superset';
 import { localToday } from '@sportbot/api/lib/time';
 
 import type { LocalDb } from '@/shared/db';
-import { complexes, complexExercises, exercises, planDays, profile, programs } from '@/shared/db/schema';
+import {
+  complexes,
+  complexExercises,
+  exercises,
+  planDays,
+  profile,
+  programs,
+  workoutExercises,
+  workouts,
+  workoutSets,
+} from '@/shared/db/schema';
 import { enqueue, type LocalTx, nextLocalId } from '@/shared/sync/outbox';
 
 import { byUiId, uiIdOf } from '../../read-common';
@@ -87,6 +97,83 @@ const applyOrder = (tx: LocalTx, order: { clientId: string; superset: number | n
       .where(eq(complexExercises.clientId, item.clientId))
       .run(),
   );
+};
+
+/**
+ * Идущая тренировка комплекса следует за правкой программы: тренировка — копия комплекса на старте,
+ * без этого новое упражнение или план появились бы только со следующей. Упражнения сопоставляем по исходному
+ * упражнению (замена «только сегодня» его помнит). Упражнения с подходами не убираем.
+ * На сервер уходят те же item.add / item.remove, что и при ручной правке тренировки; план и порядок
+ * сервер у тренировки не правит — они меняются на телефоне
+ */
+const mirrorRunningWorkout = (tx: LocalTx, complexClientId: string) => {
+  const workout = tx
+    .select()
+    .from(workouts)
+    .where(and(eq(workouts.complexClientId, complexClientId), eq(workouts.status, 'IN_PROGRESS')))
+    .get();
+  if (!workout) return;
+  const plan = itemsOf(tx, complexClientId);
+  // Пустой комплекс — промежуточное состояние правки: тренировку без упражнений не оставляем
+  if (!plan.length) return;
+  const free = tx.select().from(workoutExercises).where(eq(workoutExercises.workoutClientId, workout.clientId)).all();
+  const hasSets = (clientId: string) =>
+    !!tx
+      .select({ clientId: workoutSets.clientId })
+      .from(workoutSets)
+      .where(eq(workoutSets.workoutExerciseClientId, clientId))
+      .get();
+
+  const at = now();
+  const fresh: (typeof workoutExercises.$inferInsert)[] = [];
+  plan.forEach((p, index) => {
+    const found = free.findIndex((w) => (w.replacedExerciseId ?? w.exerciseId) === p.exerciseId);
+    if (found < 0) {
+      fresh.push({
+        clientId: newClientId(),
+        localId: nextLocalId(tx),
+        workoutClientId: workout.clientId,
+        exerciseId: p.exerciseId,
+        position: index + 1,
+        done: false,
+        plannedSets: p.sets,
+        repsMin: p.repsMin,
+        repsMax: p.repsMax,
+        superset: p.superset,
+        targetWeight: p.targetWeight,
+        updatedAt: at,
+      });
+      return;
+    }
+    const [w] = free.splice(found, 1);
+    tx.update(workoutExercises)
+      .set({
+        position: index + 1,
+        plannedSets: p.sets,
+        repsMin: p.repsMin,
+        repsMax: p.repsMax,
+        superset: p.superset,
+        targetWeight: p.targetWeight,
+        updatedAt: at,
+      })
+      .where(eq(workoutExercises.clientId, w!.clientId))
+      .run();
+  });
+  if (fresh.length) {
+    tx.insert(workoutExercises).values(fresh).run();
+    enqueue(tx, {
+      type: 'item.add',
+      entity: 'Workout',
+      clientId: workout.clientId,
+      touched: fresh.map((i) => i.clientId),
+      payload: { inComplex: false, items: fresh.map((i) => ({ clientId: i.clientId, exerciseId: i.exerciseId })) },
+    });
+  }
+  // Убранные из комплекса: без подходов уходят из тренировки, с подходами остаются
+  for (const gone of free.filter((w) => !hasSets(w.clientId))) {
+    tx.delete(workoutExercises).where(eq(workoutExercises.clientId, gone.clientId)).run();
+    enqueue(tx, { type: 'item.remove', entity: 'WorkoutExercise', clientId: gone.clientId, payload: {} });
+  }
 };
 
 /** Границы плана по мере — как checkPlan на сервере */
@@ -320,6 +407,7 @@ export const addComplexExercises = (
         newSuperset: dto.newSuperset,
       },
     });
+    mirrorRunningWorkout(tx, complex.clientId);
     return uiIdOf(programOfComplex(tx, complex));
   });
 
@@ -327,7 +415,8 @@ export const addComplexExercises = (
 export const updateComplexExercise = (
   db: LocalDb,
   id: number,
-  plan: { sets: number; repsMin: number; repsMax: number },
+  // targetWeight: null — убрать цель, не передан — не менять (как UpdateComplexExerciseDto)
+  plan: { sets: number; repsMin: number; repsMax: number; targetWeight?: number | null },
 ): number =>
   db.transaction((tx) => {
     const item = mustItem(tx, id);
@@ -336,6 +425,7 @@ export const updateComplexExercise = (
     checkPlan(measure.measure, plan);
     tx.update(complexExercises).set(plan).where(eq(complexExercises.clientId, item.clientId)).run();
     enqueue(tx, { type: 'complexItem.update', entity: 'ComplexExercise', clientId: item.clientId, payload: plan });
+    mirrorRunningWorkout(tx, item.complexClientId);
     return uiIdOf(programOfComplex(tx, mustComplexByClient(tx, item.complexClientId)));
   });
 
@@ -349,6 +439,7 @@ export const deleteComplexExercise = (db: LocalDb, id: number): number =>
     tx.delete(complexExercises).where(eq(complexExercises.clientId, item.clientId)).run();
     if (item.superset !== null) applyOrder(tx, itemsOf(tx, item.complexClientId));
     enqueue(tx, { type: 'complexItem.delete', entity: 'ComplexExercise', clientId: item.clientId, payload: {} });
+    mirrorRunningWorkout(tx, item.complexClientId);
     return uiIdOf(programOfComplex(tx, mustComplexByClient(tx, item.complexClientId)));
   });
 
@@ -367,6 +458,7 @@ export const reorderComplexExercises = (db: LocalDb, complexId: number, ids: num
       touched: ordered.map((r) => r.clientId),
       payload: { ids: ordered.map((r) => r.clientId) },
     });
+    mirrorRunningWorkout(tx, complex.clientId);
     return uiIdOf(programOfComplex(tx, complex));
   });
 
@@ -382,6 +474,7 @@ export const ungroupComplexExercise = (db: LocalDb, id: number): number =>
     order.splice(lastMember + 1, 0, { clientId: item.clientId, superset: null });
     applyOrder(tx, order);
     enqueue(tx, { type: 'complexItem.ungroup', entity: 'ComplexExercise', clientId: item.clientId, payload: {} });
+    mirrorRunningWorkout(tx, item.complexClientId);
     return uiIdOf(programOfComplex(tx, mustComplexByClient(tx, item.complexClientId)));
   });
 
@@ -396,5 +489,6 @@ export const ungroupSuperset = (db: LocalDb, complexId: number, superset: number
       items.map((e) => ({ clientId: e.clientId, superset: e.superset === superset ? null : e.superset })),
     );
     enqueue(tx, { type: 'superset.ungroup', entity: 'Complex', clientId: complex.clientId, payload: { superset } });
+    mirrorRunningWorkout(tx, complex.clientId);
     return uiIdOf(programOfComplex(tx, complex));
   });

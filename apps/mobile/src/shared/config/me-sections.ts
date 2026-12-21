@@ -1,6 +1,6 @@
-import { BellRing, CloudDownload, HeartPulse, type LucideIcon, Palette, UserRound, UsersRound } from 'lucide-react-native';
+import { BellRing, CloudDownload, FileJson, HeartPulse, type LucideIcon, Palette, UserRound, UsersRound } from 'lucide-react-native';
 
-export type MeSectionSlug = 'training' | 'body' | 'friends' | 'account' | 'offline' | 'app';
+export type MeSectionSlug = 'training' | 'body' | 'friends' | 'data' | 'account' | 'offline' | 'app';
 
 export type MeSection = {
   slug: MeSectionSlug;
@@ -15,6 +15,7 @@ export const ME_SECTIONS: MeSection[] = [
   { slug: 'training', title: 'Тренировки', icon: BellRing },
   { slug: 'body', title: 'Тело', icon: HeartPulse },
   { slug: 'friends', title: 'Друзья', icon: UsersRound },
+  { slug: 'data', title: 'Данные', icon: FileJson },
   { slug: 'account', title: 'Аккаунт', icon: UserRound },
   { slug: 'offline', title: 'Офлайн', icon: CloudDownload },
   { slug: 'app', title: 'Оформление', icon: Palette },

@@ -50,7 +50,10 @@ const SetEntryForm = ({ item, onSubmit }: SetEntryFormProps) => {
       <div className='grid grid-cols-2 gap-2'>
         <BoxInput
           label={item.bodyweight ? 'вес, если есть' : 'вес, кг'}
-          placeholder={hint ? weightText(hint.weight) : item.bodyweight ? 'свой' : '0'}
+          // Цель из плана важнее прошлого раза — та же логика, что у строки «цель» на карточке
+          placeholder={
+            item.targetWeight ? weightText(item.targetWeight) : hint ? weightText(hint.weight) : item.bodyweight ? 'свой' : '0'
+          }
           className='py-2 [&_input]:h-12 [&_input]:text-[40px]'
           autoFocus={!item.bodyweight}
           {...register('weight')}

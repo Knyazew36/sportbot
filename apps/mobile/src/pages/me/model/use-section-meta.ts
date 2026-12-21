@@ -36,6 +36,7 @@ export const useSectionMeta = (profile: Profile): Partial<Record<MeSectionSlug, 
         .filter(Boolean)
         .join(' · ') || 'вес и ограничения',
     friends: friends.data?.length ? pluralize(friends.data.length, ['друг', 'друга', 'друзей']) : 'пригласи друзей',
+    data: 'выгрузка для нейросети · импорт плана',
     account: ['имя, пол, фото', ...(links.data?.linked.map((m) => MESSENGER_LABEL[m]) ?? [])].join(' · '),
     offline: 'синхронизация и картинки для зала',
     app: [PALETTES.find((p) => p.value === palette)?.label, THEME_OPTIONS.find((o) => o.value === choice)?.label]

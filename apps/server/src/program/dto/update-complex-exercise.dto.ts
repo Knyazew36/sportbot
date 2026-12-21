@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, Max, Min } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsInt, IsNumber, IsOptional, Max, Min } from 'class-validator';
 
 // Предел повторов по мере проверяет сервис: повторы до 200, у упражнения на время — секунды до 4 часов
 export class UpdateComplexExerciseDto {
@@ -20,4 +20,19 @@ export class UpdateComplexExerciseDto {
   @Min(1, { message: 'Повторов — от 1' })
   @Max(14_400, { message: 'Слишком много' })
   repsMax: number;
+
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description:
+      'Целевой вес, кг; null — убрать цель, не передан — не менять. У упражнения на время не задаётся',
+  })
+  @IsOptional()
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    { message: 'Вес — число, до двух знаков после точки' },
+  )
+  @Min(0, { message: 'Вес не меньше 0' })
+  @Max(999, { message: 'Вес до 999 кг' })
+  targetWeight?: number | null;
 }

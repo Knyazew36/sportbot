@@ -3,6 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { dayKeys } from '../day'
 import type {
   AddComplexExercisesDto,
+  ProgramImportReportResponseDto,
   ProgramListItemResponseDto,
   ProgramResponseDto,
   ProgramTagGroupResponseDto,
@@ -16,6 +17,8 @@ import {
   programControllerCopyComplex,
   programControllerCreate,
   programControllerDismissUpdate,
+  programControllerImportApply,
+  programControllerImportCheck,
   programControllerList,
   programControllerMakeNextComplex,
   programControllerPublish,
@@ -45,6 +48,9 @@ export type ProgramComplex = Program['complexes'][number]
 export type ProgramExercise = ProgramComplex['exercises'][number]
 export type ProgramListItem = ProgramListItemResponseDto
 export type ProgramTagGroup = ProgramTagGroupResponseDto
+export type ProgramImportReport = ProgramImportReportResponseDto
+export type ProgramImportComplex = ProgramImportReport['complexes'][number]
+export type ProgramImportExercise = ProgramImportComplex['exercises'][number]
 
 /** Таб каталога: шаблоны администратора или программы пользователей */
 export type CatalogSource = 'templates' | 'users'
@@ -439,5 +445,28 @@ export const useReorderComplexExercises = () => {
     // Строка сдвигается на глазах — подтверждать нечего
     meta: { skipSuccessToast: true },
     onSuccess: apply,
+  })
+}
+
+// ── Импорт плана ────────────────────────────────────────────────────────────
+
+/** Проверка плана из файла экспорта: что изменится в программе; ничего не пишет */
+export const useCheckProgramImport = () =>
+  useMutation({
+    mutationFn: (text: string) => programControllerImportCheck({ text }),
+    // Ответ — экран с разницей, он и есть результат
+    meta: { skipSuccessToast: true },
+  })
+
+/** Применить план: программа меняется на сервере целиком, прежняя остаётся резервной копией */
+export const useApplyProgramImport = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (text: string) => programControllerImportApply({ text }),
+    meta: { successMessage: 'План обновлён' },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: programKeys.all })
+      void queryClient.invalidateQueries({ queryKey: dayKeys.all })
+    },
   })
 }

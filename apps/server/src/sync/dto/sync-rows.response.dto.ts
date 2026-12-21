@@ -241,6 +241,9 @@ export class SyncComplexExerciseRowDto {
   @ApiProperty(nullableInt)
   superset: number | null;
 
+  @ApiProperty({ type: Number, nullable: true, description: 'Целевой вес, кг' })
+  targetWeight: number | null;
+
   @ApiProperty(time)
   updatedAt: string;
 }
@@ -378,6 +381,9 @@ export class SyncWorkoutExerciseRowDto {
 
   @ApiProperty(nullableInt)
   superset: number | null;
+
+  @ApiProperty({ type: Number, nullable: true, description: 'Целевой вес, кг' })
+  targetWeight: number | null;
 
   @ApiProperty({ ...nullableInt, description: 'Вместо какого упражнения' })
   replacedExerciseId: number | null;

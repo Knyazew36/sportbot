@@ -1,11 +1,20 @@
-import { keepPreviousData, useInfiniteQuery, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import { useEffect } from 'react'
 
 import type {
   CalendarMark,
+  ExportPeriod,
   StatsControllerProgressListParams,
   StatsDayResponseDto,
+  StatsExportResponseDto,
   StatsMuscleLoadResponseDto,
   StatsPointResponseDto,
   StatsProgressItemResponseDto,
@@ -19,10 +28,12 @@ import {
   statsControllerBodyWeight,
   statsControllerCalendar,
   statsControllerDay,
+  statsControllerExport,
   statsControllerMuscleLoad,
   statsControllerProgress,
   statsControllerProgressList,
   statsControllerRecords,
+  statsControllerSendExport,
   statsControllerSessions,
   statsControllerSummary,
   statsControllerTonnage,
@@ -37,6 +48,8 @@ export type StatsSession = StatsSessionResponseDto
 export type StatsRecord = StatsRecordResponseDto
 export type StatsDay = StatsDayResponseDto
 export type StatsMark = CalendarMark
+export type StatsExport = StatsExportResponseDto
+export type StatsExportPeriod = ExportPeriod
 
 /** Фильтры списка прогресса: период в днях, мышца, «растут / стоят», поиск, сколько первых */
 export type ProgressListParams = Pick<
@@ -63,6 +76,7 @@ export const statsKeys = {
   muscleLoad: (weeks: number, userId?: number) => ['stats', 'muscle-load', weeks, userId ?? null] as const,
   calendar: (month: string, userId?: number) => ['stats', 'calendar', month, userId ?? null] as const,
   day: (date: string, userId?: number) => ['stats', 'day', date, userId ?? null] as const,
+  export: (period: StatsExportPeriod) => ['stats', 'export', period] as const,
 }
 
 const withUser = (userId?: number) => (userId ? { userId } : undefined)
@@ -182,3 +196,23 @@ export const usePrefetchStatsDays = (dates: string[]) => {
     for (const date of key.split(',').filter(Boolean)) void queryClient.prefetchQuery(dayQuery(date))
   }, [key, queryClient])
 }
+
+/**
+ * Выгрузка тренировок текстом для нейросети. Запрашивается заранее, а не по кнопке: копирование
+ * в буфер должно идти прямо в обработчике нажатия, после ожидания браузер его не разрешит
+ */
+export const useStatsExport = (period: StatsExportPeriod) =>
+  useQuery({
+    queryKey: statsKeys.export(period),
+    queryFn: () => statsControllerExport({ period }),
+    // Каждый заход — свежие данные: после тренировки или правки плана старый файл вводит в заблуждение
+    staleTime: 0,
+    gcTime: 0,
+  })
+
+/** Та же выгрузка файлом в чат с ботом */
+export const useSendStatsExport = () =>
+  useMutation({
+    mutationFn: (period: StatsExportPeriod) => statsControllerSendExport({ period }),
+    meta: { successMessage: 'Файл отправлен в чат' },
+  })

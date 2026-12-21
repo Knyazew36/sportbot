@@ -21,7 +21,13 @@ import {
   SYNC_RETENTION_DAYS,
   SYNC_RETENTION_MS,
 } from './sync.constants';
-import { dayOf, dayOrNull, timeOf, timeOrNull } from './sync-format';
+import {
+  dayOf,
+  dayOrNull,
+  timeOf,
+  timeOrNull,
+  weightOrNull,
+} from './sync-format';
 
 const clientIdOf = { select: { clientId: true } } as const;
 
@@ -222,6 +228,7 @@ export class SyncPullService {
         repsMin: e.repsMin,
         repsMax: e.repsMax,
         superset: e.superset,
+        targetWeight: weightOrNull(e.targetWeight),
         updatedAt: timeOf(e.updatedAt),
       })),
       planDays: planDays.map((d) => ({
@@ -272,6 +279,7 @@ export class SyncPullService {
         repsMin: e.repsMin,
         repsMax: e.repsMax,
         superset: e.superset,
+        targetWeight: weightOrNull(e.targetWeight),
         replacedExerciseId: e.replacedExerciseId,
         updatedAt: timeOf(e.updatedAt),
       })),

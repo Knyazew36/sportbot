@@ -37,4 +37,11 @@ export class ProgramExerciseResponseDto {
     description: 'Номер суперсета в комплексе; участники идут подряд',
   })
   superset: number | null;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'Целевой вес, кг; null — подставляется прошлый результат',
+  })
+  targetWeight: number | null;
 }

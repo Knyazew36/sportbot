@@ -25,4 +25,9 @@ export interface ProgramExerciseResponseDto {
      * @nullable
      */
   superset: number | null;
+  /**
+     * Целевой вес, кг; null — подставляется прошлый результат
+     * @nullable
+     */
+  targetWeight: number | null;
 }

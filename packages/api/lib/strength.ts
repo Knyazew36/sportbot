@@ -27,26 +27,33 @@ const stepOf = (weight: number) => (weight < 20 ? 1 : 2.5)
 export type NextTarget = {
   weight: number
   reps: number
-  /** add-weight — верхняя граница повторов взята во всех подходах, пора прибавить вес */
-  kind: 'add-weight' | 'add-reps'
+  /**
+   * add-weight — верхняя граница повторов взята во всех подходах, пора прибавить вес;
+   * plan — вес задан в плане (вручную или импортом), прогрессию по прошлому разу он перекрывает
+   */
+  kind: 'add-weight' | 'add-reps' | 'plan'
 }
 
 /** Почему такая цель: одна строка под значением */
 export const TARGET_REASON: Record<NextTarget['kind'], string> = {
   'add-weight': 'в прошлый раз везде верх диапазона — прибавь вес',
   'add-reps': 'ещё повтор к прошлому разу',
+  plan: 'вес из плана',
 }
 
 /**
  * Двойная прогрессия: сначала добираем повторы до верха диапазона, потом прибавляем вес и начинаем с низа.
  * Смотрим на подходы с самым тяжёлым весом прошлого раза: разминочные не в счёт.
+ * Целевой вес плана важнее расчёта: его поставили осознанно.
  * null — подсказывать нечего: упражнение на время, свой вес или истории нет
  */
 export const nextTarget = (
   last: { sets: { weight: number; reps: number }[] } | null | undefined,
-  plan: { repsMin: number; repsMax: number; measure: Measure },
+  plan: { repsMin: number; repsMax: number; measure: Measure; targetWeight?: number | null },
 ): NextTarget | null => {
-  if (!last?.sets.length || isTimed(plan.measure)) return null
+  if (isTimed(plan.measure)) return null
+  if (plan.targetWeight) return { weight: plan.targetWeight, reps: plan.repsMin, kind: 'plan' }
+  if (!last?.sets.length) return null
   const top = Math.max(...last.sets.map(s => s.weight))
   if (top <= 0) return null
   const working = last.sets.filter(s => s.weight === top)

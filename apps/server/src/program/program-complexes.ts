@@ -45,5 +45,7 @@ export const toComplexesDto = (
       repsMax: item.repsMax,
       measure: item.exercise.measure,
       superset: item.superset,
+      targetWeight:
+        item.targetWeight === null ? null : Number(item.targetWeight),
     })),
   }));

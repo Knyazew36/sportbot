@@ -19,6 +19,11 @@ export interface SyncWorkoutExerciseRowDto {
   /** @nullable */
   superset: number | null;
   /**
+     * Целевой вес, кг
+     * @nullable
+     */
+  targetWeight: number | null;
+  /**
      * Вместо какого упражнения
      * @nullable
      */

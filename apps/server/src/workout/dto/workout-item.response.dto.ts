@@ -89,6 +89,14 @@ export class WorkoutItemResponseDto {
   superset: number | null;
 
   @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'Целевой вес из плана, кг: подставляется в первый подход; null — берётся прошлый результат',
+  })
+  targetWeight: number | null;
+
+  @ApiProperty({
     type: [String],
     description: 'Зоны с активным ограничением, которые нагружает упражнение',
   })

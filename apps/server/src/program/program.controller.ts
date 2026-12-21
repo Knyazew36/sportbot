@@ -22,6 +22,8 @@ import { AddComplexExercisesDto } from './dto/add-complex-exercises.dto';
 import { CopyComplexDto } from './dto/copy-complex.dto';
 import { CreateComplexDto } from './dto/create-complex.dto';
 import { CreateProgramDto } from './dto/create-program.dto';
+import { ImportProgramDto } from './dto/import-program.dto';
+import { ProgramImportReportResponseDto } from './dto/program-import-report.response.dto';
 import { ProgramListItemResponseDto } from './dto/program-list-item.response.dto';
 import { ProgramShareLinkResponseDto } from './dto/program-share-link.response.dto';
 import { ProgramResponseDto } from './dto/program.response.dto';
@@ -33,6 +35,7 @@ import { UpdateComplexExerciseDto } from './dto/update-complex-exercise.dto';
 import { UpdateComplexDto } from './dto/update-complex.dto';
 import { UpdateProgramDto } from './dto/update-program.dto';
 import { ProgramAppService } from './program-app.service';
+import { ProgramImportService } from './program-import.service';
 
 const ID_PARAM = { name: 'id', type: Number };
 
@@ -43,7 +46,38 @@ export class ProgramController {
   constructor(
     private readonly programAppService: ProgramAppService,
     private readonly programTagGroupService: ProgramTagGroupService,
+    private readonly programImportService: ProgramImportService,
   ) {}
+
+  // ── Импорт плана ────────────────────────────────────────────────────────
+
+  @Post('import/check')
+  @Swagger({
+    title: 'Проверить план из файла экспорта: что изменится, без записи',
+    body: ImportProgramDto,
+    response: ProgramImportReportResponseDto,
+    bearerAuth: true,
+  })
+  public importCheck(
+    @CurrentUser('id') userId: number,
+    @Body() dto: ImportProgramDto,
+  ) {
+    return this.programImportService.check(userId, dto.text);
+  }
+
+  @Post('import/apply')
+  @Swagger({
+    title: 'Применить план из файла экспорта; прежняя программа остаётся копией',
+    body: ImportProgramDto,
+    response: ProgramImportReportResponseDto,
+    bearerAuth: true,
+  })
+  public importApply(
+    @CurrentUser('id') userId: number,
+    @Body() dto: ImportProgramDto,
+  ) {
+    return this.programImportService.apply(userId, dto.text);
+  }
 
   // ── Шаблоны ─────────────────────────────────────────────────────────────
 

@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.0.1
  */
 import type {
+  SendStatsExportDto,
   StatsControllerAttendance200,
   StatsControllerAttendanceParams,
   StatsControllerBodyWeight200,
@@ -13,6 +14,8 @@ import type {
   StatsControllerCalendarParams,
   StatsControllerDay200,
   StatsControllerDayParams,
+  StatsControllerExport200,
+  StatsControllerExportParams,
   StatsControllerMuscleLoad200,
   StatsControllerMuscleLoadParams,
   StatsControllerProgress200,
@@ -21,6 +24,7 @@ import type {
   StatsControllerProgressParams,
   StatsControllerRecords200,
   StatsControllerRecordsParams,
+  StatsControllerSendExport200,
   StatsControllerSessions200,
   StatsControllerSessionsParams,
   StatsControllerSummary200,
@@ -33,6 +37,31 @@ import { customInstance } from '../../client/orval-mutator';
 
 
 
+  /**
+ * @summary Выгрузка тренировок за месяц или три: текст для нейросети с блоком плана
+ */
+export const statsControllerExport = (
+    params: StatsControllerExportParams,
+ ) => {
+      return customInstance<StatsControllerExport200>(
+      {url: `/stats/export`, method: 'GET',
+        params
+    },
+      );
+    }
+  /**
+ * @summary Выгрузка файлом: бот присылает её в чат
+ */
+export const statsControllerSendExport = (
+    sendStatsExportDto: SendStatsExportDto,
+ ) => {
+      return customInstance<StatsControllerSendExport200>(
+      {url: `/stats/export/send`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: sendStatsExportDto
+    },
+      );
+    }
   /**
  * @summary Сводка: посещаемость за неделю и месяц, серия
  */
@@ -167,7 +196,9 @@ export const statsControllerDay = (
     },
       );
     }
-  export type StatsControllerSummaryResult = NonNullable<Awaited<ReturnType<typeof statsControllerSummary>>>
+  export type StatsControllerExportResult = NonNullable<Awaited<ReturnType<typeof statsControllerExport>>>
+export type StatsControllerSendExportResult = NonNullable<Awaited<ReturnType<typeof statsControllerSendExport>>>
+export type StatsControllerSummaryResult = NonNullable<Awaited<ReturnType<typeof statsControllerSummary>>>
 export type StatsControllerAttendanceResult = NonNullable<Awaited<ReturnType<typeof statsControllerAttendance>>>
 export type StatsControllerTonnageResult = NonNullable<Awaited<ReturnType<typeof statsControllerTonnage>>>
 export type StatsControllerProgressListResult = NonNullable<Awaited<ReturnType<typeof statsControllerProgressList>>>

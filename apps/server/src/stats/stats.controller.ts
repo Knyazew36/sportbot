@@ -1,9 +1,23 @@
-import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import { Swagger } from '@/common/decorators/swagger/swagger.decorator';
+import { BotChannel, User } from '@/generated/prisma/client';
+import { AuthChannel } from '@/miniapp/decorators/auth-channel.decorator';
 import { SportAuth } from '@/miniapp/decorators/sport-auth.decorator';
+
+import { SendStatsExportDto } from './dto/send-stats-export.dto';
+import { StatsExportQueryDto } from './dto/stats-export-query.dto';
+import { StatsExportResponseDto } from './dto/stats-export.response.dto';
 
 import { StatsAttendanceQueryDto } from './dto/stats-attendance-query.dto';
 import { StatsAttendanceWeekResponseDto } from './dto/stats-attendance-week.response.dto';
@@ -27,12 +41,45 @@ import { StatsSessionsQueryDto } from './dto/stats-sessions-query.dto';
 import { StatsSummaryResponseDto } from './dto/stats-summary.response.dto';
 import { StatsUserQueryDto } from './dto/stats-user-query.dto';
 import { StatsAppService } from './stats-app.service';
+import { StatsExportService } from './stats-export.service';
 
 @ApiTags('stats')
 @Controller('stats')
 @SportAuth()
 export class StatsController {
-  constructor(private readonly statsAppService: StatsAppService) {}
+  constructor(
+    private readonly statsAppService: StatsAppService,
+    private readonly statsExportService: StatsExportService,
+  ) {}
+
+  @Get('export')
+  @Swagger({
+    title:
+      'Выгрузка тренировок за месяц или три: текст для нейросети с блоком плана',
+    query: StatsExportQueryDto,
+    response: StatsExportResponseDto,
+    bearerAuth: true,
+  })
+  public export(
+    @CurrentUser('id') userId: number,
+    @Query() query: StatsExportQueryDto,
+  ) {
+    return this.statsExportService.build(userId, query.period);
+  }
+
+  @Post('export/send')
+  @Swagger({
+    title: 'Выгрузка файлом: бот присылает её в чат',
+    body: SendStatsExportDto,
+    bearerAuth: true,
+  })
+  public sendExport(
+    @CurrentUser() user: User,
+    @AuthChannel() channel: BotChannel | null,
+    @Body() dto: SendStatsExportDto,
+  ) {
+    return this.statsExportService.send(user, dto.period, channel);
+  }
 
   @Get('summary')
   @Swagger({

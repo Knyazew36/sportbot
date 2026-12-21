@@ -90,6 +90,7 @@ type ClientWorkoutInput = {
     repsMin: number;
     repsMax: number;
     superset: number | null;
+    targetWeight?: number | null;
   }[];
 };
 
@@ -1176,6 +1177,7 @@ export class WorkoutService {
             repsMin: item.repsMin,
             repsMax: item.repsMax,
             superset: item.superset,
+            targetWeight: item.targetWeight,
           })),
         },
       },
@@ -1253,6 +1255,7 @@ export class WorkoutService {
             repsMin: item.repsMin,
             repsMax: item.repsMax,
             superset: item.superset,
+            targetWeight: item.targetWeight || null,
           })),
         },
       },

@@ -158,6 +158,7 @@ export const readProgram = (db: LocalDb, id: number): Program | null =>
               repsMax: item.repsMax,
               measure: exercise.measure,
               superset: item.superset,
+              targetWeight: item.targetWeight,
             };
           }),
         }),

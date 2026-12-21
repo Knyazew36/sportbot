@@ -8,3 +8,8 @@ export const timeOf = (date: Date): string => date.toISOString();
 
 export const timeOrNull = (date: Date | null): string | null =>
   date ? date.toISOString() : null;
+
+/** Вес (Decimal) числом; null — не задан. */
+export const weightOrNull = (
+  weight: { toString(): string } | null,
+): number | null => (weight === null ? null : Number(weight));

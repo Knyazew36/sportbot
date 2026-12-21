@@ -57,6 +57,11 @@ export interface WorkoutItemResponseDto {
      * @nullable
      */
   superset: number | null;
+  /**
+     * Целевой вес из плана, кг: подставляется в первый подход; null — берётся прошлый результат
+     * @nullable
+     */
+  targetWeight: number | null;
   /** Зоны с активным ограничением, которые нагружает упражнение */
   limitedZones: string[];
   sets: WorkoutSetResponseDto[];

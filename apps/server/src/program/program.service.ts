@@ -358,6 +358,21 @@ export class ProgramService {
     await this.repairPointer(userId, true);
   }
 
+  /**
+   * Резервная копия своей программы перед импортом плана: тот же состав с целевыми весами.
+   * Без sourceProgramId — это не «копия от друга», обновляться ей не из чего.
+   */
+  public async backup(tx: Tx, source: ProgramFull, name: string) {
+    const created = await tx.program.create({
+      data: { name: name.slice(0, NAME_MAX), ownerId: source.ownerId },
+    });
+    await this.fill(tx, created.id, source, source.ownerId!, undefined, true);
+    this.logger.log(
+      `Резервная копия программы: programId=${source.id} → ${created.id}, userId=${source.ownerId}`,
+    );
+    return created;
+  }
+
   // ── Поделиться ──────────────────────────────────────────────────────────
 
   /**
@@ -869,7 +884,8 @@ export class ProgramService {
     }
     await this.prisma.complexExercise.update({
       where: { id: target.id },
-      data: { exerciseId: toExerciseId },
+      // Цель была под прежнее упражнение — новому она не подходит
+      data: { exerciseId: toExerciseId, targetWeight: null },
     });
     await this.touch(target.complex.programId);
     this.logger.log(
@@ -883,20 +899,37 @@ export class ProgramService {
   public async updatePlan(
     owner: ProgramOwner,
     itemId: number,
-    plan: { sets: number; repsMin: number; repsMax: number },
+    plan: {
+      sets: number;
+      repsMin: number;
+      repsMax: number;
+      /** null или 0 — убрать цель; не передан — не менять */
+      targetWeight?: number | null;
+    },
     at?: Date,
   ) {
     const item = await this.findItem(owner, itemId);
     this.checkPlan(item.exercise.measure, plan);
+    if (plan.targetWeight && isTimed(item.exercise.measure))
+      throw new BadRequestException(
+        'У упражнения на время веса нет — цель не задаётся.',
+      );
     await this.prisma.complexExercise.update({
       where: { id: itemId },
-      data: plan,
+      data: {
+        sets: plan.sets,
+        repsMin: plan.repsMin,
+        repsMax: plan.repsMax,
+        ...(plan.targetWeight !== undefined
+          ? { targetWeight: plan.targetWeight || null }
+          : {}),
+      },
     });
     // План — одно значение «подходы × повторы»: отметка общая, половину чужой правки не смешиваем
     await stampFields(this.prisma, 'complexItem', itemId, ['plan'], at);
     await this.touch(item.complex.programId);
     this.logger.log(
-      `План упражнения: itemId=${itemId}, ${plan.sets}×${plan.repsMin}-${plan.repsMax}`,
+      `План упражнения: itemId=${itemId}, ${plan.sets}×${plan.repsMin}-${plan.repsMax}, цель=${plan.targetWeight === undefined ? 'прежняя' : (plan.targetWeight || 'нет')}`,
     );
     return item;
   }
@@ -1146,6 +1179,7 @@ export class ProgramService {
     source: ProgramFull,
     ownerId: number,
     clientIds?: CopyClientIds,
+    keepTargets = false,
   ): Promise<void> {
     /** Черновик автора → черновик получателя: одна копия на оригинал, даже в нескольких комплексах. */
     const draftCopies = new Map<number, number>();
@@ -1158,6 +1192,7 @@ export class ProgramService {
         ownerId,
         draftCopies,
         clientIds,
+        keepTargets,
       );
   }
 
@@ -1170,6 +1205,8 @@ export class ProgramService {
     ownerId: number,
     draftCopies = new Map<number, number>(),
     clientIds?: CopyClientIds,
+    /** Целевые веса — личные: в копию другому человеку не идут, в свою резервную — идут */
+    keepTargets = false,
   ) {
     const complexClientId = clientIds?.complexes.get(complex.id);
     const created = await tx.complex.create({
@@ -1205,6 +1242,7 @@ export class ProgramService {
           repsMin: item.repsMin,
           repsMax: item.repsMax,
           superset: item.superset,
+          targetWeight: keepTargets ? item.targetWeight : null,
         },
       });
     }

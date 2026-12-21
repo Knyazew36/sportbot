@@ -52,11 +52,17 @@ export const ExercisePlanForm = ({ exercise, onPlanChange, children, className }
       sets: String(exercise.sets),
       repsMin: reps(exercise.repsMin),
       repsMax: reps(exercise.repsMax),
+      // Цель есть только у упражнений с весом: у остальных поля нет, и цель не трогается
+      ...(timed ? {} : { targetWeight: exercise.targetWeight ? String(exercise.targetWeight) : '' }),
     },
   });
 
   const save = handleSubmit((plan) => {
-    const same = plan.sets === exercise.sets && plan.repsMin === exercise.repsMin && plan.repsMax === exercise.repsMax;
+    const same =
+      plan.sets === exercise.sets &&
+      plan.repsMin === exercise.repsMin &&
+      plan.repsMax === exercise.repsMax &&
+      (plan.targetWeight === undefined || plan.targetWeight === exercise.targetWeight);
     if (same) return;
     return onPlanChange(plan).catch((error) => applyFieldErrors(error, setError));
   });
@@ -73,13 +79,20 @@ export const ExercisePlanForm = ({ exercise, onPlanChange, children, className }
     }, 0);
   };
 
-  const cell = (name: Field, label: string, width: string, keyboard: 'number-pad' | 'numbers-and-punctuation') => (
+  const cell = (
+    name: Field,
+    label: string,
+    width: string,
+    keyboard: 'number-pad' | 'numbers-and-punctuation' | 'decimal-pad',
+    placeholder?: string,
+  ) => (
     <Controller
       control={control}
       name={name}
       render={({ field }) => (
         <Input
-          value={field.value}
+          value={field.value ?? ''}
+          placeholder={placeholder}
           onChangeText={field.onChange}
           onFocus={() => focus(name)}
           onBlur={() => {
@@ -127,10 +140,16 @@ export const ExercisePlanForm = ({ exercise, onPlanChange, children, className }
           </View>
           <Caption>{single ? 'мин' : timed ? 'сек' : 'повт.'}</Caption>
         </View>
+        {!timed && (
+          <View className="ml-1.5 items-center gap-1">
+            {cell('targetWeight', 'Целевой вес, кг', 'w-14', 'decimal-pad', '—')}
+            <Caption>цель, кг</Caption>
+          </View>
+        )}
         {children}
       </View>
       <View className="mt-2">
-        <ErrorText errors={[errors.sets, errors.repsMin, errors.repsMax]} />
+        <ErrorText errors={[errors.sets, errors.repsMin, errors.repsMax, errors.targetWeight]} />
       </View>
     </View>
   );
