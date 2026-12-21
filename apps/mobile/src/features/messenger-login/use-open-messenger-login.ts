@@ -1,4 +1,5 @@
 import { Linking } from 'react-native';
+import { safeMessengerUrl } from '@/shared/lib/safe-url';
 import { toast } from '@/shared/ui/kit/toast';
 
 import {
@@ -13,8 +14,11 @@ export const MESSENGER_NAME: Record<MessengerProvider, string> = {
 };
 
 /** Открыть чат с ботом по ссылке входа. Не открылся — на экране ожидания есть повторная кнопка */
-export const openMessengerUrl = (provider: MessengerProvider, url: string) =>
-  Linking.openURL(url).catch(() => toast.error(`Не удалось открыть ${MESSENGER_NAME[provider]}`));
+export const openMessengerUrl = (provider: MessengerProvider, url: string) => {
+  const safe = safeMessengerUrl(url);
+  const fail = () => toast.error(`Не удалось открыть ${MESSENGER_NAME[provider]}`);
+  return safe ? Linking.openURL(safe).catch(fail) : Promise.resolve(fail());
+};
 
 /**
  * Вход через бота одним тапом: запросить ссылку и сразу открыть мессенджер,

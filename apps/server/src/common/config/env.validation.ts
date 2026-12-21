@@ -27,6 +27,13 @@ const envSchema = z
       .min(16, 'JWT_SECRET должен быть не короче 16 символов'),
     JWT_EXPIRES_IN: z.string().trim().min(1).default('7d'),
 
+    // Dev-послабление: не проверять подпись Telegram initData (фронт вне Telegram шлёт моки).
+    // Включается только явно и только при NODE_ENV=development — иначе приложение не стартует
+    ALLOW_UNSIGNED_INITDATA: z
+      .enum(['1', 'true', '0', 'false'])
+      .optional()
+      .transform((v) => v === '1' || v === 'true'),
+
     // --- почта (Resend) ---
     RESEND_API_KEY: z.string().min(1),
     MAIL_FROM: z.string().min(1),
@@ -96,7 +103,15 @@ const envSchema = z
     VK_APP_ID: optionalString,
     VK_APP_SECRET: optionalString,
   })
-  .loose();
+  .loose()
+  .superRefine((env, ctx) => {
+    if (env.ALLOW_UNSIGNED_INITDATA && env.NODE_ENV !== 'development')
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ALLOW_UNSIGNED_INITDATA'],
+        message: 'ALLOW_UNSIGNED_INITDATA разрешён только при NODE_ENV=development',
+      });
+  });
 
 export type Env = z.infer<typeof envSchema>;
 

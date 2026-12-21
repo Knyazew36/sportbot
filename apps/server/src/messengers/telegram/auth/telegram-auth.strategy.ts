@@ -19,6 +19,9 @@ import {
 } from '../telegram.constants';
 import { TelegramIntegrationOptions } from '../telegram.types';
 
+const isUnsignedInitDataAllowed = () =>
+  ['1', 'true'].includes(process.env.ALLOW_UNSIGNED_INITDATA ?? '');
+
 /**
  * Авторизация запросов из мини-приложения Telegram по initData.
  *
@@ -87,8 +90,8 @@ export class TelegramAuthStrategy {
   public verifyAndParse(initDataRaw: string) {
     try {
       // Локальная разработка: фронт вне Telegram шлёт моковые initData без настоящей подписи.
-      // Только при NODE_ENV=development — на проде подпись проверяется всегда
-      if (process.env.NODE_ENV === 'development') {
+      // Нужны оба условия: NODE_ENV=development и явный ALLOW_UNSIGNED_INITDATA (на проде env не даст стартовать с флагом)
+      if (process.env.NODE_ENV === 'development' && isUnsignedInitDataAllowed()) {
         this.logger.debug('dev: подпись initData не проверяется');
       } else {
         validate(initDataRaw, this.options.token, {

@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 
+import { getPendingLogin, setPendingLogin } from '@/features/messenger-login/pending-login';
 import {
   openMessengerUrl,
   useOpenMessengerLogin,
@@ -13,24 +14,29 @@ import {
   type MessengerProvider,
 } from '@sportbot/api/entities/session';
 
-type Params = { provider?: string; token?: string; url?: string };
+// Токен и ссылка — только из памяти (pending-login), не из параметров маршрута: их можно подсунуть deep link-ом
+type Params = { provider?: string };
 
 // Ссылку запрашивает экран входа и сразу открывает мессенджер — сюда приходит готовый token.
 // Здесь только ожидание статуса и повторные попытки
 export const useMessengerLoginFlow = () => {
   const params = useLocalSearchParams<Params>();
   const provider: MessengerProvider = params.provider === 'max' ? 'max' : 'telegram';
-  const token = params.token ?? null;
-  const url = params.url ?? null;
+  const [login, setLogin] = useState<MessengerLoginStart | null>(() => getPendingLogin(provider));
+  const token = login?.token ?? null;
+  const url = login?.url ?? null;
 
   const start = useOpenMessengerLogin();
   const status = useMessengerLoginStatus(provider, token);
   const complete = useCompleteMessengerLogin();
 
   // Новый токен — новый ключ запроса статуса: старый поллинг сам отключится
-  const applyStart = (data: MessengerLoginStart) => router.setParams({ token: data.token, url: data.url });
+  const applyStart = (data: MessengerLoginStart) => {
+    setPendingLogin(provider, data);
+    setLogin(data);
+  };
 
-  // Экран открыли без токена (например, по прямой ссылке) — запрашиваем сами
+  // Экран открыли без токена (например, по прямой ссылке) — запрашиваем сами, чужой токен не принимаем
   useEffect(() => {
     if (!token) start.open(provider, applyStart);
     // eslint-disable-next-line react-hooks/exhaustive-deps

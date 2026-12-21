@@ -4,6 +4,7 @@ import { ArrowRight, MessageCircle, Send } from 'lucide-react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
+import { setPendingLogin } from '@/features/messenger-login/pending-login';
 import { useOpenMessengerLogin } from '@/features/messenger-login/use-open-messenger-login';
 import { getApiErrorMessage, getApiErrorStatus } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
@@ -27,9 +28,10 @@ const LoginPage = () => {
 
   // Один тап: ссылка → сразу мессенджер, а этот стек уже ждёт подтверждения на экране статуса
   const openMessenger = (provider: MessengerProvider) =>
-    messenger.open(provider, ({ token, url }) =>
-      router.push({ pathname: ROUTES.MESSENGER_LOGIN, params: { provider, token, url } }),
-    );
+    messenger.open(provider, (data) => {
+      setPendingLogin(provider, data);
+      router.push({ pathname: ROUTES.MESSENGER_LOGIN, params: { provider } });
+    });
 
   const {
     control,

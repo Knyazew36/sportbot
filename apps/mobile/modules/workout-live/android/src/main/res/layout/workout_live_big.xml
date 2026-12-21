@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Раскрытое уведомление, вариант C: крупный таймер слева, упражнение справа, ряд сегментов подходов -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/live_root"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:orientation="vertical"
+  android:paddingHorizontal="12dp"
+  android:paddingVertical="8dp">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <LinearLayout
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:orientation="vertical">
+      <TextView
+        android:id="@+id/live_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:letterSpacing="0.12"
+        android:textAllCaps="true"
+        android:textColor="#990a0a0a"
+        android:textSize="10sp" />
+      <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <Chronometer
+          android:id="@+id/live_timer"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:fontFamily="sans-serif-condensed"
+          android:textColor="#0a0a0a"
+          android:textSize="46sp"
+          android:textStyle="bold" />
+        <TextView
+          android:id="@+id/live_clock"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:fontFamily="sans-serif-condensed"
+          android:textColor="#0a0a0a"
+          android:textSize="30sp"
+          android:textStyle="bold"
+          android:visibility="gone" />
+      </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="12dp"
+      android:layout_weight="1"
+      android:gravity="end"
+      android:orientation="vertical">
+      <TextView
+        android:id="@+id/live_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="end"
+        android:maxLines="2"
+        android:textColor="#0a0a0a"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+      <TextView
+        android:id="@+id/live_detail"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:gravity="end"
+        android:maxLines="2"
+        android:textColor="#990a0a0a"
+        android:textSize="12sp" />
+    </LinearLayout>
+  </LinearLayout>
+
+  <LinearLayout
+    android:id="@+id/live_segments"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:orientation="horizontal" />
+</LinearLayout>

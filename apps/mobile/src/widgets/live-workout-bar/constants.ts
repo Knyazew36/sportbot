@@ -29,9 +29,10 @@ export const warmupTimerKey = (workoutId: number) => `warmup-timer-${workoutId}`
 
 export type LivePhase = 'work' | 'rest' | 'warmup';
 
-/** Заливка и волна полосы: мятная работа, абрикосовый отдых, коралловая разминка */
+/** Заливка и волна полосы: мятная работа, жёлтый отдых, коралловая разминка */
 export const PHASE_FILL = {
   work: { base: 'live', deep: 'liveDeep' },
-  rest: { base: 'rest', deep: 'restDeep' },
+  // Тот же жёлтый, что кольцо и заголовок экрана отдыха (restInk), чтобы полоса и экран совпадали
+  rest: { base: 'restInk', deep: 'restInk' },
   warmup: { base: 'warmup', deep: 'warmupDeep' },
 } as const satisfies Record<LivePhase, { base: keyof Colors; deep: keyof Colors }>;

@@ -43,8 +43,7 @@
 
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="hero.css">
-  <script>try{var q=location.search.indexOf("intro")>-1;if(!q&&sessionStorage.getItem("sb-intro"))document.documentElement.classList.add("no-intro");sessionStorage.setItem("sb-intro","1")}catch(e){}</script>
+  <script>try{if(matchMedia("(prefers-reduced-motion: no-preference)").matches)document.documentElement.classList.add("live")}catch(e){}document.documentElement.classList.add("js")</script>
 
   <script type="application/ld+json">
   {
@@ -136,15 +135,6 @@
     {PRIVACY_URL}, {TERMS_URL} — политика и условия (в подвале пока не выводятся, документов нет);
     https://example.com — домен.
   -->
-  <div class="intro" aria-hidden="true">
-    <div class="intro-half intro-top"></div>
-    <div class="intro-half intro-bottom"></div>
-    <div class="intro-line"></div>
-    <div class="intro-mark">
-      <img src="assets/icon-transparent.svg" width="104" height="104" alt="">
-      <p>Спортбот</p>
-    </div>
-  </div>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="site-header">
@@ -158,26 +148,25 @@
       </a>
       <nav class="nav" aria-label="Основная навигация">
         <ul class="nav-list">
-          <li><a href="#how">Как это работает</a></li>
+          <li><a href="#workout">Тренировка</a></li>
           <li><a href="#features">Что внутри</a></li>
-          <li><a href="#screens">Как выглядит</a></li>
           <li><a href="#faq">Вопросы</a></li>
         </ul>
-        <a class="btn btn-primary btn-small" href="#cta">Открыть бота</a>
+        <a class="btn btn-ink btn-small" href="#cta">Открыть бота</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <!-- 1. Hero -->
+    <!-- 1. Hero: заголовок с синей «толщиной» и знак-клавиша в настоящем объёме -->
     <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div class="hero-text">
-          <p class="eyebrow">Спортбот · Telegram и MAX</p>
-          <h1 id="hero-title"><span class="line"><span class="line-in">Тренировка</span></span> <span class="line accent"><span class="line-in">не теряется</span></span></h1>
+          <p class="hero-kicker">Спортбот в Telegram и MAX</p>
+          <h1 id="hero-title" class="extrude"><span class="line"><span class="line-in">Тренировка</span></span> <span class="line"><span class="line-in">не теряется</span></span></h1>
           <p class="script">напарник, который помнит план за тебя</p>
-          <p class="lead">Спортбот — бот-трекер тренировок в Telegram и MAX. Утром скажет, что по плану. Вечером спросит, как прошло.</p>
-          <p class="note">Бот помнит план, подходы и серию. Установка и регистрация не нужны.</p>
+          <p class="lead">Подходы, веса, отдых и рекорды — в одном месте.</p>
+          <p class="note">Работает прямо в Telegram и MAX. Установка и регистрация не нужны.</p>
           <div class="btn-row">
             <!-- TODO: подставить {BOT_TG} и {BOT_MAX} -->
             <a class="btn btn-primary" href="https://t.me/{BOT_TG}?start=src_site">Открыть в Telegram</a>
@@ -186,157 +175,255 @@
           <p class="small">Нажми «Старт» — настройка займёт три шага.</p>
         </div>
 
-        <div class="hero-visual">
-          <div class="phone">
-            <img src="assets/promo/promo-5-chat.png" width="1080" height="1920" fetchpriority="high" decoding="async"
-                 alt="Чат со Спортботом: утром бот пишет «Сегодня тренировочный день, будешь тренироваться?», вечером спрашивает «Потренировался сегодня?», после ответа «Да» отмечает тренировку и показывает серию.">
+        <div class="scene" data-scene>
+          <div class="scene-sway">
+            <div class="scene-tilt">
+              <p class="chip chip-a" aria-hidden="true"><span>Жим лёжа, подход 3 из 5</span><b>85 кг × 5</b></p>
+              <p class="chip chip-b" aria-hidden="true"><span>Отдых</span><b>01:05</b></p>
+              <p class="chip chip-c" aria-hidden="true"><span>Серия</span><b>19 дней</b></p>
+              <a class="key" href="#workout" data-key aria-label="Старт: показать тренировку">
+                <i class="key-b"></i><i class="key-l"></i><i class="key-t"></i><i class="key-r"></i><i class="key-m"></i><i class="key-f"></i>
+              </a>
+            </div>
           </div>
-          <div class="bubble">
-            <p class="bubble-main">Тренировка «Тяга» засчитана <span aria-hidden="true">✅</span></p>
-            <p class="bubble-sub">Серия: <span class="count">19</span></p>
-          </div>
+          <p class="scene-hint">Нажми «старт» — покажу тренировку</p>
         </div>
       </div>
-
-      <ul class="tiles">
-        <li class="tile"><span class="tile-num">3</span><span class="tile-text">шага настройки</span></li>
-        <li class="tile"><span class="tile-num">2</span><span class="tile-text">вопроса в день: утром и вечером</span></li>
-        <li class="tile"><span class="tile-num">1</span><span class="tile-text">место для подходов и весов</span></li>
-      </ul>
     </section>
 
-    <div class="words" aria-hidden="true">
-      <p>Подход</p><p>Повторы</p><p>Комплекс</p><p>Жим лёжа</p><p>Серия</p><p>Отдых</p>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-run">
+        <p><span>Подход</span><span>Повторы</span><span>Комплекс</span><span>Жим лёжа</span><span>Серия</span><span>Отдых</span><span>Рекорд</span><span>Очередь комплексов</span></p>
+        <p><span>Подход</span><span>Повторы</span><span>Комплекс</span><span>Жим лёжа</span><span>Серия</span><span>Отдых</span><span>Рекорд</span><span>Очередь комплексов</span></p>
+      </div>
     </div>
 
-    <!-- 2. Как работает -->
-    <section class="section" id="how" aria-labelledby="how-title">
-      <div class="container">
-        <p class="eyebrow">Как это работает</p>
-        <h2 id="how-title">Три шага в день</h2>
-        <p class="section-lead">Весь цикл умещается в один день. Ничего не нужно помнить и открывать самому.</p>
+    <!-- 2. Одна тренировка: прокрутка = время тренировки. Комплекс «Жим» из программы «Тяни — толкай — ноги» (catalog.json) -->
+    <section class="wk" id="workout" aria-labelledby="wk-title">
+      <div class="wk-stage" data-phase="start">
+        <div class="container wk-grid">
+          <h2 id="wk-title" class="wk-title">Одна тренировка</h2>
+          <p class="wk-clock" aria-hidden="true" data-clock>00:00</p>
 
-        <ol class="steps">
-          <li class="step">
-            <span class="step-num" aria-hidden="true">01</span>
-            <h3>Утром</h3>
-            <p>Бот пишет, что сегодня по плану и какой комплекс следующий. Отвечаешь одной кнопкой.</p>
-          </li>
-          <li class="step">
-            <span class="step-num" aria-hidden="true">02</span>
-            <h3>В зале</h3>
-            <p>Отмечаешь подходы, повторы и вес. Таймер отдыха подсказывает, когда идти дальше.</p>
-          </li>
-          <li class="step">
-            <span class="step-num" aria-hidden="true">03</span>
-            <h3>Вечером</h3>
-            <p>Бот спрашивает, как прошло. Ответил «да» — тренировка засчитана, серия посчитана.</p>
-          </li>
-        </ol>
-        <p class="note">Дни и время вопросов задаёшь сам. Поменять можно в настройках в любой момент.</p>
+          <div class="bb" aria-hidden="true">
+            <div class="bb-side bb-left">
+              <i class="plate" data-kg="20" style="--i:0">20</i><i class="plate" data-kg="10" style="--i:1">10</i><i class="plate" data-kg="2.5" style="--i:2"></i>
+            </div>
+            <div class="bb-grip"></div>
+            <div class="bb-side bb-right">
+              <i class="plate" data-kg="20" style="--i:0">20</i><i class="plate" data-kg="10" style="--i:1">10</i><i class="plate" data-kg="2.5" style="--i:2"></i>
+            </div>
+          </div>
+
+          <ol class="wk-steps">
+            <li class="wk-step is-active" data-time="0" data-run="0" data-phase="start">
+              <div class="wk-text">
+                <h3>План на сегодня</h3>
+                <p>Открыл бота — сразу видно, что делать и какой комплекс в очереди.</p>
+              </div>
+              <div class="wk-panel wk-plan">
+                <p class="wk-panel-title">Сегодня: Жим</p>
+                <p class="wk-panel-sub">7 упражнений, 23 подхода</p>
+                <ul>
+                  <li><span>Жим штанги лёжа</span><b>5×5</b></li>
+                  <li><span>Жим штанги стоя</span><b>3×8–12</b></li>
+                  <li><span>Жим гантелей на наклонной скамье</span><b>3×8–12</b></li>
+                  <li><span>Разгибание рук на блоке</span><b>3×8–12</b></li>
+                  <li><span>Махи гантелями в стороны</span><b>3×15–20</b></li>
+                  <li><span>Разгибание гантели из-за головы</span><b>3×8–12</b></li>
+                  <li><span>Махи гантелями в стороны сидя</span><b>3×15–20</b></li>
+                </ul>
+                <p class="wk-more" aria-hidden="true">и ещё 4 упражнения</p>
+              </div>
+            </li>
+            <li class="wk-step" data-time="240" data-run="38" data-phase="work">
+              <div class="wk-text">
+                <h3>Подход</h3>
+                <p>Нажимаешь «Начать подход» — время и подходы считает приложение.</p>
+              </div>
+              <div class="wk-panel wk-set">
+                <p class="wk-panel-sub">Идёт подход</p>
+                <p class="wk-panel-title">Жим штанги лёжа</p>
+                <p class="wk-big">85 кг × 5</p>
+                <p class="wk-row"><span class="pips" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span><span>Подход 1 из 5</span><b data-set-time>00:38</b></p>
+              </div>
+            </li>
+            <li class="wk-step" data-time="278" data-run="90" data-phase="rest">
+              <div class="wk-text">
+                <h3>Отдых</h3>
+                <p>Таймер подскажет, когда идти на следующий подход. Нужно больше — «+30 с».</p>
+              </div>
+              <div class="wk-panel wk-rest">
+                <p class="wk-panel-sub">Отдых перед подходом 2 из 5</p>
+                <p class="wk-big wk-huge" data-rest-time>01:30</p>
+                <p class="wk-track" aria-hidden="true"><i></i></p>
+              </div>
+            </li>
+            <li class="wk-step" data-time="1290" data-run="0" data-phase="record">
+              <div class="wk-text">
+                <h3>Рекорд</h3>
+                <p>Отмечаешь повторы и вес. Побил прошлый результат — рекорд попадёт в историю упражнения.</p>
+              </div>
+              <div class="wk-panel wk-record">
+                <p class="wk-flag">Рекорд</p>
+                <p class="wk-panel-title">Жим штанги лёжа</p>
+                <p class="wk-big">85 кг × 5</p>
+                <p class="wk-panel-sub">было 82,5 кг × 5</p>
+                <p class="wk-row"><span>Расчётный максимум</span><b>≈ 99,2 кг</b></p>
+              </div>
+            </li>
+            <li class="wk-step" data-time="3480" data-run="0" data-phase="done">
+              <div class="wk-text">
+                <h3>Итог</h3>
+                <p>Тренировка засчитана, серия посчитана, новые рекорды отмечены. Дальше можно сделать заминку.</p>
+              </div>
+              <div class="wk-panel wk-done">
+                <p class="wk-panel-title">Тренировка засчитана <span aria-hidden="true">✅</span></p>
+                <ul class="wk-tiles">
+                  <li><b>7</b><span>упражнений</span></li>
+                  <li><b>23</b><span>подхода</span></li>
+                  <li><b>58</b><span>минут</span></li>
+                </ul>
+                <p class="wk-row"><span>Серия</span><b>20 дней подряд</b></p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="wk-rail" data-rail>
+            <button type="button" class="is-active"><span>Начало</span></button>
+            <button type="button"><span>Подход</span></button>
+            <button type="button"><span>Отдых</span></button>
+            <button type="button"><span>Рекорд</span></button>
+            <button type="button"><span>Итог</span></button>
+          </div>
+          <p class="wk-note">Комплекс «Жим» из готовой программы «Тяни — толкай — ноги». Веса и время — пример.</p>
+        </div>
       </div>
     </section>
 
-    <!-- 3. Возможности -->
-    <section class="section section-alt" id="features" aria-labelledby="features-title">
+    <!-- 3. Что внутри -->
+    <section class="section" id="features" aria-labelledby="features-title">
       <div class="container">
-        <p class="eyebrow">Что внутри</p>
-        <h2 id="features-title">Три вещи, ради которых бот нужен</h2>
-        <p class="section-lead">Приходит сам, хранит записи и не давит, если что-то пошло не так.</p>
+        <h2 id="features-title" class="section-title" data-assemble>Что помогает тренироваться регулярно</h2>
+        <p class="section-lead">Записи не теряются, программа под рукой, а серия держит в ритме.</p>
 
-        <div class="cards">
-          <article class="card">
-            <h3>Бот приходит сам</h3>
-            <p>Утром пишет, что по плану. Вечером спрашивает, как прошло. Тебе не нужно помнить и открывать приложение.</p>
-            <ul>
-              <li>Дни и время вопросов настраиваешь сам</li>
-              <li>Очередь комплексов: бот называет следующий</li>
-              <li>Работает прямо в Telegram и MAX, установка не нужна</li>
-            </ul>
-          </article>
-          <article class="card">
-            <h3>Подходы, веса и прогресс в одном месте</h3>
+        <article class="feature">
+          <div class="feature-text">
+            <h3>Видно, как растут веса</h3>
             <p>Записывай подходы, повторы и вес прямо в тренировке. История по каждому упражнению остаётся в боте.</p>
-            <ul>
-              <li>Таймер отдыха между подходами</li>
+            <ul class="ticks">
               <li>История по упражнению и личные рекорды</li>
               <li>Расчётный максимум по каждому упражнению</li>
-              <li>Справочник упражнений и растяжек: фото, техника, частые ошибки</li>
-              <li>Готовые программы с тегами «Где / Уровень / Цель» или своя</li>
+              <li>График за месяц, три месяца или год</li>
             </ul>
-          </article>
-          <article class="card">
-            <h3>Пропуск без вины, друзья по ссылке</h3>
-            <p>Не получилось сегодня — нажми «Нет». Бот запишет пропуск и предложит напомнить завтра.</p>
-            <ul>
-              <li>Три пропуска подряд — бот предложит паузу</li>
-              <li>Дни паузы пропусками не считаются</li>
-              <li>Друзья добавляются по ссылке-приглашению: видят серию и тренировки друг друга</li>
+          </div>
+          <div class="feature-visual">
+            <figure class="card chart" data-assemble>
+              <figcaption>
+                <p class="card-sub">Становая тяга, 3 месяца</p>
+                <p class="card-big">125 кг × 5</p>
+                <p class="chart-delta">+25 кг за 3 месяца</p>
+              </figcaption>
+              <svg viewBox="0 0 400 200" role="img" aria-label="Ступенчатый график: лучший подход в становой тяге вырос со 100 до 125 кг за три месяца">
+                <path class="chart-grid" d="M8 40H392M8 93H392M8 147H392M8 192H392"/>
+                <path class="chart-line" pathLength="1" d="M8 192H58V179H110V166H160V140H212V127H262V101H314V88H352V40H392"/>
+                <rect class="chart-dot" x="344" y="32" width="16" height="16"/>
+              </svg>
+              <p class="card-row"><span>Расчётный максимум</span><b>≈ 145,8 кг</b></p>
+            </figure>
+          </div>
+        </article>
+
+        <article class="feature feature-flip">
+          <div class="feature-text">
+            <h3>Программа готова — или собери свою</h3>
+            <p>Выбери шаблон по тегам «Где / Уровень / Цель» или собери свою программу. Какой комплекс следующий, бот помнит сам.</p>
+            <ul class="ticks">
+              <li>Очередь комплексов: бот называет следующий</li>
+              <li>Справочник упражнений и растяжек: фото, техника, частые ошибки</li>
               <li>Программой можно поделиться ссылкой</li>
+            </ul>
+          </div>
+          <div class="feature-visual">
+            <div class="queue" data-queue data-assemble>
+              <p class="queue-head"><b>Тяни — толкай — ноги</b><span class="tag">Зал</span><span class="tag">Масса</span></p>
+              <ol class="deck" aria-live="polite">
+                <li class="deck-card" data-pos="0">
+                  <p class="card-sub">Комплекс</p>
+                  <p class="card-big">Жим</p>
+                  <ul>
+                    <li>Жим штанги лёжа</li>
+                    <li>Жим штанги стоя</li>
+                    <li>Жим гантелей на наклонной скамье</li>
+                  </ul>
+                  <p class="card-row"><span>7 упражнений</span><b>23 подхода</b></p>
+                </li>
+                <li class="deck-card" data-pos="1">
+                  <p class="card-sub">Комплекс</p>
+                  <p class="card-big">Ноги</p>
+                  <ul>
+                    <li>Приседания со штангой</li>
+                    <li>Румынская тяга</li>
+                    <li>Жим ногами</li>
+                  </ul>
+                  <p class="card-row"><span>5 упражнений</span><b>17 подходов</b></p>
+                </li>
+                <li class="deck-card" data-pos="2">
+                  <p class="card-sub">Комплекс</p>
+                  <p class="card-big">Тяга</p>
+                  <ul>
+                    <li>Становая тяга</li>
+                    <li>Тяга верхнего блока к груди</li>
+                    <li>Тяга нижнего блока сидя</li>
+                  </ul>
+                  <p class="card-row"><span>6 упражнений</span><b>20 подходов</b></p>
+                </li>
+              </ol>
+              <button type="button" class="btn btn-primary queue-btn" data-queue-next>Тренировка сделана</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="feature-text">
+            <h3>Серия держит в ритме</h3>
+            <p>Каждая тренировка — отметка в календаре. Не получилось сегодня — бот запишет пропуск, без вины.</p>
+            <ul class="ticks">
+              <li>Утром бот скажет, что по плану, вечером спросит, как прошло</li>
+              <li>Три пропуска подряд — бот предложит паузу, дни паузы пропусками не считаются</li>
+              <li>Друзья по ссылке-приглашению видят серию и тренировки друг друга</li>
               <li>Вес тела приватный, друзьям не отдаётся</li>
             </ul>
-          </article>
-        </div>
+          </div>
+          <div class="feature-visual">
+            <figure class="card cal" data-assemble>
+              <figcaption>
+                <p class="card-sub">Серия</p>
+                <p class="card-big">11 тренировок подряд</p>
+              </figcaption>
+              <div class="cal-grid" role="img" aria-label="Календарь за пять недель: три-четыре тренировки в неделю, один пропуск в первую неделю, три дня паузы в четвёртую">
+                <b>Пн</b><b>Вт</b><b>Ср</b><b>Чт</b><b>Пт</b><b>Сб</b><b>Вс</b>
+                <i class="t"></i><i></i><i class="t"></i><i></i><i class="x"></i><i></i><i></i>
+                <i class="t"></i><i></i><i class="t"></i><i></i><i class="t"></i><i></i><i></i>
+                <i class="t"></i><i></i><i class="t"></i><i></i><i class="t"></i><i class="t"></i><i></i>
+                <i class="p"></i><i class="p"></i><i class="p"></i><i></i><i class="t"></i><i></i><i></i>
+                <i class="t"></i><i></i><i class="t"></i><i></i><i class="t now"></i><i></i><i></i>
+              </div>
+              <ul class="cal-legend">
+                <li><i class="t"></i>тренировка</li>
+                <li><i class="x"></i>пропуск</li>
+                <li><i class="p"></i>пауза</li>
+              </ul>
+            </figure>
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- 4. Лента промо -->
-    <section class="section" id="screens" aria-labelledby="screens-title">
-      <div class="container">
-        <p class="eyebrow">Как выглядит</p>
-        <h2 id="screens-title">Так это выглядит внутри</h2>
-        <p class="section-lead">Экраны приложения в боте. Цифры на них — пример.</p>
-        <p class="small swipe-hint">Листай вбок</p>
-      </div>
-
-      <div class="container">
-        <div class="strip" role="region" aria-label="Экраны приложения, прокручивается вбок" tabindex="0">
-          <figure class="shot">
-            <img src="assets/promo/promo-2-today.png" width="1080" height="1920" loading="lazy" decoding="async"
-                 alt="Экран «Сегодня» в приложении Спортбота: тренировка «Тяни, толкай, ноги», крупно подписано «жим», ниже плитки: 7 упражнений, 23 подхода, 2 из 3 в очереди, зелёная кнопка «Начать».">
-            <figcaption><strong>Сегодня</strong><span>Открыл бота — сразу видно, что делать и какой комплекс в очереди.</span></figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/promo/promo-3-set.png" width="1080" height="1920" loading="lazy" decoding="async"
-                 alt="Экран выполнения подхода: жим штанги лёжа, подход 1 из 5, крупный таймер 00:38, общее время 04:00, зелёная кнопка «Закончил подход» и кнопки «Сначала» и «Отменить».">
-            <figcaption><strong>В зале</strong><span>Нажимаешь «Начать подход» — время и подходы считает приложение.</span></figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/promo/promo-4-rest.png" width="1080" height="1920" loading="lazy" decoding="async"
-                 alt="Экран отдыха между подходами: подход 2 из 5, синяя надпись «Отдых», круговой таймер 01:05 из 01:30, синяя кнопка «К подходу» и кнопки «+30 с» и «К упражнению».">
-            <figcaption><strong>Отдых</strong><span>Таймер подскажет, когда идти на следующий подход. Нужно больше — «+30 с».</span></figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/promo/promo-5-chat.png" width="1080" height="1920" loading="lazy" decoding="async"
-                 alt="Переписка со Спортботом: утреннее сообщение «Сегодня тренировочный день, будешь тренироваться? Следующая по программе: Ноги» с кнопками «Да» и «Нет», вечерний вопрос «Потренировался сегодня?» и ответ бота «Отметил тренировку. Серия: 19».">
-            <figcaption><strong>В чате</strong><span>Утром вопрос, вечером отметка. Отвечаешь кнопкой, бот сам считает серию.</span></figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/promo/promo-6-progress.png" width="1080" height="1920" loading="lazy" decoding="async"
-                 alt="Экран прогресса по становой тяге за 3 месяца: лучший подход 125 кг на 5 повторов, расчётный максимальный вес около 145,8 кг, ступенчатый синий график роста и запись о рекорде 17 октября.">
-            <figcaption><strong>Прогресс</strong><span>Лучший подход и расчётный максимум по каждому упражнению, график за период.</span></figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/promo/promo-7-finish.png" width="1080" height="1920" loading="lazy" decoding="async"
-                 alt="Экран итога тренировки: медаль с числом 20, надпись «Тренировка засчитана», «20 дней подряд, новый рекорд серии», карточка «Заминка 2 мин» с кнопкой «Начать заминку» и рекорд в жиме штанги лёжа 85 кг на 5, было 82,5 кг на 5.">
-            <figcaption><strong>Итог</strong><span>Тренировка засчитана, серия посчитана, новые рекорды отмечены. Дальше можно сделать заминку.</span></figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="assets/promo/promo-8-attendance.png" width="1080" height="1920" loading="lazy" decoding="async"
-                 alt="Экран статистики, вкладка «Посещения» за 3 месяца: 97 процентов, 32 из 33 тренировок, график по неделям с одной просадкой и календарь отметок за октябрь 2026.">
-            <figcaption><strong>Посещения</strong><span>Календарь отметок и посещаемость по неделям. Дни паузы не считаются.</span></figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. FAQ -->
+    <!-- 4. FAQ -->
     <section class="section section-alt" id="faq" aria-labelledby="faq-title">
       <div class="container faq-layout">
-        <div class="faq-head">
-          <p class="eyebrow">Вопросы</p>
-          <h2 id="faq-title">Коротко о главном</h2>
-        </div>
+        <h2 id="faq-title" class="section-title" data-assemble>Коротко о главном</h2>
 
         <div class="faq">
           <details>
@@ -363,11 +450,11 @@
       </div>
     </section>
 
-    <!-- 6. Финальный CTA -->
-    <section class="section cta" id="cta" aria-labelledby="cta-title">
+    <!-- 5. Финальный CTA -->
+    <section class="cta" id="cta" aria-labelledby="cta-title">
       <div class="container">
-        <h2 id="cta-title">Открой бота</h2>
-        <p class="section-lead">Открой бота, выбери программу и отметь первую тренировку. Дальше он напомнит сам.</p>
+        <h2 id="cta-title" class="extrude" data-assemble>Открой бота</h2>
+        <p class="cta-lead">Открой бота, выбери программу и отметь первую тренировку. Дальше он напомнит сам.</p>
         <div class="btn-row">
           <!-- TODO: подставить {BOT_TG} и {BOT_MAX} -->
           <a class="btn btn-primary" href="https://t.me/{BOT_TG}?start=src_site">Открыть в Telegram</a>
@@ -403,5 +490,7 @@
       <!-- TODO: когда появятся документы, добавить ссылки {PRIVACY_URL} и {TERMS_URL} (политика и условия) -->
     </div>
   </footer>
+
+  <script src="main.js" defer></script>
 </body>
 </html>

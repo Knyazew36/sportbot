@@ -19,7 +19,12 @@ class WorkoutLiveService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    val notification = WorkoutLiveController.build(this)
+    val notification = try {
+      WorkoutLiveController.build(this)
+    } catch (error: RuntimeException) {
+      Log.e(TAG, "Уведомление не собрано", error)
+      null
+    }
     if (notification == null) {
       stopSelf()
       return START_NOT_STICKY

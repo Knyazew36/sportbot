@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Свёрнутое уведомление: таймер и что делаем. Цвета заданы явно: фон — мятный или жёлтый, текст всегда чёрный -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/live_root"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:gravity="center_vertical"
+  android:orientation="horizontal"
+  android:paddingHorizontal="12dp"
+  android:paddingVertical="6dp">
+
+  <FrameLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="12dp">
+    <Chronometer
+      android:id="@+id/live_timer"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:fontFamily="sans-serif-condensed"
+      android:textColor="#0a0a0a"
+      android:textSize="26sp"
+      android:textStyle="bold" />
+    <TextView
+      android:id="@+id/live_clock"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:fontFamily="sans-serif-condensed"
+      android:textColor="#0a0a0a"
+      android:textSize="20sp"
+      android:textStyle="bold"
+      android:visibility="gone" />
+  </FrameLayout>
+
+  <LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:orientation="vertical">
+    <TextView
+      android:id="@+id/live_title"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:textColor="#0a0a0a"
+      android:textSize="14sp"
+      android:textStyle="bold" />
+    <TextView
+      android:id="@+id/live_detail"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:textColor="#990a0a0a"
+      android:textSize="12sp" />
+  </LinearLayout>
+</LinearLayout>

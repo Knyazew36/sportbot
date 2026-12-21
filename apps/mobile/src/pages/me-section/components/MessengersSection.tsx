@@ -10,6 +10,7 @@ import {
   useUnlink,
 } from '@sportbot/api/entities/link';
 
+import { safeMessengerUrl } from '@/shared/lib/safe-url';
 import { Badge } from '@/shared/ui/kit/Badge';
 import { Button } from '@/shared/ui/kit/Button';
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction';
@@ -98,7 +99,10 @@ export const MessengersSection = () => {
         <View className="gap-3 pb-2">
           {code.data && (
             // Ссылка на бота — системой, а не встроенным браузером: так сразу откроется приложение мессенджера
-            <Button size="lg" block onPress={() => code.data && void Linking.openURL(code.data.url)}>
+            <Button size="lg" block onPress={() => {
+                const url = safeMessengerUrl(code.data?.url);
+                if (url) void Linking.openURL(url);
+              }}>
               {`Открыть ${MESSENGER_LABEL[code.data.channel]}`}
             </Button>
           )}

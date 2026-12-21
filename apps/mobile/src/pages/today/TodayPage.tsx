@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { router } from 'expo-router';
 import { ArrowRight } from 'lucide-react-native';
 
 import { type DayToday } from '@sportbot/api/entities/day';
@@ -6,6 +7,7 @@ import { usePickComplex, useToday } from '@/shared/local/entities/day';
 import { useFinishQueued } from '@/shared/local/entities/workout';
 
 import { capitalize, formatDate } from '@/shared/lib/format';
+import { Button } from '@/shared/ui/kit/Button';
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
 import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
@@ -19,10 +21,11 @@ import { FinishQueuedDay } from './components/FinishQueuedDay';
 import { InProgressDay } from './components/InProgressDay';
 import { MissedDay } from './components/MissedDay';
 import { NoProgramDay } from './components/NoProgramDay';
+import { OtherComplexSheet } from './components/OtherComplexSheet';
 import { PauseDay } from './components/PauseDay';
 import { RestDay } from './components/RestDay';
 import { TrainingDay } from './components/TrainingDay';
-import { dayCta } from './model/cta';
+import { dayCta, workoutHref } from './model/cta';
 
 // Пока тренировка идёт, дата не важна — шапка говорит, что происходит
 const headerTitle = (day: DayToday | undefined, finishQueued: boolean) => {
@@ -38,6 +41,7 @@ const TodayPage = () => {
   const pick = usePickComplex();
   // Три пропуска подряд — ответ на «не буду» один раз предлагает паузу
   const [suggestPause, setSuggestPause] = useState(false);
+  const [pickOpen, setPickOpen] = useState(false);
 
   // Завершение ждёт сети: сервер ещё говорит «идёт», но продолжать уже нечего
   const finishQueued = useFinishQueued(today.data?.workout?.id);
@@ -56,9 +60,15 @@ const TodayPage = () => {
         action && (
           <StickyFooter className={menu ? 'justify-between' : undefined}>
             {menu && <DayMenu day={today.data!} onPickComplex={pick.mutate} onMissed={setSuggestPause} />}
-            <ButtonLink href={action.href} variant={action.variant} size="lg" iconRight={ArrowRight}>
-              {action.label}
-            </ButtonLink>
+            {action.pick ? (
+              <Button variant={action.variant} size="lg" iconRight={ArrowRight} onPress={() => setPickOpen(true)}>
+                {action.label}
+              </Button>
+            ) : (
+              <ButtonLink href={action.href} variant={action.variant} size="lg" iconRight={ArrowRight}>
+                {action.label}
+              </ButtonLink>
+            )}
           </StickyFooter>
         )
       }
@@ -82,6 +92,16 @@ const TodayPage = () => {
           </>
         )}
       </QueryState>
+      {today.data && (
+        <OtherComplexSheet
+          open={pickOpen}
+          onOpenChange={setPickOpen}
+          programName={today.data.programName}
+          complexes={today.data.complexes}
+          currentId={-1}
+          onPick={(id) => router.push(workoutHref(id))}
+        />
+      )}
     </Screen>
   );
 };

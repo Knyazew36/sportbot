@@ -12,7 +12,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
+import android.view.View
+import android.widget.RemoteViews
 
 /**
  * Уведомление идущей тренировки: одно на тренировку, живёт вместе с WorkoutLiveService.
@@ -26,15 +29,11 @@ internal object WorkoutLiveController {
   private const val TAG = "WorkoutLive"
   private const val CHANNEL_ID = "workout-live"
   private const val ADD_SECONDS = 30
-  // Notification.EXTRA_REQUEST_PROMOTED_ONGOING, литералом — константа тоже только с 36.1
-  private const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
+  private const val MAX_SEGMENTS = 40
 
   // Цвета живой полосы приложения (global.css: --color-live, --color-rest)
   private val LIVE = Color.parseColor("#d1ffca")
   private val REST = Color.parseColor("#ffdcae")
-  // Live Update красить фоном нельзя, поэтому на белом нужны тёмные тона (--color-positive, --color-sb-gold)
-  private val LIVE_ACCENT = Color.parseColor("#12893a")
-  private val REST_ACCENT = Color.parseColor("#a8720a")
 
   private val handler = Handler(Looper.getMainLooper())
   private val restEnd = Runnable { onRestEnd() }
@@ -86,8 +85,8 @@ internal object WorkoutLiveController {
     val notification = build(context) ?: return
     try {
       context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification)
-    } catch (error: SecurityException) {
-      // Нет разрешения на уведомления: тренировка идёт и без них
+    } catch (error: RuntimeException) {
+      // Нет разрешения на уведомления или система отвергла: тренировка идёт и без них
       Log.w(TAG, "Уведомление не показано: ${error.message}")
     }
   }
@@ -115,7 +114,16 @@ internal object WorkoutLiveController {
 
   // ── Сборка ──────────────────────────────────────────────────────────────
 
-  private fun build(context: Context, state: WorkoutLiveState): Notification {
+  /** Свой макет мог не собраться (RemoteViews): тогда простое системное уведомление, а не падение сервиса */
+  private fun build(context: Context, state: WorkoutLiveState): Notification =
+    try {
+      create(context, state, custom = true)
+    } catch (error: RuntimeException) {
+      Log.e(TAG, "Свой макет не собрался, показываем простое уведомление", error)
+      create(context, state, custom = false)
+    }
+
+  private fun create(context: Context, state: WorkoutLiveState, custom: Boolean): Notification {
     val builder =
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(context, CHANNEL_ID)
       else @Suppress("DEPRECATION") Notification.Builder(context)
@@ -137,8 +145,8 @@ internal object WorkoutLiveController {
       .setContentIntent(openApp(context, state.url))
     if (detail.isNotEmpty()) builder.setContentText(detail)
 
-    // Хронометр системы тикает сам: обратный отсчёт до конца отдыха или вверх от начала
-    if (paused) {
+    if (custom || paused) {
+      // Таймер рисует свой макет (хронометр внутри него), системный хронометр заголовка не нужен
       builder.setShowWhen(false).setUsesChronometer(false)
     } else {
       builder.setShowWhen(true).setUsesChronometer(true)
@@ -149,33 +157,81 @@ internal object WorkoutLiveController {
     if (state.canAdd) builder.addAction(action(context, ACTION_ADD, "+$ADD_SECONDS с"))
     if (state.canSkip) builder.addAction(action(context, ACTION_SKIP, "Пропустить"))
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) liveUpdate(builder, state)
-    else colorized(builder, state)
+    // Полоса подходов уже в макете, системная не нужна. Свой макет на всех версиях, включая 16:
+    // у Live Update кастомный вид запрещён, поэтому чип в статус-баре не используем
+    if (custom) {
+      colorized(builder, state, progress = false)
+      builder
+        .setStyle(Notification.DecoratedCustomViewStyle())
+        .setCustomContentView(compactView(context, state, title, detail))
+        .setCustomBigContentView(bigView(context, state, title, detail))
+    } else {
+      colorized(builder, state)
+    }
 
     return builder.build()
   }
 
-  /** Android 16: Live Update — прогресс по подходам сегментами упражнений, чип в статус-баре */
-  private fun liveUpdate(builder: Notification.Builder, state: WorkoutLiveState) {
-    val accent = if (state.resting) REST_ACCENT else LIVE_ACCENT
-    val segments = state.segments.filter { it > 0 }.ifEmpty { listOf(maxOf(state.setsTotal, 1)) }
-    val style = Notification.ProgressStyle()
-      .setStyledByProgress(true)
-      .setProgressSegments(segments.map { Notification.ProgressStyle.Segment(it).setColor(accent) })
-      .setProgress(state.setsDone.coerceIn(0, segments.sum()))
-    builder
-      .setStyle(style)
-      .setColor(accent)
-    // setRequestPromotedOngoing есть только с 36.1, на 36.0 падает NoSuchMethodError — extra понимают обе версии
-    builder.extras.putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true)
+  // ── Свой макет ───────────────────────────────────────────
+
+  private fun compactView(context: Context, state: WorkoutLiveState, title: String, detail: String) =
+    RemoteViews(context.packageName, R.layout.workout_live_small).also { fill(it, state, title, detail) }
+
+  private fun bigView(context: Context, state: WorkoutLiveState, title: String, detail: String): RemoteViews {
+    val views = RemoteViews(context.packageName, R.layout.workout_live_big)
+    fill(views, state, title, detail)
+    views.setTextViewText(R.id.live_label, state.label)
+    segments(context, views, state)
+    return views
   }
 
-  /** До Android 16: цветное уведомление (работает только у foreground service) и обычная полоса */
-  private fun colorized(builder: Notification.Builder, state: WorkoutLiveState) {
+  private fun fill(views: RemoteViews, state: WorkoutLiveState, title: String, detail: String) {
+    // Фон задаём сами: colorized работает только у foreground service, а текст всегда чёрный
+    views.setInt(R.id.live_root, "setBackgroundColor", if (state.resting) REST else LIVE)
+    views.setTextViewText(R.id.live_title, title)
+    views.setTextViewText(R.id.live_detail, detail)
+
+    if (state.pausedAt != null) {
+      views.setViewVisibility(R.id.live_timer, View.GONE)
+      views.setViewVisibility(R.id.live_clock, View.VISIBLE)
+      views.setTextViewText(R.id.live_clock, state.clock)
+      return
+    }
+    views.setViewVisibility(R.id.live_timer, View.VISIBLE)
+    views.setViewVisibility(R.id.live_clock, View.GONE)
+    // Chronometer считает от elapsedRealtime, а в состоянии — настенное время
+    val target = state.to ?: state.from
+    val base = SystemClock.elapsedRealtime() + (target - System.currentTimeMillis())
+    views.setChronometerCountDown(R.id.live_timer, state.to != null)
+    views.setChronometer(R.id.live_timer, base, null, true)
+  }
+
+  /** Ряд плиток-подходов: закрашены сделанные, между упражнениями — просвет */
+  private fun segments(context: Context, views: RemoteViews, state: WorkoutLiveState) {
+    views.removeAllViews(R.id.live_segments)
+    val groups = state.segments.filter { it > 0 }.ifEmpty { listOf(state.setsTotal) }
+    if (groups.sum() !in 1..MAX_SEGMENTS) {
+      views.setViewVisibility(R.id.live_segments, View.GONE)
+      return
+    }
+    views.setViewVisibility(R.id.live_segments, View.VISIBLE)
+    var index = 0
+    groups.forEachIndexed { group, size ->
+      if (group > 0) views.addView(R.id.live_segments, RemoteViews(context.packageName, R.layout.workout_live_gap))
+      repeat(size) {
+        val layout = if (index < state.setsDone) R.layout.workout_live_seg_on else R.layout.workout_live_seg_off
+        views.addView(R.id.live_segments, RemoteViews(context.packageName, layout))
+        index++
+      }
+    }
+  }
+
+  /** Цветное уведомление (работает только у foreground service) и обычная полоса */
+  private fun colorized(builder: Notification.Builder, state: WorkoutLiveState, progress: Boolean = true) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       builder.setColor(if (state.resting) REST else LIVE).setColorized(true)
     }
-    if (state.setsTotal > 0) builder.setProgress(state.setsTotal, state.setsDone.coerceIn(0, state.setsTotal), false)
+    if (progress && state.setsTotal > 0) builder.setProgress(state.setsTotal, state.setsDone.coerceIn(0, state.setsTotal), false)
   }
 
   private fun openApp(context: Context, url: String): PendingIntent {

@@ -13,7 +13,7 @@ type ButtonLinkProps = Omit<ButtonProps, 'onPress'> & {
 };
 
 const isExternal = (href: ButtonLinkProps['href']): href is `https://${string}` =>
-  typeof href === 'string' && /^https?:\/\//.test(href);
+  typeof href === 'string' && /^https:\/\//.test(href);
 
 // Переход — тоже действие, поэтому у ссылки та же рамка и тень, что у кнопки — порт shared/ui/kit/ButtonLink.tsx.
 // Внешний адрес открывается во встроенном браузере, а не роутером

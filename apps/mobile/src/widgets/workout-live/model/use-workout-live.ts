@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import type { Workout } from '@sportbot/api/entities/workout';
 
@@ -25,6 +26,17 @@ export const useWorkoutLive = (workout: Workout | null | undefined) => {
   // Раньше синхронизации: нажатия, сделанные пока приложение спало, сначала попадают в таймер отдыха,
   // иначе уведомление на миг откатилось бы к старому времени
   useEffect(() => watchLiveActions(), []);
+
+  // Вернулись в приложение (например, из настроек после включения уведомлений): пробуем показать заново
+  useEffect(() => {
+    if (!id) return;
+    const sub = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') return;
+      shown.current = null;
+      setVersion((v) => v + 1);
+    });
+    return () => sub.remove();
+  }, [id]);
 
   useEffect(() => {
     if (!id) return;
