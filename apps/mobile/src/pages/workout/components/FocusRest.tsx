@@ -152,7 +152,7 @@ export const FocusRest = ({
             // Подпись «с назад» висит под словом, не в потоке: иначе её появление сдвигает «Вперёд» вверх
             <View>
               <Poster size="3xl">Вперёд</Poster>
-              <UnderClock className="mt-0 gap-1">
+              <UnderClock className="mt-2 gap-1">
                 <Eyebrow className="tabular-nums">всего {formatSeconds(rested)}</Eyebrow>
                 {-timer.left > 1 && <Eyebrow className="tabular-nums">{agoLabel(-timer.left)}</Eyebrow>}
               </UnderClock>

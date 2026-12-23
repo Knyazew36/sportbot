@@ -4,9 +4,12 @@ import * as Sentry from '@sentry/react-native';
 
 const stripUrl = (url: string) => url.split(/[?#]/)[0];
 
+// Нативная часть SDK флаг enabled не читает и поднимается по одному DSN, поэтому в dev его не передаём
+const dsn = __DEV__ ? undefined : process.env.EXPO_PUBLIC_SENTRY_DSN;
+
 Sentry.init({
-  dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
-  enabled: !__DEV__ && Boolean(process.env.EXPO_PUBLIC_SENTRY_DSN),
+  dsn,
+  enabled: Boolean(dsn),
   beforeSend(event) {
     if (event.request?.url) event.request.url = stripUrl(event.request.url);
     delete event.request?.headers;

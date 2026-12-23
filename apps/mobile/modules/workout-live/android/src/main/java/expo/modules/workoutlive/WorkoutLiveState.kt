@@ -46,6 +46,7 @@ internal data class WorkoutLiveState(
   fun skipRest() = copy(phase = PHASE_WORKOUT, label = "Тренировка идёт", from = startedAt, to = null, pausedAt = null)
 
   companion object {
+    const val PHASE_WARMUP = "warmup"
     const val PHASE_REST = "rest"
     const val PHASE_REST_OVER = "restOver"
     const val PHASE_WORKOUT = "workout"

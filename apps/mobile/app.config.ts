@@ -121,9 +121,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     experiments: {
       typedRoutes: true,
       reactCompiler: true,
-      // При экспорте on-demand FS урезает watchFolders до apps/mobile, и бандл expo-widgets
-      // не находит metro-runtime в корневом node_modules монорепо (gradle падает на generateExpoWidgetsBundle)
-      onDemandFilesystem: false,
+      // Обход файлов Metro в монорепо теряет node_modules/expo-widgets, и gradle падает на generateExpoWidgetsBundle.
+      // Этот режим дочитывает с диска всё, чего нет в карте файлов (false не спасает)
+      // в типах Expo режим не описан, CLI его понимает
+      onDemandFilesystem: 'UNSTABLE_ALLOW_ALL' as unknown as boolean,
     },
   }
 }

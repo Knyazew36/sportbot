@@ -132,6 +132,8 @@ export const useWorkoutFlow = (saved: Workout) => {
   if (!item) return { ...base, active: null };
 
   const preview = items.find((e) => e.id === previewId) ?? null;
+  // Дорожка суперсета одна, а упражнений в ней несколько: в шторке нужны все
+  const previewMembers = preview?.superset != null ? items.filter((e) => e.superset === preview.superset) : [];
   const superset = supersetRound(items, item);
   const block = superset?.members ?? [item];
   const labels = superset ? supersetLabels(superset.members) : [];
@@ -276,6 +278,7 @@ export const useWorkoutFlow = (saved: Workout) => {
       setNumber,
       focusTitle,
       preview,
+      previewMembers,
       forward,
       planDone,
       timer,

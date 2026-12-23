@@ -19,6 +19,8 @@ type ExerciseSheetProps = {
   /** Растяжка показывается своей карточкой: удержание и «как делать» вместо техники */
   kind?: CatalogKind;
   onOpenChange: (open: boolean) => void;
+  /** Над карточкой: переключатель участников суперсета */
+  top?: ReactNode;
   /** Действие внизу шторки: «Заменить на это», «Подробнее» */
   action?: ReactNode;
 };
@@ -108,8 +110,9 @@ const StretchDetails = ({ id }: { id: number }) => {
 
 // Что за упражнение, не уходя с экрана — порт widgets/exercise-sheet/ExerciseSheet.tsx:
 // замена на тренировке, состав комплекса дня
-export const ExerciseSheet = ({ exercise, kind = 'exercise', onOpenChange, action }: ExerciseSheetProps) => (
+export const ExerciseSheet = ({ exercise, kind = 'exercise', onOpenChange, top, action }: ExerciseSheetProps) => (
   <Sheet fullHeight open={exercise != null} onOpenChange={onOpenChange} title={exercise?.name} footer={action}>
+    {top ? <View className="pb-4">{top}</View> : null}
     {exercise && (kind === 'exercise' ? <ExerciseDetails id={exercise.id} /> : <StretchDetails id={exercise.id} />)}
   </Sheet>
 );

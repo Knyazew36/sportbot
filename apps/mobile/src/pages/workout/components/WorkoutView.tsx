@@ -1,4 +1,5 @@
 import { pluralize } from '@front-cmdt/utils/pluralize'
+import { supersetLabels } from '@sportbot/api/entities/workout'
 import { useKeepAwake } from 'expo-keep-awake'
 import { router } from 'expo-router'
 import { View } from 'react-native'
@@ -9,6 +10,7 @@ import { EXERCISE_OF_FORMS } from '@/shared/lib/plural-forms'
 import { Button } from '@/shared/ui/kit/Button'
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
 import { Screen } from '@/shared/ui/kit/Screen'
+import { Segmented } from '@/shared/ui/kit/Segmented'
 import { TopBar } from '@/shared/ui/kit/ScreenHeader'
 import { Stamp } from '@/shared/ui/kit/Stamp'
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet'
@@ -31,7 +33,8 @@ import { WorkoutFocus } from './WorkoutFocus'
 import { WorkoutLanes } from './WorkoutLanes'
 
 export const WorkoutView = ({ workout: saved }: { workout: import('@sportbot/api/entities/workout').Workout }) => {
-  useKeepAwake()
+  // Activity может исчезнуть раньше, чем размонтируется экран: снимать блокировку уже не с чего, ошибку глушим
+  useKeepAwake(undefined, { suppressDeactivateWarnings: true })
   const flow = useWorkoutFlow(saved)
   useRestNotification(flow.active?.timer)
   const { workout, active, doneCount, items } = flow
@@ -157,6 +160,19 @@ export const WorkoutView = ({ workout: saved }: { workout: import('@sportbot/api
       <ExerciseSheet
         exercise={active.preview && { id: active.preview.exerciseId, name: active.preview.name }}
         onOpenChange={open => !open && active.closePreview()}
+        top={
+          active.previewMembers.length > 1 && (
+            <Segmented
+              stretch
+              options={supersetLabels(active.previewMembers).map((label, i) => ({
+                value: String(active.previewMembers[i]!.id),
+                label: label!,
+              }))}
+              value={String(active.preview?.id)}
+              onValueChange={id => active.pickLane(Number(id))}
+            />
+          )
+        }
         action={
           active.preview && (
             <Button

@@ -31,9 +31,10 @@ internal object WorkoutLiveController {
   private const val ADD_SECONDS = 30
   private const val MAX_SEGMENTS = 40
 
-  // Цвета живой полосы приложения (global.css: --color-live, --color-rest)
+  // Цвета живой полосы приложения (global.css: --color-live, --color-rest, --color-warmup)
   private val LIVE = Color.parseColor("#d1ffca")
   private val REST = Color.parseColor("#ffdcae")
+  private val WARMUP = Color.parseColor("#ffa98f")
 
   private val handler = Handler(Looper.getMainLooper())
   private val restEnd = Runnable { onRestEnd() }
@@ -187,7 +188,7 @@ internal object WorkoutLiveController {
 
   private fun fill(views: RemoteViews, state: WorkoutLiveState, title: String, detail: String) {
     // Фон задаём сами: colorized работает только у foreground service, а текст всегда чёрный
-    views.setInt(R.id.live_root, "setBackgroundColor", if (state.resting) REST else LIVE)
+    views.setInt(R.id.live_root, "setBackgroundColor", paper(state))
     views.setTextViewText(R.id.live_title, title)
     views.setTextViewText(R.id.live_detail, detail)
 
@@ -229,9 +230,15 @@ internal object WorkoutLiveController {
   /** Цветное уведомление (работает только у foreground service) и обычная полоса */
   private fun colorized(builder: Notification.Builder, state: WorkoutLiveState, progress: Boolean = true) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      builder.setColor(if (state.resting) REST else LIVE).setColorized(true)
+      builder.setColor(paper(state)).setColorized(true)
     }
     if (progress && state.setsTotal > 0) builder.setProgress(state.setsTotal, state.setsDone.coerceIn(0, state.setsTotal), false)
+  }
+
+  private fun paper(state: WorkoutLiveState) = when {
+    state.resting -> REST
+    state.phase == WorkoutLiveState.PHASE_WARMUP -> WARMUP
+    else -> LIVE
   }
 
   private fun openApp(context: Context, url: String): PendingIntent {
