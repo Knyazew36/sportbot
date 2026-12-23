@@ -20,6 +20,8 @@ export const ROUTES = {
   ME: '/me',
   ME_SECTION: '/me/:section',
   ME_DEVELOPER: '/me/developer',
+  // Привязка и отвязка почты; статичный путь выигрывает у /me/:section
+  ME_EMAIL: '/me/email',
   // Редактор роликов: хаб, форма ролика, свои файлы. Статичные пути выигрывают у /me/:section
   ME_EDITOR: '/me/editor',
   ME_EDITOR_FILES: '/me/editor/files',

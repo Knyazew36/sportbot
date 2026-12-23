@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus } from 'lucide-react-native';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
+import { useIsGuest } from '@/shared/api';
 import { useJoints } from '@/shared/local/entities/catalog';
 import { useCreateLimitation, useDeleteLimitation, useLimitations } from '@/shared/local/entities/profile';
 import { type LimitationInput, limitationSchema, type LimitationValues } from '@sportbot/api/entities/profile';
@@ -94,9 +95,10 @@ export const LimitsSection = () => {
   const limitations = useLimitations();
   const remove = useDeleteLimitation();
   const [open, setOpen] = useState(false);
+  const guest = useIsGuest();
 
   return (
-    <ScreenSection aside="бот предупредит в тренировке">
+    <ScreenSection aside={guest ? 'предупрежу в тренировке' : 'бот предупредит в тренировке'}>
       {limitations.data?.length ? (
         <List>
           {limitations.data.map((l) => (
@@ -113,7 +115,7 @@ export const LimitsSection = () => {
           ))}
         </List>
       ) : (
-        <Text tone="muted">Ограничений нет. Добавь, если что-то болит — бот подскажет замену.</Text>
+        <Text tone="muted">Ограничений нет. Добавь, если что-то болит — {guest ? 'подскажу' : 'бот подскажет'} замену.</Text>
       )}
       <Button variant="outline" size="sm" icon={Plus} className="self-start" onPress={() => setOpen(true)}>
         Добавить ограничение

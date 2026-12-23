@@ -43,7 +43,7 @@ export const syncControllerPull = (
       );
     }
   /**
- * @summary Справочник для офлайна: упражнения, растяжки, мышцы, суставы, теги
+ * @summary Справочник для офлайна: упражнения, растяжки, мышцы, суставы, теги (гостю — без личных черновиков)
  */
 export const syncControllerCatalog = (
     params?: SyncControllerCatalogParams,

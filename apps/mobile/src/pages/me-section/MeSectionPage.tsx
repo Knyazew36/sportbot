@@ -3,6 +3,7 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 
 import { useProfile } from '@/shared/local/entities/profile';
 
+import { useIsGuest } from '@/shared/api';
 import { findMeSection } from '@/shared/config/me-sections';
 import { ROUTES } from '@/shared/config/routes';
 import { QueryState } from '@/shared/ui/kit/QueryState';
@@ -10,6 +11,7 @@ import { Rise } from '@/shared/ui/kit/Reveal';
 import { Screen } from '@/shared/ui/kit/Screen';
 import { TopBar } from '@/shared/ui/kit/ScreenHeader';
 import { BlockHeading } from '@/shared/ui/kit/ScreenSection';
+import { AccountRequired } from '@/widgets/account-required/AccountRequired';
 
 import { SECTION_ITEMS } from './sections';
 
@@ -17,7 +19,9 @@ import { SECTION_ITEMS } from './sections';
 const MeSectionPage = () => {
   const { section: slug } = useLocalSearchParams<{ section: string }>();
   const section = findMeSection(slug);
-  const items = section ? SECTION_ITEMS[section.slug] : [];
+  const guest = useIsGuest();
+  const all = section ? SECTION_ITEMS[section.slug] : [];
+  const items = guest ? all.filter((item) => item.guest !== 'hide') : all;
   const profile = useProfile();
 
   // Старая или выдуманная ссылка — в меню профиля, а не на пустой экран
@@ -39,7 +43,7 @@ const MeSectionPage = () => {
                   </View>
                 </Rise>
               )}
-              {item.render(p)}
+              {guest && typeof item.guest === 'object' ? <AccountRequired reason={item.guest.reason} /> : item.render(p)}
             </View>
           ))
         }

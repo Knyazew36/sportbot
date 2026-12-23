@@ -19,19 +19,25 @@ export class SyncCatalogService {
 
   /** Справочник для офлайна: мелкие таблицы целиком, упражнения и растяжки — изменённые с since. */
   public async catalogOf(
-    userId: number,
+    userId: number | undefined,
     since?: string,
   ): Promise<SyncCatalogResponseDto> {
     const startedAt = Date.now();
+    // У гостя своих черновиков нет, а authorId: undefined в фильтре открыл бы чужие
+    const guest = userId === undefined;
     const res = await loadSyncCatalog(this.prisma, {
-      visibleExercises: this.catalog.visibleExercises(userId),
-      visibleStretches: this.catalog.visibleStretches(userId),
+      visibleExercises: guest
+        ? { status: 'CATALOG' }
+        : this.catalog.visibleExercises(userId),
+      visibleStretches: guest
+        ? { status: 'CATALOG' }
+        : this.catalog.visibleStretches(userId),
       since,
       toUrl: (path) => this.uploads.toPublicUrl(path),
     });
 
     this.logger.log(
-      `Справочник: userId=${userId}, since=${since ?? '—'}, упражнений=${res.exercises.length}/${res.exerciseIds.length}, растяжек=${res.stretches.length}/${res.stretchIds.length}, ${Date.now() - startedAt} мс`,
+      `Справочник: userId=${userId ?? 'гость'}, since=${since ?? '—'}, упражнений=${res.exercises.length}/${res.exerciseIds.length}, растяжек=${res.stretches.length}/${res.stretchIds.length}, ${Date.now() - startedAt} мс`,
     );
     return res;
   }

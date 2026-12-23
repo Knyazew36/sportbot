@@ -97,6 +97,16 @@ export class SocialService {
     if (!invite) throw new BadRequestException('Приглашение устарело.');
     if (invite.senderId === userId)
       throw new BadRequestException('Самого себя пригласить нельзя.');
+    const blocked = await this.prisma.userBlock.findFirst({
+      where: {
+        OR: [
+          { blockerId: userId, blockedId: invite.senderId },
+          { blockerId: invite.senderId, blockedId: userId },
+        ],
+      },
+      select: { id: true },
+    });
+    if (blocked) throw new BadRequestException('Приглашение недоступно.');
     const { count } = await this.prisma.friendInvite.deleteMany({
       where: { id: inviteId },
     });

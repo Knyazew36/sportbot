@@ -1,8 +1,8 @@
 import { AppState } from 'react-native';
 
 import { addToTimer, readTimer, writeTimer } from '@/shared/lib/hooks/use-deadline-timer';
+import { restTimerKey } from '@/shared/lib/workout-keys';
 
-import { restTimerKey } from '@/widgets/live-workout-bar/constants';
 
 import { consumeLiveActions, type LiveAction, WorkoutLive } from './native-module';
 

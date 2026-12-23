@@ -12,6 +12,8 @@ export const META_KEYS = {
   syncedAt: 'syncedAt',
   /** Картинки справочника скачаны для офлайна, ISO */
   mediaAt: 'mediaAt',
+  /** Какие картинки справочника скачаны, — url через пробел */
+  catalogMedia: 'catalogMedia',
   /** Набор картинок активной программы, скачанный последним, — url через пробел */
   programMedia: 'programMedia',
   /** Последний выданный localId (отрицательный) */
@@ -22,6 +24,10 @@ export const META_KEYS = {
   catalogRefsHash: 'catalogRefsHash',
   /** Отпечаток профиля из pull — он тоже приходит в каждом */
   profileHash: 'profileHash',
+  /** Метка копирования гостевой базы в аккаунт: по ней видно, что копия действительно легла */
+  transferId: 'transferId',
+  /** '1' — после переноса сервер отклонил хоть одну операцию. «Очистить» в «Офлайне» это не стирает */
+  transferRejected: 'transferRejected',
 } as const;
 
 export type MetaKey = (typeof META_KEYS)[keyof typeof META_KEYS];

@@ -4,14 +4,15 @@ import { useEffect } from 'react';
 import { useIsAuthenticated } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
 
-// Гость: с токеном здесь делать нечего — (app) сам уводит на «Сегодня»
+// С токеном здесь делать нечего — на «Сегодня». Гостю можно: он идёт сохраняться в аккаунт
 const AuthGuard = () => {
   const isAuthenticated = useIsAuthenticated();
   const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
-    if (isAuthenticated) router.replace(ROUTES.TODAY);
+    // dismissTo, а не replace: гость пришёл из приложения, и второй экземпляр (app) поверх первого не нужен
+    if (isAuthenticated) router.dismissTo(ROUTES.TODAY);
   }, [isAuthenticated, router, segments]);
 
   return null;

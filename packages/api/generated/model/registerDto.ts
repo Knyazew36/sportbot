@@ -10,4 +10,6 @@ export interface RegisterDto {
   password: string;
   name?: string;
   lastName?: string;
+  /** Согласие на обработку персональных данных */
+  consent?: boolean;
 }

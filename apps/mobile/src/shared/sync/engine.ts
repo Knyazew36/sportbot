@@ -3,7 +3,8 @@ import { errorCatch } from '@front-cmdt/utils/error-catch';
 import { getAccessToken, getApiErrorStatus } from '@sportbot/api/client';
 import { syncControllerCatalog, syncControllerPull, syncControllerPush } from '@sportbot/api/generated/sync/sync';
 
-import type { LocalDb } from '@/shared/db/client';
+import { getSessionUserId, isSessionUserConfirmed } from '@/shared/api/model/session-user';
+import { dbKeyOf, isGuestDb, type LocalDb } from '@/shared/db/client';
 import { META_KEYS, readMeta } from '@/shared/db/meta';
 import { prefetchProgramMedia } from '@/shared/media/offline-media';
 
@@ -18,7 +19,7 @@ import { setSyncStatus } from './sync-status';
 type SyncMode = 'push' | 'full';
 
 let running: Promise<void> | null = null;
-let queued: SyncMode | null = null;
+let queued: { db: LocalDb; mode: SyncMode } | null = null;
 let pushTimer: ReturnType<typeof setTimeout> | null = null;
 let activeDb: LocalDb | null = null;
 
@@ -55,6 +56,13 @@ export const flushPush = () => {
   if (activeDb) void schedule(activeDb, 'push');
 };
 
+/**
+ * Токен есть и профиль подтвердил, что он от хозяина этой базы. Сразу после входа другим аккаунтом
+ * открыта ещё прежняя база — без проверки её очередь ушла бы от чужого имени
+ */
+const ownsDb = (db: LocalDb): boolean =>
+  !!getAccessToken() && isSessionUserConfirmed() && getSessionUserId() === String(dbKeyOf(db));
+
 const pullOnce = async (db: LocalDb) => {
   const startedAt = new Date().toISOString();
   // Справочник и данные — независимые запросы: параллельно, применяются каждый своей транзакцией
@@ -80,7 +88,8 @@ const pullOnce = async (db: LocalDb) => {
  */
 const pushAll = async (db: LocalDb): Promise<number> => {
   let rejectedTotal = 0;
-  for (let batch = nextBatch(db); batch.length; batch = nextBatch(db)) {
+  // Владельца сверяем перед каждой пачкой: пока ждали ответ, могли войти другим аккаунтом
+  for (let batch = nextBatch(db); batch.length && ownsDb(db); batch = nextBatch(db)) {
     const { results } = await syncControllerPush({
       ops: batch.map((op) => ({ opId: op.opId, type: op.type, clientId: op.clientId, payload: op.payload, at: op.at })),
     });
@@ -93,11 +102,31 @@ const pushAll = async (db: LocalDb): Promise<number> => {
   return rejectedTotal;
 };
 
+/**
+ * Гостю нужен только свежий справочник — он открыт без токена. Не вышло (сети нет, сервер ещё
+ * требует вход) — молчим: справочник из сборки уже на телефоне
+ */
+const pullGuestCatalog = async (db: LocalDb) => {
+  try {
+    applyCatalog(db, await syncControllerCatalog({ since: readMeta(db, META_KEYS.catalogCursor) }));
+    void prefetchProgramMedia(db);
+  } catch (error) {
+    if (__DEV__) console.log('[sync] справочник гостю не отдали', getApiErrorStatus(error));
+  }
+};
+
 const runOnce = async (db: LocalDb, mode: SyncMode) => {
+  // По базе, а не по токену: сразу после входа здесь ещё может быть гостевая, и её очередь не должна уйти аккаунту
+  if (isGuestDb(db)) {
+    setSyncStatus({ phase: 'guest' });
+    if (mode === 'full' && !getAccessToken()) await pullGuestCatalog(db);
+    return;
+  }
   if (!getAccessToken()) {
     setSyncStatus({ phase: 'signed-out' });
     return;
   }
+  if (!ownsDb(db)) return;
   // Очередь уже ушла прошлым синком — сеть не трогаем
   if (mode === 'push' && !nextBatch(db).length) return;
   setSyncStatus({ phase: 'syncing' });
@@ -106,6 +135,10 @@ const runOnce = async (db: LocalDb, mode: SyncMode) => {
     // Отказ сбросил курсор — без полного снимка телефон так и остался бы с отклонённой правкой
     const rejected = await pushAll(db);
     if (mode === 'push' && !rejected) {
+      setSyncStatus({ phase: 'idle' });
+      return;
+    }
+    if (!ownsDb(db)) {
       setSyncStatus({ phase: 'idle' });
       return;
     }
@@ -125,6 +158,9 @@ const runOnce = async (db: LocalDb, mode: SyncMode) => {
   }
 };
 
+/** Дождаться идущего обмена: перенос гостевой базы подменяет файл только в тишине */
+export const whenSyncIdle = (): Promise<void> => running ?? Promise.resolve();
+
 /**
  * Обмен с сервером. Вызовы во время идущего синка не теряются и не множатся:
  * после текущего пройдёт ещё один — он заберёт то, что поменялось за это время
@@ -134,14 +170,15 @@ export const runSync = (db: LocalDb): Promise<void> => schedule(db, 'full');
 /** Полный синк поглощает отложенный push: он и так начинается с отправки очереди */
 const schedule = (db: LocalDb, mode: SyncMode): Promise<void> => {
   if (running) {
-    queued = queued === 'full' || mode === 'full' ? 'full' : 'push';
+    const full = queued?.mode === 'full' || mode === 'full';
+    queued = { db, mode: full ? 'full' : 'push' };
     return running;
   }
   running = (async () => {
-    let next: SyncMode | null = mode;
+    let next: typeof queued = { db, mode };
     while (next) {
       queued = null;
-      await runOnce(db, next);
+      await runOnce(next.db, next.mode);
       next = queued;
     }
   })().finally(() => {

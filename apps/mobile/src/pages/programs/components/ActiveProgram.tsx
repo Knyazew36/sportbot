@@ -9,6 +9,7 @@ import { useMakeNextComplex, useProgram } from '@/shared/local/entities/program'
 import { PUBLICATION_STATUS } from '@/features/publish-program/publication-status';
 import { PublishSheet } from '@/features/publish-program/PublishSheet';
 import { ShowOthers } from '@/features/publish-program/ShowOthers';
+import { useIsGuest } from '@/shared/api';
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { EXERCISE_FORMS, SET_FORMS } from '@/shared/lib/plural-forms';
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
@@ -25,13 +26,14 @@ export const ActiveProgram = ({ programId }: { programId: number }) => {
   const program = useProgram(programId);
   const [publishing, setPublishing] = useState(false);
   const makeNext = useMakeNextComplex();
+  const guest = useIsGuest();
 
   return (
     <QueryState query={program}>
       {(p) => {
         const exercises = p.complexes.reduce((sum, c) => sum + c.exercises.length, 0);
         const sets = p.complexes.reduce((sum, c) => sum + c.exercises.reduce((s, e) => s + e.sets, 0), 0);
-        const publishable = isPublishable(p);
+        const publishable = !guest && isPublishable(p);
 
         return (
           <>
@@ -75,7 +77,7 @@ export const ActiveProgram = ({ programId }: { programId: number }) => {
               >
                 Редактировать
               </ButtonLink>
-              <ShowOthers program={p} onPublish={() => setPublishing(true)} className="mt-2" />
+              {!guest && <ShowOthers program={p} onPublish={() => setPublishing(true)} className="mt-2" />}
             </Rise>
             {publishable && <PublishSheet program={p} open={publishing} onOpenChange={setPublishing} />}
           </>

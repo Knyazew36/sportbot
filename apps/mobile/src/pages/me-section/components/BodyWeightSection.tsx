@@ -4,6 +4,7 @@ import { Check } from 'lucide-react-native';
 import { Controller, useForm } from 'react-hook-form';
 
 import { type BodyWeightInput, bodyWeightSchema, type BodyWeightValues, type Profile } from '@sportbot/api/entities/profile';
+import { useIsGuest } from '@/shared/api';
 import { useAddBodyWeight, useUpdateProfile } from '@/shared/local/entities/profile';
 
 import { applyFieldErrors } from '@/shared/lib/form';
@@ -24,6 +25,7 @@ type Frequency = Profile['weightAskFrequency'];
 export const BodyWeightSection = ({ profile }: { profile: Profile }) => {
   const add = useAddBodyWeight();
   const update = useUpdateProfile();
+  const guest = useIsGuest();
   const last = profile.lastBodyWeight?.toString().replace('.', ',');
   const {
     control,
@@ -68,17 +70,19 @@ export const BodyWeightSection = ({ profile }: { profile: Profile }) => {
       </View>
       <ErrorText errors={errors.value} />
       <BodyWeightChart />
-      <View className="gap-2">
-        <Text size="sm" tone="soft">
-          Бот спрашивает вес
-        </Text>
-        <SelectField
-          options={WEIGHT_ASK_OPTIONS}
-          value={profile.weightAskFrequency}
-          onValueChange={(v) => update.mutate({ weightAskFrequency: v as Frequency })}
-          ariaLabel="Как часто бот спрашивает вес"
-        />
-      </View>
+      {!guest && (
+        <View className="gap-2">
+          <Text size="sm" tone="soft">
+            Бот спрашивает вес
+          </Text>
+          <SelectField
+            options={WEIGHT_ASK_OPTIONS}
+            value={profile.weightAskFrequency}
+            onValueChange={(v) => update.mutate({ weightAskFrequency: v as Frequency })}
+            ariaLabel="Как часто бот спрашивает вес"
+          />
+        </View>
+      )}
     </ScreenSection>
   );
 };

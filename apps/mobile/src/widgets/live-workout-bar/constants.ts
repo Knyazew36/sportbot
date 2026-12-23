@@ -21,12 +21,6 @@ export const wavePath = (width: number, { period, top, bottom }: Wave) => {
   return `${d}Z`;
 };
 
-/** Ключ таймера отдыха — тот же, что у экрана тренировки (use-workout-flow) */
-export const restTimerKey = (workoutId: number) => `rest-timer-${workoutId}`;
-
-/** Ключ таймера разминки — тот же, что у экрана тренировки (use-workout-flow) */
-export const warmupTimerKey = (workoutId: number) => `warmup-timer-${workoutId}`;
-
 export type LivePhase = 'work' | 'rest' | 'warmup';
 
 /** Заливка и волна полосы: мятная работа, жёлтый отдых, коралловая разминка */

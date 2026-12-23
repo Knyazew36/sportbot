@@ -4,13 +4,17 @@ import { Stack, usePathname, useRouter } from 'expo-router';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { logout } from '@sportbot/api/entities/session';
 import { useSportUser } from '@sportbot/api/entities/sport-user';
 
-import { bindSessionUser, useIsAuthenticated, useKnownUserId, useSessionExpired } from '@/shared/api';
-import { ROUTES } from '@/shared/config/routes';
-import { DbProvider } from '@/shared/db';
+import { isSessionUserConfirmed, useIsAuthenticated, useIsGuest, useKnownUserId, useSessionExpired, useTransferPhase } from '@/shared/api';
+import { ROUTES, routeHref } from '@/shared/config/routes';
+import { DbProvider, GUEST_DB_KEY, useLocalDb } from '@/shared/db';
+import { KeptCopyWatcher } from '@/features/guest-transfer/KeptCopyWatcher';
+import { TransferGate } from '@/features/guest-transfer/TransferGate';
 import { useOnboardedLocally } from '@/shared/local/entities/onboarding';
 import { SyncRunner } from '@/shared/sync';
+import { Button } from '@/shared/ui/kit/Button';
 import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen } from '@/shared/ui/kit/Screen';
 import { UndoBar } from '@/shared/ui/kit/UndoBar';
@@ -21,30 +25,47 @@ import { CurrentWorkoutBar } from '@/widgets/live-workout-bar/CurrentWorkoutBar'
  * Не пройден онбординг — на настройку, пройден — с настройки на «Сегодня». Под базой: настройку,
  * законченную офлайн, сервер узнает только синком, а пускать дальше надо сразу
  */
-const OnboardingRedirect = ({ serverOnboarded }: { serverOnboarded: boolean | undefined }) => {
+const OnboardingRedirect = ({ serverOnboarded, paused }: { serverOnboarded: boolean | undefined; paused: boolean }) => {
   const local = useOnboardedLocally();
+  const db = useLocalDb();
   const pathname = usePathname();
   const router = useRouter();
   // Закончил хоть где-то — пройдено: в боте (телефон ещё не синкался) или на телефоне (сервер ещё не знает)
   const onboarded = serverOnboarded || !!local.data?.done;
   // Без сети сервер молчит, а база ещё открывается или пуста: на настройку не уводим, пока не знаем
-  const undecided = serverOnboarded === undefined && local.data?.done == null;
+  // Пока база не прочитана, «нет» сервера не решает: настройку могли закончить гостем, а очередь ещё не ушла
+  const undecided =
+    serverOnboarded === undefined ? local.data?.done == null : !serverOnboarded && (!db || local.data === undefined);
 
   useEffect(() => {
-    if (undecided) return;
+    if (undecided || paused) return;
     const onOnboardingScreen = pathname === ROUTES.ONBOARDING;
     if (!onboarded && !onOnboardingScreen) router.replace(ROUTES.ONBOARDING);
     if (onboarded && onOnboardingScreen) router.replace(ROUTES.TODAY);
-  }, [onboarded, undecided, pathname, router]);
+  }, [onboarded, undecided, paused, pathname, router]);
 
   return null;
 };
 
-// Гвард приложения: без токена — на вход, онбординг — OnboardingRedirect.
+/** После входа в аккаунте уже есть данные — показать экран выбора и держать на нём */
+const TransferRedirect = ({ choose }: { choose: boolean }) => {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (choose && pathname !== ROUTES.GUEST_TRANSFER) router.push(routeHref(ROUTES.GUEST_TRANSFER));
+  }, [choose, pathname, router]);
+
+  return null;
+};
+
+// Гвард приложения: без аккаунта и не гостем — на приветствие, онбординг — OnboardingRedirect.
+// Гость — тоже вошедший: его база на телефоне, сервер не спрашиваем, онбординг решает только база.
 // Протухший токен — не выход: профиль сохранён на телефоне, работаем офлайн, синк ждёт входа (SessionExpiredBanner)
 const AppGuard = () => {
   const isAuthenticated = useIsAuthenticated();
   const expired = useSessionExpired();
+  const guest = useIsGuest();
   // Аккаунт по памяти телефона: кеш профиля живёт сутки, а пускать в зале надо и через неделю
   const knownUserId = useKnownUserId();
   // Профиль создаётся первым запросом (miniapp/me), в нём же флаг онбординга — второй запрос не нужен
@@ -58,26 +79,39 @@ const AppGuard = () => {
   const onboarded = me.data?.onboarded;
   const serverUserId = me.data?.userId;
   const userId = serverUserId ?? knownUserId;
+  const dbKey = guest ? GUEST_DB_KEY : userId;
+  // Записи телефона после входа: пока их переносят, базу аккаунта никто не открывает
+  const transfer = useTransferPhase(guest ? undefined : userId, isAuthenticated);
 
+  // Профиль из хранилища токен не подтверждает, а без подтверждения синк стоит — спрашиваем сервер
+  const { refetch } = me;
   useEffect(() => {
-    if (serverUserId !== undefined) bindSessionUser(serverUserId);
-  }, [serverUserId]);
+    if (isAuthenticated && !isSessionUserConfirmed()) void refetch({ cancelRefetch: false });
+  }, [isAuthenticated, refetch]);
 
   // Протухший токен — не выход: аккаунт на телефоне известен, работаем на его базе
-  const signedIn = isAuthenticated || expired;
+  const signedIn = isAuthenticated || expired || guest;
 
   useEffect(() => {
-    if (!signedIn) router.replace(ROUTES.LOGIN);
+    if (!signedIn) router.replace(ROUTES.WELCOME);
   }, [signedIn, router]);
 
   // Аккаунт неизвестен (первый запуск после входа): загрузка или ошибка с «Повторить»
-  if (!signedIn || userId === undefined) {
+  if (!signedIn || dbKey === undefined) {
     return (
       <Screen fullscreen scroll={false}>
         <QueryState query={me}>{() => null}</QueryState>
+        {/* Профиль не грузится — без выхода тупик: после него открыта гостевая база */}
+        {isAuthenticated && (
+          <Button variant="ghost" className="self-center" onPress={logout}>
+            Выйти
+          </Button>
+        )}
       </Screen>
     );
   }
+
+  if (transfer === 'gate' && userId !== undefined) return <TransferGate userId={userId} />;
 
   // Плашка отмены — над всем стеком: правят и на экранах поверх табов (редактор программы).
   // Над меню, если открыт раздел, иначе над жестовой полосой — как navVisible у UndoBar фронта
@@ -85,9 +119,14 @@ const AppGuard = () => {
 
   return (
     // Локальная база — своя на пользователя: key пересоздаёт всё под ней при смене аккаунта
-    <DbProvider key={userId} userId={userId}>
+    <DbProvider key={dbKey} dbKey={dbKey}>
       <SyncRunner />
-      <OnboardingRedirect serverOnboarded={onboarded} />
+      {typeof dbKey === 'number' && <KeptCopyWatcher userId={dbKey} />}
+      <OnboardingRedirect
+        serverOnboarded={onboarded}
+        paused={transfer === 'choose' || pathname === ROUTES.GUEST_TRANSFER}
+      />
+      <TransferRedirect choose={transfer === 'choose'} />
       {/* Свой хост шторок под базой: портал gorhom не переносит контекст, и в шторках корневого хоста
           useLocalDb() был null — правки из шторок падали с «база ещё открывается» */}
       <BottomSheetModalProvider>
@@ -96,6 +135,8 @@ const AppGuard = () => {
           <Stack screenOptions={{ headerShown: false }}>
             {/* Тренировка — поверх табов целиком: меню на ней не нужно, а назад ведёт на «Сегодня» */}
             <Stack.Screen name="workout" options={{ presentation: 'fullScreenModal' }} />
+            {/* Свайпом назад выбор не обходят — только «Решу позже» */}
+            <Stack.Screen name="guest-transfer" options={{ gestureEnabled: false }} />
           </Stack>
           <UndoBar bottom={undoBottom} />
         </CurrentWorkoutBar>

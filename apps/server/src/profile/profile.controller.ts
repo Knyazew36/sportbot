@@ -129,6 +129,21 @@ export class ProfileController {
     return this.profileAppService.setTimezone(userId, dto);
   }
 
+  @Post('reset-data')
+  @Swagger({
+    title:
+      'Стереть спортивные данные, сохранив аккаунт и способы входа (подтверждение словом «удалить»)',
+    body: DeleteProfileDto,
+    bearerAuth: true,
+  })
+  public resetData(
+    @CurrentUser('id') userId: number,
+    // Тело проверяется валидацией: без слова «удалить» запрос не дойдёт до сервиса
+    @Body() _dto: DeleteProfileDto,
+  ) {
+    return this.profileAppService.resetData(userId);
+  }
+
   @Post('delete')
   @Swagger({
     title: 'Удалить мои данные (подтверждение словом «удалить»)',

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { type DayToday } from '@sportbot/api/entities/day';
+import { useIsGuest } from '@/shared/api';
 import { useFixDay, useRescheduleAnswer } from '@/shared/local/entities/day';
 
 import { ROUTES } from '@/shared/config/routes';
@@ -26,6 +27,7 @@ export const MissedDay = ({ day, suggestPause }: MissedDayProps) => {
   const reschedule = useRescheduleAnswer();
   const fix = useFixDay();
   const dayId = day.dayId;
+  const guest = useIsGuest();
 
   return (
     <>
@@ -62,7 +64,7 @@ export const MissedDay = ({ day, suggestPause }: MissedDayProps) => {
         </Rise>
       )}
 
-      {day.rescheduleOffered && (
+      {day.rescheduleOffered && !guest && (
         <Rise className="border-primary mx-gutter gap-3 border-[1.5px] p-4">
           <Eyebrow tone="primary">Перенос</Eyebrow>
           <Poster size="lg">Напомнить завтра?</Poster>
@@ -86,7 +88,7 @@ export const MissedDay = ({ day, suggestPause }: MissedDayProps) => {
 
       {suggestPause && (
         <Rise className="px-gutter">
-          <Notice kicker="три пропуска подряд" description="Можно поставить паузу — бот помолчит, пропуски на паузе не считаются, рекорд серии остаётся.">
+          <Notice kicker="три пропуска подряд" description={`Можно поставить паузу — ${guest ? '' : 'бот помолчит, '}пропуски на паузе не считаются, рекорд серии остаётся.`}>
             <ButtonLink href={{ pathname: ROUTES.ME_SECTION, params: { section: 'training' } }} variant="outline">
               Поставить паузу
             </ButtonLink>

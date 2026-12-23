@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import type { DayToday } from '@sportbot/api/entities/day';
+import { useIsGuest } from '@/shared/api';
 import { useEndPause } from '@/shared/local/entities/day';
 
 import { ROUTES } from '@/shared/config/routes';
@@ -21,6 +22,7 @@ export const PauseDay = ({ day }: { day: DayToday }) => {
   const { colors } = useTheme();
   const pause = day.pause!;
   const end = useEndPause();
+  const guest = useIsGuest();
 
   if (pause.expired) {
     return (
@@ -50,7 +52,7 @@ export const PauseDay = ({ day }: { day: DayToday }) => {
   return (
     <>
       <Rise className="px-gutter">
-        <Eyebrow>Бот молчит, серия сохранена</Eyebrow>
+        <Eyebrow>{guest ? 'Серия сохранена' : 'Бот молчит, серия сохранена'}</Eyebrow>
         <Poster size="display" tone="primary" className="mt-4">
           {'на\nпаузе'}
         </Poster>

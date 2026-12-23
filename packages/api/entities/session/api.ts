@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { clearAccessToken, http, setAccessToken } from '../../client'
+import { clearAccessToken, http, replaceAccessToken, setAccessToken } from '../../client'
 import { useIsAuthenticated } from '../../client'
 
 import type {
@@ -93,7 +93,7 @@ export const useChangePassword = () =>
   useMutation({
     mutationFn: (body: ChangePasswordBody) => http.post<AuthResponse>('/auth/change-password', body),
     // Прежние токены сервер отзывает — подменяем текущий на новый, иначе следующий запрос разлогинит
-    onSuccess: response => setAccessToken(response.accessToken),
+    onSuccess: response => replaceAccessToken(response.accessToken),
   })
 
 export const useDeleteAccount = () =>

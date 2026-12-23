@@ -6,10 +6,18 @@
  */
 import type {
   LinkChannelDto,
+  LinkCodeDto,
+  LinkControllerConfirmEmail200,
   LinkControllerCreateCode200,
   LinkControllerNotify200,
+  LinkControllerRequestEmail200,
   LinkControllerState200,
+  LinkControllerSummary200,
   LinkControllerUnlink200,
+  LinkControllerUnlinkEmail200,
+  LinkEmailConfirmDto,
+  LinkEmailRequestDto,
+  LinkEmailUnlinkDto,
   LinkNotifyDto
 } from '../model';
 
@@ -18,7 +26,7 @@ import { customInstance } from '../../client/orval-mutator';
 
 
   /**
- * @summary Привязанные мессенджеры и куда писать
+ * @summary Способы входа, что можно отвязать и куда писать
  */
 export const linkControllerState = (
 
@@ -29,18 +37,20 @@ export const linkControllerState = (
       );
     }
   /**
- * @summary Ссылка для привязки второго мессенджера
+ * @summary Ссылка для привязки мессенджера
  */
 export const linkControllerCreateCode = (
-
+    linkCodeDto: LinkCodeDto,
  ) => {
       return customInstance<LinkControllerCreateCode200>(
-      {url: `/link/code/create`, method: 'POST'
+      {url: `/link/code/create`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: linkCodeDto
     },
       );
     }
   /**
- * @summary Отвязать мессенджер (когда привязаны оба)
+ * @summary Отвязать мессенджер (если остаётся другой способ входа)
  */
 export const linkControllerUnlink = (
     linkChannelDto: LinkChannelDto,
@@ -49,6 +59,56 @@ export const linkControllerUnlink = (
       {url: `/link/unlink`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: linkChannelDto
+    },
+      );
+    }
+  /**
+ * @summary Что есть в аккаунте — для экрана конфликта с данными телефона
+ */
+export const linkControllerSummary = (
+
+ ) => {
+      return customInstance<LinkControllerSummary200>(
+      {url: `/link/summary`, method: 'GET'
+    },
+      );
+    }
+  /**
+ * @summary Привязать почту: отправить код на адрес
+ */
+export const linkControllerRequestEmail = (
+    linkEmailRequestDto: LinkEmailRequestDto,
+ ) => {
+      return customInstance<LinkControllerRequestEmail200>(
+      {url: `/link/email/request`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: linkEmailRequestDto
+    },
+      );
+    }
+  /**
+ * @summary Привязать почту: подтвердить кодом из письма
+ */
+export const linkControllerConfirmEmail = (
+    linkEmailConfirmDto: LinkEmailConfirmDto,
+ ) => {
+      return customInstance<LinkControllerConfirmEmail200>(
+      {url: `/link/email/confirm`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: linkEmailConfirmDto
+    },
+      );
+    }
+  /**
+ * @summary Отвязать почту (если остаётся мессенджер); прежние сессии завершаются, в ответе новый токен
+ */
+export const linkControllerUnlinkEmail = (
+    linkEmailUnlinkDto: LinkEmailUnlinkDto,
+ ) => {
+      return customInstance<LinkControllerUnlinkEmail200>(
+      {url: `/link/email/unlink`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: linkEmailUnlinkDto
     },
       );
     }
@@ -68,4 +128,8 @@ export const linkControllerNotify = (
   export type LinkControllerStateResult = NonNullable<Awaited<ReturnType<typeof linkControllerState>>>
 export type LinkControllerCreateCodeResult = NonNullable<Awaited<ReturnType<typeof linkControllerCreateCode>>>
 export type LinkControllerUnlinkResult = NonNullable<Awaited<ReturnType<typeof linkControllerUnlink>>>
+export type LinkControllerSummaryResult = NonNullable<Awaited<ReturnType<typeof linkControllerSummary>>>
+export type LinkControllerRequestEmailResult = NonNullable<Awaited<ReturnType<typeof linkControllerRequestEmail>>>
+export type LinkControllerConfirmEmailResult = NonNullable<Awaited<ReturnType<typeof linkControllerConfirmEmail>>>
+export type LinkControllerUnlinkEmailResult = NonNullable<Awaited<ReturnType<typeof linkControllerUnlinkEmail>>>
 export type LinkControllerNotifyResult = NonNullable<Awaited<ReturnType<typeof linkControllerNotify>>>

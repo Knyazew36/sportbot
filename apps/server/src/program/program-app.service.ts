@@ -13,6 +13,7 @@ import { normalizeName } from '@/catalog/catalog.service';
 import { Prisma } from '@/generated/prisma/client';
 import { PublishProgramDto } from '@/program-publication/dto/publish-program.dto';
 import { ProgramPublicationService } from '@/program-publication/program-publication.service';
+import { notBlockedAuthor } from '@/user-block/user-block.where';
 import {
   PROGRAM_TAG_ORDER,
   PROGRAM_TAG_SELECT,
@@ -117,7 +118,10 @@ export class ProgramAppService {
     const templates = await this.prisma.program.findMany({
       where: {
         ...(users ? PUBLISHED_USER_PROGRAM : PUBLISHED_TEMPLATE),
-        AND: tagGroups.map((ids) => ({ tags: { some: { id: { in: ids } } } })),
+        AND: [
+          notBlockedAuthor(userId),
+          ...tagGroups.map((ids) => ({ tags: { some: { id: { in: ids } } } })),
+        ],
       },
       orderBy: users
         ? [{ publishedAt: 'desc' }, { id: 'desc' }]
@@ -415,7 +419,7 @@ export class ProgramAppService {
     shareToken: string,
   ): Promise<ProgramResponseDto> {
     const program = await this.prisma.program.findUnique({
-      where: { shareToken },
+      where: { shareToken, AND: notBlockedAuthor(viewerId) },
       include: {
         ...VIEW_INCLUDE,
         copies: {

@@ -10,6 +10,7 @@ import {
   catalogControllerStretches,
 } from '@sportbot/api/generated/catalog/catalog';
 
+import { useIsGuest } from '@/shared/api';
 import { useLocalDb } from '@/shared/db';
 
 import { LOCAL_ROOT, useLocalQuery } from '../../local-query';
@@ -25,6 +26,12 @@ import {
 // Как PAGE_SIZE в пакете: страница выдачи та же, что у сервера
 const PAGE_SIZE = 30;
 
+// У гостя сервера нет: пока справочник не в базе, это пустой список, а не ошибка запроса
+const EMPTY_PAGE = {
+  items: [],
+  meta: { total: 0, page: 1, limit: PAGE_SIZE, totalPages: 0, hasNextPage: false, hasPrevPage: false },
+};
+
 const nextPage = (last: { meta?: { page: number; hasNextPage: boolean } }) =>
   last.meta?.hasNextPage ? last.meta.page + 1 : undefined;
 
@@ -39,11 +46,13 @@ export const useJoints = () =>
 /** Упражнения справочника и свои черновики, страницами — из базы, а до первого синка с сервера */
 export const useCatalogExercises = (filter: ExerciseFilter) => {
   const db = useLocalDb();
+  const guest = useIsGuest();
   return useInfiniteQuery({
     queryKey: [LOCAL_ROOT, db ? 'db' : 'rest', 'catalog', 'exercises', filter],
     queryFn: async ({ pageParam }) =>
       (db && readExercisePage(db, filter, pageParam, PAGE_SIZE)) ??
-      catalogControllerExercises({ ...filter, page: pageParam, limit: PAGE_SIZE }),
+      (guest ? EMPTY_PAGE : catalogControllerExercises({ ...filter, page: pageParam, limit: PAGE_SIZE })),
+    enabled: !guest || !!db,
     initialPageParam: 1,
     getNextPageParam: nextPage,
     staleTime: Infinity,
@@ -54,11 +63,13 @@ export const useCatalogExercises = (filter: ExerciseFilter) => {
 
 export const useCatalogStretches = (filter: StretchFilter) => {
   const db = useLocalDb();
+  const guest = useIsGuest();
   return useInfiniteQuery({
     queryKey: [LOCAL_ROOT, db ? 'db' : 'rest', 'catalog', 'stretches', filter],
     queryFn: async ({ pageParam }) =>
       (db && readStretchPage(db, filter, pageParam, PAGE_SIZE)) ??
-      catalogControllerStretches({ ...filter, page: pageParam, limit: PAGE_SIZE }),
+      (guest ? EMPTY_PAGE : catalogControllerStretches({ ...filter, page: pageParam, limit: PAGE_SIZE })),
+    enabled: !guest || !!db,
     initialPageParam: 1,
     getNextPageParam: nextPage,
     staleTime: Infinity,

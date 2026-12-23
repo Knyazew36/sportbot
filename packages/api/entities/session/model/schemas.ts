@@ -27,6 +27,7 @@ export const registerSchema = z.object({
   lastName: z.string().trim().max(100).optional(),
   email: emailSchema,
   password: newPasswordSchema,
+  consent: z.boolean().refine(Boolean, 'Без согласия зарегистрироваться нельзя'),
 })
 export type RegisterValues = z.infer<typeof registerSchema>
 

@@ -1,3 +1,4 @@
+import { useIsGuest } from '@/shared/api';
 import { usePrograms } from '@/shared/local/entities/program';
 
 import { BlankProgramButton } from '@/features/create-program/BlankProgramButton';
@@ -14,6 +15,7 @@ import { SwitchProgram } from './components/SwitchProgram';
 
 const ProgramsPage = () => {
   const programs = usePrograms();
+  const guest = useIsGuest();
 
   return (
     <Screen header={<ScreenHeader title="Программы" />}>
@@ -23,9 +25,13 @@ const ProgramsPage = () => {
             return (
               <>
                 <Rise className="px-gutter">
-                  <Lead>Программ пока нет. Подбери готовую под себя или собери свою с нуля.</Lead>
+                  <Lead>
+                    {guest
+                      ? 'Программ пока нет. Собери свою с нуля.'
+                      : 'Программ пока нет. Подбери готовую под себя или собери свою с нуля.'}
+                  </Lead>
                 </Rise>
-                <CatalogPicks title="Подобрать программу" />
+                {!guest && <CatalogPicks title="Подобрать программу" />}
                 <Rise className="px-gutter">
                   <BlankProgramButton />
                 </Rise>

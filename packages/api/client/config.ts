@@ -1,7 +1,7 @@
 /** Где приложение хранит токен: веб — localStorage/sessionStorage, мобилка — SecureStore с копией в памяти */
 export type TokenStore = {
   get: () => string | null
-  /** remember=false — токен живёт до закрытия вкладки (только веб) */
+  /** remember=false — токен живёт до закрытия вкладки (только веб); без него — там же, где прежний */
   set: (token: string, remember?: boolean) => void
   clear: () => void
 }

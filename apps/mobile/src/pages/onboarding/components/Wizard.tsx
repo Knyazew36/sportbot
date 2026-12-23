@@ -9,7 +9,7 @@ import { StepBar } from '@/shared/ui/kit/StepBar';
 import { Lead, Poster, Text } from '@/shared/ui/kit/Typography';
 import { Button } from '@/shared/ui/kit/Button';
 
-import { SCREEN, STEPS, type StepHandle } from '../model/steps';
+import { SCREEN, type StepHandle } from '../model/steps';
 import { useOnboardingWizard } from '../model/use-onboarding-wizard';
 import { StepDays } from './StepDays';
 import { StepGender } from './StepGender';
@@ -30,8 +30,8 @@ export const Wizard = ({ state }: { state: OnboardingState }) => {
       fullscreen
       header={
         <View>
-          <ScreenHeader title="Спортбот · настройка" aside={`шаг ${step + 1} из ${STEPS.length}`} />
-          <StepBar total={STEPS.length} current={step} />
+          <ScreenHeader title="Спортбот · настройка" aside={`шаг ${wizard.position + 1} из ${wizard.total}`} />
+          <StepBar total={wizard.total} current={wizard.position} />
         </View>
       }
       footer={
@@ -54,9 +54,9 @@ export const Wizard = ({ state }: { state: OnboardingState }) => {
           <Poster size="display" tone="primary" fit>
             {current.title}
           </Poster>
-          {current.hint && (
+          {wizard.hint && (
             <Text tone="soft" className="mt-2">
-              {current.hint}
+              {wizard.hint}
             </Text>
           )}
         </View>

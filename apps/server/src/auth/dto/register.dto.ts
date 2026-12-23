@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
+  IsBoolean,
   IsEmail,
   IsOptional,
   IsString,
@@ -33,4 +34,13 @@ export class RegisterDto {
   @IsString()
   @MaxLength(100)
   lastName?: string;
+
+  // Необязательное: старые сборки приложения его не шлют
+  @ApiProperty({
+    required: false,
+    description: 'Согласие на обработку персональных данных',
+  })
+  @IsOptional()
+  @IsBoolean()
+  consent?: boolean;
 }

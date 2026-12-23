@@ -7,8 +7,9 @@ import { cn } from '@/shared/lib/utils';
 import { ErrorText } from './ErrorText';
 import { Text } from './Typography';
 
-type CodeFieldProps<T extends FieldValues> = {
-  control: Control<T>;
+type CodeFieldProps<T extends FieldValues, TOutput> = {
+  /** TOutput — значения после схемы, когда она их преобразует */
+  control: Control<T, unknown, TOutput>;
   name: FieldPath<T>;
   /** Число цифр в коде */
   length: number;
@@ -16,7 +17,12 @@ type CodeFieldProps<T extends FieldValues> = {
 };
 
 // 6-значный код из письма: подтверждение почты и сброс пароля — порт shared/ui/kit/CodeField.tsx
-export const CodeField = <T extends FieldValues>({ control, name, length, error }: CodeFieldProps<T>) => (
+export const CodeField = <T extends FieldValues, TOutput = T>({
+  control,
+  name,
+  length,
+  error,
+}: CodeFieldProps<T, TOutput>) => (
   <View className="gap-1.5">
     <Text size="sm" tone="soft">
       Код из письма

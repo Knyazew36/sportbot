@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { type Profile, scheduleSchema, type ScheduleValues, timezoneSchema, type TimezoneValues } from '@sportbot/api/entities/profile';
+import { useIsGuest } from '@/shared/api';
 import { useCities, useSetTimezone, useUpdateProfile } from '@/shared/local/entities/profile';
 
 import { applyFieldErrors } from '@/shared/lib/form';
@@ -22,6 +23,7 @@ const DAY_FORMS: [string, string, string] = ['день', 'дня', 'дней'];
 
 const ScheduleForm = ({ profile }: { profile: Profile }) => {
   const update = useUpdateProfile();
+  const guest = useIsGuest();
   const {
     control,
     handleSubmit,
@@ -46,38 +48,41 @@ const ScheduleForm = ({ profile }: { profile: Profile }) => {
         render={({ field }) => <WeekdayPicker value={field.value} onValueChange={field.onChange} />}
       />
       <ErrorText errors={errors.trainingDays} />
-      <View className="flex-row gap-3">
-        <View className="flex-1">
-          <Controller
-            control={control}
-            name="morningTime"
-            render={({ field }) => (
-              <DateTimeField
-                mode="time"
-                label="Утренний вопрос"
-                value={field.value}
-                onChange={field.onChange}
-                error={errors.morningTime}
-              />
-            )}
-          />
+      {/* Время — это время вопросов бота: гостю спрашивать некому */}
+      {!guest && (
+        <View className="flex-row gap-3">
+          <View className="flex-1">
+            <Controller
+              control={control}
+              name="morningTime"
+              render={({ field }) => (
+                <DateTimeField
+                  mode="time"
+                  label="Утренний вопрос"
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={errors.morningTime}
+                />
+              )}
+            />
+          </View>
+          <View className="flex-1">
+            <Controller
+              control={control}
+              name="eveningTime"
+              render={({ field }) => (
+                <DateTimeField
+                  mode="time"
+                  label="Вечерний вопрос"
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={errors.eveningTime}
+                />
+              )}
+            />
+          </View>
         </View>
-        <View className="flex-1">
-          <Controller
-            control={control}
-            name="eveningTime"
-            render={({ field }) => (
-              <DateTimeField
-                mode="time"
-                label="Вечерний вопрос"
-                value={field.value}
-                onChange={field.onChange}
-                error={errors.eveningTime}
-              />
-            )}
-          />
-        </View>
-      </View>
+      )}
       {isDirty && (
         <Button block loading={update.isPending} onPress={() => void save()}>
           Сохранить расписание
@@ -209,10 +214,13 @@ const QuestionsRows = ({ profile }: { profile: Profile }) => {
 };
 
 // Расписание — порт pages/me-section/components/ScheduleSection.tsx: дни, время вопросов, напоминания, часовой пояс
-export const ScheduleSection = ({ profile }: { profile: Profile }) => (
-  <ScreenSection aside={`${pluralize(profile.trainingDays.length, DAY_FORMS)} в неделю`} className="gap-5">
-    <ScheduleForm profile={profile} />
-    <QuestionsRows profile={profile} />
-    <TimezoneForm profile={profile} />
-  </ScreenSection>
-);
+export const ScheduleSection = ({ profile }: { profile: Profile }) => {
+  const guest = useIsGuest();
+  return (
+    <ScreenSection aside={`${pluralize(profile.trainingDays.length, DAY_FORMS)} в неделю`} className="gap-5">
+      <ScheduleForm profile={profile} />
+      {!guest && <QuestionsRows profile={profile} />}
+      <TimezoneForm profile={profile} />
+    </ScreenSection>
+  );
+};

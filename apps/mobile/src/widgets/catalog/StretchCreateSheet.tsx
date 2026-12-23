@@ -17,6 +17,7 @@ import { applyFieldErrors } from '@/shared/lib/form';
 import { Button } from '@/shared/ui/kit/Button';
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { AccountOnly } from '@/widgets/account-required/AccountRequired';
 
 import { SimilarEntries } from './SimilarEntries';
 import { StretchFields } from './StretchFields';
@@ -129,7 +130,11 @@ export const StretchCreateSheet = ({ open, onOpenChange }: StretchCreateSheetPro
           </Button>
         </View>
       ) : (
-        open && <CreateForm onCreated={done} />
+        open && (
+          <AccountOnly reason="Свои растяжки хранятся в аккаунте.">
+            <CreateForm onCreated={done} />
+          </AccountOnly>
+        )
       )}
     </Sheet>
   );

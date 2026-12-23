@@ -111,7 +111,7 @@ JS и адрес API вшиты внутрь, Metro не нужен — став
 ### Одной командой из корня (чтобы скинуть)
 
 ```bash
-yarn mobile:apk                  # «Спортбот Preview» → dist/apk/sportbot-preview-1.0.0-<дата>.apk
+yarn mobile:apk                  # «Спортбот Preview» → dist/apk/sportbot-preview-<версия>-<дата>.apk
 yarn mobile:apk production       # «Спортбот», пакет ru.sportbot.app
 yarn mobile:apk preview --keep   # оставить android/ под preview (не возвращать под dev-клиент)
 ```
@@ -123,6 +123,8 @@ yarn mobile:apk preview --keep   # оставить android/ под preview (н�
 3. собирает release под `arm64-v8a` и `armeabi-v7a` — встанет на любой телефон;
 4. кладёт файл в `dist/apk/` с вариантом, версией и датой в имени;
 5. возвращает `android/` под dev-клиент.
+
+Версия: каждая успешная сборка поднимает patch в `package.json` (1.0.0 → 1.0.1) — это изменение нужно закоммитить. `versionCode` считается из версии в `app.config.ts`. minor и major меняются в `package.json` руками, сборка прибавит patch уже к ним.
 
 Preview и production — другие id пакета: ставятся рядом с dev-клиентом, а не поверх. После скрипта `android/` сгенерирован заново, поэтому следующая сборка dev-клиента (шаг 2) пойдёт с нуля, несколько минут. Уже установленный dev-клиент на телефоне не трогается.
 
@@ -140,6 +142,18 @@ adb -d install -r app/build/outputs/apk/release/app-release.apk
 
 - Подписан debug-ключом: для своего телефона достаточно, для Google Play — нет.
 - Release Android по умолчанию не пускает `http://` — адрес API должен быть `https` (прод).
+
+## RuStore
+
+```bash
+yarn mobile:apk rustore   # → dist/apk/sportbot-rustore-<версия>-<дата>.apk
+```
+
+- **Ключ подписи** — `~/.sportbot/sportbot-release.jks` и `~/.sportbot/keystore.properties`, в репозитории их нет. Держать копию в надёжном месте: без ключа обновить приложение в сторе нельзя.
+- Вход через Telegram в этой сборке выключен (149-ФЗ): `EXPO_PUBLIC_STORE=rustore`.
+- `versionCode` считается из версии в `package.json`. EAS для RuStore не используем: у него свой ключ и были бы расходящиеся подписи.
+- Документы: текст в `src/shared/config/legal-docs.json`, после правки — `node apps/mobile/scripts/build-legal.mjs` (страницы для ссылки в карточке).
+- Карточка и чек-лист — [store/rustore/card.md](./store/rustore/card.md).
 
 ## Варианты приложения
 

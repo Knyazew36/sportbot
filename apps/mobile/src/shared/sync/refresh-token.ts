@@ -1,4 +1,4 @@
-import { getAccessToken, setAccessToken } from '@sportbot/api/client';
+import { getAccessToken, replaceAccessToken } from '@sportbot/api/client';
 import { authControllerRefresh } from '@sportbot/api/generated/auth/auth';
 
 import { TOKEN_REFRESH_AFTER_MS } from './constants';
@@ -25,6 +25,6 @@ export const refreshTokenIfOld = async (): Promise<void> => {
   if (at !== null && Date.now() - at < TOKEN_REFRESH_AFTER_MS) return;
   const { accessToken } = await authControllerRefresh();
   // Пока ждали ответа, человек мог выйти — новый токен ему уже не нужен
-  if (getAccessToken() === token) setAccessToken(accessToken, true, 'refresh');
+  if (getAccessToken() === token) replaceAccessToken(accessToken);
   if (__DEV__) console.log('[sync] токен продлён');
 };

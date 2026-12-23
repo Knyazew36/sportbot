@@ -35,4 +35,5 @@ export * from './stretch-session/stretch-session';
 export * from './sync/sync';
 export * from './telegram/telegram';
 export * from './user/user';
+export * from './user-block/user-block';
 export * from './workout/workout';

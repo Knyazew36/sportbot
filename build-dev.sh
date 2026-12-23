@@ -50,7 +50,7 @@ fi
 
 # Без --clean prebuild только дописывает изменения: быстрее, gradle-кэш остаётся
 echo "→ Генерирую android/ под development ${CLEAN}"
-(cd "$MOBILE" && APP_VARIANT=development npx expo prebuild --platform android --no-install $CLEAN)
+(cd "$MOBILE" && APP_VARIANT=development node "$(node -p "require.resolve('expo/bin/cli')")" prebuild --platform android --no-install $CLEAN)
 
 # arm64-v8a — телефон; под эмулятор такой APK не встанет (INSTALL_FAILED_NO_MATCHING_ABIS)
 echo "→ Собираю debug APK"

@@ -116,7 +116,11 @@ export class OnboardingService {
     clientIds?: CopyClientIds,
   ): Promise<OnboardingStateResponseDto> {
     const profile = await this.accounts.profile(userId);
-    if (profile.onboardedAt) {
+    // Настроенный аккаунт без программ — после стирания данных: программу с телефона всё равно заводим
+    const refill =
+      !!clientIds &&
+      !(await this.prisma.program.count({ where: { ownerId: userId } }));
+    if (profile.onboardedAt && !refill) {
       this.logger.warn(`Настройка уже закончена: userId=${userId}`);
       return this.state(userId);
     }
@@ -125,7 +129,10 @@ export class OnboardingService {
     if (programId) await this.programs.setActive(userId, programId);
     await this.prisma.sportProfile.update({
       where: { userId },
-      data: { onboardingStep: ONBOARDING_STEPS, onboardedAt: new Date() },
+      data: {
+        onboardingStep: ONBOARDING_STEPS,
+        onboardedAt: profile.onboardedAt ?? new Date(),
+      },
     });
     this.logger.log(
       `Настройка закончена: userId=${userId}, programId=${programId ?? '—'}`,

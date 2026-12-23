@@ -6,6 +6,7 @@ import type { Href } from 'expo-router';
 export const ROUTES = {
   HOME: '/',
 
+  WELCOME: '/welcome',
   LOGIN: '/login',
   REGISTER: '/register',
   VERIFY_EMAIL: '/verify-email',
@@ -14,6 +15,10 @@ export const ROUTES = {
   MESSENGER_LOGIN: '/messenger-login',
 
   ONBOARDING: '/onboarding',
+  /** Выбор между записями телефона и аккаунта после входа */
+  GUEST_TRANSFER: '/guest-transfer',
+  // Вне групп (auth)/(app): открывается и гостю, и вошедшему
+  LEGAL: '/legal/[doc]',
 
   TODAY: '/today',
   PROGRAMS: '/programs',
@@ -42,6 +47,7 @@ export const ROUTES = {
   ME: '/me',
   ME_SECTION: '/me-section/[section]',
   ME_DEVELOPER: '/me-developer',
+  ME_EMAIL: '/me-email',
   FRIEND: '/friend/[friendId]',
 
   WORKOUT: '/workout',

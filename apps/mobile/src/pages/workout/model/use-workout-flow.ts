@@ -9,9 +9,9 @@ import { useStopwatch } from '@/shared/lib/hooks/use-stopwatch';
 import { local } from '@/shared/lib/local';
 import { haptic } from '@/shared/lib/haptics';
 import { timerEndSignal } from '@/shared/lib/signal';
+import * as keys from '@/shared/lib/workout-keys';
 
 import type { EditingSet } from '@/widgets/workout/EditSetSheet';
-import { restTimerKey } from '@/widgets/live-workout-bar/constants';
 
 import type { NextMode } from '../components/WorkoutActions';
 
@@ -38,7 +38,7 @@ export const useWorkoutFlow = (saved: Workout) => {
   const discard = useDiscardWorkout();
   const { settings } = workout;
 
-  const pickedKey = `workout-picked-${saved.id}`;
+  const pickedKey = keys.pickedKey(saved.id);
   const [pickedId, setPickedIdState] = useState<number | null>(() => Number(local.get(pickedKey)) || null);
   const setPickedId = (id: number) => {
     setPickedIdState(id);
@@ -50,23 +50,23 @@ export const useWorkoutFlow = (saved: Workout) => {
   const [entryOpen, setEntryOpen] = useState(false);
   const [restHidden, setRestHidden] = useState(false);
   const timer = useDeadlineTimer({
-    storageKey: restTimerKey(workout.id),
+    storageKey: keys.restTimerKey(workout.id),
     onEnd: () => timerEndSignal(settings),
   });
-  const stopwatch = useStopwatch({ storageKey: `set-stopwatch-${workout.id}` });
+  const stopwatch = useStopwatch({ storageKey: keys.stopwatchKey(workout.id) });
   // Отдых перед идущим подходом: таймер на старте подхода останавливается, а его план нужен при записи,
   // а сам отдых — при отмене подхода
-  const restBeforeSetKey = `set-rest-before-${workout.id}`;
-  const [roundActive, setRoundActive] = useStoredFlag(`round-active-${workout.id}`);
+  const restBeforeSetKey = keys.restBeforeSetKey(workout.id);
+  const [roundActive, setRoundActive] = useStoredFlag(keys.roundActiveKey(workout.id));
   const [entryFor, setEntryFor] = useState<number | null>(null);
   const [roundOpen, setRoundOpen] = useState(false);
-  const warmupKey = `warmup-done-${workout.id}`;
+  const warmupKey = keys.warmupDoneKey(workout.id);
   const [warmupEnded, setWarmupEnded] = useState(() => local.get(warmupKey) !== null);
-  const warmupHiddenKey = `warmup-hidden-${workout.id}`;
+  const warmupHiddenKey = keys.warmupHiddenKey(workout.id);
   const [warmupHidden, setWarmupHidden] = useStoredFlag(warmupHiddenKey);
   const warmupFinish = useWarmupFinish();
   const warmupTimer = useDeadlineTimer({
-    storageKey: `warmup-timer-${workout.id}`,
+    storageKey: keys.warmupTimerKey(workout.id),
     onEnd: () => timerEndSignal(settings),
   });
   const warmupMinutes =

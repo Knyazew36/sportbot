@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { createHash } from 'crypto';
 
 import {
   BACK_TO_MENU,
@@ -10,6 +11,7 @@ import {
   BotSender,
   botStartLink,
   btn,
+  cut,
   DEFAULT_NOTIFY_CHANNEL,
   fmtDay,
   hint,
@@ -18,6 +20,7 @@ import {
   otherBotChannel,
   plural,
 } from '@/bot';
+import { User } from '@/generated/prisma/client';
 import { MessengerButton, MessengerMessage } from '@/messengers';
 
 import {
@@ -26,6 +29,8 @@ import {
   LinkService,
   LinkSide,
 } from './link.service';
+
+const COLUMN_ID = { TELEGRAM: 'telegramId', MAX: 'maxId' } as const;
 
 const BACK = [btn('⬅️ Мессенджеры', 'ln:menu')];
 
@@ -93,7 +98,13 @@ export class LinkBot implements BotFeature {
       case 'ok':
       case 'keep':
       case 'del':
-        return this.confirm(ctx, args[0] ?? '', sideOf(args[1]), action);
+        return this.confirm(
+          ctx,
+          args[0] ?? '',
+          sideOf(args[1]),
+          action,
+          args[2],
+        );
 
       // ── куда писать ──
       case 'nc':
@@ -154,6 +165,9 @@ export class LinkBot implements BotFeature {
 
     const here = ctx.channel;
     const there = otherBotChannel(here);
+    // Ссылку мог создать аккаунт с одной почтой: другого мессенджера у него нет
+    const fromApp = !link.user[COLUMN_ID[there]];
+    const source = fromApp ? 'Приложение' : TITLE[there];
     const [owner, visitor] = await Promise.all([
       this.links.summary(link.userId),
       this.links.summary(ctx.user.id),
@@ -164,16 +178,16 @@ export class LinkBot implements BotFeature {
     if (!owner.empty && !visitor.empty)
       return msg(
         [
-          'В обоих мессенджерах уже есть данные. Оставить можно один аккаунт — второй удалю без возможности вернуть.',
+          `${fromApp ? 'И в приложении, и здесь' : 'В обоих мессенджерах'} уже есть данные. Оставить можно один аккаунт — второй удалю без возможности вернуть.`,
           '',
-          this.summaryLine(there, owner),
-          this.summaryLine(here, visitor),
+          this.summaryLine(source, owner),
+          this.summaryLine(TITLE[here], visitor),
           '',
           hint('Выбери, какой оставить.'),
           foreign,
         ].join('\n'),
         [
-          [btn(`Оставить ${TITLE[there]}`, `ln:keep:${code}:a`)],
+          [btn(`Оставить ${source}`, `ln:keep:${code}:a`)],
           [btn(`Оставить ${TITLE[here]}`, `ln:keep:${code}:b`)],
           cancel,
         ],
@@ -184,10 +198,23 @@ export class LinkBot implements BotFeature {
     return msg(
       [
         keepVisitor
-          ? `Привязать ${TITLE[there]} к этому аккаунту? В ${TITLE[there]} данных пока нет — останутся тренировки и настройки отсюда.`
-          : `Привязать этот ${TITLE[here]} к аккаунту «${owner.name}» из ${TITLE[there]}?`,
+          ? fromApp
+            ? 'Привязать аккаунт из приложения к этому? Там данных пока нет — останутся тренировки и настройки отсюда, вход по почте сохранится.'
+            : `Привязать ${TITLE[there]} к этому аккаунту? В ${TITLE[there]} данных пока нет — останутся тренировки и настройки отсюда.`
+          : `Привязать этот ${TITLE[here]} к аккаунту «${owner.name}» из ${fromApp ? 'приложения' : TITLE[there]}?`,
+        ...(keepVisitor
+          ? []
+          : [
+              '',
+              'Вход в тот аккаунт:',
+              ...this.logins(link.user),
+              'Всё, что ты запишешь здесь, увидит его владелец.',
+              '',
+            ]),
         hint(
-          'После привязки история и настройки общие, пользоваться ботом можно в любом мессенджере.',
+          fromApp
+            ? 'После привязки история и настройки общие в боте и приложении.'
+            : 'После привязки история и настройки общие, пользоваться ботом можно в любом мессенджере.',
         ),
         foreign,
       ].join('\n'),
@@ -203,6 +230,7 @@ export class LinkBot implements BotFeature {
     code: string,
     keep: LinkSide,
     action: string,
+    seen?: string,
   ): Promise<void> {
     const link = await this.links.findCode(code);
     if (!link) return ctx.edit(msg(LINK_EXPIRED, [[BACK_TO_MENU]]));
@@ -211,24 +239,49 @@ export class LinkBot implements BotFeature {
     const loser = await this.links.summary(
       keep === 'owner' ? ctx.user.id : link.userId,
     );
+    // Выживает открывший ссылку — чужой вход появляется в его данных: это подтверждается всегда
+    const added = keep === 'visitor' ? this.logins(link.user, ctx.user) : [];
+    // Подтверждение действует на то, что было показано: сменили способ входа после экрана — спросим снова
+    const stamp = createHash('sha256')
+      .update(added.join('\n'))
+      .digest('hex')
+      .slice(0, 8);
+    const confirmed = action === 'del' && seen === stamp;
 
-    // Без предупреждения стирается только пустой аккаунт
-    if (action !== 'del' && !loser.empty) {
-      const [lost, kept] = keep === 'owner' ? [here, there] : [there, here];
+    // Без предупреждения стирается только пустой аккаунт, и только когда чужой вход не приезжает
+    if (!confirmed && (added.length || !loser.empty)) {
+      const owners = link.user[COLUMN_ID[there]]
+        ? `из ${TITLE[there]}`
+        : 'из приложения';
+      const visitors = `из ${TITLE[here]}`;
+      const [lost, kept] =
+        keep === 'owner' ? [visitors, owners] : [owners, visitors];
+      const lines = added.length
+        ? [
+            'К твоему аккаунту добавится вход:',
+            ...added,
+            '',
+            'Владелец этого входа получит доступ ко всем твоим тренировкам.',
+            'Если ссылку прислал кто-то другой — не подтверждай.',
+            '',
+          ]
+        : [`Останется аккаунт ${kept}.`];
+      if (!loser.empty)
+        lines.push(
+          `Аккаунт ${lost} «${loser.name}» будет удалён безвозвратно: ${this.counts(loser)}, вес тела, ограничения и черновики.`,
+          '',
+        );
       return ctx.edit(
         msg(
-          [
-            `Останется аккаунт из ${TITLE[kept]}. Аккаунт из ${TITLE[lost]} «${loser.name}» будет удалён безвозвратно: ${this.counts(loser)}, вес тела, ограничения и черновики.`,
-            '',
-            'Точно?',
-          ].join('\n'),
+          [...lines, 'Точно?'].join('\n'),
           [
             [
               btn(
-                'Да, удалить и привязать',
-                `ln:del:${code}:${keep === 'owner' ? 'a' : 'b'}`,
+                loser.empty ? 'Да, привязать' : 'Да, удалить и привязать',
+                `ln:del:${code}:${keep === 'owner' ? 'a' : 'b'}:${stamp}`,
               ),
             ],
+            [btn('Отмена', `ln:no:${code}`)],
             [btn('⬅️ Назад', `ln:back:${code}`)],
           ],
         ),
@@ -241,18 +294,36 @@ export class LinkBot implements BotFeature {
       here,
       keep,
     });
+    const both = !!result.keeper.telegramId && !!result.keeper.maxId;
+    const lines = both
+      ? this.linkedLines()
+      : [`${TITLE[here]}: привязан`, 'Вход по почте: привязан'];
     await ctx.edit(
       msg(
         [
-          `✅ Готово: ${TITLE.TELEGRAM} и ${TITLE.MAX} теперь один аккаунт.`,
+          both
+            ? `✅ Готово: ${TITLE.TELEGRAM} и ${TITLE.MAX} теперь один аккаунт.`
+            : keep === 'owner'
+              ? `✅ Готово: ${TITLE[here]} привязан к аккаунту из приложения.`
+              : '✅ Готово: вход привязан к твоему аккаунту.',
           '',
-          ...this.linkedLines(),
+          ...lines,
+          ...(added.length
+            ? [
+                '',
+                'К твоему аккаунту добавлен вход:',
+                ...added,
+                'Если это был не ты — отвяжи его: Настройки → Способы входа.',
+              ]
+            : []),
           ...(result.onboarded
             ? []
             : ['', hint('Нажми /start, чтобы настроить бота.')]),
         ].join('\n'),
       ),
     );
+    // Второго мессенджера нет — выбирать, куда писать, и слать туда нечего
+    if (!result.keeper[COLUMN_ID[there]]) return;
     await ctx.reply(this.notifyScreen());
     // В первый мессенджер — что привязка состоялась: это и подтверждение, и сигнал, если привязал не ты
     await this.sender
@@ -265,10 +336,10 @@ export class LinkBot implements BotFeature {
               ? `✅ ${TITLE[here]} привязан к твоему аккаунту.`
               : `✅ ${TITLE[here]} привязан. Остался аккаунт из ${TITLE[here]} — данные, которые были здесь, удалены.`,
             '',
-            ...this.linkedLines(),
+            ...lines,
             '',
             hint(
-              `Если это был не ты — отвяжи ${TITLE[here]}: Настройки → Мессенджеры.`,
+              `Если это был не ты — отвяжи ${TITLE[here]}: Настройки → Способы входа.`,
             ),
           ].join('\n'),
           [BACK],
@@ -336,8 +407,32 @@ export class LinkBot implements BotFeature {
     return `в ${TITLE[channels[0] ?? DEFAULT_NOTIFY_CHANNEL]}`;
   }
 
-  private summaryLine(channel: BotChannelKey, account: AccountSummary): string {
-    return `${TITLE[channel]} — «${account.name}»: ${this.counts(account)}, серия: ${account.streak}`;
+  /** Способы входа аккаунта, которых нет у `except`: полный адрес, имя и ник — чтобы узнать чужие. */
+  private logins(user: User, except?: User): string[] {
+    const lines =
+      user.email && !except?.email ? [`• почта ${user.email}`] : [];
+    for (const channel of ['TELEGRAM', 'MAX'] as const) {
+      const id = user[COLUMN_ID[channel]];
+      if (!id || except?.[COLUMN_ID[channel]]) continue;
+      const data = (channel === 'TELEGRAM' ? user.telegramData : user.maxData) as {
+        name?: string;
+        first_name?: string;
+        last_name?: string;
+        username?: string;
+      } | null;
+      const name =
+        [data?.first_name, data?.last_name].filter(Boolean).join(' ') ||
+        data?.name ||
+        `id ${id}`;
+      const nick = data?.username ? ` (@${data.username})` : '';
+      // Имя задаёт сам владелец: переносы строк позволили бы подделать текст предупреждения
+      lines.push(`• ${TITLE[channel]}: ${cut(name.replace(/\s+/g, ' '), 64)}${nick}`);
+    }
+    return lines;
+  }
+
+  private summaryLine(source: string, account: AccountSummary): string {
+    return `${source} — «${account.name}»: ${this.counts(account)}, серия: ${account.streak}`;
   }
 
   private counts(account: AccountSummary): string {

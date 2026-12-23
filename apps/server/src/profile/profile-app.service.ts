@@ -134,6 +134,11 @@ export class ProfileAppService {
     return this.view(userId);
   }
 
+  /** «Оставить данные с телефона»: пустой аккаунт с теми же способами входа. */
+  public async resetData(userId: number): Promise<void> {
+    await this.profiles.resetSportData(userId);
+  }
+
   /** «Удалить мои данные» (business-tz, 15): после этого приложение начнёт с первого запуска. */
   public async remove(userId: number): Promise<void> {
     await this.profiles.deleteAccount(userId);

@@ -28,6 +28,7 @@ import { messengerIntegrations } from './messengers/app-messengers';
 import { NotificationsModule } from './notifications/notifications.module';
 import { OrganizationModule } from './organization/organization.module';
 import { UploadModule } from './upload/upload.module';
+import { UserBlockModule } from './user-block/user-block.module';
 import { UserModule } from './user/user.module';
 import { AdminModule } from './admin/admin.module';
 import { BodyWeightModule } from './body-weight/body-weight.module';
@@ -115,6 +116,7 @@ import { WorkoutModule } from './workout/workout.module';
     StatsModule,
     SyncModule,
     SocialModule,
+    UserBlockModule,
     LinkModule,
     AdminModule,
     // Рендер роликов: очередь и API; сам рендер — отдельный процесс src/main-render.ts

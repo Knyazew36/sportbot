@@ -1,5 +1,6 @@
 import { keepPreviousData, type QueryKey, useQuery } from '@tanstack/react-query';
 
+import { useIsGuest } from '@/shared/api/model/guest';
 import { type LocalDb, useLocalDb } from '@/shared/db';
 import { useScreenFocused } from '@/shared/lib/hooks/use-screen-focused';
 
@@ -34,12 +35,15 @@ type LocalQueryOptions<T> = {
 export const useLocalQuery = <T>({ key, read, fallback, enabled = true, keepPrevious = false }: LocalQueryOptions<T>) => {
   const db = useLocalDb();
   const focused = useScreenFocused();
+  const guest = useIsGuest();
   return useQuery({
     // Источник в ключе: открылась база — запрос переключится на неё, не дожидаясь синка
     queryKey: [LOCAL_ROOT, db ? 'db' : 'rest', ...key],
     queryFn: () => {
       const local = db && read(db);
       if (local != null) return local;
+      // У гостя сервера нет: запрос упал бы с 401
+      if (guest) throw new Error('На телефоне этих данных нет');
       // В зале без сети этот запрос упадёт: видно, какие экраны ещё зависят от сервера
       if (__DEV__) console.log(`[local] чтение ушло на сервер: ${JSON.stringify(key)}${db ? '' : ', база не открыта'}`);
       return fallback();
@@ -49,7 +53,8 @@ export const useLocalQuery = <T>({ key, read, fallback, enabled = true, keepPrev
     subscribed: focused,
     // Чтение базы телефона сети не ждёт: без связи экран открывается из базы сразу
     networkMode: 'offlineFirst',
-    enabled,
+    // Гость ждёт, пока откроется база, а не идёт вместо неё на сервер
+    enabled: enabled && (!guest || !!db),
     // Перечитывает синк, а не фокус экрана: база на телефоне и так свежее некуда
     staleTime: Infinity,
     placeholderData: keepPrevious ? keepPreviousData : undefined,

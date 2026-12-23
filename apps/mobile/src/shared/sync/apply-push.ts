@@ -124,6 +124,7 @@ export const applyPush = (db: LocalDb, sent: OutboxRow[], results: SyncOpResultD
     if (issues.length) {
       writeMeta(tx, META_KEYS.issues, JSON.stringify([...issues, ...readIssues(tx)].slice(0, SYNC_ISSUES_KEEP)));
       tx.delete(t.meta).where(eq(t.meta.key, META_KEYS.cursor)).run();
+      writeMeta(tx, META_KEYS.transferRejected, '1');
     }
     return issues.length;
   });

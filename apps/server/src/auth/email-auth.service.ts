@@ -56,7 +56,7 @@ export class EmailAuthService {
       throw new ConflictException('Пользователь с таким email уже существует');
     }
 
-    const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
+    const passwordHash = await this.hashPassword(dto.password);
 
     let user: User;
     try {
@@ -64,6 +64,7 @@ export class EmailAuthService {
         data: {
           email,
           passwordHash,
+          consentAt: dto.consent ? new Date() : undefined,
           name: dto.name?.trim() || undefined,
           lastName: dto.lastName?.trim() || undefined,
         },
@@ -257,6 +258,10 @@ export class EmailAuthService {
     return this.buildAuthResponse(user);
   }
 
+  public hashPassword(password: string): Promise<string> {
+    return bcrypt.hash(password, BCRYPT_ROUNDS);
+  }
+
   public async verifyCurrentPasswordOrNone(
     user: Pick<User, 'passwordHash'>,
     currentPassword?: string,
@@ -268,7 +273,8 @@ export class EmailAuthService {
     }
     const valid = await bcrypt.compare(currentPassword, user.passwordHash);
     if (!valid) {
-      throw new UnauthorizedException('Неверный текущий пароль');
+      // Не 401: клиент на 401 с живым токеном разлогинивает
+      throw new BadRequestException('Неверный текущий пароль');
     }
   }
 

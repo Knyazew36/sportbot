@@ -1,33 +1,50 @@
-import { logout } from '@sportbot/api/entities/session';
-import { useWorkoutSync } from '@/shared/local/entities/workout';
-
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/shared/ui/kit/AlertDialog';
 import { Button } from '@/shared/ui/kit/Button';
-import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction';
 import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
 
-// Выход: токен стёрт — гвард уводит на вход, кеш чистится по событию сессии (shared/api/query-client).
+import { pendingText } from './pending-text';
+import { useLogout } from './use-logout';
+
+// Выход: токен стёрт — гвард уводит на приветствие, кеш чистится по событию сессии (shared/api/query-client).
 // Неотправленные правки лежат в базе этого аккаунта на телефоне и уйдут после входа им же —
-// предупреждаем, чтобы не ждали их на сервере раньше
+// предупреждаем и даём отправить до выхода
 export const LogoutButton = () => {
-  const { pending } = useWorkoutSync();
+  const flow = useLogout();
 
   return (
     <ScreenSection>
-      {pending > 0 ? (
-        <ConfirmAction
-          trigger={<Button variant="outline" block />}
-          title="Выйти, не отправив правки?"
-          description={`Не отправлено на сервер: ${pending}. Они останутся на телефоне и уйдут, когда вы снова войдёте этим аккаунтом.`}
-          confirmLabel="Выйти"
-          onConfirm={logout}
-        >
-          Выйти
-        </ConfirmAction>
-      ) : (
-        <Button variant="outline" block onPress={logout}>
-          Выйти
-        </Button>
-      )}
+      <Button variant="outline" block onPress={flow.request}>
+        Выйти
+      </Button>
+      {/* absolute — пустой корень диалога не должен добавлять отступ под кнопкой */}
+      <AlertDialog open={flow.asking} onOpenChange={flow.setAsking} className="absolute">
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Выйти из аккаунта?</AlertDialogTitle>
+            <AlertDialogDescription>{pendingText(flow.pending, flow.expired)}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <Button variant="ghost" block onPress={() => flow.setAsking(false)}>
+              Отмена
+            </Button>
+            <Button variant="outline" block disabled={flow.sending} onPress={flow.logoutNow}>
+              Выйти сейчас
+            </Button>
+            {!flow.expired && (
+              <Button block loading={flow.sending} onPress={flow.sendAndLogout}>
+                Отправить и выйти
+              </Button>
+            )}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ScreenSection>
   );
 };

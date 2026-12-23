@@ -18,6 +18,7 @@ import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
 import { Input } from '@/shared/ui/kit/Input';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { AccountOnly } from '@/widgets/account-required/AccountRequired';
 import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
 
 import { StretchFields } from './StretchFields';
@@ -126,7 +127,11 @@ export const StretchEditSheet = ({ open, onOpenChange, stretch }: StretchEditShe
           Готово
         </Button>
       ) : (
-        open && <ProposalForm stretch={stretch} onSent={() => setSent(true)} />
+        open && (
+          <AccountOnly reason="Правки справочника проверяет администратор, им нужен автор.">
+            <ProposalForm stretch={stretch} onSent={() => setSent(true)} />
+          </AccountOnly>
+        )
       )}
     </Sheet>
   );

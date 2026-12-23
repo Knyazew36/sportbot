@@ -11,11 +11,10 @@ import { formatDate } from '@/shared/lib/format';
 import { WEEKDAYS } from '@/shared/lib/weekdays';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 
-// Строка под кнопкой раздела — порт pages/me/model/use-section-meta.ts: главное из раздела видно, не заходя внутрь
-export const useSectionMeta = (profile: Profile): Partial<Record<MeSectionSlug, string>> => {
+// Строка под кнопкой раздела — порт pages/me/model/use-section-meta.ts: главное из раздела видно, не заходя внутрь.
+// Здесь то, что есть на телефоне: этого хватает гостю
+export const useGuestSectionMeta = (profile: Profile): Partial<Record<MeSectionSlug, string>> => {
   const limitations = useLimitations();
-  const friends = useFriends();
-  const links = useLinkState();
   const { palette, choice } = useTheme();
 
   const days = WEEKDAYS.filter((d) => profile.trainingDays.includes(d.value))
@@ -27,7 +26,7 @@ export const useSectionMeta = (profile: Profile): Partial<Record<MeSectionSlug, 
   return {
     training: pause
       ? `на паузе ${pause.endDate ? `до ${formatDate(pause.endDate, 'd MMMM')}` : 'до отмены'}`
-      : `${days || 'дни не выбраны'} · ${profile.questionsEnabled ? `${profile.morningTime} / ${profile.eveningTime}` : 'без вопросов'}`,
+      : days || 'дни не выбраны',
     body:
       [
         profile.lastBodyWeight != null && `${profile.lastBodyWeight} кг`,
@@ -35,12 +34,30 @@ export const useSectionMeta = (profile: Profile): Partial<Record<MeSectionSlug, 
       ]
         .filter(Boolean)
         .join(' · ') || 'вес и ограничения',
+    friends: 'нужен аккаунт',
+    data: 'нужен аккаунт',
+    account: 'имя и пол',
+    offline: 'картинки для зала',
+    app: [PALETTES.find((p) => p.value === palette)?.label, THEME_OPTIONS.find((o) => o.value === choice)?.label]
+      .filter(Boolean)
+      .join(' · '),
+  };
+};
+
+export const useSectionMeta = (profile: Profile): Partial<Record<MeSectionSlug, string>> => {
+  const local = useGuestSectionMeta(profile);
+  const friends = useFriends();
+  const links = useLinkState();
+
+  return {
+    ...local,
+    // Время вопросов есть только с аккаунтом; пауза важнее
+    training: profile.pause && !profile.pause.expired
+      ? local.training
+      : `${local.training} · ${profile.questionsEnabled ? `${profile.morningTime} / ${profile.eveningTime}` : 'без вопросов'}`,
     friends: friends.data?.length ? pluralize(friends.data.length, ['друг', 'друга', 'друзей']) : 'пригласи друзей',
     data: 'выгрузка для нейросети · импорт плана',
     account: ['имя, пол, фото', ...(links.data?.linked.map((m) => MESSENGER_LABEL[m]) ?? [])].join(' · '),
     offline: 'синхронизация и картинки для зала',
-    app: [PALETTES.find((p) => p.value === palette)?.label, THEME_OPTIONS.find((o) => o.value === choice)?.label]
-      .filter(Boolean)
-      .join(' · '),
   };
 };

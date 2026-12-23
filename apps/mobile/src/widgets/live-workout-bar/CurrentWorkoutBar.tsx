@@ -5,9 +5,10 @@ import { useCurrentWorkout, useQueuedWorkout } from '@/shared/local/entities/wor
 
 import { ROUTES } from '@/shared/config/routes';
 
+import { restTimerKey, warmupTimerKey } from '@/shared/lib/workout-keys';
 import { useWorkoutLive } from '@/widgets/workout-live/model/use-workout-live';
 
-import { restTimerKey, warmupTimerKey, type LivePhase } from './constants';
+import { type LivePhase } from './constants';
 import { LiveWorkoutBar } from './LiveWorkoutBar';
 import { useTimerRunning } from './use-timer-running';
 import { returnToWorkoutFocus, useWorkoutScreenHidden } from './workout-screen-bar';

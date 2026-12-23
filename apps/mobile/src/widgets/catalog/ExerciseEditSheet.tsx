@@ -18,6 +18,7 @@ import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
 import { Input } from '@/shared/ui/kit/Input';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { AccountOnly } from '@/widgets/account-required/AccountRequired';
 import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
 
 import { ExerciseFields } from './ExerciseFields';
@@ -130,7 +131,11 @@ export const ExerciseEditSheet = ({ open, onOpenChange, exercise }: ExerciseEdit
           Готово
         </Button>
       ) : (
-        open && <ProposalForm exercise={exercise} onSent={() => setSent(true)} />
+        open && (
+          <AccountOnly reason="Правки справочника проверяет администратор, им нужен автор.">
+            <ProposalForm exercise={exercise} onSent={() => setSent(true)} />
+          </AccountOnly>
+        )
       )}
     </Sheet>
   );

@@ -21,6 +21,7 @@ import {
 
 import { localToday } from '@/bot/bot-time';
 import { stampFields } from '@/sync/field-stamps';
+import { notBlockedAuthor } from '@/user-block/user-block.where';
 import { normalizeSupersets, SupersetSlot } from './superset';
 
 type Tx = Prisma.TransactionClient;
@@ -270,6 +271,7 @@ export class ProgramService {
     const source = await this.prisma.program.findFirst({
       where: {
         id: sourceId,
+        AND: notBlockedAuthor(userId),
         OR: [
           PUBLISHED_TEMPLATE,
           { ...PUBLISHED_USER_PROGRAM, ownerId: { not: userId } },
@@ -418,7 +420,7 @@ export class ProgramService {
   /** «Забрать себе» по ссылке: копия чужой программы, дружба не нужна — хватает токена. */
   public async takeShared(shareToken: string, userId: number) {
     const source = await this.prisma.program.findUnique({
-      where: { shareToken },
+      where: { shareToken, AND: notBlockedAuthor(userId) },
       select: { id: true },
     });
     if (!source)

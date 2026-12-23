@@ -60,7 +60,11 @@ export class OnboardingSyncService implements OnModuleInit {
     });
     // Настройку закончили в боте или вебе, пока телефон был без сети. rejected сбросит курсор:
     // полный pull уберёт программу, заведённую телефоном, и вернёт выбранную там
-    if (done?.onboardedAt) {
+    // Исключение — аккаунт без единой программы (данные стёрты ради телефона): там затирать нечего
+    if (
+      done?.onboardedAt &&
+      (await this.prisma.program.count({ where: { ownerId: userId } }))
+    ) {
       this.logger.warn(`Офлайн-настройка после уже законченной: userId=${userId}`);
       return { status: 'rejected', reason: 'Настройка уже закончена на другом устройстве' };
     }

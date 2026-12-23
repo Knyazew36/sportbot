@@ -4,9 +4,11 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { LinkEmailStateResponseDto } from './linkEmailStateResponseDto';
 import type { LinkStateResponseDtoAvailableItem } from './linkStateResponseDtoAvailableItem';
 import type { LinkStateResponseDtoLinkedItem } from './linkStateResponseDtoLinkedItem';
 import type { LinkStateResponseDtoNotifyItem } from './linkStateResponseDtoNotifyItem';
+import type { LinkUnlinkableResponseDto } from './linkUnlinkableResponseDto';
 
 export interface LinkStateResponseDto {
   /** Привязанные мессенджеры */
@@ -15,4 +17,11 @@ export interface LinkStateResponseDto {
   notify: LinkStateResponseDtoNotifyItem[];
   /** В каких мессенджерах подключён бот */
   available: LinkStateResponseDtoAvailableItem[];
+  /**
+     * Почта аккаунта; null — не привязана
+     * @nullable
+     */
+  email: LinkEmailStateResponseDto | null;
+  /** Что можно отвязать: последний способ входа — нельзя */
+  canUnlink: LinkUnlinkableResponseDto;
 }

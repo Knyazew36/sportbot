@@ -16,6 +16,11 @@ import { VerificationCodeService } from './verification-code.service';
     EmailVerificationService,
     VerificationCodeService,
   ],
-  exports: [AuthService, EmailAuthService, EmailVerificationService],
+  exports: [
+    AuthService,
+    EmailAuthService,
+    EmailVerificationService,
+    VerificationCodeService,
+  ],
 })
 export class AuthModule {}

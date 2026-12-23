@@ -131,6 +131,59 @@ export class ProfileService {
     tx: Prisma.TransactionClient,
     userId: number,
   ): Promise<string | null> {
+    await this.eraseTraining(tx, userId);
+    const { avatarPath } = await tx.user.delete({
+      where: { id: userId },
+      select: { avatarPath: true },
+    });
+    return avatarPath;
+  }
+
+  /**
+   * «Оставить данные с телефона»: тренировочные данные стираются, чтобы телефон залил свои.
+   * Способы входа, настройки профиля, друзья, блокировки, обращения и платежи остаются.
+   * Журнал SyncOp не трогаем: по нему повтор уже применённой пачки со второго устройства не воскресит стёртое.
+   */
+  public async resetSportData(userId: number): Promise<void> {
+    const counts = await this.prisma.$transaction(async (tx) => {
+      const workouts = await tx.workout.count({ where: { userId } });
+      const programs = await tx.program.count({ where: { ownerId: userId } });
+      await this.eraseTraining(tx, userId);
+      // Пока User жив, триггеры пишут надгробия — другие устройства уберут эти строки у себя
+      await tx.planDay.deleteMany({ where: { userId } });
+      await tx.pause.deleteMany({ where: { userId } });
+      await tx.limitation.deleteMany({ where: { userId } });
+      await tx.stretchExclusion.deleteMany({ where: { userId } });
+      await tx.stretchSession.deleteMany({ where: { userId } });
+      await tx.bodyWeight.deleteMany({ where: { userId } });
+      // Незаконченный диалог бота ссылается на стёртое
+      await tx.botSession.deleteMany({ where: { userId } });
+      // Настройки остаются; обнуляется только то, что считалось по стёртым данным или указывало на них
+      await tx.sportProfile.updateMany({
+        where: { userId },
+        data: {
+          activeProgramId: null,
+          nextComplexId: null,
+          currentStreak: 0,
+          bestStreak: 0,
+          missedInRow: 0,
+          ignoredInRow: 0,
+        },
+      });
+      return { workouts, programs };
+    });
+    this.logger.warn(
+      `Спортивные данные стёрты, аккаунт сохранён: userId=${userId}, тренировок=${counts.workouts}, программ=${counts.programs}`,
+    );
+  }
+
+  // ── Внутреннее ──────────────────────────────────────────────────────────
+
+  /** Программы, тренировки и личные черновики справочника. */
+  private async eraseTraining(
+    tx: Prisma.TransactionClient,
+    userId: number,
+  ): Promise<void> {
     // Сначала свои программы и тренировки: они держат черновики через Restrict
     await tx.program.deleteMany({ where: { ownerId: userId } });
     await tx.workout.deleteMany({ where: { userId } });
@@ -179,10 +232,5 @@ export class ProfileService {
         workoutStretches: { none: {} },
       },
     });
-    const { avatarPath } = await tx.user.delete({
-      where: { id: userId },
-      select: { avatarPath: true },
-    });
-    return avatarPath;
   }
 }

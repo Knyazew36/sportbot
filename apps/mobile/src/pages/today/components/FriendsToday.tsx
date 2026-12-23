@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 
 import { useFriends } from '@sportbot/api/entities/social';
 
-import { toAssetUrl } from '@/shared/api';
+import { toAssetUrl, useIsGuest } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/utils';
 import { PersonAvatar } from '@/shared/ui/kit/PersonAvatar';
@@ -15,7 +15,7 @@ const AVATARS = 4;
 
 // Друзья, которые сегодня тоже потренировались — порт FriendsToday.tsx.
 // Никого — блока нет: «никто не тренировался» не мотивирует
-export const FriendsToday = () => {
+const TrainedFriends = () => {
   const friends = useFriends();
   const trained = friends.data?.filter((f) => f.trainedToday) ?? [];
   const [first] = trained;
@@ -51,3 +51,6 @@ export const FriendsToday = () => {
     </Rise>
   );
 };
+
+// Гостю друзей взять неоткуда — запрос не уходит
+export const FriendsToday = () => (useIsGuest() ? null : <TrainedFriends />);

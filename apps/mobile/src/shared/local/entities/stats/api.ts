@@ -15,6 +15,7 @@ import {
   statsControllerTonnage,
 } from '@sportbot/api/generated/stats/stats';
 
+import { useIsGuest } from '@/shared/api';
 import { useLocalDb } from '@/shared/db';
 
 import { LOCAL_ROOT, useLocalQuery } from '../../local-query';
@@ -88,6 +89,7 @@ export const useProgress = (exerciseId: number, days: number, userId?: number) =
 /** История тренировок с упражнением, новые сверху, порциями */
 export const useProgressSessions = (exerciseId: number, userId?: number) => {
   const db = useLocalDb();
+  const guest = useIsGuest();
   return useInfiniteQuery({
     queryKey: [LOCAL_ROOT, db ? 'db' : 'rest', 'stats', 'sessions', exerciseId, userId ?? null],
     queryFn: async ({ pageParam }) => {
@@ -96,6 +98,7 @@ export const useProgressSessions = (exerciseId: number, userId?: number) => {
     },
     initialPageParam: 1,
     getNextPageParam: (last) => (last.meta?.hasNextPage ? last.meta.page + 1 : undefined),
+    enabled: !guest || !!db,
     staleTime: Infinity,
   });
 };

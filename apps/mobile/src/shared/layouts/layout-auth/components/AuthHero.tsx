@@ -3,6 +3,7 @@ import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller
 import Animated, { FadeIn, interpolate, Keyframe, useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 
 import { APP_NAME } from '@/shared/config/app';
+import { IS_RUSTORE } from '@/shared/config/store';
 import { cn } from '@/shared/lib/utils';
 import { InkPanel } from '@/shared/ui/kit/InkPanel';
 import { Eyebrow, Lead, Poster } from '@/shared/ui/kit/Typography';
@@ -70,7 +71,7 @@ export const AuthHero = ({ kind }: AuthHeroProps) => {
           <Eyebrow tone="inverse">{APP_NAME}</Eyebrow>
         </View>
         <Eyebrow size="sm" tone="inverseMuted">
-          Telegram · MAX
+          {IS_RUSTORE ? 'MAX' : 'Telegram · MAX'}
         </Eyebrow>
       </View>
 

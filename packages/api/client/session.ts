@@ -5,13 +5,18 @@ import { emitSessionChange, subscribeSession, type SessionChangeReason } from '.
 
 export const getAccessToken = (): string | null => getApiConfig().tokens.get()
 
-export const setAccessToken = (
-  token: string,
-  remember = true,
-  reason: Extract<SessionChangeReason, 'login' | 'refresh'> = 'login',
-): void => {
+export const setAccessToken = (token: string, remember = true): void => {
   getApiConfig().tokens.set(token, remember)
-  emitSessionChange(reason)
+  emitSessionChange('login')
+}
+
+/**
+ * Тот же пользователь получил новый токен вместо прежнего (смена пароля, отвязка почты, продление).
+ * Хранится там же, где лежал прежний: «не запоминать меня» не должно стать постоянным входом
+ */
+export const replaceAccessToken = (token: string): void => {
+  getApiConfig().tokens.set(token)
+  emitSessionChange('refresh')
 }
 
 export const clearAccessToken = (reason: Exclude<SessionChangeReason, 'login'> = 'logout'): void => {

@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { View } from 'react-native';
+import { router } from 'expo-router';
 import { pluralize } from '@front-cmdt/utils/pluralize';
 
 import { addedText, complexLetter, planText, type Program } from '@sportbot/api/entities/program';
 
+import { BlockUserButton } from '@/features/block-user/BlockUserButton';
 import { CopyComplexButton } from '@/features/copy-complex/CopyComplexButton';
+import { ReportButton } from '@/features/report-content/ReportButton';
 import { toAssetUrl } from '@/shared/api';
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { EXERCISE_FORMS, SET_FORMS } from '@/shared/lib/plural-forms';
@@ -111,6 +114,17 @@ export const ProgramDetails = ({ program, shareToken }: ProgramDetailsProps) => 
           скопируй в любую свою программу.
         </Text>
       </Rise>
+
+      {program.author && !program.mine ? (
+        <Rise className="px-gutter gap-3">
+          <ReportButton subject={`Программа #${program.id} «${program.name}», автор #${program.author.id}`} />
+          <BlockUserButton
+            userId={program.author.id}
+            name={program.author.name}
+            onDone={() => router.dismissTo(ROUTES.PROGRAMS)}
+          />
+        </Rise>
+      ) : null}
 
       <ExerciseSheet
         exercise={opened}

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import type { CatalogKind } from '@sportbot/api/entities/catalog';
 import { DownloadMediaButton } from '@/features/download-catalog-media/DownloadMediaButton';
+import { useIsGuest } from '@/shared/api';
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
 import { Screen } from '@/shared/ui/kit/Screen';
@@ -28,6 +29,7 @@ const TABS = [
 // «Мои» — отдельный экран со своими записями, кнопка перехода расположена под шапкой
 const LibraryPage = () => {
   const [tab, setTab] = useState<Tab>('exercises');
+  const guest = useIsGuest();
   const [filter, setFilter] = useState<CatalogFilterState>(EMPTY_CATALOG_FILTER);
   // Какую запись создаём: шторки живут здесь, а не в кнопках — кнопки из пустого состояния пропадают с первой записью
   const [creating, setCreating] = useState<CatalogKind | null>(null);
@@ -39,7 +41,7 @@ const LibraryPage = () => {
           <ScreenHeader title="Справочник" />
           <View className="px-gutter flex-row items-center justify-end gap-2 pt-3">
             <DownloadMediaButton />
-            <MineButton onPress={() => router.push(routeHref(ROUTES.LIBRARY_MINE))} />
+            {!guest && <MineButton onPress={() => router.push(routeHref(ROUTES.LIBRARY_MINE))} />}
           </View>
           <View className="px-gutter gap-3 pt-3">
             <Segmented options={TABS} value={tab} onValueChange={setTab} stretch />

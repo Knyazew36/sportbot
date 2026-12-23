@@ -18,6 +18,7 @@ export {
   clearAccessToken,
   getAccessToken,
   isAuthenticated,
+  replaceAccessToken,
   setAccessToken,
   useIsAuthenticated,
 } from './session'

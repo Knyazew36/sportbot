@@ -3,7 +3,10 @@ import { ApiTags } from '@nestjs/swagger';
 
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import { Swagger } from '@/common/decorators/swagger/swagger.decorator';
-import { SportAuth } from '@/miniapp/decorators/sport-auth.decorator';
+import {
+  SportAuth,
+  SportAuthOptional,
+} from '@/miniapp/decorators/sport-auth.decorator';
 
 import { SyncCatalogResponseDto } from './dto/sync-catalog.response.dto';
 import { SyncPullQueryDto } from './dto/sync-pull.query.dto';
@@ -17,7 +20,6 @@ import { SyncPushService } from './sync-push.service';
 /** Офлайн-синк мобилки: локальная база на телефоне сливается с сервером. */
 @ApiTags('sync')
 @Controller('sync')
-@SportAuth()
 export class SyncController {
   constructor(
     private readonly pullService: SyncPullService,
@@ -26,6 +28,7 @@ export class SyncController {
   ) {}
 
   @Post('push')
+  @SportAuth()
   @Swagger({
     title: 'Применить операции из офлайн-очереди телефона',
     body: SyncPushDto,
@@ -40,6 +43,7 @@ export class SyncController {
   }
 
   @Get('pull')
+  @SportAuth()
   @Swagger({
     title: 'Изменения данных пользователя с курсора; без курсора — снимок',
     query: SyncPullQueryDto,
@@ -54,14 +58,15 @@ export class SyncController {
   }
 
   @Get('catalog')
+  @SportAuthOptional()
   @Swagger({
-    title: 'Справочник для офлайна: упражнения, растяжки, мышцы, суставы, теги',
+    title: 'Справочник для офлайна: упражнения, растяжки, мышцы, суставы, теги (гостю — без личных черновиков)',
     query: SyncPullQueryDto,
     response: SyncCatalogResponseDto,
     bearerAuth: true,
   })
   public catalog(
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: number | undefined,
     @Query() query: SyncPullQueryDto,
   ) {
     return this.catalogService.catalogOf(userId, query.since);

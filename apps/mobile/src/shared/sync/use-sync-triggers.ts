@@ -3,16 +3,15 @@ import { AppState } from 'react-native';
 
 import { onlineManager } from '@tanstack/react-query';
 
-import { subscribeSession } from '@sportbot/api/client';
-
 import type { LocalDb } from '@/shared/db/client';
 
 import { flushPush, runSync } from './engine';
 import { SYNC_INTERVAL_MS } from './constants';
 
 /**
- * Когда синк запускается: открыли базу, вернулись в приложение, появилась сеть, вошли заново
- * и раз в пять минут, пока приложение на экране. В фоне не ходим — ОС всё равно усыпит таймер
+ * Когда синк запускается: открыли базу, вернулись в приложение, появилась сеть
+ * и раз в пять минут, пока приложение на экране. После входа синк
+ * зовёт shared/api/query-client, когда профиль подтвердил, чей токен. В фоне не ходим — ОС всё равно усыпит таймер
  */
 export const useSyncTriggers = (db: LocalDb | null) => {
   useEffect(() => {
@@ -34,15 +33,11 @@ export const useSyncTriggers = (db: LocalDb | null) => {
     const unsubscribeOnline = onlineManager.subscribe((online) => {
       if (online) sync();
     });
-    const unsubscribeSession = subscribeSession((reason) => {
-      if (reason === 'login') sync();
-    });
 
     return () => {
       if (timer) clearInterval(timer);
       appState.remove();
       unsubscribeOnline();
-      unsubscribeSession();
     };
   }, [db]);
 };

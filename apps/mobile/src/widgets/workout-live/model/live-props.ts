@@ -5,18 +5,12 @@ import { durationText, isTimed, rangeText } from '@sportbot/api/lib/measure';
 
 import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer';
 import { local } from '@/shared/lib/local';
-
-import { restTimerKey, warmupTimerKey } from '@/widgets/live-workout-bar/constants';
+import { pickedKey, restTimerKey, stopwatchKey, warmupDoneKey, warmupTimerKey } from '@/shared/lib/workout-keys';
 
 import type { WorkoutLiveProps } from './types';
 
 type Deadline = { status: 'running'; endsAt: number; total: number } | { status: 'paused'; left: number; total: number };
 type Stopwatch = { startedAt: number; pausedAt: number | null };
-
-// Ключи те же, что пишет экран тренировки (pages/workout/model/use-workout-flow): страницу отсюда импортировать нельзя
-const stopwatchKey = (id: number) => `set-stopwatch-${id}`;
-const pickedKey = (id: number) => `workout-picked-${id}`;
-const warmupDoneKey = (id: number) => `warmup-done-${id}`;
 
 /** Ключи хранилища, при смене которых экран блокировки пересобирается */
 export const liveKeys = (id: number) => [

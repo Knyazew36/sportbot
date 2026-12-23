@@ -49,8 +49,12 @@ $api.interceptors.response.use(
     }
 
     // 401 на запросе с токеном — токен протух или отозван: гварды увидят пропажу токена и уведут на вход.
-    // Без токена 401 — обычная ошибка формы входа
-    if (error.response?.status === 401 && getAccessToken()) clearAccessToken('expired')
+    // Без токена 401 — обычная ошибка формы входа.
+    // Сверяем, с каким токеном ушёл запрос: пока он летел, токен могли заменить (смена пароля, отвязка
+    // почты), и отказ по отозванному прежнему не должен стирать новый
+    const token = getAccessToken()
+    if (error.response?.status === 401 && token && error.config?.headers.Authorization === `Bearer ${token}`)
+      clearAccessToken('expired')
 
     getApiConfig().log?.({
       name: `${logName(error.config)} → ${error.response?.status ?? error.code}`,

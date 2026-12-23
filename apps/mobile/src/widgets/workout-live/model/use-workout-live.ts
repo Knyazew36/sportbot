@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { subscribeSession } from '@sportbot/api/client';
 import type { Workout } from '@sportbot/api/entities/workout';
 
 import { ensureNotificationPermission } from '@/shared/lib/notification-permission';
@@ -12,6 +13,16 @@ import { syncWorkoutLive } from './live-sync';
 
 // Вызовы к нативному слою по очереди: два старта подряд на iOS дали бы две Live Activity
 let queue: Promise<void> = Promise.resolve();
+
+/** Снять уведомление: после уже поставленных в очередь показов, иначе они вернули бы его */
+export const hideWorkoutLive = () => {
+  queue = queue.then(() => syncWorkoutLive(null)).catch(() => undefined);
+};
+
+// Выход любым путём (кнопка, удаление аккаунта, экран загрузки): чужая тренировка на блокировке не остаётся
+subscribeSession((reason) => {
+  if (reason === 'logout') hideWorkoutLive();
+});
 
 /**
  * Держит экран блокировки в такт тренировке: Live Activity на iOS, постоянное уведомление на Android.

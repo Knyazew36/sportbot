@@ -5,6 +5,7 @@ import { count } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { ImageDown, RefreshCw } from 'lucide-react-native';
 
+import { useIsGuest } from '@/shared/api';
 import { type LocalDb, META_KEYS, useLocalDb, useMetaValue } from '@/shared/db';
 import { exercises, stretches } from '@/shared/db/schema';
 import { formatDateTime } from '@/shared/lib/format';
@@ -105,12 +106,17 @@ const MediaBlock = ({ db }: { db: LocalDb }) => {
 // Офлайн-режим: что лежит на телефоне, когда был обмен с сервером, картинки справочника для зала без сети
 export const OfflineSection = () => {
   const db = useLocalDb();
+  const guest = useIsGuest();
 
   return (
     <ScreenSection className="gap-6">
       {db ? (
         <>
-          <SyncBlock db={db} />
+          {guest ? (
+            <Notice kicker="без аккаунта" title="Всё на телефоне" description="Обмена с сервером нет. Картинки для зала скачать можно." />
+          ) : (
+            <SyncBlock db={db} />
+          )}
           <MediaBlock db={db} />
         </>
       ) : (

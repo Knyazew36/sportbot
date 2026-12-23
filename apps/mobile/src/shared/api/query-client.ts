@@ -20,15 +20,19 @@ import {
   PERSIST_GC_TIME,
   subscribeSession,
 } from '@sportbot/api/client';
+import { type SportUser, sportUserKeys } from '@sportbot/api/entities/sport-user';
 
 import { haptic } from '@/shared/lib/haptics';
 import { storage } from '@/shared/lib/storage';
+import { LOCAL_ROOT } from '@/shared/local/local-query';
 import { requestSync } from '@/shared/sync/engine';
+import { leaveGuest } from './model/guest';
 import { isSessionExpired } from './model/session-expired';
 import {
   clearSessionUserId,
   confirmSessionUser,
   getSessionUserId,
+  isSessionUserConfirmed,
   setSessionUserId,
   unconfirmSessionUser,
 } from './model/session-user';
@@ -55,6 +59,13 @@ onlineManager.setEventListener((setOnline) => {
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
+    // Только настоящий ответ сервера (не кеш из хранилища): он и подтверждает, чей нынешний токен.
+    // Каждый раз, а не при смене id — после повторного входа тем же аккаунтом id тот же
+    onSuccess: (data, query) => {
+      if (query.queryKey[0] === sportUserKeys.me[0] && query.queryKey[1] === sportUserKeys.me[1]) {
+        bindSessionUser((data as SportUser).userId);
+      }
+    },
     // Тост нужен, только когда на экране уже старые данные и молча не обновились.
     // Сетевой сбой фонового обновления не тостим: в зале он каждые пять минут, данные на экране и так есть.
     // Сессия закончилась — 401 у каждого запроса, об этом и так говорит плашка «Войти»
@@ -74,7 +85,9 @@ export const queryClient = new QueryClient({
     onSuccess: (_data, _vars, _ctx, mutation) => {
       // Правка ушла на сервер мимо локальной базы — экраны, читающие базу, увидят её после pull.
       // Локальная уже на экране, а на сервер её отправит очередь: pull после каждого подхода и тормозил онлайн
-      if (!mutation.meta?.local) requestSync();
+      // Следующим тиком: onSuccess самой мутации может подменить токен (отвязка почты, смена пароля),
+      // а синк, начатый здесь же, ушёл бы с уже отозванным
+      if (!mutation.meta?.local) setTimeout(requestSync, 0);
       if (mutation.meta?.skipSuccessToast) return;
       haptic.success();
       toast.success(mutation.meta?.successMessage ?? DEFAULT_SUCCESS);
@@ -148,7 +161,13 @@ const clearAll = () => {
 // Протухший токен — не выход: неотправленные подходы ждут повторного входа (повтор на 401 в очереди)
 subscribeSession((reason) => {
   // Новый вход: чей это токен, скажет профиль — до него сохранённому id верить нельзя
-  if (reason === 'login') unconfirmSessionUser();
+  if (reason === 'login') {
+    unconfirmSessionUser();
+    // Профиль прошлого токена — чужой, пока новый не ответил
+    queryClient.removeQueries({ queryKey: sportUserKeys.me });
+    // Гость вошёл: ключи локальных запросов не различают базы — без сброса аккаунт увидел бы гостевые данные
+    if (leaveGuest()) queryClient.removeQueries({ queryKey: [LOCAL_ROOT] });
+  }
   if (getAccessToken() || reason === 'expired') return;
   clearAll();
 });
@@ -157,14 +176,18 @@ subscribeSession((reason) => {
  * Профиль загружен — кому принадлежат кеш и очередь. После протухшего токена вошли другим
  * аккаунтом: чужая тренировка и очередь выбрасываются, иначе они ушли бы на сервер от его имени
  */
-export const bindSessionUser = (userId: number) => {
+const bindSessionUser = (userId: number) => {
   const previous = getSessionUserId();
+  const confirmed = isSessionUserConfirmed();
+  if (previous !== String(userId)) {
+    if (previous) {
+      queryClient.getMutationCache().clear();
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'sport-user' });
+    }
+    setSessionUserId(userId);
+  }
   // Профиль пришёл для нынешнего токена — дальше гвард пустит в приложение и без сети
   confirmSessionUser();
-  if (previous === String(userId)) return;
-  if (previous) {
-    queryClient.getMutationCache().clear();
-    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== 'sport-user' });
-  }
-  setSessionUserId(userId);
+  // До подтверждения синк стоял: запускаем сейчас
+  if (!confirmed || previous !== String(userId)) requestSync();
 };

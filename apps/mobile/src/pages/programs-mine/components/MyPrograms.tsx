@@ -9,6 +9,7 @@ import { useActivateProgram, useDeleteProgram, useProgram } from '@/shared/local
 import { PUBLICATION_STATUS } from '@/features/publish-program/publication-status';
 import { PublishSheet } from '@/features/publish-program/PublishSheet';
 import { ShowOthers } from '@/features/publish-program/ShowOthers';
+import { useIsGuest } from '@/shared/api';
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { WORKOUT_FORMS } from '@/shared/lib/plural-forms';
 import { Badge } from '@/shared/ui/kit/Badge';
@@ -32,6 +33,8 @@ type MyProgramsProps = {
 // неактивную включают одним нажатием, активная отмечена зелёным
 export const MyPrograms = ({ programs, deletable }: MyProgramsProps) => {
   const activate = useActivateProgram();
+  // Каталог и ссылка другу — серверные: гостю их не предлагаем
+  const guest = useIsGuest();
   // Строка пропадает из списка на глазах — тост лишний
   const remove = useDeleteProgram({ silent: true });
   const [openedId, setOpenedId] = useState<number | null>(null);
@@ -39,7 +42,7 @@ export const MyPrograms = ({ programs, deletable }: MyProgramsProps) => {
   // Форма публикации открывается вместо шторки состава, а не поверх неё
   const [publishing, setPublishing] = useState<Program | null>(null);
   // Копии шаблона или чужой программы публиковать нельзя — у них в шторке только «Редактировать»
-  const publishable = opened.data && isPublishable(opened.data) ? opened.data : null;
+  const publishable = !guest && opened.data && isPublishable(opened.data) ? opened.data : null;
   const openedItem = programs.find((p) => p.id === openedId);
   if (!programs.length) return null;
 
@@ -111,7 +114,7 @@ export const MyPrograms = ({ programs, deletable }: MyProgramsProps) => {
               >
                 Редактировать
               </ButtonLink>
-              {opened.data && (
+              {!guest && opened.data && (
                 <ShowOthers
                   program={opened.data}
                   size="lg"

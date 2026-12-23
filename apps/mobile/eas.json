@@ -1,18 +1,24 @@
 {
   "cli": {
     "version": ">= 16.0.0",
-    "appVersionSource": "remote"
+    "appVersionSource": "local"
   },
   "build": {
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "android": { "buildType": "apk" },
-      "env": { "APP_VARIANT": "development" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "APP_VARIANT": "development"
+      }
     },
     "preview": {
       "distribution": "internal",
-      "android": { "buildType": "apk" },
+      "android": {
+        "buildType": "apk"
+      },
       "env": {
         "APP_VARIANT": "preview",
         "EXPO_PUBLIC_API_URL": "https://knyazew.sv.clodocd.com/api",
@@ -20,17 +26,14 @@
       }
     },
     "production": {
-      "autoIncrement": true,
-      "android": { "buildType": "app-bundle" },
+      "android": {
+        "buildType": "app-bundle"
+      },
       "env": {
         "APP_VARIANT": "production",
         "EXPO_PUBLIC_API_URL": "https://knyazew.sv.clodocd.com/api",
         "EXPO_PUBLIC_SENTRY_DSN": "https://a84716c3cad340719d44047ba8977cee@errors.185-200-176-192.sslip.io/3"
       }
-    },
-    "production-rustore": {
-      "extends": "production",
-      "android": { "buildType": "apk" }
     }
   },
   "submit": {

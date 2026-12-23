@@ -97,6 +97,9 @@ export const downloadCatalogMedia = async (
     done += chunk.length;
     onProgress({ done, total: urls.length });
   }
-  if (ok) writeMeta(db, META_KEYS.mediaAt, new Date().toISOString());
+  if (ok) {
+    writeMeta(db, META_KEYS.mediaAt, new Date().toISOString());
+    writeMeta(db, META_KEYS.catalogMedia, urls.join(' '));
+  }
   return ok;
 };

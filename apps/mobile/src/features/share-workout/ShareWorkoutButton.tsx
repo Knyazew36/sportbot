@@ -2,6 +2,7 @@ import { Share2 } from 'lucide-react-native';
 
 import { useShareWorkout } from '@/shared/local/entities/workout';
 
+import { useIsGuest } from '@/shared/api';
 import { useOnlineAction } from '@/shared/lib/hooks/use-online-action';
 import { Button, type ButtonSize } from '@/shared/ui/kit/Button';
 
@@ -20,6 +21,8 @@ type ShareWorkoutButtonProps = {
 export const ShareWorkoutButton = ({ workoutId, size, block, className, contentClassName, iconOnly }: ShareWorkoutButtonProps) => {
   const share = useShareWorkout();
   const net = useOnlineAction();
+  // Карточку рисует и присылает сервер — гостю кнопку не показываем
+  if (useIsGuest()) return null;
   return (
     <Button
       variant="share"

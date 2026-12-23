@@ -11,11 +11,11 @@ import { DeleteDataSection } from './components/DeleteDataSection'
 import { ExcludedStretchesSection } from './components/ExcludedStretchesSection'
 import { FriendsSection } from './components/FriendsSection'
 import { LimitsSection } from './components/LimitsSection'
-import { MessengersSection } from './components/MessengersSection'
 import { PauseSection } from './components/PauseSection'
 import { PhotoSection } from './components/PhotoSection'
 import { PlanImportSection } from './components/PlanImportSection'
 import { ScheduleSection } from './components/ScheduleSection'
+import { SignInMethodsSection } from './components/SignInMethodsSection'
 import { TrainingSection } from './components/TrainingSection'
 
 export type MeItem = {
@@ -43,7 +43,7 @@ export const SECTION_ITEMS: Partial<Record<MeSectionSlug, MeItem[]>> = {
   account: [
     { title: 'Имя и пол', render: p => <AboutSection profile={p} /> },
     { title: 'Фото', render: p => <PhotoSection profile={p} /> },
-    { title: 'Мессенджеры', render: () => <MessengersSection /> },
+    { title: 'Способы входа', render: () => <SignInMethodsSection /> },
     { title: 'Удаление данных', render: () => <DeleteDataSection /> },
   ],
   app: [{ title: 'Оформление', render: () => <ThemeSection /> }],

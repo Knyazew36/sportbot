@@ -11,6 +11,7 @@ import {
 } from '@sportbot/api/entities/onboarding';
 import { type Gender, paletteForGender } from '@sportbot/api/entities/profile';
 
+import { useIsGuest } from '@/shared/api';
 import {
   useFinishOnboarding,
   useSaveOnboardingDays,
@@ -20,7 +21,7 @@ import {
 
 import { useTheme } from '@/shared/theme/ThemeProvider';
 
-import { resumeStep, SCREEN, STEPS } from './steps';
+import { ALL_SCREENS, GUEST_SCREENS, resumeStep, SCREEN, STEPS } from './steps';
 
 // Ответ «Напоминать?» известен, только если шаг со временем уже сохранён
 const savedRemind = (state: OnboardingState): OnboardingRemindValues['remind'] | undefined =>
@@ -32,7 +33,14 @@ const savedRemind = (state: OnboardingState): OnboardingRemindValues['remind'] |
  * Логика — как во фронте (pages/onboarding/model/use-onboarding-wizard.ts), без JSX
  */
 export const useOnboardingWizard = (state: OnboardingState) => {
-  const [step, setStep] = useState<number>(state.gender ? resumeStep(state.step) : SCREEN.gender);
+  const guest = useIsGuest();
+  const screens = guest ? GUEST_SCREENS : ALL_SCREENS;
+  // Гость с сохранёнными днями продолжает с программы: экранов про бота у него нет
+  const resume = (serverStep: number) => {
+    const screen = resumeStep(serverStep);
+    return screens.includes(screen) ? screen : SCREEN.program;
+  };
+  const [step, setStep] = useState<number>(state.gender ? resume(state.step) : SCREEN.gender);
   const [remind, setRemind] = useState(() => savedRemind(state));
   const { setPalette } = useTheme();
   const saveGender = useSaveOnboardingGender();
@@ -42,21 +50,25 @@ export const useOnboardingWizard = (state: OnboardingState) => {
 
   return {
     step,
+    position: screens.indexOf(step),
+    total: screens.length,
     current: STEPS[step]!,
-    last: step === STEPS.length - 1,
+    hint: (guest && STEPS[step]!.guestHint) || STEPS[step]!.hint,
+    last: step === SCREEN.program,
     remind,
     pending: saveGender.isPending || saveDays.isPending || saveTimes.isPending || finish.isPending,
     // Отказавшийся от напоминаний экран времени не видел — возвращаем к вопросу
-    back: () => setStep((s) => (s === SCREEN.program && remind === 'no' ? SCREEN.remind : s - 1)),
+    back: () =>
+      setStep((s) => (s === SCREEN.program && remind === 'no' && !guest ? SCREEN.remind : screens[screens.indexOf(s) - 1]!)),
     // Перекрашиваем приложение сразу при выборе пола, до сохранения
     previewGender: (gender: Gender) => setPalette(paletteForGender(gender)),
     // Начавший настройку в боте продолжит со своего шага, а не с «Дней»
     submitGender: (values: OnboardingGenderValues) =>
       saveGender.mutateAsync(values).then((saved) => {
         setPalette(paletteForGender(values.gender));
-        setStep(resumeStep(saved.step));
+        setStep(resume(saved.step));
       }),
-    submitDays: (values: OnboardingDaysValues) => saveDays.mutateAsync(values).then(() => setStep(SCREEN.remind)),
+    submitDays: (values: OnboardingDaysValues) => saveDays.mutateAsync(values).then(() => setStep(guest ? SCREEN.program : SCREEN.remind)),
     // «Нет» — бот не пишет, время оставляем как есть, экран времени пропускаем
     submitRemind: async (values: OnboardingRemindValues) => {
       setRemind(values.remind);

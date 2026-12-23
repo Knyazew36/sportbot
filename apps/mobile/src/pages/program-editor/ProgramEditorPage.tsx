@@ -13,6 +13,7 @@ import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Rise } from '@/shared/ui/kit/Reveal';
 import { Screen } from '@/shared/ui/kit/Screen';
 import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { AccountOnly } from '@/widgets/account-required/AccountRequired';
 import { ProgramComplexList } from '@/widgets/program-editor/ProgramComplexList';
 
 import { ProgramNameForm } from './components/ProgramNameForm';
@@ -76,7 +77,9 @@ const ProgramEditorPage = () => {
               complexTo={(complexId) => routePath(ROUTES.PROGRAM_COMPLEX, { programId: p.id, complexId })}
             />
 
-            <PublishBlock program={p} index={2} />
+            <AccountOnly reason="Каталог и ссылку другу даёт сервер.">
+              <PublishBlock program={p} index={2} />
+            </AccountOnly>
 
             <Rise className="px-gutter">
               <ConfirmAction

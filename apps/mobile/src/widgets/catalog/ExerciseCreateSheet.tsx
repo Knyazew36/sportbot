@@ -16,6 +16,7 @@ import { applyFieldErrors } from '@/shared/lib/form';
 import { Button } from '@/shared/ui/kit/Button';
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { AccountOnly } from '@/widgets/account-required/AccountRequired';
 
 import { ExerciseFields } from './ExerciseFields';
 import { SimilarEntries } from './SimilarEntries';
@@ -139,7 +140,11 @@ export const ExerciseCreateSheet = ({ open, onOpenChange, onCreated }: ExerciseC
           </Button>
         </View>
       ) : (
-        open && <CreateForm onCreated={done} />
+        open && (
+          <AccountOnly reason="Свои упражнения хранятся в аккаунте.">
+            <CreateForm onCreated={done} />
+          </AccountOnly>
+        )
       )}
     </Sheet>
   );

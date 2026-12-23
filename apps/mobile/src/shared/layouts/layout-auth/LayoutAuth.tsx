@@ -20,6 +20,8 @@ type LayoutAuthProps = {
   description?: ReactNode;
   /** Плашка-«бланк» сверху: свой вариант на каждый экран входа */
   hero?: AuthHeroKind;
+  /** Своё содержимое на месте плашки — знак на приветствии */
+  top?: ReactNode;
   children: ReactNode;
   /** Ссылки под формой: «Нет аккаунта?» */
   footer?: ReactNode;
@@ -28,7 +30,7 @@ type LayoutAuthProps = {
 // Общая рамка страниц входа: плашка-«бланк» сверху, заголовок и форма прижаты к низу,
 // под большой палец. Свободное место уходит в зазор под плашкой, поэтому на любом экране всё влезает без скролла.
 // Клавиатура не закрывает поля: скролл сам докручивает поле в фокусе над ней — и на iOS, и на Android
-export const LayoutAuth = ({ title, lead, description, hero, children, footer }: LayoutAuthProps) => {
+export const LayoutAuth = ({ title, lead, description, hero, top, children, footer }: LayoutAuthProps) => {
   const insets = useSafeAreaInsets();
   const [head, ...tail] = title.split(' ');
 
@@ -49,6 +51,7 @@ export const LayoutAuth = ({ title, lead, description, hero, children, footer }:
             <AuthHero kind={hero} />
           </Rise>
         ) : null}
+        {top ? <Rise>{top}</Rise> : null}
 
         <View className="min-h-6 grow" />
 

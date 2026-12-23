@@ -17,7 +17,7 @@ import {
   workoutControllerSummary,
 } from '@sportbot/api/generated/workout/workout';
 
-import { useIsOnline } from '@/shared/api';
+import { useIsGuest, useIsOnline } from '@/shared/api';
 import { queryClient } from '@/shared/api/query-client';
 import { type LocalDb, useLocalDb } from '@/shared/db';
 import { workouts } from '@/shared/db/schema';
@@ -377,6 +377,7 @@ export const useWorkoutSync = () => {
   const db = useLocalDb();
   const online = useIsOnline();
   const status = useSyncStatus();
+  const guest = useIsGuest();
   const pending = useQuery({
     queryKey: [LOCAL_ROOT, 'outbox', 'count'],
     queryFn: () => (db ? pendingCount(db) : 0),
@@ -385,7 +386,8 @@ export const useWorkoutSync = () => {
   });
   return {
     online,
-    pending: pending.data ?? 0,
+    // У гостя отправлять некуда: очередь копится для переноса в аккаунт и не «ждёт отправки»
+    pending: guest ? 0 : (pending.data ?? 0),
     retrying: status.phase === 'error' || (online && status.phase === 'offline'),
   };
 };

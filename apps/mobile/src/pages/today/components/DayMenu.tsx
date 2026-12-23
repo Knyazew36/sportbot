@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { CalendarX, Ellipsis, Shuffle } from 'lucide-react-native';
 
 import { type DayToday } from '@sportbot/api/entities/day';
+import { useIsGuest } from '@/shared/api';
 import { useSkipDay } from '@/shared/local/entities/day';
 
 import { Button } from '@/shared/ui/kit/Button';
@@ -24,6 +25,7 @@ export const DayMenu = ({ day, onPickComplex, onMissed }: DayMenuProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [otherOpen, setOtherOpen] = useState(false);
   const skip = useSkipDay();
+  const guest = useIsGuest();
 
   return (
     <>
@@ -47,7 +49,7 @@ export const DayMenu = ({ day, onPickComplex, onMissed }: DayMenuProps) => {
           </Button>
           <ConfirmAction
             title="Сегодня не будешь?"
-            description="Запишу пропуск. Бот про сегодняшний день больше не спросит."
+            description={guest ? 'Запишу пропуск.' : 'Запишу пропуск. Бот про сегодняшний день больше не спросит.'}
             confirmLabel="Записать пропуск"
             confirmVariant="default"
             onConfirm={() =>

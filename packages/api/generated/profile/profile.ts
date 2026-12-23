@@ -11,6 +11,7 @@ import type {
   ProfileControllerCities200,
   ProfileControllerRemove200,
   ProfileControllerRemoveAvatar200,
+  ProfileControllerResetData200,
   ProfileControllerSetTimezone200,
   ProfileControllerUpdate200,
   ProfileControllerUploadAvatar200,
@@ -112,6 +113,19 @@ export const profileControllerSetTimezone = (
       );
     }
   /**
+ * @summary Стереть спортивные данные, сохранив аккаунт и способы входа (подтверждение словом «удалить»)
+ */
+export const profileControllerResetData = (
+    deleteProfileDto: DeleteProfileDto,
+ ) => {
+      return customInstance<ProfileControllerResetData200>(
+      {url: `/profile/reset-data`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: deleteProfileDto
+    },
+      );
+    }
+  /**
  * @summary Удалить мои данные (подтверждение словом «удалить»)
  */
 export const profileControllerRemove = (
@@ -131,4 +145,5 @@ export type ProfileControllerAvatarFromMessengerResult = NonNullable<Awaited<Ret
 export type ProfileControllerRemoveAvatarResult = NonNullable<Awaited<ReturnType<typeof profileControllerRemoveAvatar>>>
 export type ProfileControllerCitiesResult = NonNullable<Awaited<ReturnType<typeof profileControllerCities>>>
 export type ProfileControllerSetTimezoneResult = NonNullable<Awaited<ReturnType<typeof profileControllerSetTimezone>>>
+export type ProfileControllerResetDataResult = NonNullable<Awaited<ReturnType<typeof profileControllerResetData>>>
 export type ProfileControllerRemoveResult = NonNullable<Awaited<ReturnType<typeof profileControllerRemove>>>

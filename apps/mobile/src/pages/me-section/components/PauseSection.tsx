@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Pause } from 'lucide-react-native';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
+import { useIsGuest } from '@/shared/api';
 import { useEndPause, useStartPause } from '@/shared/local/entities/day';
 import { type PauseInput, pauseSchema, type Profile } from '@sportbot/api/entities/profile';
 
@@ -17,6 +18,7 @@ import { TermFields } from './TermFields';
 
 const PauseForm = () => {
   const start = useStartPause();
+  const guest = useIsGuest();
   const {
     control,
     handleSubmit,
@@ -33,7 +35,7 @@ const PauseForm = () => {
 
   return (
     <View className="gap-3">
-      <Text tone="soft">Бот замолчит, а серия не сгорит — например, на время отпуска или болезни.</Text>
+      <Text tone="soft">{guest ? 'Серия не сгорит' : 'Бот замолчит, а серия не сгорит'} — например, на время отпуска или болезни.</Text>
       <Controller
         control={control}
         name="endDate"

@@ -1,7 +1,10 @@
+import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { useFriend } from '@sportbot/api/entities/social';
 
+import { BlockUserButton } from '@/features/block-user/BlockUserButton';
+import { ReportButton } from '@/features/report-content/ReportButton';
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen } from '@/shared/ui/kit/Screen';
@@ -46,6 +49,10 @@ const FriendPage = () => {
             <AttendanceSection period={period} userId={f.id} />
             <CalendarSection userId={f.id} />
             <UnfriendButton friend={f} onDone={() => router.dismissTo(BACK)} />
+            <View className="px-gutter gap-3 pb-6">
+              <ReportButton subject={`Пользователь #${f.id} «${f.displayName}»`} />
+              <BlockUserButton userId={f.id} name={f.displayName} onDone={() => router.dismissTo(BACK)} />
+            </View>
           </>
         )}
       </QueryState>

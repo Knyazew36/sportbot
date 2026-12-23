@@ -24,6 +24,7 @@ export class VerificationCodeService {
   public async createCode(
     userId: number,
     type: VerificationCodeType,
+    email?: string,
   ): Promise<string> {
     await this.prisma.verificationCode.updateMany({
       where: { userId, type, usedAt: null },
@@ -36,6 +37,7 @@ export class VerificationCodeService {
       data: {
         userId,
         type,
+        email,
         codeHash: this.hashCode(code),
         expiresAt: new Date(Date.now() + CODE_TTL_MS),
       },
@@ -50,7 +52,7 @@ export class VerificationCodeService {
     userId: number,
     type: VerificationCodeType,
     code: string,
-  ): Promise<void> {
+  ): Promise<string | null> {
     const record = await this.prisma.verificationCode.findFirst({
       where: { userId, type, usedAt: null },
       orderBy: { createdAt: 'desc' },
@@ -63,7 +65,12 @@ export class VerificationCodeService {
       throw new BadRequestException('Код недействителен или истёк');
     }
 
-    if (record.attempts >= MAX_ATTEMPTS) {
+    // Попытка списывается одним запросом до сравнения: параллельные запросы не дают перебирать сверх лимита
+    const claimed = await this.prisma.verificationCode.updateMany({
+      where: { id: record.id, usedAt: null, attempts: { lt: MAX_ATTEMPTS } },
+      data: { attempts: { increment: 1 } },
+    });
+    if (!claimed.count) {
       this.logger.warn(`Превышены попытки userId=${userId} type=${type}`);
       throw new BadRequestException(
         'Превышено число попыток. Запросите новый код',
@@ -71,19 +78,19 @@ export class VerificationCodeService {
     }
 
     if (record.codeHash !== this.hashCode(code)) {
-      await this.prisma.verificationCode.update({
-        where: { id: record.id },
-        data: { attempts: { increment: 1 } },
-      });
       this.logger.warn(`Неверный код userId=${userId} type=${type}`);
       throw new BadRequestException('Неверный код');
     }
 
-    await this.prisma.verificationCode.update({
-      where: { id: record.id },
+    // Один код срабатывает один раз, даже если пришёл двумя запросами сразу
+    const used = await this.prisma.verificationCode.updateMany({
+      where: { id: record.id, usedAt: null },
       data: { usedAt: new Date() },
     });
+    if (!used.count)
+      throw new BadRequestException('Код недействителен или истёк');
     this.logger.log(`Код подтверждён userId=${userId} type=${type}`);
+    return record.email;
   }
 
   @Cron(CronExpression.EVERY_DAY_AT_1AM)

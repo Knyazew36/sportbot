@@ -6,6 +6,7 @@ export const SYNC_PHASE_LABEL: Record<SyncPhase, string> = {
   syncing: 'синхронизация…',
   offline: 'нет связи с сервером',
   'signed-out': 'нужен вход',
+  guest: 'без аккаунта',
   error: 'ошибка',
 };
 

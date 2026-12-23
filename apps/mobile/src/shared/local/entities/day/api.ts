@@ -1,6 +1,7 @@
 import type { DayFixDto } from '@sportbot/api/generated/model';
 import { dayControllerToday } from '@sportbot/api/generated/day/day';
 
+import { isGuest } from '@/shared/api';
 import { queryClient } from '@/shared/api/query-client';
 import { type LocalDb, useLocalDb } from '@/shared/db';
 
@@ -86,7 +87,7 @@ export const useStartPause = () => {
   return useLocalMutation({
     mutationFn: async (endDate: string | null) => startPause(db(), endDate),
     onSuccess: refreshPauseScreens,
-    meta: { successMessage: 'Пауза поставлена. Бот замолчит до её конца' },
+    meta: { successMessage: isGuest() ? 'Пауза поставлена' : 'Пауза поставлена. Бот замолчит до её конца' },
   });
 };
 
@@ -96,6 +97,6 @@ export const useEndPause = () => {
   return useLocalMutation({
     mutationFn: async () => endPause(db()),
     onSuccess: refreshPauseScreens,
-    meta: { successMessage: 'Паузу снял. Бот снова будет спрашивать про тренировки' },
+    meta: { successMessage: isGuest() ? 'Паузу снял' : 'Паузу снял. Бот снова будет спрашивать про тренировки' },
   });
 };
