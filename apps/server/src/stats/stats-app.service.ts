@@ -149,6 +149,7 @@ export class StatsAppService {
       id: exerciseId,
       name: result.name,
       unit: result.unit,
+      weightMode: result.weightMode,
       summary: result.summary && itemView(result.summary),
       points: result.points.map((p) => ({ ...p, date: isoDate(p.date) })),
       e1rm: result.e1rm && {
@@ -303,7 +304,9 @@ export class StatsAppService {
           exercises: {
             orderBy: { position: 'asc' },
             include: {
-              exercise: { select: { name: true, measure: true } },
+              exercise: {
+                select: { name: true, measure: true, weightMode: true },
+              },
               sets: { orderBy: { number: 'asc' } },
             },
           },
@@ -342,6 +345,7 @@ export class StatsAppService {
         exercises: w.exercises.map((e) => ({
           name: e.exercise.name,
           measure: e.exercise.measure,
+          weightMode: e.exercise.weightMode,
           done: e.done,
           sets: e.sets.map((s) => ({ weight: Number(s.weight), reps: s.reps })),
           superset: e.superset,

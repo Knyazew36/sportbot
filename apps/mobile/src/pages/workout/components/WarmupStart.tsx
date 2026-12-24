@@ -27,6 +27,7 @@ export const WarmupStart = ({ minutes }: WarmupStartProps) => {
 
   return (
     <FocusShell
+      lanes={colors.warmupInk}
       actions={
         <View pointerEvents="none" className="gap-3">
           <Button variant="warmup" size="xl" block className="h-24">

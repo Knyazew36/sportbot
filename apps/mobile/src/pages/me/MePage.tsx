@@ -3,7 +3,6 @@ import { useProfile } from '@/shared/local/entities/profile';
 
 import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader';
 
 import { SessionExpiredBanner } from '@/widgets/session-expired/SessionExpiredBanner';
 
@@ -27,7 +26,7 @@ const MePage = () => {
   const rejectedCopy = useRejectedCopy(userId);
 
   return (
-    <Screen header={<ScreenHeader title="Профиль" />} className="gap-10">
+    <Screen className="gap-10">
       <SessionExpiredBanner />
       {!guest && hasRecords && <GuestRecordsCard />}
       {!guest && rejectedCopy && <RejectedCopyCard copyId={rejectedCopy} />}

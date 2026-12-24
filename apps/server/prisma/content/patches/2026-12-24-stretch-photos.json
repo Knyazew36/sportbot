@@ -1,0 +1,46 @@
+{
+  "stretches": [
+    {
+      "code": "seated-forward-fold",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Paschimottanasana.jpg",
+      "imageSource": "https://commons.wikimedia.org/wiki/File:Paschimottanasana.jpg",
+      "imageLicense": "CC BY-SA 3.0",
+      "imageAuthor": "Joseph RENGER"
+    },
+    {
+      "code": "garland-pose",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Upave%C5%9B%C4%81sana.jpg/1280px-Upave%C5%9B%C4%81sana.jpg",
+      "imageSource": "https://commons.wikimedia.org/wiki/File:Upave%C5%9B%C4%81sana.jpg",
+      "imageLicense": "CC BY-SA 4.0",
+      "imageAuthor": "robzabelyoga.com"
+    },
+    {
+      "code": "pyramid-pose",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Parshvottanasana.jpg",
+      "imageSource": "https://commons.wikimedia.org/wiki/File:Parshvottanasana.jpg",
+      "imageLicense": "CC BY-SA 3.0",
+      "imageAuthor": "Joseph RENGER"
+    },
+    {
+      "code": "wide-legged-forward-fold",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Practice_%281%29_%2816383984312%29.jpg/1280px-Practice_%281%29_%2816383984312%29.jpg",
+      "imageSource": "https://commons.wikimedia.org/wiki/File:Practice_(1)_(16383984312).jpg",
+      "imageLicense": "CC BY 2.0",
+      "imageAuthor": "Nicholas A. Tonelli"
+    },
+    {
+      "code": "reclined-butterfly",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Supta_baddha_konasana_variation.jpg",
+      "imageSource": "https://commons.wikimedia.org/wiki/File:Supta_baddha_konasana_variation.jpg",
+      "imageLicense": "CC BY-SA 2.0",
+      "imageAuthor": "Trollderella"
+    },
+    {
+      "code": "lizard-stretch",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/1/18/Yoga_class_in_Lizard_pose.jpg",
+      "imageSource": "https://commons.wikimedia.org/wiki/File:Yoga_class_in_Lizard_pose.jpg",
+      "imageLicense": "CC BY-SA 2.0",
+      "imageAuthor": "Rafael Montilla"
+    }
+  ]
+}

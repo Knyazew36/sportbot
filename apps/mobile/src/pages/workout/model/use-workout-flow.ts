@@ -95,6 +95,10 @@ export const useWorkoutFlow = (saved: Workout) => {
   const item = items.find((e) => e.id === pickedId) ?? currentItem(items);
   const doneCount = items.filter((e) => e.done).length;
   const allDone = items.length > 0 && doneCount === items.length;
+  // Не доведено до плана: упражнение без подходов или с подходов меньше запланированного
+  const unfinished = items.filter((e) => !e.done || e.sets.length < e.plannedSets).length;
+  // Окно ухода с тренировки: завершить, свернуть или продолжить
+  const [leaving, setLeaving] = useState(false);
 
   const clearLocal = () => {
     timer.stop();
@@ -106,6 +110,7 @@ export const useWorkoutFlow = (saved: Workout) => {
   };
 
   const onFinish = () => {
+    setLeaving(false);
     clearLocal();
     finish.mutate({ id: workout.id, finishedAt: new Date().toISOString() });
   };
@@ -116,14 +121,25 @@ export const useWorkoutFlow = (saved: Workout) => {
       router.replace(ROUTES.TODAY);
     });
 
+  // Тренировка и таймеры идут дальше: вернуться можно с «Сегодня» или по живой полосе
+  const onMinimize = () => {
+    setLeaving(false);
+    router.replace(ROUTES.TODAY);
+  };
+
   const base = {
     workout,
     finishing,
     items,
     doneCount,
+    unfinished,
     finishPending: finish.isPending,
     onFinish,
     onDiscard,
+    leaving,
+    openLeave: () => setLeaving(true),
+    closeLeave: () => setLeaving(false),
+    onMinimize,
     stamp,
     editing,
     setEditing,
@@ -268,9 +284,31 @@ export const useWorkoutFlow = (saved: Workout) => {
     if (superset && supersetDoneWith(superset.members, [entryItem.id])) finishSuperset(superset.letter);
   };
 
+  const closeEntry = () => {
+    setEntryOpen(false);
+    backToSet();
+  };
+
+  const closeRound = () => {
+    setRoundOpen(false);
+    backToSet();
+  };
+
+  // «Назад» сначала закрывает то, что открыто поверх (шторки gorhom сами её не слушают), и только потом
+  // спрашивает про уход
+  const onBack = () => {
+    if (leaving) setLeaving(false);
+    else if (editing) setEditing(null);
+    else if (entryOpen) closeEntry();
+    else if (roundOpen) closeRound();
+    else if (preview) setPreviewId(null);
+    else setLeaving(true);
+  };
+
   return {
     ...base,
     active: {
+      onBack,
       item,
       block,
       superset,
@@ -324,14 +362,8 @@ export const useWorkoutFlow = (saved: Workout) => {
         endWarmup();
         setRoundOpen(true);
       },
-      closeEntry: () => {
-        setEntryOpen(false);
-        backToSet();
-      },
-      closeRound: () => {
-        setRoundOpen(false);
-        backToSet();
-      },
+      closeEntry,
+      closeRound,
       pickEntryItem: () => setPickedId(entryItem.id),
       restNow: () => startRest(settings.restSeconds),
       openRest: () => setRestHidden(false),

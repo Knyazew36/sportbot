@@ -33,6 +33,12 @@ const write = (key: string | undefined, state: StopwatchState) => {
  */
 export const useStopwatch = ({ storageKey }: { storageKey?: string } = {}) => {
   const [state, setState] = useState<StopwatchState>(() => read(storageKey))
+  // Ключ появился позже (id тренировки догрузился) — перечитываем хранилище, как в useDeadlineTimer
+  const [readKey, setReadKey] = useState(storageKey)
+  if (readKey !== storageKey) {
+    setReadKey(storageKey)
+    setState(read(storageKey))
+  }
   const [now, setNow] = useState(() => Date.now())
   const ticking = state !== null && state.pausedAt === null
 

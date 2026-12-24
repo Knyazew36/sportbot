@@ -614,6 +614,13 @@ enum ExerciseMeasure {
   MINUTES
 }
 
+/// Как считать вес упражнения, с любым инвентарём. PAIR и PER_SIDE удваивают тоннаж.
+enum WeightMode {
+  TOTAL /// общий вес: штанга, тренажёр, одна гантель двумя руками
+  PAIR /// два одинаковых веса: гантели, гири, блоки кроссовера; в подходе — вес одного
+  PER_SIDE /// один вес, стороны по очереди: повторы — на каждую сторону
+}
+
 /// Запись общего справочника или личный черновик автора.
 enum CatalogStatus {
   CATALOG
@@ -696,6 +703,7 @@ model Exercise {
   imageAuthor         String? /// автор фото, если лицензия требует указать
   videoUrl            String? /// ссылка на внешнее видео, свои видео бот не хранит
   equipment           Equipment?
+  weightMode          WeightMode      @default(TOTAL)
   measure             ExerciseMeasure @default(REPS)
 
   status CatalogStatus @default(CATALOG)

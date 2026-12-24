@@ -1,4 +1,4 @@
-import { format, parseISO } from 'date-fns';
+import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { ru } from 'date-fns/locale';
 
 // Даты и имена для интерфейса — порт shared/lib/format.ts
@@ -10,6 +10,12 @@ export const formatDate = (value: string | Date | null | undefined, pattern = 'd
   value ? format(toDate(value), pattern, { locale: ru }) : NO_DATA;
 
 export const formatDateTime = (value: string | Date | null | undefined) => formatDate(value, 'd MMM yyyy, HH:mm');
+
+/** Ближайшая дата тренировки относительно сегодня: «завтра, пт» или «пн, 4 января» */
+export const formatUpcoming = (date: string, today: string) =>
+  differenceInCalendarDays(parseISO(date), parseISO(today)) === 1
+    ? `завтра, ${formatDate(date, 'EEEEEE')}`
+    : formatDate(date, 'EEEEEE, d MMMM');
 
 type Named = { name?: string | null; lastName?: string | null; email?: string | null };
 

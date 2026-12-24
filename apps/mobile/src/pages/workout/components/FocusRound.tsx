@@ -84,10 +84,10 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
               accessibilityRole="button"
               accessibilityLabel="Продолжить круг"
               style={{ width: sizes.pauseButton, height: sizes.pauseButton }}
-              className="bg-primary items-center justify-center rounded-full active:scale-95"
+              className="bg-rest items-center justify-center rounded-full active:scale-95"
             >
-              <Icon as={Play} className="text-primary-foreground size-7" fill="currentColor" />
-              <Poster size="xs" className="text-primary-foreground mt-1.5">
+              <Icon as={Play} className="size-7 text-black" fill="currentColor" />
+              <Poster size="xs" className="mt-1.5 text-black">
                 дальше
               </Poster>
             </Pressable>
@@ -102,7 +102,7 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
           </Button>
           <View className="flex-row gap-3">
             <Button
-              variant={paused ? 'default' : 'outline'}
+              variant={paused ? 'rest' : 'outline'}
               className="flex-1"
               contentClassName="px-2"
               onPress={togglePause}

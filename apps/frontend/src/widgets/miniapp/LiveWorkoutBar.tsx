@@ -7,6 +7,7 @@ import { type CSSProperties, useEffect } from 'react'
 import { useCurrentWorkout, useQueuedWorkout } from '@sportbot/api/entities/workout'
 import { ROUTES } from '@/shared/config/paths'
 import { useDeadlineTimer } from '@/shared/lib/hooks/use-deadline-timer'
+import { useStopwatch } from '@/shared/lib/hooks/use-stopwatch'
 import { repaintMessengerChrome } from '@/shared/lib/hooks/use-messenger-theme'
 import { haptic, setMessengerHeaderAccent } from '@/shared/miniapp'
 
@@ -19,7 +20,7 @@ type LivePhase = 'work' | 'rest' | 'warmup'
 const PHASE_COLOR: Record<LivePhase, string> = { work: '--sb-live', rest: '--sb-rest', warmup: '--sb-warmup' }
 
 // Тренировка идёт, а человек ушёл на другие экраны: зелёная полоса сверху возвращает к ней одним касанием.
-// Во время отдыха полоса абрикосовая, во время разминки коралловая. Опускает всё, что прилипает к верху,
+// Во время отдыха и паузы подхода полоса абрикосовая, во время разминки коралловая. Опускает всё, что прилипает к верху,
 // через --sb-live-h, а в Telegram красит его шапку в тот же цвет
 export const LiveWorkoutBar = ({ onReturn }: LiveWorkoutBarProps) => {
   const current = useCurrentWorkout()
@@ -32,11 +33,12 @@ export const LiveWorkoutBar = ({ onReturn }: LiveWorkoutBarProps) => {
   // и с экрана тренировки, поэтому читает таймер свежим. Без onEnd — сигнал конца отдыха подаёт экран тренировки
   const timer = useDeadlineTimer({ storageKey: live ? `rest-timer-${live.id}` : undefined })
   const warmupTimer = useDeadlineTimer({ storageKey: live ? `warmup-timer-${live.id}` : undefined })
+  const stopwatch = useStopwatch({ storageKey: live ? `set-stopwatch-${live.id}` : undefined })
   // Свой экземпляр таймера не узнает, что разминку закончил подход на этом же экране: сверяемся с самой тренировкой
   const warmupGoing =
     live && !live.warmupFinishedAt && !live.exercises.some(e => e.sets.length)
   const phase: LivePhase =
-    visible && timer.status === 'running' && timer.left > 0
+    visible && ((timer.status === 'running' && timer.left > 0) || (timer.status === 'idle' && stopwatch.paused))
       ? 'rest'
       : warmupGoing && warmupTimer.status === 'running' && warmupTimer.left > 0
         ? 'warmup'

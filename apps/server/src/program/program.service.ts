@@ -1304,6 +1304,7 @@ export class ProgramService {
         mistakes: draft.mistakes,
         videoUrl: draft.videoUrl,
         equipment: draft.equipment,
+        weightMode: draft.weightMode,
         measure: draft.measure,
         imagePath: draft.imagePath,
         status: 'DRAFT',

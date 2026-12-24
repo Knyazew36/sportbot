@@ -95,7 +95,7 @@ const StatsExercisePage = () => {
                   </Text>
                 )}
               </ScreenSection>
-              <SessionsSection exerciseId={exerciseId} unit={data.unit} userId={userId} />
+              <SessionsSection exerciseId={exerciseId} unit={data.unit} weightMode={data.weightMode} userId={userId} />
               <View className="px-gutter">
                 <Button variant="outline" block onPress={() => setTechniqueOpen(true)}>
                   Техника выполнения

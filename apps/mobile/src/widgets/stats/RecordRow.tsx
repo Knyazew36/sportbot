@@ -16,11 +16,11 @@ export const RecordRow = ({ record, to }: RecordRowProps) => (
   <ListRow
     lead={<Icon as={Trophy} className="text-sb-gold size-4" />}
     title={record.name}
-    meta={`${formatDate(record.date, 'd MMM')} · было ${setText(record.previous, record.unit)}`}
+    meta={`${formatDate(record.date, 'd MMM')} · было ${setText(record.previous, record.unit, record.weightMode)}`}
     onPress={() => router.push(to)}
     trail={
       <Poster size="sm" tone="primary" numeric>
-        {setText(record.set, record.unit)}
+        {setText(record.set, record.unit, record.weightMode)}
       </Poster>
     }
   />

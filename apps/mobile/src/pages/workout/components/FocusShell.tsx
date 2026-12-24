@@ -22,6 +22,8 @@ type FocusShellProps = {
   above?: ReactNode;
   /** Фон-дорожки едут: идёт круг суперсета */
   running?: boolean;
+  /** Цвет дорожек под фазу (разминка, отдых); без него — синие, «работа» */
+  lanes?: string;
   /** Без sets и startedAt табло нет — разминка: подхода ещё нет, а общее время там лишнее */
   sets?: FocusSets;
   /** Начало тренировки — общее время на табло, пока шапка экрана упражнения закрыта */
@@ -47,6 +49,7 @@ export const FocusShell = ({
   subtitle,
   above,
   running,
+  lanes,
   sets,
   startedAt,
   dim,
@@ -57,7 +60,7 @@ export const FocusShell = ({
   const insets = useSafeAreaInsets();
   return (
     <View className="bg-background absolute inset-0 z-[45]">
-      <Lanes running={running} className={running ? 'opacity-[0.1]' : 'opacity-[0.06]'} />
+      <Lanes running={running} color={lanes} className={running || lanes ? 'opacity-[0.1]' : 'opacity-[0.06]'} />
       {/* Название целиком, до двух строк: «Жим гантелей на наклонной…» с многоточием не отличить от соседнего */}
       <View className="gap-3 px-gutter" style={{ paddingTop: insets.top + 16 }}>
         {above}

@@ -1,6 +1,11 @@
 import { asc, eq } from 'drizzle-orm';
 
-import type { OnboardingDaysDto, OnboardingGenderDto, OnboardingTimesDto } from '@sportbot/api/generated/model';
+import type {
+  OnboardingDaysDto,
+  OnboardingGenderDto,
+  OnboardingProgramDto,
+  OnboardingTimesDto,
+} from '@sportbot/api/generated/model';
 import { newClientId } from '@sportbot/api/entities/workout';
 
 import type { LocalDb } from '@/shared/db';
@@ -15,9 +20,6 @@ import { profileOf } from '../workout/write-workout';
 /** Шаги сервера: дни, время вопросов, программа — как ONBOARDING_STEPS */
 const ONBOARDING_STEPS = 3;
 const SCRATCH_NAME = 'Моя программа';
-
-/** Выбор последнего шага: шаблон или с нуля */
-export type OnboardingFinishInput = { templateId: number } | { scratch: true };
 
 type SourceClientId = { sourceId: number; clientId: string };
 
@@ -83,22 +85,32 @@ export const saveTimes = (db: LocalDb, dto: OnboardingTimesDto): void =>
 // ── Конец настройки ─────────────────────────────────────────────────────────
 
 /**
- * Программа (с нуля или копия шаблона) становится активной, настройка закончена.
+ * Конец настройки, выбор программы — как pickProgram на сервере: с нуля или названный шаблон; без выбора
+ * остаётся уже активная, а если её нет — копия первого шаблона. Новая программа становится активной.
  * Сервер заводит её с теми же clientId — pull не привезёт вторую копию. Уже закончена — ничего не делаем
  */
-export const finishOnboarding = (db: LocalDb, input: OnboardingFinishInput): void =>
+export const finishOnboarding = (db: LocalDb, input: OnboardingProgramDto): void =>
   db.transaction((tx) => {
-    if (profileOf(tx).onboardedAt) return;
+    const settings = profileOf(tx);
+    if (settings.onboardedAt) return;
     const at = now();
     const programClientId = newClientId();
     const complexIds: SourceClientId[] = [];
     const itemIds: SourceClientId[] = [];
 
-    if ('scratch' in input) {
+    const keep =
+      !input.scratch && !input.templateId && !!(settings.activeProgramClientId || settings.activeProgramId);
+    const template =
+      input.scratch || keep
+        ? undefined
+        : input.templateId
+          ? tx.select().from(templates).where(eq(templates.id, input.templateId)).get()
+          : tx.select().from(templates).orderBy(asc(templates.position), asc(templates.id)).get();
+    if (input.templateId && !template) throw new Error('Шаблон не найден.');
+
+    if (input.scratch) {
       insertProgram(tx, { clientId: programClientId, name: SCRATCH_NAME, at });
-    } else {
-      const template = tx.select().from(templates).where(eq(templates.id, input.templateId)).get();
-      if (!template) throw new Error('Шаблон не найден.');
+    } else if (template) {
       insertProgram(tx, {
         clientId: programClientId,
         name: template.name,
@@ -143,27 +155,30 @@ export const finishOnboarding = (db: LocalDb, input: OnboardingFinishInput): voi
       }
     }
 
-    const first = tx
-      .select({ clientId: complexes.clientId })
-      .from(complexes)
-      .where(eq(complexes.programClientId, programClientId))
-      .orderBy(asc(complexes.position))
-      .get();
-    tx.update(profile)
-      .set({
-        activeProgramId: null,
-        activeProgramClientId: programClientId,
-        nextComplexId: null,
-        nextComplexClientId: first?.clientId ?? null,
-        onboardingStep: ONBOARDING_STEPS,
-        onboardedAt: at,
-      })
-      .run();
+    // Новой программы нет (оставили свою или шаблонов ещё нет) — активную и очередь не трогаем
+    if (input.scratch || template) {
+      const first = tx
+        .select({ clientId: complexes.clientId })
+        .from(complexes)
+        .where(eq(complexes.programClientId, programClientId))
+        .orderBy(asc(complexes.position))
+        .get();
+      tx.update(profile)
+        .set({
+          activeProgramId: null,
+          activeProgramClientId: programClientId,
+          nextComplexId: null,
+          nextComplexClientId: first?.clientId ?? null,
+        })
+        .run();
+    }
+    tx.update(profile).set({ onboardingStep: ONBOARDING_STEPS, onboardedAt: at }).run();
     enqueue(tx, {
       type: 'onboarding.finish',
       entity: 'Program',
       clientId: programClientId,
-      payload: { ...input, programClientId, complexes: complexIds, items: itemIds },
+      // Взятый здесь шаблон называем явно: иначе сервер скопирует его без наших clientId
+      payload: { ...input, templateId: template?.id, programClientId, complexes: complexIds, items: itemIds },
       // Строки копии ждут ответа сервера: pull до отправки их не трогает
       touched: [...complexIds, ...itemIds].map((row) => row.clientId),
     });

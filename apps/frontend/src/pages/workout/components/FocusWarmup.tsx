@@ -27,6 +27,7 @@ export const FocusWarmup = ({ timer, onClose }: FocusWarmupProps) => {
   }
   return (
     <FocusShell
+      lanes={over ? 'var(--foreground)' : 'var(--sb-warmup-ink)'}
       actions={
         <>
           <Button

@@ -7,6 +7,7 @@
 import type { AdminExerciseResponseDtoEquipment } from './adminExerciseResponseDtoEquipment';
 import type { AdminExerciseResponseDtoMeasure } from './adminExerciseResponseDtoMeasure';
 import type { AdminExerciseResponseDtoStatus } from './adminExerciseResponseDtoStatus';
+import type { AdminExerciseResponseDtoWeightMode } from './adminExerciseResponseDtoWeightMode';
 
 export interface AdminExerciseResponseDto {
   id: number;
@@ -21,6 +22,8 @@ export interface AdminExerciseResponseDto {
   videoUrl: string | null;
   /** @nullable */
   equipment: AdminExerciseResponseDtoEquipment;
+  /** Как считать вес: TOTAL — общий, PAIR — два одинаковых (вес подхода — одного), PER_SIDE — стороны по очереди (повторы — на сторону) */
+  weightMode: AdminExerciseResponseDtoWeightMode;
   /** Чем меряется: повторы или время (кардио, удержания) */
   measure: AdminExerciseResponseDtoMeasure;
   /** @nullable */

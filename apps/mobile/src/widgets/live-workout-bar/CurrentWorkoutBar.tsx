@@ -5,12 +5,13 @@ import { useCurrentWorkout, useQueuedWorkout } from '@/shared/local/entities/wor
 
 import { ROUTES } from '@/shared/config/routes';
 
-import { restTimerKey, warmupTimerKey } from '@/shared/lib/workout-keys';
+import { restTimerKey, stopwatchKey, warmupTimerKey } from '@/shared/lib/workout-keys';
+import { readTimer } from '@/shared/lib/hooks/use-deadline-timer';
 import { useWorkoutLive } from '@/widgets/workout-live/model/use-workout-live';
 
 import { type LivePhase } from './constants';
 import { LiveWorkoutBar } from './LiveWorkoutBar';
-import { useTimerRunning } from './use-timer-running';
+import { useStopwatchPaused, useTimerRunning } from './use-timer-running';
 import { returnToWorkoutFocus, useWorkoutScreenHidden } from './workout-screen-bar';
 
 // Полоса одна на всё приложение и висит над стеком: при переходах между экранами она не монтируется заново
@@ -25,9 +26,12 @@ export const CurrentWorkoutBar = ({ children }: { children: ReactNode }) => {
   const live = workout && !finishing ? workout : null;
   const resting = useTimerRunning(live ? restTimerKey(live.id) : undefined);
   const warmupRunning = useTimerRunning(live ? warmupTimerKey(live.id) : undefined);
+  const paused = useStopwatchPaused(live ? stopwatchKey(live.id) : undefined);
   // Таймер мог остаться в хранилище, когда разминку уже закрыл сервер или первый подход
   const warmingUp = warmupRunning && live && !live.warmupFinishedAt && !live.exercises.some((e) => e.sets.length);
-  const phase: LivePhase = resting ? 'rest' : warmingUp ? 'warmup' : 'work';
+  // Отдых вышел, а секундомер ещё стоит: это уже «пора», а не пауза
+  const stopped = paused && live && readTimer(restTimerKey(live.id)).status === 'idle';
+  const phase: LivePhase = resting || stopped ? 'rest' : warmingUp ? 'warmup' : 'work';
   // Пока запрос не ответил, не знаем, идёт ли тренировка: не снимаем экран блокировки зря
   useWorkoutLive(current.data ? live : undefined);
   const onWorkout = pathname.startsWith(ROUTES.WORKOUT);

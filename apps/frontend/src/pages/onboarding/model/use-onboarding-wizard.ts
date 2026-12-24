@@ -4,7 +4,6 @@ import {
   ASK_MODE_FIELDS,
   type OnboardingDaysValues,
   type OnboardingGenderValues,
-  type OnboardingProgramValues,
   type OnboardingRemindValues,
   type OnboardingState,
   type OnboardingTimesValues,
@@ -13,7 +12,7 @@ import {
   useSaveOnboardingGender,
   useSaveOnboardingTimes,
 } from '@sportbot/api/entities/onboarding'
-import { paletteForGender } from '@sportbot/api/entities/profile'
+import { type Gender, paletteForGender } from '@sportbot/api/entities/profile'
 import { usePaletteChoice } from '@/shared/lib/hooks/use-palette'
 
 import { resumeStep, SCREEN, STEPS } from './steps'
@@ -35,14 +34,31 @@ export const useOnboardingWizard = (state: OnboardingState) => {
   const saveTimes = useSaveOnboardingTimes()
   const finish = useFinishOnboarding()
 
+  // Без напоминаний экрана времени нет: ответ про бота — последний
+  const skipTimes = (remind ?? 'no') === 'no'
+  // Программу не спрашиваем: сервер ставит первый шаблон витрины («Универсальная»), а выбранную раньше оставляет
+  const complete = () => finish.mutateAsync({})
+
+  // Пока время не сохраняли, предлагаем утро в 9:00 и без повторов, а не значения профиля по умолчанию
+  const saved = state.step > 2
+  const times: OnboardingTimesValues = {
+    morningTime: saved ? state.morningTime : '09:00',
+    eveningTime: state.eveningTime,
+    askMode: saved && state.questionsEnabled && state.remindersEnabled ? 'remind' : 'once',
+  }
+
   return {
     step,
+    times,
     current: STEPS[step]!,
-    last: step === STEPS.length - 1,
+    last: step === SCREEN.times || (step === SCREEN.remind && skipTimes),
+    total: step <= SCREEN.remind && skipTimes ? STEPS.length - 1 : STEPS.length,
     remind,
     pending: saveGender.isPending || saveDays.isPending || saveTimes.isPending || finish.isPending,
-    // Отказавшийся от напоминаний экран времени не видел — возвращаем к вопросу
-    back: () => setStep(s => (s === SCREEN.program && remind === 'no' ? SCREEN.remind : s - 1)),
+    back: () => setStep(s => s - 1),
+    pickRemind: setRemind,
+    // Перекрашиваем приложение сразу при выборе пола, до сохранения
+    previewGender: (gender: Gender) => setPalette(paletteForGender(gender)),
     // Начавший настройку в боте продолжит со своего шага, а не с «Дней»
     submitGender: (values: OnboardingGenderValues) =>
       saveGender.mutateAsync(values).then(saved => {
@@ -50,7 +66,7 @@ export const useOnboardingWizard = (state: OnboardingState) => {
         setStep(resumeStep(saved))
       }),
     submitDays: (values: OnboardingDaysValues) => saveDays.mutateAsync(values).then(() => setStep(SCREEN.remind)),
-    // «Нет» — бот не пишет, время оставляем как есть, экран времени пропускаем
+    // «Нет» — бот не пишет, время оставляем как есть, настройка закончена
     submitRemind: async (values: OnboardingRemindValues) => {
       setRemind(values.remind)
       if (values.remind === 'yes') return setStep(SCREEN.times)
@@ -59,12 +75,9 @@ export const useOnboardingWizard = (state: OnboardingState) => {
         eveningTime: state.eveningTime,
         ...ASK_MODE_FIELDS.off,
       })
-      setStep(SCREEN.program)
+      await complete()
     },
     submitTimes: ({ askMode, ...times }: OnboardingTimesValues) =>
-      saveTimes.mutateAsync({ ...times, ...ASK_MODE_FIELDS[askMode] }).then(() => setStep(SCREEN.program)),
-    // После конца настройки гард сам уведёт на «Сегодня»
-    submitProgram: ({ choice }: OnboardingProgramValues) =>
-      finish.mutateAsync(choice === 'scratch' ? { scratch: true } : { templateId: choice }),
+      saveTimes.mutateAsync({ ...times, ...ASK_MODE_FIELDS[askMode] }).then(complete),
   }
 }

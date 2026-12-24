@@ -51,6 +51,15 @@ export class ApproveRequestDto {
   @IsIn(['BARBELL', 'DUMBBELL', 'MACHINE', 'BODYWEIGHT'])
   equipment?: 'BARBELL' | 'DUMBBELL' | 'MACHINE' | 'BODYWEIGHT';
 
+  @ApiPropertyOptional({
+    enum: ['TOTAL', 'PAIR', 'PER_SIDE'],
+    description:
+      'Как считать вес. Нет — как у автора, а у черновика без инвентаря — по инвентарю из правок',
+  })
+  @IsOptional()
+  @IsIn(['TOTAL', 'PAIR', 'PER_SIDE'])
+  weightMode?: 'TOTAL' | 'PAIR' | 'PER_SIDE';
+
   @ApiPropertyOptional({ type: [Number], description: 'Нагружаемые суставы' })
   @IsOptional()
   @IsArray()

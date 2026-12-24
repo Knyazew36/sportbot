@@ -9,23 +9,25 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
 
 import { cn } from '@/shared/lib/utils';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 
-// Шаг и толщина разметки — как sb-lanes во фронте (repeating-linear-gradient 1.5px / 14px)
+import { Lanes as Stripes } from './Patterns';
+
+// Шаг разметки — как sb-lanes во фронте и в Patterns: на него сдвигаем дорожки по кругу
 const STEP = 14;
-const LINE = 1.5;
 
 type LanesProps = {
   /** Дорожки едут: идёт круг суперсета — как sb-lanes-run */
   running?: boolean;
+  /** Цвет под фазу; по умолчанию синие */
+  color?: string;
   className?: string;
 };
 
 // Беговые дорожки — фирменная разметка блоков, порт утилиты sb-lanes. Прозрачность задаёт className
-export const Lanes = ({ running, className }: LanesProps) => {
+export const Lanes = ({ running, color, className }: LanesProps) => {
   const { colors } = useTheme();
   const still = useReducedMotion();
   const shift = useSharedValue(0);
@@ -46,14 +48,7 @@ export const Lanes = ({ running, className }: LanesProps) => {
     <View pointerEvents="none" className={cn('absolute inset-0 overflow-hidden', className)}>
       {/* Шире экрана на шаг слева: при сдвиге на STEP вправо край не оголяется */}
       <Animated.View className="absolute inset-y-0 right-0" style={[{ left: -STEP }, move]}>
-        <Svg width="100%" height="100%">
-          <Defs>
-            <Pattern id="sb-lanes" width={STEP} height={STEP} patternUnits="userSpaceOnUse">
-              <Rect x={0} y={0} width={LINE} height={STEP} fill={colors.blue} />
-            </Pattern>
-          </Defs>
-          <Rect x={0} y={0} width="100%" height="100%" fill="url(#sb-lanes)" />
-        </Svg>
+        <Stripes color={color ?? colors.blue} />
       </Animated.View>
     </View>
   );

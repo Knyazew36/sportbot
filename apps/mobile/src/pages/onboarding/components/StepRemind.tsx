@@ -6,19 +6,22 @@ import { Controller, useForm } from 'react-hook-form';
 import { onboardingRemindSchema, type OnboardingRemindValues } from '@sportbot/api/entities/onboarding';
 import { applyFieldErrors } from '@/shared/lib/form';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Segmented } from '@/shared/ui/kit/Segmented';
-import { Text } from '@/shared/ui/kit/Typography';
 
-import { REMIND_HINT, REMIND_OPTIONS } from '../model/remind';
+import { REMIND_OPTIONS } from '../model/remind';
 import type { StepHandle } from '../model/steps';
+import { BotPreview } from './BotPreview';
+import { ChoiceTile } from './ChoiceTile';
 
 type StepRemindProps = {
   defaultValues: Partial<OnboardingRemindValues>;
+  morningTime: string;
+  eveningTime: string;
   onSubmit: (values: OnboardingRemindValues) => Promise<unknown>;
+  onPick: (remind: OnboardingRemindValues['remind']) => void;
 };
 
-// Шаг 2: писать ли вообще. «Да» ведёт к выбору времени, «Нет» — сразу к программе
-export const StepRemind = forwardRef<StepHandle, StepRemindProps>(({ defaultValues, onSubmit }, ref) => {
+// Шаг 2: писать ли вообще. «Пиши мне» ведёт к выбору времени, «Не надо» заканчивает настройку
+export const StepRemind = forwardRef<StepHandle, StepRemindProps>(({ defaultValues, morningTime, eveningTime, onSubmit, onPick }, ref) => {
   const {
     control,
     handleSubmit,
@@ -31,22 +34,27 @@ export const StepRemind = forwardRef<StepHandle, StepRemindProps>(({ defaultValu
   }));
 
   return (
-    <View className="gap-2">
+    <View className="gap-6">
       <Controller
         control={control}
         name="remind"
         render={({ field }) => (
           <>
-            <Segmented
-              options={REMIND_OPTIONS}
-              // До выбора ни один сегмент не нажат
-              value={field.value ?? ('' as OnboardingRemindValues['remind'])}
-              onValueChange={field.onChange}
-              stretch
-            />
-            <Text size="xs" tone="muted">
-              {field.value && REMIND_HINT[field.value]}
-            </Text>
+            <BotPreview morningTime={morningTime} eveningTime={eveningTime} muted={field.value === 'no'} />
+            <View accessibilityRole="radiogroup" accessibilityLabel="Напоминания" className="flex-row gap-3">
+              {REMIND_OPTIONS.map((option) => (
+                <ChoiceTile
+                  key={option.value}
+                  title={option.label}
+                  selected={field.value === option.value}
+                  className="h-28"
+                  onPress={() => {
+                    field.onChange(option.value);
+                    onPick(option.value);
+                  }}
+                />
+              ))}
+            </View>
           </>
         )}
       />

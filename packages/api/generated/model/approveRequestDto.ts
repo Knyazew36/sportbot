@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.0.1
  */
 import type { ApproveRequestDtoEquipment } from './approveRequestDtoEquipment';
+import type { ApproveRequestDtoWeightMode } from './approveRequestDtoWeightMode';
 
 export interface ApproveRequestDto {
   /** Короткая причина или комментарий для автора */
@@ -16,6 +17,8 @@ export interface ApproveRequestDto {
   /** С правками: картинка из POST admin/catalog/image */
   imagePath?: string;
   equipment?: ApproveRequestDtoEquipment;
+  /** Как считать вес. Нет — как у автора, а у черновика без инвентаря — по инвентарю из правок */
+  weightMode?: ApproveRequestDtoWeightMode;
   /** Нагружаемые суставы */
   jointIds?: number[];
 }

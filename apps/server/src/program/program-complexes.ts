@@ -43,6 +43,7 @@ export const toComplexesDto = (
       sets: item.sets,
       repsMin: item.repsMin,
       repsMax: item.repsMax,
+      weightMode: item.exercise.weightMode,
       measure: item.exercise.measure,
       superset: item.superset,
       targetWeight:

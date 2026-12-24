@@ -106,15 +106,15 @@ export const FocusSet = ({ stopwatch, title, startedAt, setNumber, plannedSets, 
           accessibilityRole="button"
           accessibilityLabel={paused ? 'Продолжить подход' : 'Поставить подход на паузу'}
           style={{ position: 'absolute', top: inset, left: inset, right: inset, bottom: inset }}
-          className={cn('items-center justify-center rounded-full active:scale-95', paused ? 'bg-primary' : 'bg-foreground')}
+          className={cn('items-center justify-center rounded-full active:scale-95', paused ? 'bg-rest' : 'bg-foreground')}
         >
           {/* Цвет явно: в RN он не наследуется от круга, и подпись выходила цвета самого круга */}
           <Icon
             as={paused ? Play : Pause}
-            className={cn('size-7', paused ? 'text-primary-foreground' : 'text-background')}
+            className={cn('size-7', paused ? 'text-black' : 'text-background')}
             fill="currentColor"
           />
-          <Poster size="xs" className={cn('mt-1.5', paused ? 'text-primary-foreground' : 'text-background')}>
+          <Poster size="xs" className={cn('mt-1.5', paused ? 'text-black' : 'text-background')}>
             {paused ? 'дальше' : 'пауза'}
           </Poster>
         </Pressable>

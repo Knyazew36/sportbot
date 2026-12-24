@@ -6,7 +6,6 @@ import type { CatalogKind } from '@sportbot/api/entities/catalog'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader'
 import { Segmented } from '@/shared/ui/kit/Segmented'
 import { CatalogBrowser, type CatalogFilterState, EMPTY_CATALOG_FILTER } from '@/widgets/catalog/CatalogBrowser'
 import { ExerciseCreateSheet } from '@/widgets/catalog/ExerciseCreateSheet'
@@ -25,7 +24,7 @@ const TABS = [
 ]
 
 // Справочник (frontend-tz, 11): упражнения и растяжки с поиском и фильтрами, «Мои» со статусами заявок.
-// Две вкладки и блок справочника; «Мои» — отдельный раздел, кнопка перехода расположена под шапкой
+// Две вкладки и блок справочника; «Мои» — отдельный раздел, кнопка перехода — вверху экрана
 const LibraryPage = () => {
   const [params, setParams] = useSearchParams()
   const tab = (params.get('tab') as Tab | null) ?? 'exercises'
@@ -41,8 +40,7 @@ const LibraryPage = () => {
     <Screen
       header={
         <>
-          <ScreenHeader title={tab === 'mine' ? 'Справочник · мои' : 'Справочник'} />
-          <div className='px-gutter flex justify-end pt-3'>
+          <div className='px-gutter flex justify-end pt-5'>
             <MineButton
               active={tab === 'mine'}
               onClick={() => {

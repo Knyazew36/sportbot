@@ -23,8 +23,8 @@ export const ScreenHeader = ({ title, aside, action }: ScreenHeaderProps) => (
 );
 
 type TopBarProps = {
-  /** Куда ведёт «Назад». По умолчанию — системный назад */
-  back?: () => void;
+  /** Куда ведёт «Назад». По умолчанию — системный назад; null — кнопки нет, экран сам решает, как с него уйти */
+  back?: (() => void) | null;
   title: ReactNode;
   subtitle?: ReactNode;
   /** Действие справа: «Завершить», «Готово», список */
@@ -34,9 +34,11 @@ type TopBarProps = {
 // Шапка вложенного экрана: назад, заголовок, одно действие
 export const TopBar = ({ back, title, subtitle, action }: TopBarProps) => (
   <View className="px-gutter flex-row items-center gap-3 py-2">
-    <Button variant="outline" size="icon" accessibilityLabel="Назад" onPress={back ?? (() => router.back())}>
-      <Icon as={ChevronLeft} className="size-[22px]" />
-    </Button>
+    {back !== null && (
+      <Button variant="outline" size="icon" accessibilityLabel="Назад" onPress={back ?? (() => router.back())}>
+        <Icon as={ChevronLeft} className="size-[22px]" />
+      </Button>
+    )}
     <View className="min-w-0 flex-1">
       <Poster size="sm" numberOfLines={1}>
         {title}

@@ -2,7 +2,6 @@ import { useSearchParams } from 'react-router'
 
 import { useAdminCounters } from '@sportbot/api/entities/admin'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader'
 import { Segmented } from '@/shared/ui/kit/Segmented'
 
 import { CatalogTab } from './components/CatalogTab'
@@ -41,19 +40,13 @@ const AdminPage = () => {
     <Screen
       key={tab}
       header={
-        <>
-          <ScreenHeader
-            title='Админ'
-            aside='только администратору'
+        <div className='no-scrollbar px-gutter overflow-x-auto pt-5 pb-1'>
+          <Segmented
+            options={tabs}
+            value={tab}
+            onValueChange={next => setParams({ tab: next }, { replace: true })}
           />
-          <div className='no-scrollbar px-gutter overflow-x-auto pt-4 pb-1'>
-            <Segmented
-              options={tabs}
-              value={tab}
-              onValueChange={next => setParams({ tab: next }, { replace: true })}
-            />
-          </div>
-        </>
+        </div>
       }
       className='gap-5 pt-5'
     >

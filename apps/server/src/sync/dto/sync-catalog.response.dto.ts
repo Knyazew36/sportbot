@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import { ImageCreditResponseDto } from '@/catalog/dto/image-credit.response.dto';
 import {
+  WeightMode,
   Equipment,
   ExerciseMeasure,
   MuscleRole,
@@ -109,6 +110,9 @@ export class SyncExerciseDto {
 
   @ApiProperty({ enum: Equipment, enumName: 'Equipment', nullable: true })
   equipment: Equipment | null;
+
+  @ApiProperty({ enum: WeightMode, enumName: 'WeightMode' })
+  weightMode: WeightMode;
 
   @ApiProperty({ enum: ExerciseMeasure, enumName: 'ExerciseMeasure' })
   measure: ExerciseMeasure;

@@ -7,26 +7,30 @@ import { Trash2 } from 'lucide-react-native';
 import { type TimeSetInput, timeSetSchema, type WorkoutSet, type WorkoutSetInput, workoutSetSchema, type WorkoutSetValues } from '@sportbot/api/entities/workout';
 import { useDeleteSet, useUpdateSet } from '@/shared/local/entities/workout';
 import { isTimed, type Measure, timeInput, timeLabel } from '@sportbot/api/lib/measure';
+import { repsLabel, weightHint, weightLabel, type WeightMode } from '@sportbot/api/lib/weight-mode';
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
 import { Button } from '@/shared/ui/kit/Button';
 import { Icon } from '@/shared/ui/kit/Icon';
 import { Sheet } from '@/shared/ui/kit/Sheet';
 import { BoxInput } from '@/shared/ui/kit/BoxInput';
+import { Text } from '@/shared/ui/kit/Typography';
 
-export type EditingSet = { set: WorkoutSet; measure: Measure };
+export type EditingSet = { set: WorkoutSet; measure: Measure; weightMode: WeightMode };
 
 type RepsFieldsProps = {
   set: WorkoutSet;
+  weightMode: WeightMode;
   onSave: (values: WorkoutSetValues) => void;
   actions: ReactNode;
 };
 
-const RepsFields = ({ set, onSave, actions }: RepsFieldsProps) => {
+const RepsFields = ({ set, weightMode, onSave, actions }: RepsFieldsProps) => {
   const { control, handleSubmit, formState } = useForm<WorkoutSetInput, unknown, WorkoutSetValues>({
     resolver: zodResolver(workoutSetSchema),
     defaultValues: { weight: set.weight ? String(set.weight) : '', reps: String(set.reps) },
   });
+  const about = weightHint(weightMode);
 
   return (
     <View className="gap-3">
@@ -36,7 +40,7 @@ const RepsFields = ({ set, onSave, actions }: RepsFieldsProps) => {
           name="weight"
           render={({ field }) => (
             <BoxInput large
-              label="вес, кг"
+              label={weightLabel(weightMode)}
               placeholder="свой"
               keyboardType="decimal-pad"
               {...field}
@@ -51,7 +55,7 @@ const RepsFields = ({ set, onSave, actions }: RepsFieldsProps) => {
           name="reps"
           render={({ field }) => (
             <BoxInput large
-              label="повторы"
+              label={repsLabel(weightMode)}
               keyboardType="number-pad"
               {...field}
               onChangeText={field.onChange}
@@ -61,6 +65,11 @@ const RepsFields = ({ set, onSave, actions }: RepsFieldsProps) => {
           )}
         />
       </View>
+      {about ? (
+        <Text size="2xs" tone="muted">
+          {about}
+        </Text>
+      ) : null}
       <ErrorText errors={[formState.errors.weight, formState.errors.reps]} />
       <View className="flex-row gap-2">
         <Button size="lg" className="flex-1" onPress={handleSubmit(onSave)}>
@@ -117,7 +126,7 @@ type EditSetFormProps = {
   onClose: () => void;
 };
 
-const EditSetForm = ({ editing: { set, measure }, onClose }: EditSetFormProps) => {
+const EditSetForm = ({ editing: { set, measure, weightMode }, onClose }: EditSetFormProps) => {
   const update = useUpdateSet();
   const remove = useDeleteSet();
   const ref = { id: set.id, clientId: set.clientId };
@@ -145,7 +154,7 @@ const EditSetForm = ({ editing: { set, measure }, onClose }: EditSetFormProps) =
   return isTimed(measure) ? (
     <TimeFields set={set} measure={measure} onSave={save} actions={deleteAction} />
   ) : (
-    <RepsFields set={set} onSave={save} actions={deleteAction} />
+    <RepsFields set={set} weightMode={weightMode} onSave={save} actions={deleteAction} />
   );
 };
 

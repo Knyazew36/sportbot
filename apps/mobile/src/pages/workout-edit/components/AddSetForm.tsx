@@ -6,11 +6,13 @@ import { Plus } from 'lucide-react-native';
 import { newClientId, type TimeSetInput, timeSetSchema, type WorkoutItem, type WorkoutSetInput, workoutSetSchema, type WorkoutSetValues } from '@sportbot/api/entities/workout';
 import { useAddSet } from '@/shared/local/entities/workout';
 import { isTimed, timeLabel } from '@sportbot/api/lib/measure';
+import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode';
 import { applyFieldErrors } from '@/shared/lib/form';
 import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
 import { Icon } from '@/shared/ui/kit/Icon';
 import { TextField } from '@/shared/ui/kit/TextField';
+import { Text } from '@/shared/ui/kit/Typography';
 
 const AddButton = ({ item, pending, onPress }: { item: WorkoutItem; pending: boolean; onPress: () => void }) => (
   <Button
@@ -71,6 +73,7 @@ const RepsAddForm = ({ item }: { item: WorkoutItem }) => {
     resolver: zodResolver(workoutSetSchema),
     defaultValues: { weight: '', reps: '' },
   });
+  const about = weightHint(item.weightMode);
 
   const submit = handleSubmit((values) =>
     add
@@ -88,7 +91,7 @@ const RepsAddForm = ({ item }: { item: WorkoutItem }) => {
           render={({ field }) => (
             <View className="flex-1">
               <TextField
-                label="вес, кг"
+                label={weightLabel(item.weightMode)}
                 placeholder="свой"
                 keyboardType="decimal-pad"
                 invalid={!!formState.errors.weight}
@@ -105,7 +108,7 @@ const RepsAddForm = ({ item }: { item: WorkoutItem }) => {
           render={({ field }) => (
             <View className="flex-1">
               <TextField
-                label="повторы"
+                label={repsLabel(item.weightMode)}
                 keyboardType="number-pad"
                 invalid={!!formState.errors.reps}
                 value={field.value}
@@ -117,6 +120,11 @@ const RepsAddForm = ({ item }: { item: WorkoutItem }) => {
         />
         <AddButton item={item} pending={add.isPending} onPress={() => void submit()} />
       </View>
+      {about ? (
+        <Text size="2xs" tone="muted">
+          {about}
+        </Text>
+      ) : null}
       <ErrorText errors={[formState.errors.weight, formState.errors.reps]} />
     </View>
   );

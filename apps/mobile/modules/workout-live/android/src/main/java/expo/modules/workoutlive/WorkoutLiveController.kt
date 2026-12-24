@@ -31,7 +31,7 @@ internal object WorkoutLiveController {
   private const val ADD_SECONDS = 30
   private const val MAX_SEGMENTS = 40
 
-  // Цвета живой полосы приложения (global.css: --color-live, --color-rest, --color-warmup)
+  // Цвета состояний закреплены в packages/brand (BRAND.md, color.state): работа, отдых и пауза, разминка
   private val LIVE = Color.parseColor("#d1ffca")
   private val REST = Color.parseColor("#ffdcae")
   private val WARMUP = Color.parseColor("#ffa98f")
@@ -132,13 +132,15 @@ internal object WorkoutLiveController {
     val headline = listOf(state.exercise, state.step).filter { it.isNotEmpty() }.joinToString(" · ")
     // На отдыхе показываем, что будет после него
     val title = if (state.resting) "Дальше: $headline" else headline
+    // У паузы подхода в своём макете время уже стоит крупно на месте таймера, повторять его не нужно
     val paused = state.pausedAt != null
-    val detail = listOf(if (paused) state.clock else "", state.target).filter { it.isNotEmpty() }.joinToString(" · ")
+    val detail = listOf(if (paused && (state.resting || !custom)) state.clock else "", state.target)
+      .filter { it.isNotEmpty() }
+      .joinToString(" · ")
 
     builder
       .setSmallIcon(R.drawable.workout_live_icon)
       .setContentTitle(title)
-      .setSubText(state.label)
       .setOngoing(true)
       .setOnlyAlertOnce(true)
       .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -160,6 +162,9 @@ internal object WorkoutLiveController {
 
     // Полоса подходов уже в макете, системная не нужна. Свой макет на всех версиях, включая 16:
     // у Live Update кастомный вид запрещён, поэтому чип в статус-баре не используем
+    // Свой макет подписывает фазу сам, в шапке она была бы второй раз
+    if (!custom) builder.setSubText(state.label)
+
     if (custom) {
       colorized(builder, state, progress = false)
       builder
@@ -180,8 +185,18 @@ internal object WorkoutLiveController {
 
   private fun bigView(context: Context, state: WorkoutLiveState, title: String, detail: String): RemoteViews {
     val views = RemoteViews(context.packageName, R.layout.workout_live_big)
-    fill(views, state, title, detail)
+    fill(views, state, state.exercise, state.target)
     views.setTextViewText(R.id.live_label, state.label)
+    // Правый блок: где мы, что делаем, какая цель. На разминке и отдыхе — что будет после них
+    val upcoming = state.resting || state.phase == WorkoutLiveState.PHASE_WARMUP
+    val step = when {
+      !upcoming -> state.step
+      // «Дальше · Подходы сделаны» бессмыслица: приставляем только к номеру подхода или круга
+      state.resting && (state.step.startsWith("Подход ") || state.step.startsWith("Круг ")) -> "Дальше · ${state.step}"
+      else -> "Дальше"
+    }
+    views.setTextViewText(R.id.live_step, step)
+    views.setViewVisibility(R.id.live_step, if (step.isEmpty()) View.GONE else View.VISIBLE)
     segments(context, views, state)
     return views
   }
@@ -236,7 +251,7 @@ internal object WorkoutLiveController {
   }
 
   private fun paper(state: WorkoutLiveState) = when {
-    state.resting -> REST
+    state.phase == WorkoutLiveState.PHASE_REST || state.phase == WorkoutLiveState.PHASE_PAUSED -> REST
     state.phase == WorkoutLiveState.PHASE_WARMUP -> WARMUP
     else -> LIVE
   }

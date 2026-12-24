@@ -14,6 +14,7 @@ import {
   useAddSet,
 } from '@sportbot/api/entities/workout'
 import { timeInput, timeLabel } from '@sportbot/api/lib/measure'
+import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode'
 import { cn } from '@/shared/lib/utils'
 import { BoxInput } from '@/shared/ui/kit/BoxInput'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
@@ -66,6 +67,7 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
           const item = round.round.find(e => e.id === field.itemId)!
           const row = rows[i]!
           const rowErrors = errors.rows?.[i]
+          const about = row.skip || row.measure !== 'REPS' || (item.bodyweight && item.weightMode === 'PAIR') ? null : weightHint(item.weightMode)
           return (
             <li
               key={field.id}
@@ -99,7 +101,7 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
                 <div className={cn('mt-2 grid gap-2', item.bodyweight || row.measure !== 'REPS' ? 'grid-cols-1' : 'grid-cols-2')}>
                   {!item.bodyweight && row.measure === 'REPS' && (
                     <BoxInput
-                      label='вес, кг'
+                      label={weightLabel(item.weightMode)}
                       placeholder='?'
                       // Вес пустой — рамка акцентом: без веса круг не записать
                       className={cn('py-1.5', !row.weight.trim() && 'border-primary')}
@@ -107,13 +109,22 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
                     />
                   )}
                   <BoxInput
-                    label={row.measure === 'REPS' ? 'повторы' : `время, ${timeLabel(row.measure)}`}
+                    label={row.measure === 'REPS' ? repsLabel(item.weightMode) : `время, ${timeLabel(row.measure)}`}
                     inputMode={row.measure === 'TIME' ? 'text' : 'numeric'}
                     placeholder={row.measure === 'REPS' ? String(item.repsMin) : timeInput(row.measure, item.repsMin)}
                     className='py-1.5'
                     {...register(`rows.${i}.reps`)}
                   />
                 </div>
+              )}
+              {about && (
+                <Text
+                  size='2xs'
+                  tone='muted'
+                  className='mt-1.5'
+                >
+                  {about}
+                </Text>
               )}
               <ErrorText
                 className='mt-1'

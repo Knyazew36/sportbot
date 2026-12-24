@@ -5,7 +5,6 @@ import { BlankProgramButton } from '@/features/create-program/BlankProgramButton
 import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Rise } from '@/shared/ui/kit/Reveal';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader';
 import { Lead } from '@/shared/ui/kit/Typography';
 
 import { ActiveProgram } from './components/ActiveProgram';
@@ -18,7 +17,7 @@ const ProgramsPage = () => {
   const guest = useIsGuest();
 
   return (
-    <Screen header={<ScreenHeader title="Программы" />}>
+    <Screen>
       <QueryState query={programs}>
         {(list) => {
           if (!list.length) {

@@ -54,7 +54,7 @@ export const useSectionMeta = (profile: Profile): Partial<Record<MeSectionSlug, 
     // Время вопросов есть только с аккаунтом; пауза важнее
     training: profile.pause && !profile.pause.expired
       ? local.training
-      : `${local.training} · ${profile.questionsEnabled ? `${profile.morningTime} / ${profile.eveningTime}` : 'без вопросов'}`,
+      : `${local.training} · ${profile.questionsEnabled ? `${profile.morningTime} / ${profile.eveningTime}` : 'без напоминаний'}`,
     friends: friends.data?.length ? pluralize(friends.data.length, ['друг', 'друга', 'друзей']) : 'пригласи друзей',
     data: 'выгрузка для нейросети · импорт плана',
     account: ['имя, пол, фото', ...(links.data?.linked.map((m) => MESSENGER_LABEL[m]) ?? [])].join(' · '),

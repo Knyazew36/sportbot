@@ -138,7 +138,7 @@ export const FocusSet = ({
         aria-label={stopwatch.paused ? 'Продолжить подход' : 'Поставить подход на паузу'}
         className={cn(
           'focus-visible:ring-ring/25 absolute inset-[14%] flex flex-col items-center justify-center rounded-full outline-none transition-[scale,background-color] duration-100 focus-visible:ring-4 active:scale-95',
-          stopwatch.paused ? 'bg-primary text-primary-foreground' : 'bg-foreground text-background',
+          stopwatch.paused ? 'bg-(--sb-rest) text-black' : 'bg-foreground text-background',
         )}
       >
         {/* Залитая иконка и плакатная подпись: на плотном круге тонкий капс терялся */}

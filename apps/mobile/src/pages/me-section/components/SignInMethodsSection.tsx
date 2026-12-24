@@ -80,7 +80,7 @@ export const SignInMethodsSection = () => {
             {data.linked.length > 1 && (
               <View className="gap-2">
                 <Text size="sm" tone="soft">
-                  Куда присылать вопросы и напоминания
+                  Куда присылать напоминания
                 </Text>
                 <Segmented
                   options={NOTIFY_OPTIONS}

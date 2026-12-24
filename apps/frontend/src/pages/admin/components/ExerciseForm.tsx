@@ -26,6 +26,7 @@ export const ExerciseForm = ({ exercise, formId, onSave }: ExerciseFormProps) =>
       videoUrl: exercise?.videoUrl ?? '',
       equipment: exercise?.equipment ?? 'BARBELL',
       measure: exercise?.measure ?? 'REPS',
+      weightMode: exercise?.weightMode ?? 'TOTAL',
       imagePath: exercise?.imagePath ?? null,
       primary: exercise?.primary ?? [],
       secondary: exercise?.secondary ?? [],
@@ -41,6 +42,7 @@ export const ExerciseForm = ({ exercise, formId, onSave }: ExerciseFormProps) =>
         onSubmit={form.handleSubmit(values => onSave(values).catch(error => applyFieldErrors(error, form.setError)))}
       >
         <ExerciseFields
+          isNew={!exercise}
           initialImageUrl={exercise?.imageUrl ?? null}
           upload={upload}
           endImage={{ initialUrl: exercise?.imageEndUrl ?? null }}

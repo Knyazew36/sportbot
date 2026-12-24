@@ -3,14 +3,18 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Check } from 'lucide-react-native';
 import { Keyboard, View } from 'react-native';
 
-import { lastSetHint, newClientId, restText, type SetTiming, type TimeSetInput, timeSetSchema, weightText, type WorkoutItem, type WorkoutSetInput, workoutSetSchema, type WorkoutSetValues } from '@sportbot/api/entities/workout';
+import { lastSetHint, lastSetText, newClientId, restText, type SetTiming, type TimeSetInput, timeSetSchema, weightText, type WorkoutItem, type WorkoutSetInput, workoutSetSchema, type WorkoutSetValues } from '@sportbot/api/entities/workout';
 import { useAddSet } from '@/shared/local/entities/workout';
 import { durationText, isTimed, timeInput, timeLabel } from '@sportbot/api/lib/measure';
+import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode';
 import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
 import { Icon } from '@/shared/ui/kit/Icon';
 import { Sheet } from '@/shared/ui/kit/Sheet';
 import { BoxInput } from '@/shared/ui/kit/BoxInput';
+import { Text } from '@/shared/ui/kit/Typography';
+
+import { exerciseNow } from '../model/exercise-now';
 
 import { setCaption } from './set-caption';
 
@@ -20,22 +24,24 @@ type SetEntryFormProps = {
 };
 
 const SetEntryForm = ({ item, onSubmit }: SetEntryFormProps) => {
-  const hint = lastSetHint(item.last, item.sets.length + 1);
+  // Подсказка в полях — то же число, что крупно на экране упражнения: цель, иначе прошлый раз
+  const { target, hint } = exerciseNow(item);
   const { control, handleSubmit, formState } = useForm<WorkoutSetInput, unknown, WorkoutSetValues>({
     resolver: zodResolver(workoutSetSchema),
     defaultValues: { weight: '', reps: '' },
   });
+  const about = weightHint(item.weightMode);
 
   return (
-    <View className="gap-3">
+    <View className="gap-3 pt-3">
       <View className="flex-row gap-2">
         <Controller
           control={control}
           name="weight"
           render={({ field }) => (
             <BoxInput large
-              label={item.bodyweight ? 'вес, если есть' : 'вес, кг'}
-              placeholder={hint ? weightText(hint.weight) : item.bodyweight ? 'свой' : '0'}
+              label={item.bodyweight ? 'вес, если есть' : weightLabel(item.weightMode)}
+              placeholder={target ? weightText(target.weight) : hint ? weightText(hint.weight) : item.bodyweight ? 'свой' : '0'}
               keyboardType="decimal-pad"
               autoFocus={!item.bodyweight}
               {...field}
@@ -50,8 +56,8 @@ const SetEntryForm = ({ item, onSubmit }: SetEntryFormProps) => {
           name="reps"
           render={({ field }) => (
             <BoxInput large
-              label="повторы"
-              placeholder={hint ? String(hint.reps) : String(item.repsMax)}
+              label={repsLabel(item.weightMode)}
+              placeholder={String(target?.reps ?? hint?.reps ?? item.repsMax)}
               keyboardType="number-pad"
               autoFocus={item.bodyweight}
               {...field}
@@ -62,6 +68,11 @@ const SetEntryForm = ({ item, onSubmit }: SetEntryFormProps) => {
           )}
         />
       </View>
+      {about ? (
+        <Text size="2xs" tone="muted">
+          {about}
+        </Text>
+      ) : null}
       <ErrorText errors={[formState.errors.weight, formState.errors.reps]} />
       <Button size="xl" block onPress={handleSubmit(onSubmit)}>
         <Icon as={Check} className="size-7" strokeWidth={3} />
@@ -84,7 +95,7 @@ const TimeEntryForm = ({ item, elapsed, onSubmit }: TimeEntryFormProps) => {
   });
 
   return (
-    <View className="gap-3">
+    <View className="gap-3 pt-3">
       <Controller
         control={control}
         name="time"
@@ -140,9 +151,7 @@ export const SetEntrySheet = ({ open, item, timing, onClose, onSubmitStart, onSa
     ? hint
       ? `Прошлый раз ${durationText(hint.reps)}`
       : 'Сколько по времени'
-    : hint
-      ? `Прошлый раз ${weightText(hint.weight)} × ${hint.reps}`
-      : 'Сколько поднял и сколько раз';
+    : hint && `Прошлый раз ${lastSetText(hint, item.measure, item.weightMode)}`;
   // Отдых прошлого раза рядом с весом: видно, сколько тогда сидел перед этим подходом
   const description =
     hint?.restBeforeSeconds != null ? `${result} · отдых ${restText(hint.restBeforeSeconds)}` : result;

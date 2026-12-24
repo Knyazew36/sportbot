@@ -8,11 +8,14 @@ import type { ProgressUnit } from './progressUnit';
 import type { StatsE1rmResponseDto } from './statsE1rmResponseDto';
 import type { StatsProgressItemResponseDto } from './statsProgressItemResponseDto';
 import type { StatsProgressPointResponseDto } from './statsProgressPointResponseDto';
+import type { StatsProgressResponseDtoWeightMode } from './statsProgressResponseDtoWeightMode';
 
 export interface StatsProgressResponseDto {
   id: number;
   name: string;
   unit: ProgressUnit;
+  /** Как считать вес: вес подхода при PAIR — одного из двух */
+  weightMode: StatsProgressResponseDtoWeightMode;
   /**
      * Шапка: лучший подход, рост, статус; null — подходов ещё нет
      * @nullable

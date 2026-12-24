@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 
 import {
   lastSetHint,
+  lastSetText,
   newClientId,
   restText,
   type SetTiming,
@@ -17,10 +18,14 @@ import {
   type WorkoutSetValues,
 } from '@sportbot/api/entities/workout'
 import { durationText, isTimed, timeInput, timeLabel } from '@sportbot/api/lib/measure'
+import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode'
 import { BoxInput } from '@/shared/ui/kit/BoxInput'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
+import { Text } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
+
+import { exerciseNow } from '../model/exercise-now'
 
 import { setCaption } from './set-caption'
 
@@ -30,7 +35,8 @@ type SetEntryFormProps = {
 }
 
 const SetEntryForm = ({ item, onSubmit }: SetEntryFormProps) => {
-  const hint = lastSetHint(item.last, item.sets.length + 1)
+  // Подсказка в полях — то же число, что крупно на экране упражнения: цель, иначе прошлый раз
+  const { target, hint } = exerciseNow(item)
   const {
     register,
     handleSubmit,
@@ -40,33 +46,41 @@ const SetEntryForm = ({ item, onSubmit }: SetEntryFormProps) => {
     // Поля открываются пустыми — прошлое значение только подсказкой
     defaultValues: { weight: '', reps: '' },
   })
+  const about = weightHint(item.weightMode)
 
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
       autoComplete='off'
-      className='flex flex-col gap-3 px-gutter pb-6'
+      className='flex flex-col gap-3 px-gutter pt-3 pb-6'
     >
       <div className='grid grid-cols-2 gap-2'>
         <BoxInput
-          label={item.bodyweight ? 'вес, если есть' : 'вес, кг'}
-          // Цель из плана важнее прошлого раза — та же логика, что у строки «цель» на карточке
+          label={item.bodyweight ? 'вес, если есть' : weightLabel(item.weightMode)}
           placeholder={
-            item.targetWeight ? weightText(item.targetWeight) : hint ? weightText(hint.weight) : item.bodyweight ? 'свой' : '0'
+            target ? weightText(target.weight) : hint ? weightText(hint.weight) : item.bodyweight ? 'свой' : '0'
           }
           className='py-2 [&_input]:h-12 [&_input]:text-[40px]'
           autoFocus={!item.bodyweight}
           {...register('weight')}
         />
         <BoxInput
-          label='повторы'
+          label={repsLabel(item.weightMode)}
           inputMode='numeric'
-          placeholder={hint ? String(hint.reps) : String(item.repsMax)}
+          placeholder={String(target?.reps ?? hint?.reps ?? item.repsMax)}
           className='py-2 [&_input]:h-12 [&_input]:text-[40px]'
           autoFocus={item.bodyweight}
           {...register('reps')}
         />
       </div>
+      {about && (
+        <Text
+          size='2xs'
+          tone='muted'
+        >
+          {about}
+        </Text>
+      )}
       <ErrorText errors={[errors.weight, errors.reps]} />
       <Button
         type='submit'
@@ -105,7 +119,7 @@ const TimeEntryForm = ({ item, elapsed, onSubmit }: TimeEntryFormProps) => {
     <form
       onSubmit={handleSubmit(onSubmit)}
       autoComplete='off'
-      className='flex flex-col gap-3 px-gutter pb-6'
+      className='flex flex-col gap-3 px-gutter pt-3 pb-6'
     >
       <BoxInput
         label={`время, ${timeLabel(item.measure)}`}
@@ -171,17 +185,17 @@ export const SetEntrySheet = ({ open, item, timing, onClose, onSubmitStart, onSa
       <SheetContent>
         <SheetHeader>
           <SheetTitle className='first-letter:uppercase'>{setCaption(number, item.plannedSets)}</SheetTitle>
-          <SheetDescription>
-            {/* Отдых прошлого раза рядом с весом: видно, сколько тогда сидел перед этим подходом */}
-            {timed
-              ? hint
-                ? `Прошлый раз ${durationText(hint.reps)}`
-                : 'Сколько по времени'
-              : hint
-                ? `Прошлый раз ${weightText(hint.weight)} × ${hint.reps}`
-                : 'Сколько поднял и сколько раз'}
-            {hint?.restBeforeSeconds != null && ` · отдых ${restText(hint.restBeforeSeconds)}`}
-          </SheetDescription>
+          {/* Отдых прошлого раза рядом с весом: видно, сколько тогда сидел перед этим подходом */}
+          {(hint || timed) && (
+            <SheetDescription>
+              {timed
+                ? hint
+                  ? `Прошлый раз ${durationText(hint.reps)}`
+                  : 'Сколько по времени'
+                : hint && `Прошлый раз ${lastSetText(hint, item.measure, item.weightMode)}`}
+              {hint?.restBeforeSeconds != null && ` · отдых ${restText(hint.restBeforeSeconds)}`}
+            </SheetDescription>
+          )}
         </SheetHeader>
         {open &&
           (timed ? (

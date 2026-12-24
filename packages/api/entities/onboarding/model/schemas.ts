@@ -14,9 +14,9 @@ export const onboardingDaysSchema = z.object({
 })
 export type OnboardingDaysValues = z.infer<typeof onboardingDaysSchema>
 
-// Шаг 2: писать ли вообще. Без значения по умолчанию: вопросы и напоминания нравятся не всем
+// Шаг 2: писать ли вообще. На экране заранее выбрано «не писать»: вопросы и напоминания нравятся не всем
 export const onboardingRemindSchema = z.object({
-  remind: z.enum(['yes', 'no'], { message: 'Выбери, напоминать ли' }),
+  remind: z.enum(['yes', 'no'], { message: 'Выбери, писать ли тебе' }),
 })
 export type OnboardingRemindValues = z.infer<typeof onboardingRemindSchema>
 
@@ -37,9 +37,3 @@ export const ASK_MODE_FIELDS: Record<AskMode, { questionsEnabled: boolean; remin
   once: { questionsEnabled: true, remindersEnabled: false },
   off: { questionsEnabled: false },
 }
-
-// Шаг 3: шаблон по id или «с нуля»
-export const onboardingProgramSchema = z.object({
-  choice: z.union([z.number().int(), z.literal('scratch')]),
-})
-export type OnboardingProgramValues = z.infer<typeof onboardingProgramSchema>

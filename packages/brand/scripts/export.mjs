@@ -17,6 +17,10 @@ const targets = [
   ['logo/mark.svg', 'favicon-32.png', 32],
   ['logo/mark.svg', 'favicon-16.png', 16],
   ['logo/icon-transparent.svg', 'icon-transparent-1024.png', 1024], // оверлей в видео
+  // Иконка приложения: мята на весь кадр, без кремового поля — в шторке Android оно читалось белой рамкой
+  ['logo/avatar.svg', 'app-icon-1024.png', 1024],
+  ['logo/app-foreground.svg', 'app-foreground-1024.png', 1024],
+  ['logo/app-monochrome.svg', 'app-monochrome-1024.png', 1024],
 ]
 
 for (const [src, name, size] of targets) {

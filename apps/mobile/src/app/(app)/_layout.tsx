@@ -133,8 +133,8 @@ const AppGuard = () => {
         {/* Живая полоса — над всем стеком, одна на приложение: переходы между экранами её не перерисовывают */}
         <CurrentWorkoutBar>
           <Stack screenOptions={{ headerShown: false }}>
-            {/* Тренировка — поверх табов целиком: меню на ней не нужно, а назад ведёт на «Сегодня» */}
-            <Stack.Screen name="workout" options={{ presentation: 'fullScreenModal' }} />
+            {/* Тренировка — поверх табов целиком: меню на ней не нужно. Жестом не закрывается: уход спрашивает LeaveDialog */}
+            <Stack.Screen name="workout" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
             {/* Свайпом назад выбор не обходят — только «Решу позже» */}
             <Stack.Screen name="guest-transfer" options={{ gestureEnabled: false }} />
           </Stack>

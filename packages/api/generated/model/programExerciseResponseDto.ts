@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.0.1
  */
 import type { ProgramExerciseResponseDtoMeasure } from './programExerciseResponseDtoMeasure';
+import type { ProgramExerciseResponseDtoWeightMode } from './programExerciseResponseDtoWeightMode';
 
 export interface ProgramExerciseResponseDto {
   /** Упражнение в комплексе (ComplexExercise) */
@@ -18,6 +19,8 @@ export interface ProgramExerciseResponseDto {
   sets: number;
   repsMin: number;
   repsMax: number;
+  /** Как считать вес: TOTAL — общий, PAIR — два одинаковых (вес подхода — одного), PER_SIDE — стороны по очереди (повторы — на сторону) */
+  weightMode: ProgramExerciseResponseDtoWeightMode;
   /** Чем меряется: TIME — в repsMin/repsMax секунды */
   measure: ProgramExerciseResponseDtoMeasure;
   /**

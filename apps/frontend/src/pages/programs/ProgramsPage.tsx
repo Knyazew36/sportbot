@@ -3,7 +3,6 @@ import { BlankProgramButton } from '@/features/create-program/BlankProgramButton
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader'
 import { Lead } from '@/shared/ui/kit/Typography'
 
 import { ActiveProgram } from './components/ActiveProgram'
@@ -17,11 +16,7 @@ const ProgramsPage = () => {
   const programs = usePrograms()
 
   return (
-    <Screen
-      header={
-        <ScreenHeader title='Программы' />
-      }
-    >
+    <Screen>
       <QueryScreen query={programs}>
         {list => {
           if (!list.length)

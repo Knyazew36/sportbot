@@ -117,6 +117,7 @@ const StatsExercisePage = () => {
               <SessionsSection
                 exerciseId={exerciseId}
                 unit={d.unit}
+                weightMode={d.weightMode}
                 userId={userId}
               />
               <div className='px-gutter'>

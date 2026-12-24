@@ -46,6 +46,7 @@ export const MINIAPP_NAV: ShellNav = {
   // Тренировка и заминка (frontend-tz, раздел 6), первый запуск и вложенные экраны со своей кнопкой «Назад»
   focus: [
     ROUTES.ONBOARDING,
+    ROUTES.TODAY_WORKOUT,
     ROUTES.WORKOUT,
     ROUTES.WORKOUT_REPLACE,
     ROUTES.WORKOUT_SUMMARY,

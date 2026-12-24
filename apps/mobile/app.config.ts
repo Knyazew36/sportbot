@@ -54,7 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         foregroundImage: './assets/images/adaptive-icon.png',
         // Иконка Android 13+ в «тематическом» режиме: система красит силуэт сама
         monochromeImage: './assets/images/adaptive-icon-monochrome.png',
-        backgroundColor: '#fff8f1',
+        backgroundColor: '#d1ffca',
       },
       predictiveBackGestureEnabled: false,
       // Токен в SecureStore, но кэш профиля и тренировок в MMKV/SQLite не должен уезжать в облачный бэкап

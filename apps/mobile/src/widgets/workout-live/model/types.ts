@@ -1,5 +1,5 @@
 /** Что сейчас происходит в тренировке — от этого зависят подпись и таймер на экране блокировки */
-export type WorkoutLivePhase = 'warmup' | 'set' | 'rest' | 'restOver' | 'workout';
+export type WorkoutLivePhase = 'warmup' | 'set' | 'paused' | 'rest' | 'restOver' | 'workout';
 
 /**
  * Данные экрана блокировки. Уходят в нативный слой через JSON, поэтому только строки, числа и null.

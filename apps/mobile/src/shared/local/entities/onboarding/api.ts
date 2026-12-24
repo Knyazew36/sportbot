@@ -1,5 +1,10 @@
 import type { OnboardingState } from '@sportbot/api/entities/onboarding';
-import type { OnboardingDaysDto, OnboardingGenderDto, OnboardingTimesDto } from '@sportbot/api/generated/model';
+import type {
+  OnboardingDaysDto,
+  OnboardingGenderDto,
+  OnboardingProgramDto,
+  OnboardingTimesDto,
+} from '@sportbot/api/generated/model';
 import { onboardingControllerState } from '@sportbot/api/generated/onboarding/onboarding';
 
 import { queryClient } from '@/shared/api/query-client';
@@ -8,7 +13,7 @@ import { type LocalDb, useLocalDb } from '@/shared/db';
 import { useLocalMutation } from '../../local-mutation';
 import { LOCAL_ROOT, useLocalQuery } from '../../local-query';
 import { readOnboarded, readOnboarding } from './read-onboarding';
-import { finishOnboarding, type OnboardingFinishInput, saveDays, saveGender, saveTimes } from './write-onboarding';
+import { finishOnboarding, saveDays, saveGender, saveTimes } from './write-onboarding';
 
 // Первый запуск на базе телефона: шаги и программа без сети, на сервер — синком
 
@@ -60,7 +65,7 @@ export const useSaveOnboardingTimes = () => useStep((db, values: OnboardingTimes
 export const useFinishOnboarding = () => {
   const db = useDb();
   return useLocalMutation({
-    mutationFn: async (input: OnboardingFinishInput) => {
+    mutationFn: async (input: OnboardingProgramDto) => {
       finishOnboarding(db(), input);
       return stateOf(db());
     },

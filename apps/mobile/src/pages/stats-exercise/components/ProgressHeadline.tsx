@@ -34,7 +34,7 @@ export const ProgressHeadline = ({ summary, points, periodText }: ProgressHeadli
     <ScreenSection>
       <Eyebrow>{points.length ? `Лучший подход ${periodText}` : 'Лучший подход за всё время'}</Eyebrow>
       <Poster size="3xl" numeric fit>
-        {setText(best, summary.unit)}
+        {setText(best, summary.unit, summary.weightMode)}
       </Poster>
       <View>
         {delta ? (

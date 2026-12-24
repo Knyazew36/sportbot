@@ -150,6 +150,7 @@ export const readExercise = (db: LocalDb, id: number): CatalogExercise | null =>
     videoUrl: e.videoUrl,
     equipment: e.equipment,
     measure: e.measure,
+    weightMode: e.weightMode,
     primaryMuscles: musclesOf('PRIMARY'),
     secondaryMuscles: musclesOf('SECONDARY'),
     joints: e.jointIds.map((jointId) => jointRefs.get(jointId)).filter((j): j is CatalogRef => !!j),

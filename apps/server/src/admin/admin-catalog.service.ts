@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from 'prisma/prisma.service';
 
+import { weightModeFor } from '@/catalog/weight-mode';
 import { APP_SCREEN, appBtn, BotSender, msg } from '@/bot';
 import { CatalogKind, normalizeName } from '@/catalog/catalog.service';
 import { paginatePrisma } from '@/common/prisma';
@@ -128,6 +129,7 @@ export class AdminCatalogService {
       mistakes: exercise.mistakes,
       videoUrl: exercise.videoUrl,
       equipment: exercise.equipment,
+      weightMode: exercise.weightMode,
       measure: exercise.measure,
       imagePath: exercise.imagePath,
       imageUrl: this.uploads.toPublicUrl(exercise.imagePath),
@@ -150,6 +152,7 @@ export class AdminCatalogService {
       this.prisma.exercise.create({
         data: {
           ...this.exerciseFields(dto),
+          weightMode: weightModeFor(dto.equipment, dto.weightMode),
           ...imageData(dto.imagePath ?? null),
           status: 'CATALOG',
           muscles: { create: this.exerciseMuscles(dto) },
@@ -354,6 +357,8 @@ export class AdminCatalogService {
       imageEndPath: dto.imageEndPath,
       videoUrl: dto.videoUrl || null,
       equipment: dto.equipment ?? null,
+      // Поля нет — остаётся как было
+      ...(dto.weightMode && { weightMode: dto.weightMode }),
       // Поля нет — мера не меняется (при создании берётся REPS по умолчанию)
       ...(dto.measure && { measure: dto.measure }),
     };

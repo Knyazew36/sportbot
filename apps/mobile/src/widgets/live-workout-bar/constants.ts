@@ -23,10 +23,9 @@ export const wavePath = (width: number, { period, top, bottom }: Wave) => {
 
 export type LivePhase = 'work' | 'rest' | 'warmup';
 
-/** Заливка и волна полосы: мятная работа, жёлтый отдых, коралловая разминка */
+/** Заливка и волна полосы: мятная работа, абрикосовый отдых и пауза, коралловая разминка */
 export const PHASE_FILL = {
   work: { base: 'live', deep: 'liveDeep' },
-  // Тот же жёлтый, что кольцо и заголовок экрана отдыха (restInk), чтобы полоса и экран совпадали
-  rest: { base: 'restInk', deep: 'restInk' },
+  rest: { base: 'rest', deep: 'restDeep' },
   warmup: { base: 'warmup', deep: 'warmupDeep' },
 } as const satisfies Record<LivePhase, { base: keyof Colors; deep: keyof Colors }>;

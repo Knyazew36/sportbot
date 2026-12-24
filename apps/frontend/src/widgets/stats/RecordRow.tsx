@@ -21,7 +21,7 @@ export const RecordRow = ({ record, to }: RecordRowProps) => (
         {record.name}
       </Link>
     }
-    meta={`${formatDate(record.date, 'd MMM')} · было ${setText(record.previous, record.unit)}`}
+    meta={`${formatDate(record.date, 'd MMM')} · было ${setText(record.previous, record.unit, record.weightMode)}`}
     trail={
       <Poster
         as='span'
@@ -29,7 +29,7 @@ export const RecordRow = ({ record, to }: RecordRowProps) => (
         tone='primary'
         numeric
       >
-        {setText(record.set, record.unit)}
+        {setText(record.set, record.unit, record.weightMode)}
       </Poster>
     }
   />

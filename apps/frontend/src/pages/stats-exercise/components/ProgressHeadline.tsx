@@ -37,7 +37,7 @@ export const ProgressHeadline = ({ summary, points, periodText }: ProgressHeadli
         numeric
         fit
       >
-        {setText(best, summary.unit)}
+        {setText(best, summary.unit, summary.weightMode)}
       </Poster>
       <div>
           {delta ? (

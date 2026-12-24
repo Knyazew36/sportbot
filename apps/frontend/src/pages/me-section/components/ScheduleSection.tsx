@@ -1,29 +1,21 @@
 import { pluralize } from '@front-cmdt/utils/pluralize'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 
 import {
   type Profile,
   scheduleSchema,
   type ScheduleValues,
-  timezoneSchema,
-  type TimezoneValues,
-  useCities,
-  useSetTimezone,
   useUpdateProfile,
 } from '@sportbot/api/entities/profile'
 import { applyFieldErrors } from '@/shared/lib/form'
 import { WEEKDAYS } from '@/shared/lib/weekdays'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
 import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Segmented } from '@/shared/ui/kit/Segmented'
 import { SettingRow } from '@/shared/ui/kit/SettingRow'
-import { SheetSelectField } from '@/shared/ui/kit/SheetSelectField'
 import { TextField } from '@/shared/ui/kit/TextField'
-import { Text } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { Switch } from '@/shared/ui/shadcn/animate-ui/components/radix/switch'
-import { Label } from '@/shared/ui/shadcn/label'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/shadcn/toggle-group'
 
 const DAY_FORMS: [string, string, string] = ['день', 'дня', 'дней']
@@ -76,13 +68,13 @@ const ScheduleForm = ({ profile }: { profile: Profile }) => {
       <ErrorText errors={errors.trainingDays} />
       <div className='grid grid-cols-2 gap-3'>
         <TextField
-          label='Утренний вопрос'
+          label='Утром'
           type='time'
           error={errors.morningTime}
           {...register('morningTime')}
         />
         <TextField
-          label='Вечерний вопрос'
+          label='Вечером'
           type='time'
           error={errors.eveningTime}
           {...register('eveningTime')}
@@ -101,92 +93,13 @@ const ScheduleForm = ({ profile }: { profile: Profile }) => {
   )
 }
 
-const TimezoneForm = ({ profile }: { profile: Profile }) => {
-  const cities = useCities()
-  const setTimezone = useSetTimezone()
-  const {
-    control,
-    register,
-    handleSubmit,
-    setError,
-    formState: { errors },
-  } = useForm<TimezoneValues>({
-    resolver: zodResolver(timezoneSchema),
-    defaultValues: { mode: 'city', zone: profile.timeZone },
-  })
-  const mode = useWatch({ control, name: 'mode' })
-
-  return (
-    <form
-      className='flex flex-col gap-2'
-      onSubmit={handleSubmit(values =>
-        setTimezone
-          .mutateAsync(values.mode === 'city' ? { zone: values.zone } : { localTime: values.localTime })
-          .catch(error => applyFieldErrors(error, setError)),
-      )}
-    >
-      <Label>Часовой пояс</Label>
-      <Text
-        size='xs'
-        tone='muted'
-      >
-        Сейчас: {profile.timeZoneTitle}
-      </Text>
-      <Controller
-        control={control}
-        name='mode'
-        render={({ field }) => (
-          <Segmented
-            options={[
-              { value: 'city', label: 'Город' },
-              { value: 'time', label: 'Который час' },
-            ]}
-            value={field.value}
-            onValueChange={field.onChange}
-            stretch
-          />
-        )}
-      />
-      {mode === 'city' ? (
-        <Controller
-          control={control}
-          name='zone'
-          render={({ field }) => (
-            <SheetSelectField
-              options={(cities.data ?? []).map(c => ({ value: c.zone, label: c.title }))}
-              value={field.value ?? ''}
-              onValueChange={field.onChange}
-              title='Город'
-            />
-          )}
-        />
-      ) : (
-        <TextField
-          label='Сколько сейчас на твоих часах'
-          type='time'
-          error={'localTime' in errors ? errors.localTime : undefined}
-          {...register('localTime')}
-        />
-      )}
-      <Button
-        type='submit'
-        variant='outline'
-        className='w-full'
-        disabled={setTimezone.isPending}
-      >
-        Сохранить пояс
-      </Button>
-    </form>
-  )
-}
-
 // Переключатели сохраняются сразу, как таймеры в «Тренировке» — без кнопки формы
-const QuestionsRows = ({ profile }: { profile: Profile }) => {
+const BotRemindersRows = ({ profile }: { profile: Profile }) => {
   const update = useUpdateProfile()
   return (
     <div>
       <SettingRow
-        title='Вопросы бота'
+        title='Напоминания бота'
         hint={
           profile.questionsEnabled
             ? 'Утром спросит, будешь ли тренироваться, вечером — как прошло'
@@ -202,7 +115,7 @@ const QuestionsRows = ({ profile }: { profile: Profile }) => {
           onCheckedChange={questionsEnabled => update.mutate({ questionsEnabled })}
         />
       </SettingRow>
-      {/* Повторять нечего, пока сами вопросы выключены */}
+      {/* Повторять нечего, пока сами напоминания выключены */}
       {profile.questionsEnabled && <RemindersRow profile={profile} />}
     </div>
   )
@@ -212,11 +125,11 @@ const RemindersRow = ({ profile }: { profile: Profile }) => {
   const update = useUpdateProfile()
   return (
     <SettingRow
-      title='Напоминать'
+      title='Повторять'
       hint={
         profile.remindersEnabled
-          ? 'Нет ответа — утренний вопрос повторю через 2 часа, вечерний наутро'
-          : 'Каждый вопрос приходит один раз'
+          ? 'Нет ответа — утреннее напоминание повторю через 2 часа, вечернее наутро'
+          : 'Каждое напоминание приходит один раз'
       }
       htmlFor='reminders'
     >
@@ -230,11 +143,10 @@ const RemindersRow = ({ profile }: { profile: Profile }) => {
   )
 }
 
-// Расписание (frontend-tz, 13.1): дни, время вопросов, напоминания, часовой пояс как в боте
+// Расписание (frontend-tz, 13.1): дни, время напоминаний бота и их повтор как в боте
 export const ScheduleSection = ({ profile }: { profile: Profile }) => (
   <ScreenSection aside={`${pluralize(profile.trainingDays.length, DAY_FORMS)} в неделю`}>
     <ScheduleForm profile={profile} />
-    <QuestionsRows profile={profile} />
-    <TimezoneForm profile={profile} />
+    <BotRemindersRows profile={profile} />
   </ScreenSection>
 )

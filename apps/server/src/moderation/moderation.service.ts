@@ -5,9 +5,11 @@ import { APP_SCREEN, appBtn, btn, msg } from '@/bot';
 import { CatalogKind, normalizeName } from '@/catalog/catalog.service';
 import { guideLines } from '@/catalog/catalog.texts';
 import { NO_CREDIT } from '@/catalog/dto/image-credit.response.dto';
+import { weightModeFor } from '@/catalog/weight-mode';
 import { paginatePrisma } from '@/common/prisma';
 import {
   CatalogStatus,
+  WeightMode,
   Equipment,
   ExerciseMeasure,
   ModerationOutcome,
@@ -62,6 +64,7 @@ export interface DraftInput {
   imagePath?: string;
   /** Только упражнение: инвентарь, мера и суставы. */
   equipment?: Equipment;
+  weightMode?: WeightMode;
   measure?: ExerciseMeasure;
   jointIds?: number[];
 }
@@ -71,6 +74,7 @@ export interface DraftEdits {
   text?: string;
   imagePath?: string;
   equipment?: Equipment;
+  weightMode?: WeightMode;
   jointIds?: number[];
 }
 
@@ -127,6 +131,7 @@ export class ModerationService {
               videoUrl: input.videoUrl,
               imagePath: input.imagePath,
               equipment: input.equipment,
+              weightMode: weightModeFor(input.equipment, input.weightMode),
               measure: input.measure,
               joints: {
                 create: (input.jointIds ?? []).map((jointId) => ({ jointId })),
@@ -325,6 +330,12 @@ export class ModerationService {
     const decision = await this.prisma.$transaction(async (tx) => {
       const request = await this.decide(tx, requestId, outcome, note);
       if (request.exerciseId) {
+        // Черновик из бота — без инвентаря, счёт веса автор не выбирал: ставим по инвентарю из правок
+        if (edits?.equipment && !edits.weightMode)
+          await tx.exercise.updateMany({
+            where: { id: request.exerciseId, equipment: null },
+            data: { weightMode: weightModeFor(edits.equipment, undefined) },
+          });
         const exercise = await tx.exercise.update({
           where: { id: request.exerciseId },
           data: {
@@ -340,6 +351,7 @@ export class ModerationService {
                 }
               : {}),
             ...(edits?.equipment ? { equipment: edits.equipment } : {}),
+            ...(edits?.weightMode ? { weightMode: edits.weightMode } : {}),
             ...(edits?.jointIds
               ? {
                   joints: {

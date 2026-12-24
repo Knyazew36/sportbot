@@ -14,8 +14,10 @@ import {
 } from '@sportbot/api/entities/workout'
 import { applyFieldErrors } from '@/shared/lib/form'
 import { isTimed, timeLabel } from '@sportbot/api/lib/measure'
+import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode'
 import { BoxInput } from '@/shared/ui/kit/BoxInput'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
+import { Text } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 const AddButton = ({ item, pending }: { item: WorkoutItem; pending: boolean }) => (
@@ -81,6 +83,7 @@ const RepsAddForm = ({ item }: { item: WorkoutItem }) => {
     resolver: zodResolver(workoutSetSchema),
     defaultValues: { weight: '', reps: '' },
   })
+  const about = weightHint(item.weightMode)
 
   return (
     <form
@@ -94,12 +97,12 @@ const RepsAddForm = ({ item }: { item: WorkoutItem }) => {
     >
       <div className='grid grid-cols-[1fr_1fr_auto] items-stretch gap-2'>
         <BoxInput
-          label='вес, кг'
+          label={weightLabel(item.weightMode)}
           placeholder='свой'
           {...register('weight')}
         />
         <BoxInput
-          label='повторы'
+          label={repsLabel(item.weightMode)}
           inputMode='numeric'
           {...register('reps')}
         />
@@ -108,6 +111,14 @@ const RepsAddForm = ({ item }: { item: WorkoutItem }) => {
           pending={add.isPending}
         />
       </div>
+      {about && (
+        <Text
+          size='2xs'
+          tone='muted'
+        >
+          {about}
+        </Text>
+      )}
       <ErrorText errors={[errors.weight, errors.reps]} />
     </form>
   )

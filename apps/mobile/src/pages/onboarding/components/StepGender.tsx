@@ -7,10 +7,9 @@ import { onboardingGenderSchema, type OnboardingGenderValues } from '@sportbot/a
 import { GENDERS, type Gender } from '@sportbot/api/entities/profile';
 import { applyFieldErrors } from '@/shared/lib/form';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Segmented } from '@/shared/ui/kit/Segmented';
-import { Eyebrow } from '@/shared/ui/kit/Typography';
 
 import type { StepHandle } from '../model/steps';
+import { ChoiceTile } from './ChoiceTile';
 
 export type { StepHandle };
 
@@ -37,24 +36,24 @@ export const StepGender = forwardRef<StepHandle, StepGenderProps>(({ defaultValu
         control={control}
         name="gender"
         render={({ field }) => (
-          <Segmented
-            options={GENDERS}
-            // До выбора ни один сегмент не нажат
-            value={(field.value as Gender | undefined) ?? ('' as Gender)}
-            // Расцветку показываем сразу при выборе, сохранится она по «Дальше»
-            onValueChange={(value) => {
-              field.onChange(value);
-              onPick(value);
-            }}
-            stretch
-          />
+          <View accessibilityRole="radiogroup" accessibilityLabel="Пол" className="flex-row gap-3">
+            {GENDERS.map((option) => (
+              <ChoiceTile
+                key={option.value}
+                title={option.label}
+                selected={field.value === option.value}
+                className="h-52"
+                // Расцветку показываем сразу при выборе, сохранится она по «Дальше»
+                onPress={() => {
+                  field.onChange(option.value);
+                  onPick(option.value);
+                }}
+              />
+            ))}
+          </View>
         )}
       />
-      {errors.gender ? (
-        <ErrorText errors={errors.gender} />
-      ) : (
-        <Eyebrow>синяя или розовая расцветка</Eyebrow>
-      )}
+      <ErrorText errors={errors.gender} />
     </View>
   );
 });

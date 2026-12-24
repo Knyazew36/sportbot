@@ -7,12 +7,15 @@ import {
   type WorkoutSet,
 } from '@sportbot/api/entities/workout'
 import { clockText, isTimed, type Measure } from '@sportbot/api/lib/measure'
+import { pairPrefix, type WeightMode } from '@sportbot/api/lib/weight-mode'
 import { ArrowDown, ArrowUp, Clock, Pencil, Plus } from 'lucide-react-native'
+import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/kit/Button'
 import { Icon } from '@/shared/ui/kit/Icon'
+import { List, ListRow } from '@/shared/ui/kit/ListRow'
 import { Rise } from '@/shared/ui/kit/Reveal'
 import { BlockHeading } from '@/shared/ui/kit/ScreenSection'
 import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography'
@@ -20,14 +23,16 @@ import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography'
 type SetListProps = {
   item: WorkoutItem
   /** Мера нужна шторке правки: у упражнения на время правится время */
-  onEdit: (editing: { set: WorkoutSet; measure: Measure }) => void
+  onEdit: (editing: { set: WorkoutSet; measure: Measure; weightMode: WeightMode }) => void
   /** Идущая тренировка: подсказка, с чего начать. В прошедшей подход добавляется формой под списком */
   live?: boolean
   /** Записать подход без таймера; нет — кнопки под списком нет */
   onAdd?: () => void
+  /** Своя шапка списка вместо «Подходы» */
+  heading?: ReactNode
 }
 
-// Колонки как grid-cols-2 фронта: CSS grid в Uniwind нет, поэтому ряды flex с теми же ширинами
+// Колонки плитки прошедшей тренировки, как grid-cols-2 фронта: CSS grid в Uniwind нет, поэтому ряды flex с теми же ширинами
 const VALUE_COL = 'min-w-0 flex-1'
 
 type SetDetailsProps = {
@@ -96,12 +101,11 @@ type SetCompareProps = {
 
 // Значение прошлого раза под текущим. Стрелка — куда сдвинулись; без изменений её нет
 const SetCompare = ({ now, before, text }: SetCompareProps) => (
-  <View className={cn(VALUE_COL, 'flex-row items-center gap-1')}>
+  <View className='flex-row items-center gap-1'>
     <Text
       size='xs'
       tone='muted'
-      numberOfLines={1}
-      className='shrink tabular-nums'
+      className='tabular-nums'
     >
       {`было ${text}`}
     </Text>
@@ -124,33 +128,137 @@ const SetCompare = ({ now, before, text }: SetCompareProps) => (
   </View>
 )
 
-// Тот же подход в прошлый раз — вторым рядом, под своими колонками
+// Тот же подход в прошлый раз — в строке справки под значением
 const SetPrevious = ({ item, set }: SetDetailsProps) => {
   const previous = lastSetHint(item.last, set.number)
   if (!previous) return null
+  if (isTimed(item.measure))
+    return (
+      <SetCompare
+        now={set.reps}
+        before={previous.reps}
+        text={lastSetText(previous, item.measure)}
+      />
+    )
   return (
-    <View className='mt-1.5 flex-row gap-x-2'>
-      {isTimed(item.measure) ? (
-        <SetCompare
-          now={set.reps}
-          before={previous.reps}
-          text={lastSetText(previous, item.measure)}
-        />
-      ) : (
-        <>
-          <SetCompare
-            now={set.weight}
-            before={previous.weight}
-            text={previous.weight === 0 ? 'свой вес' : `${weightText(previous.weight)} кг`}
-          />
-          <SetCompare
-            now={set.reps}
-            before={previous.reps}
-            text={`${previous.reps} раз`}
-          />
-        </>
-      )}
-    </View>
+    <>
+      <SetCompare
+        now={set.weight}
+        before={previous.weight}
+        text={previous.weight === 0 ? 'свой вес' : `${pairPrefix(item.weightMode)}${weightText(previous.weight)} кг`}
+      />
+      <SetCompare
+        now={set.reps}
+        before={previous.reps}
+        text={`${previous.reps} раз`}
+      />
+    </>
+  )
+}
+
+// Время подхода одной тихой строкой: справка, а не второй ряд цифр. Отдых — тот, что был перед этим подходом
+const setTiming = (item: WorkoutItem, set: WorkoutSet) => {
+  const rest = set.restBeforeSeconds
+  const target = rest === null ? null : set.restTargetSeconds
+  const work = isTimed(item.measure) ? null : set.workSeconds
+  return {
+    work: work === null ? null : `работа ${clockText(work)}`,
+    rest: rest === null ? null : `отдых ${restText(rest)}${target === null ? '' : ` из ${restText(target)}`}`,
+    over: rest !== null && target !== null && rest > target,
+  }
+}
+
+type SetRowsProps = Pick<SetListProps, 'item' | 'onEdit'>
+
+// Подходы идущей тренировки — строками между линейками, как упражнения в списке: журнал, а не плитки.
+// Крупное на экране одно — следующий подход; сделанное читается строкой «вес × повторы».
+// Последний подход сверху: только что записанное видно без прокрутки, правка рядом
+const LiveSets = ({ item, onEdit }: SetRowsProps) => {
+  const timed = isTimed(item.measure)
+  return (
+    <List>
+      {[...item.sets].reverse().map(set => {
+        const timing = setTiming(item, set)
+        return (
+          <ListRow
+            // У подхода из очереди серверного id ещё нет
+            key={set.clientId ?? set.id}
+            lead={<Poster tone='faint'>{set.number}</Poster>}
+            className='py-3'
+            title={
+              <View className='flex-row items-center gap-1.5'>
+                <Poster
+                  numeric={timed}
+                  numberOfLines={1}
+                  className='shrink'
+                >
+                  {timed ? (
+                    clockText(set.reps)
+                  ) : (
+                    <>
+                      {/* Крупно — введённое число, «2×» мелко: рекорд и правка идут по весу одного */}
+                      {set.weight > 0 && item.weightMode === 'PAIR' && <Unit>2× </Unit>}
+                      {weightText(set.weight)}
+                      {set.weight > 0 && <Unit> кг</Unit>}
+                      {` × ${set.reps}`}
+                    </>
+                  )}
+                  <Unit> {timed ? 'мин:с' : item.weightMode === 'PER_SIDE' ? 'раз ×2' : 'раз'}</Unit>
+                </Poster>
+                {/* Тихая метка вместо бейджа: подход сохранён на телефоне и уйдёт, когда появится сеть.
+                    Иконка рядом, а не внутри текста: SVG внутри Text на Android не рисуется */}
+                {set.pending && (
+                  <Icon
+                    as={Clock}
+                    className='text-muted-foreground size-3.5'
+                    accessibilityLabel='ждёт отправки'
+                  />
+                )}
+              </View>
+            }
+            trail={
+              <Button
+                variant='outline'
+                // На тренировке кнопку жмут уставшей рукой — цель крупнее, чем в правке прошедшей
+                size='icon-sm'
+                onPress={() => onEdit({ set, measure: item.measure, weightMode: item.weightMode })}
+                accessibilityLabel={`Исправить подход ${set.number}`}
+              >
+                <Icon
+                  as={Pencil}
+                  className='size-4'
+                />
+              </Button>
+            }
+          >
+            <View className='mt-1.5 flex-row flex-wrap items-center gap-x-3 gap-y-0.5'>
+              <SetPrevious
+                item={item}
+                set={set}
+              />
+              {timing.work && (
+                <Text
+                  size='xs'
+                  tone='muted'
+                  className='tabular-nums'
+                >
+                  {timing.work}
+                </Text>
+              )}
+              {timing.rest && (
+                <Text
+                  size='xs'
+                  tone={timing.over ? 'danger' : 'muted'}
+                  className='tabular-nums'
+                >
+                  {timing.rest}
+                </Text>
+              )}
+            </View>
+          </ListRow>
+        )
+      })}
+    </List>
   )
 }
 
@@ -171,106 +279,102 @@ const SetDuration = ({ item, set }: SetDetailsProps) => {
   )
 }
 
-// Сохранённые подходы упражнения: плитки подходов, между ними строки отдыха. Подходов может быть больше или меньше плана.
+// Подходы прошедшей тренировки: плитки, между ними строки отдыха.
 // У упражнения на время одна колонка — время подхода, веса нет. Единицы стоят при числах, поэтому шапка колонок не нужна
-export const SetList = ({ item, onEdit, live = true, onAdd }: SetListProps) => {
+const PastSets = ({ item, onEdit }: SetRowsProps) => {
   const timed = isTimed(item.measure)
   return (
-    // Плитки тяжелее справки над ними: без воздуха сверху блоки слипаются. Подходов нет — отделять нечего
-    <Rise className={cn(item.sets.length > 0 && 'mt-12')}>
-      {item.sets.length > 0 && (
-        <View className='mb-3'>
-          <BlockHeading
-            title='Подходы'
-            aside={live ? `${item.sets.length} из ${item.plannedSets}` : undefined}
+    <View>
+      {item.sets.map((set, index) => (
+        // У подхода из очереди серверного id ещё нет
+        <View key={set.clientId ?? set.id}>
+          <SetRest
+            item={item}
+            set={set}
+            live={false}
+            first={index === 0}
           />
-        </View>
-      )}
-      {item.sets.length ? (
-        <View>
-          {item.sets.map((set, index) => (
-            // У подхода из очереди серверного id ещё нет
-            <View key={set.clientId ?? set.id}>
-              <SetRest
-                item={item}
-                set={set}
-                live={live}
-                first={index === 0}
-              />
-              <View className='border-border flex-row border-[1.5px]'>
-                <View className='border-border w-[37px] shrink-0 items-center justify-center border-r-[1.5px]'>
-                  <Poster
-                    size='md'
-                    tone='faint'
-                  >
-                    {set.number}
-                  </Poster>
-                </View>
-                <View className='relative min-w-0 flex-1'>
-                  <View className={cn('py-3 pl-3', timed ? 'pr-12' : 'pr-2')}>
-                    <View className='flex-row gap-x-2'>
-                      {!timed && (
-                        <Poster
-                          size='xl'
-                          className={VALUE_COL}
-                          numberOfLines={1}
-                        >
-                          {weightText(set.weight)}
-                          {set.weight > 0 && <Unit> кг</Unit>}
-                        </Poster>
-                      )}
-                      <View className={cn(VALUE_COL, 'flex-row items-center gap-1.5')}>
-                        <Poster
-                          size='xl'
-                          numeric={timed}
-                          numberOfLines={1}
-                          className='shrink'
-                        >
-                          {timed ? clockText(set.reps) : set.reps}
-                          <Unit> {timed ? 'мин:с' : 'раз'}</Unit>
-                        </Poster>
-                        {/* Тихая метка вместо бейджа: подход сохранён на телефоне и уйдёт, когда появится сеть.
-                            Иконка рядом, а не внутри текста: SVG внутри Text на Android не рисуется */}
-                        {set.pending && (
-                          <Icon
-                            as={Clock}
-                            className='text-muted-foreground size-3.5'
-                            accessibilityLabel='ждёт отправки'
-                          />
-                        )}
-                      </View>
-                    </View>
-                    {/* В прошедшей тренировке «прошлый раз» может оказаться ей самой — сравниваем только в идущей */}
-                    {live && (
-                      <SetPrevious
-                        item={item}
-                        set={set}
+          <View className='border-border flex-row border-[1.5px]'>
+            <View className='border-border w-[37px] shrink-0 items-center justify-center border-r-[1.5px]'>
+              <Poster
+                size='md'
+                tone='faint'
+              >
+                {set.number}
+              </Poster>
+            </View>
+            <View className='relative min-w-0 flex-1'>
+              <View className={cn('py-3 pl-3', timed ? 'pr-12' : 'pr-2')}>
+                <View className='flex-row gap-x-2'>
+                  {!timed && (
+                    <Poster
+                      size='xl'
+                      className={VALUE_COL}
+                      numberOfLines={1}
+                    >
+                      {/* Крупно — введённое число, «2×» мелко: рекорд и правка идут по весу одного */}
+                      {set.weight > 0 && item.weightMode === 'PAIR' && <Unit>2× </Unit>}
+                      {weightText(set.weight)}
+                      {set.weight > 0 && <Unit> кг</Unit>}
+                    </Poster>
+                  )}
+                  <View className={cn(VALUE_COL, 'flex-row items-center gap-1.5')}>
+                    <Poster
+                      size='xl'
+                      numeric={timed}
+                      numberOfLines={1}
+                      className='shrink'
+                    >
+                      {timed ? clockText(set.reps) : set.reps}
+                      <Unit> {timed ? 'мин:с' : item.weightMode === 'PER_SIDE' ? 'раз ×2' : 'раз'}</Unit>
+                    </Poster>
+                    {/* Иконка рядом, а не внутри текста: SVG внутри Text на Android не рисуется */}
+                    {set.pending && (
+                      <Icon
+                        as={Clock}
+                        className='text-muted-foreground size-3.5'
+                        accessibilityLabel='ждёт отправки'
                       />
                     )}
                   </View>
-                  {/* Вне рядов: «было» под повторами занимает всю ширину колонки, под кнопку её не отдаём */}
-                  <View className='absolute top-2 right-2'>
-                    <Button
-                      variant='outline'
-                      size='icon-xs'
-                      onPress={() => onEdit({ set, measure: item.measure })}
-                      accessibilityLabel={`Исправить подход ${set.number}`}
-                    >
-                      <Icon
-                        as={Pencil}
-                        className='size-3.5'
-                      />
-                    </Button>
-                  </View>
-                  <SetDuration
-                    item={item}
-                    set={set}
-                  />
                 </View>
               </View>
+              <View className='absolute top-2 right-2'>
+                <Button
+                  variant='outline'
+                  size='icon-xs'
+                  onPress={() => onEdit({ set, measure: item.measure, weightMode: item.weightMode })}
+                  accessibilityLabel={`Исправить подход ${set.number}`}
+                >
+                  <Icon
+                    as={Pencil}
+                    className='size-3.5'
+                  />
+                </Button>
+              </View>
+              <SetDuration
+                item={item}
+                set={set}
+              />
             </View>
-          ))}
+          </View>
         </View>
+      ))}
+    </View>
+  )
+}
+
+// Сохранённые подходы упражнения. Подходов может быть больше или меньше плана
+export const SetList = ({ item, onEdit, live = true, onAdd, heading }: SetListProps) => {
+  const Sets = live ? LiveSets : PastSets
+  return (
+    <Rise>
+      {item.sets.length > 0 && <View className='mb-3'>{heading ?? <BlockHeading title='Подходы' />}</View>}
+      {item.sets.length ? (
+        <Sets
+          item={item}
+          onEdit={onEdit}
+        />
       ) : (
         !live && (
           <Text
@@ -288,7 +392,7 @@ export const SetList = ({ item, onEdit, live = true, onAdd }: SetListProps) => {
           variant='outline'
           size='sm'
           block
-          className='mt-4'
+          className={cn(item.sets.length > 0 && 'mt-4')}
           onPress={onAdd}
         >
           <Icon
@@ -296,7 +400,7 @@ export const SetList = ({ item, onEdit, live = true, onAdd }: SetListProps) => {
             className='size-4'
             strokeWidth={3}
           />
-          Добавить подход вручную
+          Записать без таймера
         </Button>
       )}
     </Rise>

@@ -3,7 +3,6 @@ import { and, eq, isNull } from 'drizzle-orm';
 import type { UpdateProfileDto } from '@sportbot/api/generated/model';
 import { newClientId } from '@sportbot/api/entities/workout';
 import { localToday, weekdayOf } from '@sportbot/api/lib/time';
-import { CITY_ZONES, zoneFromLocalTime, zoneTitle } from '@sportbot/api/lib/timezone';
 
 import type { LocalDb } from '@/shared/db';
 import { bodyWeights, joints, limitations, planDays, profile, stretches, stretchExclusions } from '@/shared/db/schema';
@@ -45,25 +44,6 @@ export const updateProfile = (db: LocalDb, dto: UpdateProfileDto): void =>
         )
         .run();
     enqueue(tx, { type: 'profile.update', entity: 'SportProfile', clientId: newClientId(), payload: fields });
-  });
-
-/**
- * Пояс — городом из списка или по «сколько у тебя сейчас». Время пересчитывается в пояс сразу:
- * дойди оно до сервера позже, смещение вышло бы другим
- */
-export const setTimezone = (db: LocalDb, dto: { zone?: string; localTime?: string }): void =>
-  db.transaction((tx) => {
-    let zone: string;
-    if (dto.zone) {
-      if (!CITY_ZONES.some((city) => city.zone === dto.zone)) throw new Error('Такого города нет в списке.');
-      zone = dto.zone;
-    } else if (dto.localTime) {
-      const computed = zoneFromLocalTime(dto.localTime);
-      if (!computed) throw new Error('Не понял время. Напиши, сколько у тебя сейчас, например «14:30».');
-      zone = computed;
-    } else throw new Error('Выбери город или введи текущее время.');
-    tx.update(profile).set({ timeZone: zone, timeZoneTitle: zoneTitle(zone) }).run();
-    enqueue(tx, { type: 'timezone.set', entity: 'SportProfile', clientId: newClientId(), payload: { zone } });
   });
 
 // ── Вес тела ────────────────────────────────────────────────────────────────

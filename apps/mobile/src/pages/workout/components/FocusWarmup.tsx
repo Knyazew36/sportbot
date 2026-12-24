@@ -35,6 +35,7 @@ export const FocusWarmup = ({ timer, onClose }: FocusWarmupProps) => {
 
   return (
     <FocusShell
+      lanes={over ? colors.ink : colors.warmupInk}
       actions={
         <>
           <Button variant={over ? 'success' : 'warmup'} size="xl" block className="h-24" onPress={onClose}>

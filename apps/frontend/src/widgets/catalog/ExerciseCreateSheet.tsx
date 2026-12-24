@@ -60,6 +60,7 @@ const CreateForm = ({
       videoUrl: '',
       equipment: null,
       measure: 'REPS',
+      weightMode: 'TOTAL',
       imagePath: null,
       primary: [],
       secondary: [],
@@ -94,6 +95,7 @@ const CreateForm = ({
         )}
       >
         <ExerciseFields
+          isNew
           initialImageUrl={null}
           upload={upload}
           afterName={name => (

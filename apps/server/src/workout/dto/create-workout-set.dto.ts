@@ -15,7 +15,8 @@ export class CreateWorkoutSetDto {
   itemId: number;
 
   @ApiPropertyOptional({
-    description: 'Вес, кг; без веса — 0 или не передавать',
+    description:
+      'Вес, кг (два одинаковых веса — вес одного); без веса — 0 или не передавать',
   })
   @IsOptional()
   @IsNumber(

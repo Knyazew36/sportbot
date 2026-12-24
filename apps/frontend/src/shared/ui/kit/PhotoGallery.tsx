@@ -4,6 +4,7 @@ import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/sha
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/shadcn/dialog'
 
 import { Eyebrow } from './Typography'
+import { ZoomableImage } from './ZoomableImage'
 
 type PhotoGalleryProps = {
   photos: { src: string; label?: string }[]
@@ -41,15 +42,16 @@ export const PhotoGallery = ({ photos, index, onOpenChange, alt }: PhotoGalleryP
           opts={{ startIndex: index ?? 0 }}
         >
           <CarouselContent>
-            {photos.map(photo => (
+            {photos.map((photo, i) => (
               <CarouselItem
                 key={photo.src}
                 className='flex flex-col items-center gap-2'
               >
-                <img
+                <ZoomableImage
                   src={photo.src}
                   alt={photo.label ? `${alt}: ${photo.label.toLowerCase()}` : alt}
-                  className='max-h-[calc(75dvh-var(--sb-top-inset))] w-full object-contain'
+                  active={i === selected}
+                  className='h-[calc(75dvh-var(--sb-top-inset))]'
                 />
                 {photo.label && <Eyebrow>{photo.label}</Eyebrow>}
               </CarouselItem>

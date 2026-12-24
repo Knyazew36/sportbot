@@ -7,6 +7,7 @@
 import type { CreateDraftDtoEquipment } from './createDraftDtoEquipment';
 import type { CreateDraftDtoKind } from './createDraftDtoKind';
 import type { CreateDraftDtoMeasure } from './createDraftDtoMeasure';
+import type { CreateDraftDtoWeightMode } from './createDraftDtoWeightMode';
 
 export interface CreateDraftDto {
   kind: CreateDraftDtoKind;
@@ -26,6 +27,8 @@ export interface CreateDraftDto {
   imagePath?: string;
   /** Упражнение: инвентарь */
   equipment?: CreateDraftDtoEquipment;
+  /** Как считать вес: общий, два одинаковых или стороны по очереди. Нет — у новой записи по инвентарю */
+  weightMode?: CreateDraftDtoWeightMode;
   /** Чем меряется: повторы или время (кардио, удержания) */
   measure?: CreateDraftDtoMeasure;
   /** Упражнение: нагружаемые суставы */

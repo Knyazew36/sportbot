@@ -7,12 +7,15 @@
 import type { ProgressStatus } from './progressStatus';
 import type { ProgressUnit } from './progressUnit';
 import type { StatsBestSetResponseDto } from './statsBestSetResponseDto';
+import type { StatsProgressItemResponseDtoWeightMode } from './statsProgressItemResponseDtoWeightMode';
 
 export interface StatsProgressItemResponseDto {
   id: number;
   name: string;
   /** В чём прогресс: kg — лучший подход по весу; reps — без веса, по повторам; sec/min — на время */
   unit: ProgressUnit;
+  /** Как считать вес: вес подхода при PAIR — одного из двух */
+  weightMode: StatsProgressItemResponseDtoWeightMode;
   /** Лучший подход за всё время */
   best: StatsBestSetResponseDto;
   /** Рост за период: лучшая тренировка против первой; 0 — не выросло */

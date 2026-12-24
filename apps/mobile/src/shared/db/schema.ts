@@ -4,6 +4,7 @@ import type {
   CooldownBlock,
   Equipment,
   ExerciseMeasure,
+  WeightMode,
   Gender,
   ImageCreditResponseDto,
   MuscleRole,
@@ -318,6 +319,8 @@ export const exercises = sqliteTable('exercises', {
   videoUrl: text('videoUrl'),
   equipment: text('equipment').$type<Equipment>(),
   measure: text('measure').$type<ExerciseMeasure>().notNull(),
+  /** Как считать вес; по умолчанию — для строк, скачанных до появления поля */
+  weightMode: text('weightMode').$type<WeightMode>().notNull().default('TOTAL'),
   draft: bool('draft').notNull(),
   muscles: json<{ muscleId: number; role: MuscleRole }[]>('muscles').notNull(),
   jointIds: json<number[]>('jointIds').notNull(),

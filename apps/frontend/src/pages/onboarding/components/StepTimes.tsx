@@ -1,25 +1,29 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { motion } from 'motion/react'
 import { Controller, useForm } from 'react-hook-form'
 
 import { onboardingTimesSchema, type OnboardingTimesValues } from '@sportbot/api/entities/onboarding'
 import { applyFieldErrors } from '@/shared/lib/form'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { Rise } from '@/shared/ui/kit/Reveal'
 import { Segmented } from '@/shared/ui/kit/Segmented'
-import { TextField } from '@/shared/ui/kit/TextField'
-import { Text } from '@/shared/ui/kit/Typography'
-import { Label } from '@/shared/ui/shadcn/label'
+import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
+import { Input } from '@/shared/ui/shadcn/input'
 
+import { ITEM_VARIANTS } from '../model/motion'
 import { ASK_MODE_HINT, ASK_MODES } from '../model/remind'
 
 type StepTimesProps = {
   formId: string
-  /** Режим вопросов не предзаполняем: на него отвечают явно */
-  defaultValues: Omit<OnboardingTimesValues, 'askMode'>
+  defaultValues: OnboardingTimesValues
   onSubmit: (values: OnboardingTimesValues) => Promise<unknown>
 }
 
-// Шаг 2, если напоминать: когда бот утром спросит про тренировку и вечером — как прошло, и повторять ли без ответа
+const FIELDS = [
+  { name: 'morningTime', label: 'Утром' },
+  { name: 'eveningTime', label: 'Вечером' },
+] as const
+
+// Шаг 2, если напоминать: во сколько писать и повторять ли без ответа
 export const StepTimes = ({ formId, defaultValues, onSubmit }: StepTimesProps) => {
   const {
     control,
@@ -30,57 +34,68 @@ export const StepTimes = ({ formId, defaultValues, onSubmit }: StepTimesProps) =
   } = useForm<OnboardingTimesValues>({ resolver: zodResolver(onboardingTimesSchema), defaultValues })
 
   return (
-    <Rise>
-      <form
-        id={formId}
-        className='grid grid-cols-2 gap-3'
-        onSubmit={handleSubmit(values => onSubmit(values).catch(error => applyFieldErrors(error, setError)))}
+    <form
+      id={formId}
+      className='flex flex-col gap-8'
+      onSubmit={handleSubmit(values => onSubmit(values).catch(error => applyFieldErrors(error, setError)))}
+    >
+      <motion.div
+        variants={ITEM_VARIANTS}
+        className='flex flex-col gap-2'
       >
-        <TextField
-          label='Утренний вопрос'
-          type='time'
-          error={errors.morningTime}
-          {...register('morningTime')}
-        />
-        <TextField
-          label='Вечерний вопрос'
-          type='time'
-          error={errors.eveningTime}
-          {...register('eveningTime')}
-        />
-        <Text
-          size='xs'
-          tone='muted'
-          className='col-span-2'
-        >
-          Время московское. Часовой пояс меняется в профиле.
-        </Text>
-        <div className='col-span-2 mt-3 flex flex-col gap-2'>
-          <Label>Если не ответишь?</Label>
-          <Controller
-            control={control}
-            name='askMode'
-            render={({ field }) => (
-              <>
-                <Segmented<OnboardingTimesValues['askMode'] | ''>
-                  options={ASK_MODES}
-                  value={field.value ?? ''}
-                  onValueChange={field.onChange}
-                  size='default'
-                  stretch
-                />
-                <Text
-                  size='xs'
-                  tone='muted'
-                >
-                  {field.value && ASK_MODE_HINT[field.value]}
-                </Text>
-              </>
-            )}
-          />
-          <ErrorText errors={errors.askMode} />
+        <div className='grid grid-cols-2 gap-3'>
+          {FIELDS.map(f => (
+            <label
+              key={f.name}
+              className='flex flex-col gap-2'
+            >
+              <Eyebrow>{f.label}</Eyebrow>
+              <Input
+                type='time'
+                aria-invalid={!!errors[f.name]}
+                className='sb-poster border-foreground h-24 py-0 text-center text-[44px] leading-[1.2] [&::-webkit-datetime-edit]:leading-[1.2] [&::-webkit-datetime-edit-fields-wrapper]:p-0 [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-datetime-edit]:flex [&::-webkit-datetime-edit]:justify-center'
+                {...register(f.name)}
+              />
+              <ErrorText errors={errors[f.name]} />
+            </label>
+          ))}
         </div>
-      </form>
-    </Rise>
+        <Eyebrow
+          as='p'
+          className='text-center'
+        >
+          по московскому времени
+        </Eyebrow>
+      </motion.div>
+      <motion.div
+        variants={ITEM_VARIANTS}
+        className='flex flex-col gap-3'
+      >
+        <Eyebrow as='p'>если не ответишь</Eyebrow>
+        <Controller
+          control={control}
+          name='askMode'
+          render={({ field }) => (
+            <>
+              <Segmented<OnboardingTimesValues['askMode'] | ''>
+                options={ASK_MODES}
+                value={field.value ?? ''}
+                onValueChange={field.onChange}
+                size='default'
+                stretch
+              />
+              <Text
+                size='xs'
+                tone='muted'
+                className='min-h-9'
+              >
+                {field.value && ASK_MODE_HINT[field.value]}
+              </Text>
+            </>
+          )}
+        />
+        <ErrorText errors={errors.askMode} />
+      </motion.div>
+    </form>
   )
 }

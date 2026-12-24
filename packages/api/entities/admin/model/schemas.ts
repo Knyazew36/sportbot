@@ -11,6 +11,8 @@ export const moderationSchema = z
     text: z.string().trim().max(2000, 'До 2000 символов'),
     imagePath: z.string().nullable(),
     equipment: z.enum(['BARBELL', 'DUMBBELL', 'MACHINE', 'BODYWEIGHT']).nullable(),
+    // null — оставить как у автора
+    weightMode: z.enum(['TOTAL', 'PAIR', 'PER_SIDE']).nullable(),
     jointIds: z.array(z.number().int()),
   })
   .refine(v => v.outcome !== 'edit' || v.name.length >= 2, { message: 'Название — от 2 символов', path: ['name'] })

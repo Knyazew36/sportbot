@@ -1,14 +1,9 @@
-import { pluralize } from '@front-cmdt/utils/pluralize'
 import { supersetLabels } from '@sportbot/api/entities/workout'
 import { useKeepAwake } from 'expo-keep-awake'
-import { router } from 'expo-router'
 import { View } from 'react-native'
 
-import { ROUTES } from '@/shared/config/routes'
 import { useRestNotification } from '@/shared/lib/hooks/use-rest-notification'
-import { EXERCISE_OF_FORMS } from '@/shared/lib/plural-forms'
 import { Button } from '@/shared/ui/kit/Button'
-import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
 import { Screen } from '@/shared/ui/kit/Screen'
 import { Segmented } from '@/shared/ui/kit/Segmented'
 import { TopBar } from '@/shared/ui/kit/ScreenHeader'
@@ -16,14 +11,15 @@ import { Stamp } from '@/shared/ui/kit/Stamp'
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet'
 import { useWorkoutScreenBar } from '@/widgets/live-workout-bar/workout-screen-bar'
 import { EditSetSheet } from '@/widgets/workout/EditSetSheet'
-import { SetList } from '@/widgets/workout/SetList'
 
+import { useLeaveGuard } from '../model/use-leave-guard'
 import { useWorkoutFlow } from '../model/use-workout-flow'
 
 import { ElapsedInline } from './ElapsedInline'
 import { EmptyWorkout } from './EmptyWorkout'
-import { ExerciseCard } from './ExerciseCard'
+import { ExerciseScreen } from './ExerciseScreen'
 import { FinishPending } from './FinishPending'
+import { LeaveDialog } from './LeaveDialog'
 import { RoundEntrySheet } from './RoundEntrySheet'
 import { SetEntrySheet } from './SetEntrySheet'
 import { SupersetScreen } from './SupersetScreen'
@@ -40,6 +36,8 @@ export const WorkoutView = ({ workout: saved }: { workout: import('@sportbot/api
   const { workout, active, doneCount, items } = flow
   // Полоса общая на приложение; без упражнений возвращаться не к чему — прячем
   useWorkoutScreenBar({ hidden: !active || active.focusOpen, onReturn: active?.returnToFocus })
+  // Завершение уже отправлено или упражнений нет — удерживать не на чем
+  useLeaveGuard(active && !flow.finishing ? active.onBack : null)
 
   if (flow.finishing) return <FinishPending />
 
@@ -65,29 +63,18 @@ export const WorkoutView = ({ workout: saved }: { workout: import('@sportbot/api
         header={
           <>
             <TopBar
-              back={() => router.replace(ROUTES.TODAY)}
+              // Уход — только через окно «Завершить / Свернуть»: случайный тап по стрелке выкидывал из тренировки
+              back={null}
               title={workout.complexName}
               subtitle={<ElapsedInline startedAt={workout.startedAt} />}
               action={
-                <ConfirmAction
-                  trigger={
-                    <Button
-                      variant='success'
-                      size='sm'
-                    />
-                  }
-                  title={doneCount ? 'Завершить тренировку?' : 'Засчитывать нечего'}
-                  description={
-                    doneCount
-                      ? `Сделано ${doneCount} из ${pluralize(items.length, EXERCISE_OF_FORMS)}.`
-                      : 'Пока не сделано ни одного упражнения. Можно отменить тренировку — очередь тренировок не сдвинется.'
-                  }
-                  confirmLabel={doneCount ? 'Завершить' : 'Отменить тренировку'}
-                  confirmVariant={doneCount ? 'default' : 'destructive'}
-                  onConfirm={doneCount ? flow.onFinish : flow.onDiscard}
+                <Button
+                  variant='success'
+                  size='sm'
+                  onPress={flow.openLeave}
                 >
                   Завершить
-                </ConfirmAction>
+                </Button>
               }
             />
             <SyncStatus />
@@ -128,14 +115,11 @@ export const WorkoutView = ({ workout: saved }: { workout: import('@sportbot/api
             onAddSet={active.addSetFor}
           />
         ) : (
-          <>
-            <ExerciseCard item={item} />
-            <SetList
-              item={item}
-              onEdit={flow.setEditing}
-              onAdd={active.addSet}
-            />
-          </>
+          <ExerciseScreen
+            item={item}
+            onEdit={flow.setEditing}
+            onAdd={active.addSet}
+          />
         )}
       </Screen>
       <WorkoutFocus
@@ -184,6 +168,17 @@ export const WorkoutView = ({ workout: saved }: { workout: import('@sportbot/api
             </Button>
           )
         }
+      />
+      <LeaveDialog
+        open={flow.leaving}
+        doneCount={doneCount}
+        total={items.length}
+        unfinished={flow.unfinished}
+        setRunning={active.stopwatch.running}
+        onClose={flow.closeLeave}
+        onMinimize={flow.onMinimize}
+        onFinish={flow.onFinish}
+        onDiscard={flow.onDiscard}
       />
       <Stamp text={flow.stamp} />
       <EditSetSheet

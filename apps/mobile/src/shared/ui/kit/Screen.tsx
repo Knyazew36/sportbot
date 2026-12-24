@@ -109,6 +109,15 @@ export const Screen = ({
         >
           {header}
         </Glass>
+      ) : scroll ? (
+        // Без шапки контент при прокрутке уезжал бы прямо под часы и значки системы
+        <Glass
+          target={target}
+          tone="bg-background/90"
+          pointerEvents="none"
+          className="absolute inset-x-0 top-0"
+          style={{ height: insets.top }}
+        />
       ) : null}
       {footer ? (
         <Glass

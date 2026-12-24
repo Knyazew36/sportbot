@@ -70,6 +70,7 @@ export const FocusRest = ({
 
   return (
     <FocusShell
+      lanes={over ? colors.ink : colors.restInk}
       title={title}
       startedAt={startedAt}
       status={

@@ -7,4 +7,3 @@ export {
   useSaveOnboardingGender,
   useSaveOnboardingTimes,
 } from './api';
-export type { OnboardingFinishInput } from './write-onboarding';

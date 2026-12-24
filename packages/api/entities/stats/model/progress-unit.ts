@@ -1,5 +1,6 @@
 import type { ProgressUnit as GeneratedProgressUnit, StatsBestSetResponseDto } from '../../../generated/model'
 import { clockText, durationText } from '../../../lib/measure'
+import { pairPrefix, sideSuffix, type WeightMode } from '../../../lib/weight-mode'
 
 export type ProgressUnit = GeneratedProgressUnit
 
@@ -14,9 +15,9 @@ export const PROGRESS_UNIT: Record<ProgressUnit, { short: string; aside: string 
 
 const num = (value: number) => value.toLocaleString('ru-RU')
 
-/** Подход текстом: «65 кг × 8», без веса — «12 повт.», на время — «1:30» */
-export const setText = (set: Pick<StatsBestSetResponseDto, 'weight' | 'reps' | 'value'>, unit: ProgressUnit) => {
-  if (unit === 'kg') return `${num(set.weight)} кг × ${set.reps}`
+/** Подход текстом: «65 кг × 8», два веса — «2×10 кг × 12», без веса — «12 повт.», на время — «1:30» */
+export const setText = (set: Pick<StatsBestSetResponseDto, 'weight' | 'reps' | 'value'>, unit: ProgressUnit, mode: WeightMode) => {
+  if (unit === 'kg') return `${pairPrefix(mode)}${num(set.weight)} кг × ${set.reps}${sideSuffix(mode)}`
   if (unit === 'sec') return durationText(set.value)
   return `${num(set.value)} ${PROGRESS_UNIT[unit].short}`
 }
@@ -28,10 +29,11 @@ export const deltaText = (delta: number, unit: ProgressUnit) => {
 }
 
 /** Подход из истории упражнения: у кардио хранится в секундах, а показывается в минутах; без веса — повторами */
-export const sessionSetText = (set: { weight: number; reps: number }, unit: ProgressUnit) =>
+export const sessionSetText = (set: { weight: number; reps: number }, unit: ProgressUnit, mode: WeightMode) =>
   setText(
     { ...set, value: unit === 'min' ? Math.round(set.reps / 6) / 10 : set.reps },
     unit === 'kg' && !set.weight ? 'reps' : unit,
+    mode,
   )
 
 /** Отдых между подходами строкой: «отдых 1:30 · 1:45»; null — отдых не засекался */

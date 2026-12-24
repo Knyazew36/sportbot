@@ -138,11 +138,11 @@ export const ExercisePlanForm = ({ exercise, onPlanChange, children, className }
               inputMode='decimal'
               className={`${CELL} w-14`}
               placeholder='—'
-              aria-label='Целевой вес, кг'
+              aria-label={exercise.weightMode === 'PAIR' ? 'Целевой вес на одну руку, кг' : 'Целевой вес, кг'}
               aria-invalid={!!errors.targetWeight}
               {...register('targetWeight')}
             />
-            <Caption>цель, кг</Caption>
+            <Caption>{exercise.weightMode === 'PAIR' ? 'на руку, кг' : 'цель, кг'}</Caption>
           </label>
         )}
         {/* Enter на телефонной клавиатуре отправляет форму — отдельная кнопка не нужна */}

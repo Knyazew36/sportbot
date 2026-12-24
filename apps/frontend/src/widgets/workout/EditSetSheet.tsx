@@ -13,16 +13,26 @@ import {
   type WorkoutSetValues,
 } from '@sportbot/api/entities/workout'
 import { isTimed, type Measure, timeInput, timeLabel } from '@sportbot/api/lib/measure'
+import { repsLabel, weightHint, weightLabel, type WeightMode } from '@sportbot/api/lib/weight-mode'
 import { BoxInput } from '@/shared/ui/kit/BoxInput'
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
+import { Text } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
-/** Подход в правке и мера его упражнения: у упражнения на время правится одно поле — время */
-export type EditingSet = { set: WorkoutSet; measure: Measure }
+/** Подход в правке, мера и счёт веса его упражнения: у упражнения на время правится одно поле — время */
+export type EditingSet = { set: WorkoutSet; measure: Measure; weightMode: WeightMode }
 
-const RepsFields = ({ set, onSave }: { set: WorkoutSet; onSave: (values: WorkoutSetValues) => void }) => {
+const RepsFields = ({
+  set,
+  weightMode,
+  onSave,
+}: {
+  set: WorkoutSet
+  weightMode: WeightMode
+  onSave: (values: WorkoutSetValues) => void
+}) => {
   const {
     register,
     handleSubmit,
@@ -31,6 +41,7 @@ const RepsFields = ({ set, onSave }: { set: WorkoutSet; onSave: (values: Workout
     resolver: zodResolver(workoutSetSchema),
     defaultValues: { weight: set.weight ? String(set.weight) : '', reps: String(set.reps) },
   })
+  const about = weightHint(weightMode)
   return (
     <form
       id='edit-set'
@@ -39,16 +50,24 @@ const RepsFields = ({ set, onSave }: { set: WorkoutSet; onSave: (values: Workout
     >
       <div className='grid grid-cols-2 gap-2'>
         <BoxInput
-          label='вес, кг'
+          label={weightLabel(weightMode)}
           placeholder='свой'
           {...register('weight')}
         />
         <BoxInput
-          label='повторы'
+          label={repsLabel(weightMode)}
           inputMode='numeric'
           {...register('reps')}
         />
       </div>
+      {about && (
+        <Text
+          size='2xs'
+          tone='muted'
+        >
+          {about}
+        </Text>
+      )}
       <ErrorText errors={[errors.weight, errors.reps]} />
     </form>
   )
@@ -87,7 +106,7 @@ const TimeFields = ({
   )
 }
 
-const EditSetForm = ({ editing: { set, measure }, onClose }: { editing: EditingSet; onClose: () => void }) => {
+const EditSetForm = ({ editing: { set, measure, weightMode }, onClose }: { editing: EditingSet; onClose: () => void }) => {
   const update = useUpdateSet()
   const remove = useDeleteSet()
   const ref = { id: set.id, clientId: set.clientId }
@@ -108,6 +127,7 @@ const EditSetForm = ({ editing: { set, measure }, onClose }: { editing: EditingS
       ) : (
         <RepsFields
           set={set}
+          weightMode={weightMode}
           onSave={save}
         />
       )}

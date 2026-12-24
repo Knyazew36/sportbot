@@ -8,9 +8,8 @@ import { ChargeChain } from '@/shared/ui/kit/ChargeChain'
 import { Rise } from '@/shared/ui/kit/Reveal'
 import { Eyebrow, Poster } from '@/shared/ui/kit/Typography'
 import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/shared/ui/shadcn/carousel'
-import { SetList } from '@/widgets/workout/SetList'
 
-import { ExerciseCard } from './ExerciseCard'
+import { ExerciseScreen } from './ExerciseScreen'
 
 type SupersetScreenProps = {
   round: SupersetRound
@@ -86,12 +85,9 @@ export const SupersetScreen = ({ round, onEdit, onAddSet }: SupersetScreenProps)
               className='basis-[92%]'
             >
               <article className='border-border flex flex-col gap-5 border-[1.5px] p-4'>
-                <ExerciseCard
+                <ExerciseScreen
                   item={e}
                   label={`${labels[i]} из ${round.members.length}`}
-                />
-                <SetList
-                  item={e}
                   onEdit={onEdit}
                   onAdd={() => onAddSet(e)}
                 />

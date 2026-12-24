@@ -15,6 +15,7 @@ import {
   useUploadCatalogImage,
 } from '@sportbot/api/entities/admin'
 import { type Equipment, EQUIPMENT_LABEL, useJoints } from '@sportbot/api/entities/catalog'
+import { WEIGHT_MODE_ABOUT, WEIGHT_MODE_LABEL, type WeightMode } from '@sportbot/api/lib/weight-mode'
 import { ROUTES } from '@/shared/config/paths'
 import { applyFieldErrors } from '@/shared/lib/form'
 import { formatDate } from '@/shared/lib/format'
@@ -57,6 +58,7 @@ const OUTCOME_HINT: Record<Outcome, string> = {
 }
 
 const EQUIPMENT = (Object.keys(EQUIPMENT_LABEL) as Equipment[]).map(value => ({ value, label: EQUIPMENT_LABEL[value] }))
+const WEIGHT_MODES = (Object.keys(WEIGHT_MODE_LABEL) as WeightMode[]).map(value => ({ value, label: WEIGHT_MODE_LABEL[value] }))
 const BACK = `${ROUTES.ADMIN}?tab=moderation`
 const FORM_ID = 'moderation'
 
@@ -87,6 +89,7 @@ const RequestForm = ({ request }: { request: AdminRequest }) => {
       text: entry?.text ?? '',
       imagePath: null,
       equipment: null,
+      weightMode: null,
       jointIds: [],
     },
   })
@@ -109,6 +112,7 @@ const RequestForm = ({ request }: { request: AdminRequest }) => {
                 text: v.text || undefined,
                 imagePath: v.imagePath ?? undefined,
                 equipment: v.equipment ?? undefined,
+                weightMode: v.weightMode ?? undefined,
                 jointIds: v.jointIds,
               }),
             })
@@ -288,6 +292,30 @@ const RequestForm = ({ request }: { request: AdminRequest }) => {
                       )}
                     />
                   </div>
+                </ScreenSection>
+                <ScreenSection title='Как считать вес'>
+                  <Controller
+                    control={control}
+                    name='weightMode'
+                    render={({ field }) => (
+                      <>
+                        <Segmented
+                          options={WEIGHT_MODES}
+                          value={field.value ?? ''}
+                          onValueChange={v => field.onChange(v || null)}
+                          stretch
+                        />
+                        <Text
+                          size='sm'
+                          tone='muted'
+                        >
+                          {field.value
+                            ? WEIGHT_MODE_ABOUT[field.value]
+                            : 'Как считать вес. Не выберешь — останется как у автора.'}
+                        </Text>
+                      </>
+                    )}
+                  />
                 </ScreenSection>
                 <ScreenSection
                   title='Суставы под нагрузкой'

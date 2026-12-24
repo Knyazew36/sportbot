@@ -1,6 +1,6 @@
 import { Outlet, useLocation, useNavigate } from 'react-router'
 
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useState } from 'react'
 
 import { cn } from '@/shared/lib/utils'
 import { showBackButton } from '@/shared/miniapp'
@@ -25,6 +25,9 @@ export const MiniAppShell = ({ nav, isAdmin = false, badges, liveBar, className 
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [searchFocused, setSearchFocused] = useState(false)
+  const [onBack, setOnBackState] = useState<(() => void) | null>(null)
+  // Функцию в useState кладём через обёртку, иначе React вызовет её как апдейтер
+  const setOnBack = useCallback((next: (() => void) | null) => setOnBackState(() => next), [])
   const navVisible = !isFocusRoute(nav, pathname) && !searchFocused
   const sectionRoot = isSectionRoot(nav, pathname)
   const backTo = backTarget(nav, pathname)
@@ -32,9 +35,13 @@ export const MiniAppShell = ({ nav, isAdmin = false, badges, liveBar, className 
   // Системная «Назад» мессенджера — шаг назад внутри приложения (frontend-tz, раздел 6). На корне раздела её нет
   useEffect(() => {
     if (sectionRoot) return
-    const hide = showBackButton(() => (backTo ? navigate(backTo, { replace: true }) : navigate(-1)))
+    const hide = showBackButton(() => {
+      if (onBack) onBack()
+      else if (backTo) navigate(backTo, { replace: true })
+      else navigate(-1)
+    })
     return hide || undefined
-  }, [sectionRoot, backTo, navigate])
+  }, [sectionRoot, backTo, onBack, navigate])
 
   return (
     <div
@@ -48,7 +55,7 @@ export const MiniAppShell = ({ nav, isAdmin = false, badges, liveBar, className 
       {!isLiveHidden(nav, pathname) && liveBar}
       {/* Зерно бумаги */}
       <div className='sb-grain pointer-events-none fixed inset-0 z-50 mx-auto max-w-[440px] opacity-[0.07] mix-blend-multiply dark:opacity-[0.12] dark:mix-blend-screen' />
-      <ScreenChromeProvider value={{ navVisible, setSearchFocused }}>
+      <ScreenChromeProvider value={{ navVisible, setSearchFocused, setOnBack }}>
         <div className='flex flex-1 flex-col'>
           <Outlet />
         </div>

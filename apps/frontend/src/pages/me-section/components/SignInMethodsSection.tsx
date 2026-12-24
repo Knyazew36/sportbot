@@ -87,7 +87,7 @@ export const SignInMethodsSection = () => {
             </List>
             {data.linked.length > 1 && (
               <div className='flex flex-col gap-2'>
-                <Label>Куда присылать вопросы и напоминания</Label>
+                <Label>Куда присылать напоминания</Label>
                 <Segmented
                   options={NOTIFY_OPTIONS}
                   value={data.notify.length === 2 ? NOTIFY_BOTH : (data.notify[0] ?? '')}

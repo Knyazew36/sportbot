@@ -21,6 +21,8 @@ export const ROUTES = {
   LEGAL: '/legal/[doc]',
 
   TODAY: '/today',
+  /** Состав ближайшей тренировки: посмотреть, что предстоит, не начиная её */
+  TODAY_WORKOUT: '/today-workout/[complexId]',
   PROGRAMS: '/programs',
   LIBRARY: '/library',
   // Всё, куда уходят с вкладок, — в стеке поверх табов (src/app/(app)), без нижнего меню:

@@ -1,8 +1,10 @@
-import { cn } from '@/shared/lib/utils'
 import { Digits, Eyebrow, Poster, Suffix } from '@/shared/ui/kit/Typography'
 
 import { useWorkoutElapsed } from '@/shared/lib/hooks/use-workout-elapsed'
 import { LiveDot } from '@/shared/ui/kit/LiveDot'
+
+import { MAX_PIPS } from './set-pips'
+import { SetPips } from './SetPips'
 
 export type FocusSets = {
   /** Крупная цифра: идущий подход, следующий на отдыхе, а при выполненном плане — сделанные */
@@ -12,27 +14,6 @@ export type FocusSets = {
   /** Что считаем: подход или круг суперсета */
   unit?: 'подход' | 'круг'
 }
-
-// Больше полос не влезает в половину табло на 375px — дальше хватает одной цифры
-const MAX_PIPS = 8
-
-// Сделанные — залитые полосы, текущий — контур акцентом. Полосы, а не точки: перекликаются с дорожками фона
-const SetPips = ({ done, planned, number }: FocusSets) => (
-  <span
-    aria-hidden
-    className='flex gap-1'
-  >
-    {Array.from({ length: planned }, (_, i) => (
-      <span
-        key={i}
-        className={cn(
-          'h-3 w-1.5 transition-colors duration-300',
-          i < done ? 'bg-foreground' : i === number - 1 ? 'border-primary border-[1.5px]' : 'bg-foreground/15',
-        )}
-      />
-    ))}
-  </span>
-)
 
 // Табло шапки: подход и общее время на равных ячейках — оба читаются с вытянутой руки, взгляд не ищет мелкую подпись
 export const FocusScoreboard = ({ sets, startedAt }: { sets: FocusSets; startedAt: string }) => {

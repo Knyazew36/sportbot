@@ -168,6 +168,7 @@ export class CatalogAppService {
       imageCredit: imageCredit(exercise),
       videoUrl: exercise.videoUrl,
       equipment: exercise.equipment,
+      weightMode: exercise.weightMode,
       measure: exercise.measure,
       primaryMuscles: exercise.muscles
         .filter((m) => m.role === 'PRIMARY')

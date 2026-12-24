@@ -5,10 +5,13 @@
  * OpenAPI spec version: 0.0.1
  */
 import type { SharedWorkoutExerciseResponseDtoMeasure } from './sharedWorkoutExerciseResponseDtoMeasure';
+import type { SharedWorkoutExerciseResponseDtoWeightMode } from './sharedWorkoutExerciseResponseDtoWeightMode';
 import type { SharedWorkoutSetResponseDto } from './sharedWorkoutSetResponseDto';
 
 export interface SharedWorkoutExerciseResponseDto {
   name: string;
+  /** Как считать вес: TOTAL — общий, PAIR — два одинаковых (вес подхода — одного), PER_SIDE — стороны по очереди (повторы — на сторону) */
+  weightMode: SharedWorkoutExerciseResponseDtoWeightMode;
   /** Чем меряется: TIME — в reps подхода секунды */
   measure: SharedWorkoutExerciseResponseDtoMeasure;
   /** Сделано: записан подход или нажато «Готово» */

@@ -28,7 +28,7 @@ export const useSectionMeta = (profile: Profile): Partial<Record<MeSectionSlug, 
   return {
     training: pause
       ? `на паузе ${pause.endDate ? `до ${formatDate(pause.endDate, 'd MMMM')}` : 'до отмены'}`
-      : `${days || 'дни не выбраны'} · ${profile.questionsEnabled ? `${profile.morningTime} / ${profile.eveningTime}` : 'без вопросов'}`,
+      : `${days || 'дни не выбраны'} · ${profile.questionsEnabled ? `${profile.morningTime} / ${profile.eveningTime}` : 'без напоминаний'}`,
     body:
       [
         profile.lastBodyWeight != null && `${profile.lastBodyWeight} кг`,

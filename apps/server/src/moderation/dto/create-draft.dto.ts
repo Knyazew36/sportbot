@@ -91,6 +91,15 @@ export class CreateDraftDto {
   equipment?: (typeof EQUIPMENT)[number];
 
   @ApiPropertyOptional({
+    enum: ['TOTAL', 'PAIR', 'PER_SIDE'],
+    description:
+      'Как считать вес: общий, два одинаковых или стороны по очереди. Нет — у новой записи по инвентарю',
+  })
+  @IsOptional()
+  @IsIn(['TOTAL', 'PAIR', 'PER_SIDE'])
+  weightMode?: 'TOTAL' | 'PAIR' | 'PER_SIDE';
+
+  @ApiPropertyOptional({
     enum: ['REPS', 'TIME', 'MINUTES'],
     description: 'Чем меряется: повторы или время (кардио, удержания)',
   })

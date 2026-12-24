@@ -58,6 +58,8 @@ export const FocusRest = ({
   }
   return (
     <FocusShell
+      // Основной цвет текста в полную силу на дорожках слепит — по окончании он приглушён
+      lanes={over ? 'color-mix(in oklab, var(--foreground) 40%, transparent)' : 'var(--sb-rest-ink)'}
       title={title}
       startedAt={startedAt}
       status={

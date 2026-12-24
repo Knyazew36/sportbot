@@ -142,8 +142,8 @@ export const ExercisePlanForm = ({ exercise, onPlanChange, children, className }
         </View>
         {!timed && (
           <View className="ml-1.5 items-center gap-1">
-            {cell('targetWeight', 'Целевой вес, кг', 'w-14', 'decimal-pad', '—')}
-            <Caption>цель, кг</Caption>
+            {cell('targetWeight', exercise.weightMode === 'PAIR' ? 'Целевой вес на одну руку, кг' : 'Целевой вес, кг', 'w-14', 'decimal-pad', '—')}
+            <Caption>{exercise.weightMode === 'PAIR' ? 'на руку, кг' : 'цель, кг'}</Caption>
           </View>
         )}
         {children}

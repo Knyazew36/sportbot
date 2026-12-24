@@ -11,6 +11,7 @@ import type {
 } from '@sportbot/api/entities/workout';
 import { cooldownMinutes, stretchSeconds } from '@sportbot/api/lib/cooldown';
 import { tonnageRecordOf, workoutRecords } from '@sportbot/api/lib/records';
+import { loadOf } from '@sportbot/api/lib/weight-mode';
 import { localToday } from '@sportbot/api/lib/time';
 import { exerciseRests, workoutTiming } from '@sportbot/api/lib/workout-timing';
 
@@ -197,6 +198,7 @@ export const workoutView = (db: Reader, loaded: LoadedWorkout): Workout | null =
           videoUrl: exercise.videoUrl,
           bodyweight: exercise.equipment === 'BODYWEIGHT',
           measure: exercise.measure,
+          weightMode: exercise.weightMode,
           draft: exercise.draft,
           done: isItemDone(item),
           replaced: item.replacedExerciseId !== null,
@@ -247,9 +249,16 @@ export const readCurrentWorkout = (db: LocalDb): CurrentWorkout | null => {
 /** Тоннаж каждой более ранней завершённой тренировки — для рекорда тоннажа */
 const earlierTonnages = (db: Reader, row: WorkoutRow): number[] => {
   const sets = db
-    .select({ workoutClientId: workoutExercises.workoutClientId, weight: workoutSets.weight, reps: workoutSets.reps })
+    .select({
+      workoutClientId: workoutExercises.workoutClientId,
+      weight: workoutSets.weight,
+      reps: workoutSets.reps,
+      weightMode: exercises.weightMode,
+    })
     .from(workoutSets)
     .innerJoin(workoutExercises, eq(workoutExercises.clientId, workoutSets.workoutExerciseClientId))
+    // left: упражнения могло не остаться в справочнике, а поднятое в тоннаже должно остаться
+    .leftJoin(exercises, eq(exercises.id, workoutExercises.exerciseId))
     .innerJoin(workouts, eq(workouts.clientId, workoutExercises.workoutClientId))
     .where(
       and(
@@ -260,7 +269,7 @@ const earlierTonnages = (db: Reader, row: WorkoutRow): number[] => {
     )
     .all();
   const byWorkout = new Map<string, number>();
-  for (const s of sets) byWorkout.set(s.workoutClientId, (byWorkout.get(s.workoutClientId) ?? 0) + s.weight * s.reps);
+  for (const s of sets) byWorkout.set(s.workoutClientId, (byWorkout.get(s.workoutClientId) ?? 0) + loadOf(s.weightMode ?? 'TOTAL', [s]));
   return [...byWorkout.values()].map(Math.round);
 };
 
@@ -306,7 +315,9 @@ export const readSummary = (db: LocalDb, id: number): WorkoutSummary | null =>
           .all()
       : [];
     const timing = timingOf(loaded);
-    const tonnage = Math.round(sets.reduce((sum, s) => sum + s.weight * s.reps, 0));
+    const tonnage = Math.round(
+      loaded.items.reduce((sum, i) => sum + loadOf(lookup.get(i.exerciseId).weightMode, i.sets), 0),
+    );
     // Идущая тренировка ещё не набрала свой тоннаж — рекорд считаем только у завершённой
     const tonnageRecord = row.status === 'IN_PROGRESS' ? null : tonnageRecordOf(tonnage, earlierTonnages(db, row));
 

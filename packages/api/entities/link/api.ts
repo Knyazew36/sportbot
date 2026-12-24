@@ -55,7 +55,7 @@ export const useSetNotify = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (channels: LinkNotifyDto['channels']) => linkControllerNotify({ channels }),
-    meta: { successMessage: 'Вопросы будут приходить туда' },
+    meta: { successMessage: 'Напоминания будут приходить туда' },
     onSuccess: state => queryClient.setQueryData(linkKeys.state, state),
   })
 }

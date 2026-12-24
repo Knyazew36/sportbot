@@ -2,27 +2,27 @@ import { ChevronLeftIcon } from 'lucide-react'
 
 import type { ReactNode } from 'react'
 
+import { cn } from '@/shared/lib/utils'
+
 import { ButtonLink } from './ButtonLink'
 import { Eyebrow, Poster } from './Typography'
 
 type ScreenHeaderProps = {
   title: ReactNode
   aside?: ReactNode
-  /** Действие справа вместо подписи */
-  action?: ReactNode
 }
 
-// Шапка раздела, как выходные данные газеты: слева раздел синим, справа контекст или кнопка
-export const ScreenHeader = ({ title, aside, action }: ScreenHeaderProps) => (
+// Шапка раздела, как выходные данные газеты: слева раздел синим, справа контекст
+export const ScreenHeader = ({ title, aside }: ScreenHeaderProps) => (
   <header className='border-border px-gutter flex items-center justify-between gap-3 border-b-[1.5px] pt-5 pb-3'>
     <Eyebrow tone='primary'>{title}</Eyebrow>
-    {action ?? (aside && <Eyebrow className='text-right'>{aside}</Eyebrow>)}
+    {aside && <Eyebrow className='text-right'>{aside}</Eyebrow>}
   </header>
 )
 
 type TopBarProps = {
-  /** Куда ведёт «Назад» */
-  back: string
+  /** Куда ведёт «Назад»; null — кнопки нет, экран сам решает, как с него уйти */
+  back: string | null
   /** Что сделать при уходе назад, переход остаётся за ссылкой */
   onBack?: () => void
   title: ReactNode
@@ -33,16 +33,23 @@ type TopBarProps = {
 
 // Шапка вложенного экрана: назад, заголовок, одно действие. Прилипает к верху при прокрутке
 export const TopBar = ({ back, onBack, title, subtitle, action }: TopBarProps) => (
-  <header className='border-border bg-background/90 px-gutter backdrop-blur-glass sticky top-(--sb-top-inset) z-30 grid grid-cols-[40px_1fr_auto] items-center gap-3 border-b-[1.5px] pt-2.5 pb-3'>
-    <ButtonLink
-      to={back}
-      onClick={onBack}
-      variant='outline'
-      size='icon'
-      aria-label='Назад'
-    >
-      <ChevronLeftIcon className='size-5' />
-    </ButtonLink>
+  <header
+    className={cn(
+      'border-border bg-background/90 px-gutter backdrop-blur-glass sticky top-(--sb-top-inset) z-30 grid items-center gap-3 border-b-[1.5px] pt-2.5 pb-3',
+      back === null ? 'grid-cols-[1fr_auto]' : 'grid-cols-[40px_1fr_auto]',
+    )}
+  >
+    {back !== null && (
+      <ButtonLink
+        to={back}
+        onClick={onBack}
+        variant='outline'
+        size='icon'
+        aria-label='Назад'
+      >
+        <ChevronLeftIcon className='size-5' />
+      </ButtonLink>
+    )}
     <div className='min-w-0'>
       <Poster
         size='sm'

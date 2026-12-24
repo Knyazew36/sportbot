@@ -32,6 +32,7 @@ const DEFAULTS: ExerciseCreateInput = {
   videoUrl: '',
   equipment: null,
   measure: 'REPS',
+  weightMode: 'TOTAL',
   imagePath: null,
   primary: [],
   secondary: [],
@@ -69,6 +70,7 @@ const CreateForm = ({ onCreated }: CreateFormProps) => {
     <FormProvider {...form}>
       <View className="gap-6 pt-1">
         <ExerciseFields
+          isNew
           afterName={(name) => (
             <SimilarEntries
               kind="exercise"

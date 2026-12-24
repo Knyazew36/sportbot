@@ -7,6 +7,7 @@ import {
 import { PrismaService } from 'prisma/prisma.service';
 
 import { addDays, localToday } from '@/bot';
+import { tonnageOf } from '@/catalog/weight-mode';
 import {
   defaultPlan,
   isTimed,
@@ -114,7 +115,7 @@ export interface WorkoutTotals {
   exercisesDone: number;
   exercisesTotal: number;
   sets: number;
-  /** Поднято за тренировку, кг (вес × повторы). */
+  /** Поднято за тренировку, кг (вес × повторы; два веса и стороны по очереди — вдвое). */
   tonnage: number;
 }
 
@@ -130,9 +131,7 @@ export function workoutTotals(workout: WorkoutFull): WorkoutTotals {
     exercisesDone: workout.exercises.filter(isDone).length,
     exercisesTotal: workout.exercises.length,
     sets: sets.length,
-    tonnage: Math.round(
-      sets.reduce((sum, s) => sum + Number(s.weight) * s.reps, 0),
-    ),
+    tonnage: tonnageOf(workout.exercises),
   };
 }
 

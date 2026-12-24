@@ -11,6 +11,7 @@ import { PrismaService } from 'prisma/prisma.service';
 
 import { APP_SCREEN, BotChannelKey, botAppLink, BotSender, cut } from '@/bot';
 import { uploadRoot } from '@/catalog/catalog.service';
+import { pairPrefix, sideSuffix } from '@/catalog/weight-mode';
 import { durationText, isTimed } from '@/catalog/measure';
 import { Prisma, User } from '@/generated/prisma/client';
 import { MessengerMessage } from '@/messengers';
@@ -41,7 +42,9 @@ const bestSet = (item: WorkoutExerciseFull): string | null => {
     return wb > wa || (wb === wa && b.reps > a.reps) ? b : a;
   });
   const weight = Number(best.weight);
-  return weight ? `${num(weight)} × ${best.reps}` : `× ${best.reps}`;
+  return weight
+    ? `${pairPrefix(item.exercise.weightMode)}${num(weight)} × ${best.reps}${sideSuffix(item.exercise.weightMode)}`
+    : `× ${best.reps}`;
 };
 
 const ddmmyyyy = (date: Date): string =>
@@ -170,6 +173,7 @@ export class WorkoutShareService {
       cardioMinutes: workout.cardioMinutes,
       exercises: workout.exercises.map((item) => ({
         name: item.exercise.name,
+        weightMode: item.exercise.weightMode,
         measure: item.exercise.measure,
         done: isDone(item),
         sets: item.sets.map((s) => ({

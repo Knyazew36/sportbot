@@ -6,12 +6,15 @@
  */
 import type { ProgressUnit } from './progressUnit';
 import type { StatsBestSetResponseDto } from './statsBestSetResponseDto';
+import type { StatsRecordResponseDtoWeightMode } from './statsRecordResponseDtoWeightMode';
 
 export interface StatsRecordResponseDto {
   date: string;
   exerciseId: number;
   name: string;
   unit: ProgressUnit;
+  /** Как считать вес: вес подхода при PAIR — одного из двух */
+  weightMode: StatsRecordResponseDtoWeightMode;
   /** Новый лучший подход */
   set: StatsBestSetResponseDto;
   /** Прежний лучший */

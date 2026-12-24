@@ -41,3 +41,26 @@ export const useTimerRunning = (key?: string) => {
 
   return endsAt !== null && endsAt > now;
 };
+
+const readPaused = (raw: string | null) => {
+  if (!raw) return false;
+  try {
+    return (JSON.parse(raw) as { pausedAt?: number | null }).pausedAt != null;
+  } catch {
+    return false;
+  }
+};
+
+/** Подход или круг стоит на паузе: полоса оранжевая, как на отдыхе */
+export const useStopwatchPaused = (key?: string) => {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const listener = storage.addOnValueChangedListener((changed) => {
+        if (changed === key) onChange();
+      });
+      return () => listener.remove();
+    },
+    [key],
+  );
+  return useSyncExternalStore(subscribe, () => readPaused(key ? local.get(key) : null));
+};

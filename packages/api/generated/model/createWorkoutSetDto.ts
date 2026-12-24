@@ -8,7 +8,7 @@
 export interface CreateWorkoutSetDto {
   /** Упражнение тренировки (WorkoutExercise) */
   itemId: number;
-  /** Вес, кг; без веса — 0 или не передавать */
+  /** Вес, кг (два одинаковых веса — вес одного); без веса — 0 или не передавать */
   weight?: number;
   /** Повторы; у упражнения на время (measure TIME) — секунды */
   reps: number;

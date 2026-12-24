@@ -4,9 +4,11 @@ import * as path from 'path';
 import { PrismaService } from 'prisma/prisma.service';
 
 import { resolveCatalogImage } from '@/catalog/catalog-image';
+import { WEIGHT_MODES, weightModeFor } from '@/catalog/weight-mode';
 import { MEASURE_LIMITS } from '@/catalog/measure';
 import { normalizeName, uploadRoot } from '@/catalog/catalog.service';
 import {
+  WeightMode,
   Equipment,
   ExerciseMeasure,
   StretchKind,
@@ -25,7 +27,7 @@ import {
 
 /**
  * Упражнение справочника. Без primary — частичная запись существующего упражнения:
- * меняются только переданные поля (measure, equipment, videoUrl, technique, steps, mistakes,
+ * меняются только переданные поля (measure, equipment, weightMode, videoUrl, technique, steps, mistakes,
  * image, imageEnd и атрибуция фото), название и мышцы не трогаются. Так меняют меру
  * или докладывают фото, не затирая правки на проде.
  */
@@ -45,6 +47,8 @@ interface ImportExercise {
   imageAuthor?: string;
   videoUrl?: string;
   equipment?: Equipment;
+  /** Как считать вес. Поля нет — у новой записи с гантелями PAIR, иначе TOTAL; у существующей не меняется. */
+  weightMode?: WeightMode;
   /** Чем меряется: повторы или время. Поля нет — у новой записи REPS, у существующей не меняется. */
   measure?: ExerciseMeasure;
   primary?: string[];
@@ -310,6 +314,11 @@ export class ImportService {
         errors.push(`${at}: measure — REPS, TIME или MINUTES`);
       if (item?.equipment && !EQUIPMENT.includes(item.equipment))
         errors.push(`${at}: неизвестный инвентарь ${String(item.equipment)}`);
+      if (
+        item?.weightMode !== undefined &&
+        !WEIGHT_MODES.includes(item.weightMode)
+      )
+        errors.push(`${at}: weightMode — TOTAL, PAIR или PER_SIDE`);
       if (!isTextList(item?.steps) || !isTextList(item?.mistakes))
         errors.push(`${at}: steps/mistakes — до 20 непустых строк по 300 символов`);
       // Частичная запись с фото — замена фото: без лицензии подпись под ним не показать
@@ -635,6 +644,7 @@ export class ImportService {
                 ...(item.equipment !== undefined && {
                   equipment: item.equipment,
                 }),
+                ...(item.weightMode && { weightMode: item.weightMode }),
                 ...(item.videoUrl !== undefined && { videoUrl: item.videoUrl }),
                 ...(item.technique !== undefined && {
                   technique: item.technique,
@@ -688,9 +698,15 @@ export class ImportService {
           };
           await tx.exercise.upsert({
             where: { code: item.code },
-            create: { code: item.code, ...data, ...relations },
+            create: {
+              code: item.code,
+              ...data,
+              weightMode: weightModeFor(item.equipment, item.weightMode),
+              ...relations,
+            },
             update: {
               ...data,
+              ...(item.weightMode && { weightMode: item.weightMode }),
               muscles: { deleteMany: {}, create: relations.muscles.create },
               joints: { deleteMany: {}, create: relations.joints.create },
             },

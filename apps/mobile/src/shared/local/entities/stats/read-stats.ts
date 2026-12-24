@@ -13,6 +13,7 @@ import type {
 } from '@sportbot/api/entities/stats';
 import type { PaginationMeta } from '@sportbot/api/generated/model';
 import { normalizeName } from '@sportbot/api/lib/catalog-search';
+import { loadOf } from '@sportbot/api/lib/weight-mode';
 import {
   attendance,
   calendarMark,
@@ -100,7 +101,7 @@ export const historyRows = (db: LocalDb, filter: { exerciseIds?: number[] } = {}
   for (const s of sets) setsOf.set(s.workoutExerciseClientId, [...(setsOf.get(s.workoutExerciseClientId) ?? []), s]);
   const catalog = new Map(
     db
-      .select({ id: exercises.id, name: exercises.name, measure: exercises.measure })
+      .select({ id: exercises.id, name: exercises.name, measure: exercises.measure, weightMode: exercises.weightMode })
       .from(exercises)
       .all()
       .map((e) => [e.id, e]),
@@ -117,6 +118,7 @@ export const historyRows = (db: LocalDb, filter: { exerciseIds?: number[] } = {}
         exerciseId: r.item.exerciseId,
         name: exercise.name,
         measure: exercise.measure,
+        weightMode: exercise.weightMode,
         date: r.date,
         sets: withRests(setsOf.get(r.item.clientId)!),
       };
@@ -172,9 +174,17 @@ export const readTonnageWeeks = (db: LocalDb, weeks = ATTENDANCE_WEEKS) => {
   const current = weekStart(now.today);
   const first = addDays(current, -7 * (weeks - 1));
   const rows = db
-    .select({ workoutClientId: workouts.clientId, date: workouts.date, weight: workoutSets.weight, reps: workoutSets.reps })
+    .select({
+      workoutClientId: workouts.clientId,
+      date: workouts.date,
+      weight: workoutSets.weight,
+      reps: workoutSets.reps,
+      weightMode: exercises.weightMode,
+    })
     .from(workoutSets)
     .innerJoin(workoutExercises, eq(workoutExercises.clientId, workoutSets.workoutExerciseClientId))
+    // left: упражнения могло не остаться в справочнике, а поднятое в тоннаже должно остаться
+    .leftJoin(exercises, eq(exercises.id, workoutExercises.exerciseId))
     .innerJoin(workouts, eq(workouts.clientId, workoutExercises.workoutClientId))
     .where(
       and(
@@ -190,7 +200,7 @@ export const readTonnageWeeks = (db: LocalDb, weeks = ATTENDANCE_WEEKS) => {
     const inWeek = rows.filter((r) => r.date >= monday && r.date <= sunday);
     return {
       weekStart: monday,
-      tonnage: Math.round(inWeek.reduce((sum, r) => sum + r.weight * r.reps, 0)),
+      tonnage: Math.round(inWeek.reduce((sum, r) => sum + loadOf(r.weightMode ?? 'TOTAL', [r]), 0)),
       workouts: new Set(inWeek.map((r) => r.workoutClientId)).size,
     };
   });
@@ -425,7 +435,7 @@ const dayOf = (db: LocalDb, date: string): StatsDay | null => {
       : [];
     const catalog = new Map(
       db
-        .select({ id: exercises.id, name: exercises.name, measure: exercises.measure })
+        .select({ id: exercises.id, name: exercises.name, measure: exercises.measure, weightMode: exercises.weightMode })
         .from(exercises)
         .all()
         .map((e) => [e.id, e]),
@@ -456,6 +466,7 @@ const dayOf = (db: LocalDb, date: string): StatsDay | null => {
             return {
               name: exercise.name,
               measure: exercise.measure,
+              weightMode: exercise.weightMode,
               done: i.done,
               sets: sets.filter((s) => s.workoutExerciseClientId === i.clientId).map((s) => ({ weight: s.weight, reps: s.reps })),
               superset: i.superset,

@@ -3,7 +3,6 @@ import type { UpdateProfileDto } from '@sportbot/api/generated/model';
 import { limitationControllerList } from '@sportbot/api/generated/limitation/limitation';
 import { profileControllerView } from '@sportbot/api/generated/profile/profile';
 import { stretchExclusionControllerList } from '@sportbot/api/generated/stretch-exclusion/stretch-exclusion';
-import { CITY_ZONES } from '@sportbot/api/lib/timezone';
 
 import { queryClient } from '@/shared/api/query-client';
 import { type LocalDb, useLocalDb } from '@/shared/db';
@@ -18,7 +17,6 @@ import {
   createStretchExclusion,
   deleteLimitation,
   deleteStretchExclusion,
-  setTimezone,
   updateProfile,
 } from './write-profile';
 
@@ -51,10 +49,6 @@ const refreshLocal = (key: string) => void queryClient.invalidateQueries({ query
 export const useProfile = () =>
   useLocalQuery({ key: ['profile'], read: readProfile, fallback: () => profileControllerView() });
 
-/** Города России с поясами — список в приложении, сеть не нужна */
-export const useCities = () =>
-  useLocalQuery({ key: ['profile', 'cities'], read: () => CITY_ZONES, fallback: async () => CITY_ZONES });
-
 export const useUpdateProfile = () => {
   const db = useDb();
   return useLocalMutation({
@@ -64,18 +58,6 @@ export const useUpdateProfile = () => {
     },
     onSuccess: applyProfile,
     meta: { successMessage: 'Сохранил' },
-  });
-};
-
-export const useSetTimezone = () => {
-  const db = useDb();
-  return useLocalMutation({
-    mutationFn: async (body: { zone?: string; localTime?: string }) => {
-      setTimezone(db(), body);
-      return profileOf(db());
-    },
-    onSuccess: applyProfile,
-    meta: { successMessage: 'Часовой пояс сохранён' },
   });
 };
 

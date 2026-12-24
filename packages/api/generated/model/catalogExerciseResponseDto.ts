@@ -6,6 +6,7 @@
  */
 import type { CatalogExerciseResponseDtoEquipment } from './catalogExerciseResponseDtoEquipment';
 import type { CatalogExerciseResponseDtoMeasure } from './catalogExerciseResponseDtoMeasure';
+import type { CatalogExerciseResponseDtoWeightMode } from './catalogExerciseResponseDtoWeightMode';
 import type { CatalogRefResponseDto } from './catalogRefResponseDto';
 import type { ImageCreditResponseDto } from './imageCreditResponseDto';
 
@@ -34,6 +35,8 @@ export interface CatalogExerciseResponseDto {
   videoUrl: string | null;
   /** @nullable */
   equipment: CatalogExerciseResponseDtoEquipment;
+  /** Как считать вес: TOTAL — общий, PAIR — два одинаковых (вес подхода — одного), PER_SIDE — стороны по очереди (повторы — на сторону) */
+  weightMode: CatalogExerciseResponseDtoWeightMode;
   /** Чем меряется: повторы или время (кардио, удержания) */
   measure: CatalogExerciseResponseDtoMeasure;
   primaryMuscles: CatalogRefResponseDto[];

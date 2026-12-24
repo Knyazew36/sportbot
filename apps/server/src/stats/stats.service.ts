@@ -14,9 +14,10 @@ import {
   weekStart,
 } from '@/bot';
 import { normalizeName, uploadRoot } from '@/catalog/catalog.service';
+import { pairPrefix, sideSuffix, tonnageOf } from '@/catalog/weight-mode';
 import { paginatePrisma } from '@/common/prisma';
 import {
-  ExerciseMeasure,
+  ExerciseMeasure, WeightMode,
   Prisma,
   SportProfile,
 } from '@/generated/prisma/client';
@@ -72,6 +73,7 @@ export interface ExerciseProgress {
   id: number;
   name: string;
   unit: ProgressUnit;
+  weightMode: WeightMode;
   /** Лучший подход за всё время */
   best: BestSet;
   /** Рост за период: лучшая точка периода против первой; 0 — не выросло или точка одна */
@@ -96,6 +98,7 @@ export interface RecordEntry {
   exerciseId: number;
   name: string;
   unit: ProgressUnit;
+  weightMode: WeightMode;
   set: BestSet;
   previous: BestSet;
 }
@@ -114,7 +117,11 @@ interface SessionRow extends ProgressRow {
 interface HistoryRow extends ProgressRow {
   id: number;
   exerciseId: number;
-  exercise: { name: string; measure: ExerciseMeasure };
+  exercise: {
+    name: string;
+    measure: ExerciseMeasure;
+    weightMode: WeightMode;
+  };
 }
 
 const UNIT_SHORT: Record<ProgressUnit, string> = {
@@ -370,6 +377,7 @@ export class StatsService {
     name: string;
     summary: ExerciseProgress | null;
     unit: ProgressUnit;
+    weightMode: WeightMode;
     points: ProgressPoint[];
     e1rm?: {
       current: E1rm | null;
@@ -381,7 +389,7 @@ export class StatsService {
     const [exercise, rows] = await Promise.all([
       this.prisma.exercise.findUnique({
         where: { id: exerciseId },
-        select: { name: true, measure: true },
+        select: { name: true, measure: true, weightMode: true },
       }),
       this.historyRows(userId, { exerciseId }),
     ]);
@@ -391,6 +399,7 @@ export class StatsService {
       name: exercise.name,
       summary: rows.length ? summarize(rows, from, today) : null,
       unit,
+      weightMode: exercise.weightMode,
       points: points.filter((p) => p.date >= from),
     };
     // 1ПМ считается только по весу: у упражнений без веса и на время его нет
@@ -488,6 +497,7 @@ export class StatsService {
             exerciseId,
             name: group[0].exercise.name,
             unit,
+            weightMode: group[0].exercise.weightMode,
             set: point,
             previous: top,
           });
@@ -558,9 +568,10 @@ export class StatsService {
     if (points.length < 2) return null;
     const exercise = await this.prisma.exercise.findUnique({
       where: { id: exerciseId },
-      select: { name: true },
+      select: { name: true, weightMode: true },
     });
     const name = exercise?.name ?? 'Упражнение';
+    const mode = exercise?.weightMode ?? 'TOTAL';
     const png = renderProgressChart(name, points, UNIT_AXIS[unit]);
     const dir = path.join(uploadRoot(), 'tmp');
     fs.mkdirSync(dir, { recursive: true });
@@ -576,7 +587,7 @@ export class StatsService {
     const last = points.at(-1)!;
     return {
       file,
-      caption: `📈 ${name}: ${setText(first, unit)} → ${setText(last, unit)} за ${points.length} ${plural(points.length, 'тренировку', 'тренировки', 'тренировок')}`,
+      caption: `📈 ${name}: ${setText(first, unit, mode)} → ${setText(last, unit, mode)} за ${points.length} ${plural(points.length, 'тренировку', 'тренировки', 'тренировок')}`,
     };
   }
 
@@ -718,16 +729,17 @@ export class StatsService {
       where: { ...where, userId, status: { in: [...DONE_STATUSES] } },
       select: {
         date: true,
-        exercises: { select: { sets: { select: { weight: true, reps: true } } } },
+        exercises: {
+          select: {
+            exercise: { select: { weightMode: true } },
+            sets: { select: { weight: true, reps: true } },
+          },
+        },
       },
     });
     return rows.map((w) => ({
       date: w.date,
-      tonnage: Math.round(
-        w.exercises
-          .flatMap((e) => e.sets)
-          .reduce((sum, s) => sum + Number(s.weight) * s.reps, 0),
-      ),
+      tonnage: tonnageOf(w.exercises),
     }));
   }
 
@@ -746,7 +758,7 @@ export class StatsService {
       select: {
         id: true,
         exerciseId: true,
-        exercise: { select: { name: true, measure: true } },
+        exercise: { select: { name: true, measure: true, weightMode: true } },
         workout: { select: { date: true } },
         sets: {
           orderBy: { number: 'asc' },
@@ -810,9 +822,9 @@ function unitOf(sets: SetRow[], measure: ExerciseMeasure): ProgressUnit {
 }
 
 /** Подход текстом для бота: «60 кг × 10», без веса — «12 повт.». */
-function setText(set: BestSet, unit: ProgressUnit): string {
+function setText(set: BestSet, unit: ProgressUnit, mode: WeightMode): string {
   return unit === 'kg'
-    ? `${num(set.weight)} кг × ${set.reps}`
+    ? `${pairPrefix(mode)}${num(set.weight)} кг × ${set.reps}${sideSuffix(mode)}`
     : `${num(set.value)} ${UNIT_SHORT[unit]}`;
 }
 
@@ -889,6 +901,7 @@ function summarize(
     id: rows[0].exerciseId,
     name: rows[0].exercise.name,
     unit,
+    weightMode: rows[0].exercise.weightMode,
     best: { weight: top.weight, reps: top.reps, value: top.value },
     delta,
     deltaUnit,

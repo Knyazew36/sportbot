@@ -489,6 +489,7 @@ export class WorkoutAppService {
       imageCredit: imageCredit(exercise),
       videoUrl: exercise.videoUrl,
       bodyweight: exercise.equipment === 'BODYWEIGHT',
+      weightMode: exercise.weightMode,
       measure: exercise.measure,
       draft: exercise.status === 'DRAFT',
       done: isDone(item),

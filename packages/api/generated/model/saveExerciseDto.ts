@@ -6,6 +6,7 @@
  */
 import type { SaveExerciseDtoEquipment } from './saveExerciseDtoEquipment';
 import type { SaveExerciseDtoMeasure } from './saveExerciseDtoMeasure';
+import type { SaveExerciseDtoWeightMode } from './saveExerciseDtoWeightMode';
 
 export interface SaveExerciseDto {
   name: string;
@@ -19,6 +20,8 @@ export interface SaveExerciseDto {
   videoUrl?: string | null;
   /** @nullable */
   equipment?: SaveExerciseDtoEquipment;
+  /** Как считать вес: общий, два одинаковых или стороны по очереди. Нет — у новой записи по инвентарю */
+  weightMode?: SaveExerciseDtoWeightMode;
   /** Чем меряется: повторы или время (кардио, удержания) */
   measure?: SaveExerciseDtoMeasure;
   /**

@@ -7,7 +7,7 @@ type MineButtonProps = {
   onClick: () => void
 }
 
-// «Мои» под шапкой справочника: свои записи и их заявки. Счётчик — сколько записей уже есть.
+// «Мои» вверху справочника: свои записи и их заявки. Счётчик — сколько записей уже есть.
 export const MineButton = ({ active, onClick }: MineButtonProps) => {
   const count = useMyEntriesCount()
   return (

@@ -42,6 +42,7 @@ const ProposalForm = ({ exercise, onSent }: { exercise: CatalogExercise; onSent:
       videoUrl: exercise.videoUrl ?? '',
       equipment: exercise.equipment,
       measure: exercise.measure,
+      weightMode: exercise.weightMode,
       primary: exercise.primaryMuscles.map((m) => m.id),
       secondary: exercise.secondaryMuscles.map((m) => m.id),
       jointIds: exercise.joints.map((j) => j.id),

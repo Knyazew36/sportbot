@@ -371,7 +371,7 @@
 
 /* Беговые дорожки — фирменная разметка блоков */
 @utility sb-lanes {
-  background-image: repeating-linear-gradient(90deg, var(--sb-blue) 0 1.5px, transparent 1.5px 14px);
+  background-image: repeating-linear-gradient(90deg, var(--sb-lane, var(--sb-blue)) 0 1.5px, transparent 1.5px 14px);
 }
 
 /* Дорожки едут во время круга суперсета — как разметка под бегущим: круг идёт без остановки */

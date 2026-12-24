@@ -6,12 +6,9 @@ import { type DayToday, usePickComplex, useToday } from '@sportbot/api/entities/
 import { useSportUser } from '@sportbot/api/entities/sport-user'
 import { useFinishQueued } from '@sportbot/api/entities/workout'
 import { ROUTES } from '@/shared/config/paths'
-import { FeedbackButton } from '@/features/send-feedback/FeedbackButton'
-import { formatDate } from '@/shared/lib/format'
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader'
 
 import { DoneDay } from './components/DoneDay'
 import { FinishQueuedDay } from './components/FinishQueuedDay'
@@ -44,15 +41,6 @@ const cta = (day: DayToday): Cta | null => {
   return null
 }
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
-
-// Пока тренировка идёт, дата не важна — шапка говорит, что происходит
-const headerTitle = (day: DayToday | undefined, finishQueued: boolean) => {
-  if (!day) return 'Сегодня'
-  if (day.state === 'IN_PROGRESS' && !finishQueued) return 'Тренировка идёт'
-  return capitalize(formatDate(day.date, 'EEEE · d MMMM'))
-}
-
 // Главный экран (frontend-tz, 7): одно из состояний дня, серия, неделя и что дальше
 const TodayPage = () => {
   const today = useToday()
@@ -68,15 +56,7 @@ const TodayPage = () => {
 
   return (
     <Screen
-      header={
-        <>
-          <ScreenHeader
-            title={headerTitle(today.data, finishQueued)}
-            action={<FeedbackButton />}
-          />
-          {me.data && !me.data.canMessage && <PermissionBanner />}
-        </>
-      }
+      header={me.data && !me.data.canMessage && <PermissionBanner />}
       footer={
         action && (
           <StickyFooter>

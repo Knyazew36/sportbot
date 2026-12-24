@@ -30,7 +30,7 @@ export const ProgressRow = ({ item, to }: ProgressRowProps) => {
   return (
     <ListRow
       title={item.name}
-      meta={`${setText(item.best, item.unit)} · ${statusText(item)}`}
+      meta={`${setText(item.best, item.unit, item.weightMode)} · ${statusText(item)}`}
       onPress={() => router.push(to)}
       trail={
         <View className="flex-row items-center gap-3">

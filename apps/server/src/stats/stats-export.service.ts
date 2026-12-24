@@ -14,6 +14,7 @@ import {
   WEEKDAY_SHORT,
   weekStart,
 } from '@/bot';
+import { WEIGHT_MODE_TITLE } from '@/catalog/weight-mode';
 import { durationText, isTimed } from '@/catalog/measure';
 import {
   Equipment,
@@ -340,6 +341,7 @@ export class StatsExportService {
         name: true,
         measure: true,
         equipment: true,
+        weightMode: true,
         muscles: {
           where: { role: 'PRIMARY' },
           select: { muscle: { select: { name: true } } },
@@ -350,6 +352,7 @@ export class StatsExportService {
       '## Справочник упражнений',
       '',
       'Для замен и добавлений бери упражнения только отсюда. Формат: `exerciseId | название | основные мышцы | инвентарь`.',
+      '«(два веса)» — делают с двумя одинаковыми весами, в подходах записан вес одного. «(стороны по очереди)» — повторы записаны на одну сторону. В тоннаже то и другое считается вдвое.',
       '',
       ...exercises.map((e) =>
         [
@@ -357,6 +360,7 @@ export class StatsExportService {
           e.name,
           e.muscles.map((m) => m.muscle.name.toLowerCase()).join(', ') || '—',
           (e.equipment ? EQUIPMENT_TEXT[e.equipment] : '—') +
+            (e.weightMode !== 'TOTAL' ? ` (${WEIGHT_MODE_TITLE[e.weightMode]})` : '') +
             (isTimed(e.measure) ? ', на время' : ''),
         ].join(' | '),
       ),
@@ -387,7 +391,7 @@ export class StatsExportService {
       '- Упражнение задаётся `exerciseId` из справочника выше; `name` нужен для сверки. Замена — другой `exerciseId` и его название.',
       '- `sets` — от 1 до 20. `repsMin` ≤ `repsMax`, повторов до 200.',
       '- У упражнений с `"unit": "sec"` в `repsMin`/`repsMax` секунды, а `targetWeight` всегда `null`.',
-      '- `targetWeight` — вес в кг для первого подхода ближайшей тренировки; `null` — оставить «как в прошлый раз».',
+      '- `targetWeight` — вес в кг (у «два веса» — одного из них) для первого подхода ближайшей тренировки; `null` — оставить «как в прошлый раз».',
       '- `superset` — одно и то же число у упражнений, идущих подряд (минимум два); у одиночных `null`.',
       '- `warmupMinutes` — 0, 5, 10, 15 или `null` (как в профиле).',
       '- Порядок в блоке — порядок в программе. Чего в блоке нет — будет удалено из программы.',

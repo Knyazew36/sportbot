@@ -49,6 +49,8 @@ export const exerciseFormSchema = z.object({
   equipment: z.enum(EQUIPMENT_VALUES),
   // Чем меряется: повторы или время (кардио, планка)
   measure: z.enum(['REPS', 'TIME', 'MINUTES']),
+  // Как считать вес: общий, два одинаковых или стороны по очереди
+  weightMode: z.enum(['TOTAL', 'PAIR', 'PER_SIDE']),
   imagePath: z.string().nullable(),
   // Фото финиша загружает только админ
   imageEndPath: z.string().nullable().optional(),

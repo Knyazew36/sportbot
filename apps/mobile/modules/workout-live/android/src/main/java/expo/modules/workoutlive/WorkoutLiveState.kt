@@ -49,6 +49,7 @@ internal data class WorkoutLiveState(
     const val PHASE_WARMUP = "warmup"
     const val PHASE_REST = "rest"
     const val PHASE_REST_OVER = "restOver"
+    const val PHASE_PAUSED = "paused"
     const val PHASE_WORKOUT = "workout"
 
     fun fromJson(raw: String): WorkoutLiveState {

@@ -157,6 +157,7 @@ export const readProgram = (db: LocalDb, id: number): Program | null =>
               repsMin: item.repsMin,
               repsMax: item.repsMax,
               measure: exercise.measure,
+              weightMode: exercise.weightMode,
               superset: item.superset,
               targetWeight: item.targetWeight,
             };

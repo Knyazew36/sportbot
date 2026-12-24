@@ -1,16 +1,15 @@
-import { useState } from 'react';
-import { differenceInCalendarDays, parseISO } from 'date-fns';
+import { router } from 'expo-router';
 import { pluralize } from '@front-cmdt/utils/pluralize';
 
 import type { DayToday } from '@sportbot/api/entities/day';
 import { complexLetter } from '@sportbot/api/entities/program';
 
-import { formatDate } from '@/shared/lib/format';
+import { routeHref, ROUTES } from '@/shared/config/routes';
+import { formatUpcoming } from '@/shared/lib/format';
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms';
 import { List, ListRow } from '@/shared/ui/kit/ListRow';
 import { Rise } from '@/shared/ui/kit/Reveal';
 import { Eyebrow, Poster } from '@/shared/ui/kit/Typography';
-import { NextUpWorkoutSheet } from '@/widgets/next-up/NextUpWorkoutSheet';
 
 type NextUpProps = {
   day: DayToday;
@@ -18,19 +17,12 @@ type NextUpProps = {
   label?: string;
 };
 
-const when = (date: string, today: string) => {
-  const days = differenceInCalendarDays(parseISO(date), parseISO(today));
-  if (days === 1) return `завтра, ${formatDate(date, 'EEEEEE')}`;
-  return formatDate(date, 'EEEEEE, d MMMM');
-};
-
-// Что дальше — порт NextUp.tsx: ближайший тренировочный день и комплекс по очереди. По нажатию — шторка с составом
+// Что дальше — порт NextUp.tsx: ближайший тренировочный день и комплекс по очереди. По нажатию — страница с составом
 export const NextUp = ({ day, label = 'следующая' }: NextUpProps) => {
-  const [open, setOpen] = useState(false);
   const next = day.next;
   if (!next) return null;
   const index = day.complexes.findIndex((c) => c.id === next.complexId);
-  const heading = `${label}${next.date ? ` — ${when(next.date, day.date)}` : ''}`;
+  const heading = `${label}${next.date ? ` — ${formatUpcoming(next.date, day.date)}` : ''}`;
 
   return (
     <Rise className="px-gutter">
@@ -40,7 +32,7 @@ export const NextUp = ({ day, label = 'следующая' }: NextUpProps) => {
           className="-mx-gutter px-gutter"
           title={next.complexName}
           meta={`${pluralize(next.exerciseCount, EXERCISE_FORMS)} · по очереди`}
-          onPress={() => setOpen(true)}
+          onPress={() => router.push(routeHref(ROUTES.TODAY_WORKOUT, { complexId: next.complexId }))}
           trail={
             index >= 0 ? (
               <Poster size="2xl" tone="faint">
@@ -50,13 +42,6 @@ export const NextUp = ({ day, label = 'следующая' }: NextUpProps) => {
           }
         />
       </List>
-      <NextUpWorkoutSheet
-        open={open}
-        onOpenChange={setOpen}
-        title={next.complexName}
-        description={heading}
-        complexId={next.complexId}
-      />
     </Rise>
   );
 };

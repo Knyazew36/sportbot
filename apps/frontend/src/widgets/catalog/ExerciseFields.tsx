@@ -1,9 +1,10 @@
 import { Controller, useFormContext, useWatch } from 'react-hook-form'
 
-import type { ComponentProps, ReactNode } from 'react'
+import { type ComponentProps, type ReactNode, useState } from 'react'
 
 import { type Equipment, EQUIPMENT_LABEL, type ExerciseFormInput, useJoints, useMuscles } from '@sportbot/api/entities/catalog'
 import { type Measure, MEASURE_LABEL } from '@sportbot/api/lib/measure'
+import { WEIGHT_MODE_ABOUT, WEIGHT_MODE_LABEL, type WeightMode, weightModeFor } from '@sportbot/api/lib/weight-mode'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
 import { Rise } from '@/shared/ui/kit/Reveal'
 import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
@@ -20,8 +21,11 @@ import { TextListField } from './TextListField'
 
 const EQUIPMENT = (Object.keys(EQUIPMENT_LABEL) as Equipment[]).map(value => ({ value, label: EQUIPMENT_LABEL[value] }))
 const MEASURES = (Object.keys(MEASURE_LABEL) as Measure[]).map(value => ({ value, label: MEASURE_LABEL[value] }))
+const WEIGHT_MODES = (Object.keys(WEIGHT_MODE_LABEL) as WeightMode[]).map(value => ({ value, label: WEIGHT_MODE_LABEL[value] }))
 
 type ExerciseFieldsProps = {
+  /** Новая запись: счёт веса подставляем по инвентарю, пока его не выбрали. При правке он уже задан */
+  isNew?: boolean
   initialImageUrl: string | null
   upload: ComponentProps<typeof ImageField>['upload']
   /** Под названием: при создании — «Возможно, ты искал…». Получает введённое название */
@@ -32,7 +36,8 @@ type ExerciseFieldsProps = {
 
 // Поля упражнения (business-tz, 5.2) — общие для создания, правки от пользователя и формы админа.
 // Форма и её схема — снаружи, поля берут её из FormProvider
-export const ExerciseFields = ({ initialImageUrl, upload, afterName, endImage }: ExerciseFieldsProps) => {
+export const ExerciseFields = ({ isNew, initialImageUrl, upload, afterName, endImage }: ExerciseFieldsProps) => {
+  const [modePicked, setModePicked] = useState(false)
   const muscles = useMuscles()
   const joints = useJoints()
   const {
@@ -41,7 +46,10 @@ export const ExerciseFields = ({ initialImageUrl, upload, afterName, endImage }:
     setValue,
     formState: { errors },
   } = useFormContext<ExerciseFormInput>()
-  const [primary, secondary, name] = useWatch({ control, name: ['primary', 'secondary', 'name'] })
+  const [primary, secondary, name, measure, weightMode] = useWatch({
+    control,
+    name: ['primary', 'secondary', 'name', 'measure', 'weightMode'],
+  })
 
   return (
     <>
@@ -87,7 +95,10 @@ export const ExerciseFields = ({ initialImageUrl, upload, afterName, endImage }:
                 options={EQUIPMENT}
                 // У записи инвентаря может не быть — тогда ни один сегмент не выбран
                 value={field.value ?? ''}
-                onValueChange={v => field.onChange(v || null)}
+                onValueChange={v => {
+                  field.onChange(v || null)
+                  if (isNew && !modePicked) setValue('weightMode', weightModeFor(v))
+                }}
               />
             )}
           />
@@ -114,6 +125,33 @@ export const ExerciseFields = ({ initialImageUrl, upload, afterName, endImage }:
           )}
         />
       </ScreenSection>
+
+      {measure === 'REPS' && (
+        <ScreenSection title='Как считать вес'>
+          <Controller
+            control={control}
+            name='weightMode'
+            render={({ field }) => (
+              <Segmented
+                options={WEIGHT_MODES}
+                value={field.value}
+                onValueChange={v => {
+                  if (!v) return
+                  setModePicked(true)
+                  field.onChange(v)
+                }}
+                stretch
+              />
+            )}
+          />
+          <Text
+            size='sm'
+            tone='muted'
+          >
+            {WEIGHT_MODE_ABOUT[weightMode]}
+          </Text>
+        </ScreenSection>
+      )}
 
       <ScreenSection
         title='Мышцы'

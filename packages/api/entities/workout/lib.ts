@@ -1,6 +1,7 @@
 import { clockText, durationText, isTimed, type Measure, timeInput } from '../../lib/measure'
 import { unitOf } from '../../lib/records'
 import { supersetLetter, toBlocks } from '../../lib/superset'
+import { pairPrefix, sideSuffix, type WeightMode } from '../../lib/weight-mode'
 
 import type { WorkoutItem } from './api'
 
@@ -9,19 +10,20 @@ const num = (value: number) => String(Number(value.toFixed(2)))
 export { planText } from '../../lib/measure'
 
 /**
- * Прошлый раз одной строкой: «60 × 8, 8, 7»; разный вес — «60×8, 55×10»; на время — «45 с, 50 с».
+ * Прошлый раз одной строкой: «60 × 8, 8, 7», два веса — «2×10 × 8, 8»; разный вес — «60×8, 55×10»; на время — «45 с, 50 с».
  * null — истории нет
  */
 export const lastText = (
   last: { date?: string; sets: { weight: number; reps: number }[] } | null | undefined,
   measure: Measure = 'REPS',
+  mode: WeightMode = 'TOTAL',
 ): string | null => {
   if (!last?.sets.length) return null
   if (isTimed(measure)) return last.sets.map(s => durationText(s.reps)).join(', ')
   const weights = new Set(last.sets.map(s => s.weight))
-  const w = (value: number) => (value === 0 ? 'свой вес' : num(value))
-  if (weights.size === 1) return `${w(last.sets[0]!.weight)} × ${last.sets.map(s => s.reps).join(', ')}`
-  return last.sets.map(s => `${w(s.weight)}×${s.reps}`).join(', ')
+  const w = (value: number) => (value === 0 ? 'свой вес' : `${pairPrefix(mode)}${num(value)}`)
+  if (weights.size === 1) return `${w(last.sets[0]!.weight)} × ${last.sets.map(s => s.reps).join(', ')}${sideSuffix(mode)}`
+  return last.sets.map(s => `${w(s.weight)}×${s.reps}`).join(', ') + sideSuffix(mode)
 }
 
 /** Подсказка к полю подхода: значение того же подхода в прошлый раз */
@@ -30,8 +32,14 @@ export const lastSetHint = (last: WorkoutItem['last'], number: number) => last?.
 export const weightText = (weight: number) => (weight === 0 ? 'свой' : num(weight))
 
 /** Один подход прошлого раза: «60 × 8», «свой вес × 12», «45 с» */
-export const lastSetText = (set: { weight: number; reps: number }, measure: Measure = 'REPS') =>
-  isTimed(measure) ? durationText(set.reps) : `${set.weight === 0 ? 'свой вес' : num(set.weight)} × ${set.reps}`
+export const lastSetText = (
+  set: { weight: number; reps: number },
+  measure: Measure = 'REPS',
+  mode: WeightMode = 'TOTAL',
+) =>
+  isTimed(measure)
+    ? durationText(set.reps)
+    : `${set.weight === 0 ? 'свой вес' : `${pairPrefix(mode)}${num(set.weight)}`} × ${set.reps}${sideSuffix(mode)}`
 
 /**
  * Обычный отдых между подходами: медиана, а не среднее — одна долгая пауза у телефона его не раздувает.

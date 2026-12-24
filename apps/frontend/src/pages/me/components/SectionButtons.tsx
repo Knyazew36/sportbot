@@ -1,4 +1,5 @@
 import type { Profile } from '@sportbot/api/entities/profile'
+import { FeedbackButton } from '@/features/send-feedback/FeedbackButton'
 import { ME_SECTIONS } from '@/shared/config/me-sections'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { Rise } from '@/shared/ui/kit/Reveal'
@@ -14,6 +15,7 @@ export const SectionButtons = ({ profile }: { profile: Profile }) => {
 
   return (
     <Rise className='px-gutter flex flex-col gap-4'>
+      <FeedbackButton />
       {ME_SECTIONS.map(({ slug, title, icon, to }, i) => (
         <SectionTicket
           key={slug}

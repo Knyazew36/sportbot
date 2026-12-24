@@ -35,7 +35,7 @@ export const ProgressRow = ({ item, to }: ProgressRowProps) => {
           {item.name}
         </Link>
       }
-      meta={`${setText(item.best, item.unit)} · ${statusText(item)}`}
+      meta={`${setText(item.best, item.unit, item.weightMode)} · ${statusText(item)}`}
       trail={
         <div className='flex items-center gap-3'>
           <Sparkline

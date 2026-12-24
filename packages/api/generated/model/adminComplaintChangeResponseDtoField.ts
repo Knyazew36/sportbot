@@ -15,6 +15,7 @@ export const AdminComplaintChangeResponseDtoField = {
   mistakes: 'mistakes',
   videoUrl: 'videoUrl',
   equipment: 'equipment',
+  weightMode: 'weightMode',
   imagePath: 'imagePath',
   measure: 'measure',
   primary: 'primary',

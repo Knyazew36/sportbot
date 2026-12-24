@@ -2,16 +2,13 @@ import { useState } from 'react';
 import { router } from 'expo-router';
 import { ArrowRight } from 'lucide-react-native';
 
-import { type DayToday } from '@sportbot/api/entities/day';
 import { usePickComplex, useToday } from '@/shared/local/entities/day';
 import { useFinishQueued } from '@/shared/local/entities/workout';
 
-import { capitalize, formatDate } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/kit/Button';
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
 import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader';
 
 import { SessionExpiredBanner } from '@/widgets/session-expired/SessionExpiredBanner';
 
@@ -26,13 +23,6 @@ import { PauseDay } from './components/PauseDay';
 import { RestDay } from './components/RestDay';
 import { TrainingDay } from './components/TrainingDay';
 import { dayCta, workoutHref } from './model/cta';
-
-// Пока тренировка идёт, дата не важна — шапка говорит, что происходит
-const headerTitle = (day: DayToday | undefined, finishQueued: boolean) => {
-  if (!day) return 'Сегодня';
-  if (day.state === 'IN_PROGRESS' && !finishQueued) return 'Тренировка идёт';
-  return capitalize(formatDate(day.date, 'EEEE · d MMMM'));
-};
 
 // Главный экран (frontend-tz, 7) — порт pages/today: одно из состояний дня, серия, неделя и что дальше.
 // Баннера «бот не может писать» нет: в приложении напоминания придут push-уведомлениями (MOBILE_TZ.md, раздел 11)
@@ -53,9 +43,6 @@ const TodayPage = () => {
     <Screen
       onRefresh={() => void today.refetch()}
       refreshing={today.isRefetching}
-      header={
-        <ScreenHeader title={headerTitle(today.data, finishQueued)} />
-      }
       footer={
         action && (
           <StickyFooter className={menu ? 'justify-between' : undefined}>

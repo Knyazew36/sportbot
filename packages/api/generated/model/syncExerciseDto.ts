@@ -8,6 +8,7 @@ import type { Equipment } from './equipment';
 import type { ExerciseMeasure } from './exerciseMeasure';
 import type { ImageCreditResponseDto } from './imageCreditResponseDto';
 import type { SyncExerciseMuscleDto } from './syncExerciseMuscleDto';
+import type { WeightMode } from './weightMode';
 
 export interface SyncExerciseDto {
   id: number;
@@ -27,6 +28,7 @@ export interface SyncExerciseDto {
   /** @nullable */
   videoUrl: string | null;
   equipment: Equipment | null;
+  weightMode: WeightMode;
   measure: ExerciseMeasure;
   /** Свой черновик — виден только автору */
   draft: boolean;

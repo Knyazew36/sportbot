@@ -5,10 +5,13 @@
  * OpenAPI spec version: 0.0.1
  */
 import type { StatsDayExerciseResponseDtoMeasure } from './statsDayExerciseResponseDtoMeasure';
+import type { StatsDayExerciseResponseDtoWeightMode } from './statsDayExerciseResponseDtoWeightMode';
 import type { StatsDaySetResponseDto } from './statsDaySetResponseDto';
 
 export interface StatsDayExerciseResponseDto {
   name: string;
+  /** Как считать вес: TOTAL — общий, PAIR — два одинаковых (вес подхода — одного), PER_SIDE — стороны по очереди (повторы — на сторону) */
+  weightMode: StatsDayExerciseResponseDtoWeightMode;
   /** Чем меряется: TIME — в reps подхода секунды */
   measure: StatsDayExerciseResponseDtoMeasure;
   done: boolean;

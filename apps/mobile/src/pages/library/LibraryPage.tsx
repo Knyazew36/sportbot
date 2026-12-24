@@ -8,7 +8,6 @@ import { useIsGuest } from '@/shared/api';
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader';
 import { Segmented } from '@/shared/ui/kit/Segmented';
 import { CatalogBrowser } from '@/widgets/catalog/CatalogBrowser';
 import { EMPTY_CATALOG_FILTER, type CatalogFilterState } from '@/widgets/catalog/catalog-filter';
@@ -26,7 +25,7 @@ const TABS = [
 ] as const;
 
 // Справочник (frontend-tz, 11): упражнения и растяжки с поиском и фильтрами.
-// «Мои» — отдельный экран со своими записями, кнопка перехода расположена под шапкой
+// «Мои» — отдельный экран со своими записями, кнопка перехода — вверху экрана
 const LibraryPage = () => {
   const [tab, setTab] = useState<Tab>('exercises');
   const guest = useIsGuest();
@@ -38,8 +37,7 @@ const LibraryPage = () => {
     <Screen
       header={
         <>
-          <ScreenHeader title="Справочник" />
-          <View className="px-gutter flex-row items-center justify-end gap-2 pt-3">
+          <View className="px-gutter flex-row items-center justify-end gap-2 pt-4">
             <DownloadMediaButton />
             {!guest && <MineButton onPress={() => router.push(routeHref(ROUTES.LIBRARY_MINE))} />}
           </View>

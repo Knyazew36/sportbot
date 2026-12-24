@@ -2,7 +2,6 @@ import { View } from 'react-native';
 
 import { PosterTabs } from '@/shared/ui/kit/PosterTabs';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader';
 import { AttendanceSection } from '@/widgets/stats/AttendanceSection';
 import { CalendarSection } from '@/widgets/stats/CalendarSection';
 import { MuscleLoadSection } from '@/widgets/stats/MuscleLoadSection';
@@ -21,7 +20,7 @@ const StatsPage = () => {
   const [period] = usePeriod();
 
   return (
-    <Screen header={<ScreenHeader title="Статистика" />} className="gap-8 pb-10">
+    <Screen className="gap-8 pb-10">
       <View className="px-gutter">
         <PosterTabs tabs={TABS} value={tab} onValueChange={setTab} />
       </View>

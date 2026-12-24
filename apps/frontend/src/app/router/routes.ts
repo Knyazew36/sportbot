@@ -22,6 +22,7 @@ export type AppRoute = {
 // переход не должен ждать чанк. Остальное — вложенные экраны, их догружаем по требованию
 export const miniappRoutes: AppRoute[] = [
   { path: ROUTES.TODAY, Component: TodayPage },
+  { path: ROUTES.TODAY_WORKOUT, lazy: () => import('@/pages/today-workout/TodayWorkoutPage') },
   { path: ROUTES.PROGRAMS, Component: ProgramsPage },
   { path: ROUTES.PROGRAM_TEMPLATES, lazy: () => import('@/pages/program-templates/TemplatesPage') },
   { path: ROUTES.PROGRAMS_MINE, lazy: () => import('@/pages/programs-mine/MyProgramsPage') },

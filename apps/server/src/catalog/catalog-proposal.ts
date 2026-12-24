@@ -1,7 +1,13 @@
-import { Equipment, ExerciseMeasure, Prisma } from '@/generated/prisma/client';
+import {
+  WeightMode,
+  Equipment,
+  ExerciseMeasure,
+  Prisma,
+} from '@/generated/prisma/client';
 
 import type { CatalogKind, ExerciseFull, StretchFull } from './catalog.service';
 import { EQUIPMENT_TITLE } from './catalog.texts';
+import { WEIGHT_MODE_TITLE } from './weight-mode';
 
 /** Поля формы упражнения, которые пользователь может предложить поменять. */
 export type ExerciseForm = {
@@ -11,6 +17,7 @@ export type ExerciseForm = {
   mistakes: string[];
   videoUrl: string | null;
   equipment: Equipment | null;
+  weightMode: WeightMode;
   measure: ExerciseMeasure;
   imagePath: string | null;
   primary: number[];
@@ -49,6 +56,7 @@ type ValueKind =
   | 'list'
   | 'image'
   | 'equipment'
+  | 'weightMode'
   | 'measure'
   | 'muscles'
   | 'joints'
@@ -62,6 +70,7 @@ const EXERCISE_FIELDS: Record<keyof ExerciseForm, FieldSpec> = {
   name: { title: 'Название', kind: 'text' },
   imagePath: { title: 'Картинка', kind: 'image' },
   equipment: { title: 'Инвентарь', kind: 'equipment' },
+  weightMode: { title: 'Как считать вес', kind: 'weightMode' },
   measure: { title: 'Чем меряется', kind: 'measure' },
   primary: { title: 'Основные мышцы', kind: 'muscles' },
   secondary: { title: 'Помогают', kind: 'muscles' },
@@ -104,6 +113,7 @@ export const exerciseForm = (exercise: ExerciseFull): ExerciseForm => ({
   mistakes: exercise.mistakes,
   videoUrl: exercise.videoUrl,
   equipment: exercise.equipment,
+  weightMode: exercise.weightMode,
   measure: exercise.measure,
   imagePath: exercise.imagePath,
   primary: exercise.muscles
@@ -164,6 +174,8 @@ export const proposalChanges = (
     switch (spec.kind) {
       case 'equipment':
         return EQUIPMENT_TITLE[value as Equipment];
+      case 'weightMode':
+        return WEIGHT_MODE_TITLE[value as WeightMode];
       case 'measure':
         return value === 'MINUTES'
           ? 'минуты'

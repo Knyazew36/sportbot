@@ -6,6 +6,7 @@
  */
 import type { ImageCreditResponseDto } from './imageCreditResponseDto';
 import type { WorkoutItemResponseDtoMeasure } from './workoutItemResponseDtoMeasure';
+import type { WorkoutItemResponseDtoWeightMode } from './workoutItemResponseDtoWeightMode';
 import type { WorkoutLastResultResponseDto } from './workoutLastResultResponseDto';
 import type { WorkoutSetResponseDto } from './workoutSetResponseDto';
 
@@ -50,6 +51,8 @@ export interface WorkoutItemResponseDto {
   plannedSets: number;
   repsMin: number;
   repsMax: number;
+  /** Как считать вес: TOTAL — общий, PAIR — два одинаковых (вес подхода — одного), PER_SIDE — стороны по очереди (повторы — на сторону) */
+  weightMode: WorkoutItemResponseDtoWeightMode;
   /** Чем меряется: TIME — в repsMin/repsMax секунды */
   measure: WorkoutItemResponseDtoMeasure;
   /**

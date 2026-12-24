@@ -7,17 +7,21 @@ import { onboardingTimesSchema, type OnboardingTimesValues } from '@sportbot/api
 import { applyFieldErrors } from '@/shared/lib/form';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
 import { Segmented } from '@/shared/ui/kit/Segmented';
-import { TextField } from '@/shared/ui/kit/TextField';
-import { Text } from '@/shared/ui/kit/Typography';
+import { DateTimeField } from '@/shared/ui/kit/DateTimeField';
+import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
 
 import { ASK_MODE_HINT, ASK_MODES } from '../model/remind';
 import type { StepHandle } from '../model/steps';
 
 type StepTimesProps = {
-  /** Режим вопросов не предзаполняем: на него отвечают явно */
-  defaultValues: Omit<OnboardingTimesValues, 'askMode'>;
+  defaultValues: OnboardingTimesValues;
   onSubmit: (values: OnboardingTimesValues) => Promise<unknown>;
 };
+
+const FIELDS = [
+  { name: 'morningTime', label: 'Утром' },
+  { name: 'eveningTime', label: 'Вечером' },
+] as const;
 
 // Шаг 2, если напоминать: когда бот утром спросит про тренировку и вечером — как прошло, и повторять ли без ответа
 export const StepTimes = forwardRef<StepHandle, StepTimesProps>(({ defaultValues, onSubmit }, ref) => {
@@ -33,48 +37,25 @@ export const StepTimes = forwardRef<StepHandle, StepTimesProps>(({ defaultValues
   }));
 
   return (
-    <View className="gap-3">
-      <View className="flex-row gap-3">
-        <View className="flex-1">
-          <Controller
-            control={control}
-            name="morningTime"
-            render={({ field: { value, onChange, onBlur } }) => (
-              <TextField
-                label="Утренний вопрос"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="08:00"
-                error={errors.morningTime}
+    <View className="gap-8">
+      <View className="gap-2">
+        <View className="flex-row gap-3">
+          {FIELDS.map((f) => (
+            <View key={f.name} className="flex-1">
+              <Controller
+                control={control}
+                name={f.name}
+                render={({ field: { value, onChange } }) => (
+                  <DateTimeField mode="time" poster label={f.label} value={value} onChange={onChange} error={errors[f.name]} />
+                )}
               />
-            )}
-          />
+            </View>
+          ))}
         </View>
-        <View className="flex-1">
-          <Controller
-            control={control}
-            name="eveningTime"
-            render={({ field: { value, onChange, onBlur } }) => (
-              <TextField
-                label="Вечерний вопрос"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="21:00"
-                error={errors.eveningTime}
-              />
-            )}
-          />
-        </View>
+        <Eyebrow className="text-center">по московскому времени</Eyebrow>
       </View>
-      <Text size="xs" tone="muted">
-        Время московское. Часовой пояс меняется в профиле.
-      </Text>
-      <View className="gap-2 mt-2">
-        <Text size="sm" tone="soft">
-          Если не ответишь?
-        </Text>
+      <View className="gap-3">
+        <Eyebrow>если не ответишь</Eyebrow>
         <Controller
           control={control}
           name="askMode"
@@ -86,7 +67,7 @@ export const StepTimes = forwardRef<StepHandle, StepTimesProps>(({ defaultValues
                 onValueChange={field.onChange}
                 stretch
               />
-              <Text size="xs" tone="muted">
+              <Text size="xs" tone="muted" className="min-h-9">
                 {field.value && ASK_MODE_HINT[field.value]}
               </Text>
             </>

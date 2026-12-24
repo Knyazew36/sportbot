@@ -5,10 +5,12 @@ type ScreenChrome = {
   navVisible: boolean
   /** Поиск в фокусе: меню прячем, чтобы оно не висело над клавиатурой */
   setSearchFocused: (focused: boolean) => void
+  /** Экран перехватывает системную «Назад» мессенджера; null — обычное поведение оболочки */
+  setOnBack: (onBack: (() => void) | null) => void
 }
 
 // Вне оболочки (превью, админка на десктопе) меню нет, сообщать некому
-const ScreenChromeContext = createContext<ScreenChrome>({ navVisible: false, setSearchFocused: () => {} })
+const ScreenChromeContext = createContext<ScreenChrome>({ navVisible: false, setSearchFocused: () => {}, setOnBack: () => {} })
 
 export const ScreenChromeProvider = ScreenChromeContext.Provider
 

@@ -6,6 +6,7 @@ import { Check, Undo2 } from 'lucide-react-native';
 import { newClientId, type RoundEntryInput, roundEntrySchema, type RoundEntryValues, roundPrefill, type SetTiming, type SupersetRound, supersetLabels } from '@sportbot/api/entities/workout';
 import { useAddSet } from '@/shared/local/entities/workout';
 import { timeInput, timeLabel } from '@sportbot/api/lib/measure';
+import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
@@ -46,6 +47,7 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
           const item = round.round.find((e) => e.id === field.itemId)!;
           const row = rows[i]!;
           const rowErrors = formState.errors.rows?.[i];
+          const about = row.skip || row.measure !== 'REPS' || (item.bodyweight && item.weightMode === 'PAIR') ? null : weightHint(item.weightMode);
           const pair = !item.bodyweight && row.measure === 'REPS';
           return (
             <View key={field.id} className="border-border gap-2 border-b-[1.5px] py-3">
@@ -74,7 +76,7 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
                       name={`rows.${i}.weight`}
                       render={({ field }) => (
                         <BoxInput
-                          label="вес, кг"
+                          label={weightLabel(item.weightMode)}
                           placeholder="?"
                           keyboardType="decimal-pad"
                           {...field}
@@ -91,7 +93,7 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
                     name={`rows.${i}.reps`}
                     render={({ field }) => (
                       <BoxInput
-                        label={row.measure === 'REPS' ? 'повторы' : `время, ${timeLabel(row.measure)}`}
+                        label={row.measure === 'REPS' ? repsLabel(item.weightMode) : `время, ${timeLabel(row.measure)}`}
                         keyboardType={row.measure === 'TIME' ? 'default' : 'number-pad'}
                         placeholder={row.measure === 'REPS' ? String(item.repsMin) : timeInput(row.measure, item.repsMin)}
                         {...field}
@@ -103,6 +105,11 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
                   />
                 </View>
               )}
+              {about ? (
+                <Text size="2xs" tone="muted">
+                  {about}
+                </Text>
+              ) : null}
               <ErrorText errors={[rowErrors?.weight, rowErrors?.reps]} />
             </View>
           );

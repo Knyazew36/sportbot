@@ -60,7 +60,7 @@ export const useWorkoutFlow = (saved: Workout) => {
     setPickedIdState(id)
     local.set(pickedKey, String(id))
   }
-  // Дорожка открывает просмотр, а не переход: случайный тап мимо текущей перескакивал упражнение
+  // Список упражнений открывает просмотр, а не переход: случайный тап мимо текущей перескакивал упражнение
   const [previewId, setPreviewId] = useState<number | null>(null)
   const [editing, setEditing] = useState<EditingSet | null>(null)
   const [entryOpen, setEntryOpen] = useState(false)
@@ -128,6 +128,8 @@ export const useWorkoutFlow = (saved: Workout) => {
   const unfinished = items.filter(e => !e.done || e.sets.length < e.plannedSets).length
   // Завершение с кнопки «дальше» при недоделанном плане сначала спрашивает
   const [confirmingFinish, setConfirmingFinish] = useState(false)
+  // Окно ухода с тренировки: завершить, свернуть или продолжить
+  const [leaving, setLeaving] = useState(false)
 
   const clearLocal = () => {
     timer.stop()
@@ -141,6 +143,7 @@ export const useWorkoutFlow = (saved: Workout) => {
   // Завершение встаёт в очередь со временем нажатия: без сети засчитается позже, а длительность не исказится.
   // К заминке уводит WorkoutPage, когда сервер засчитал: этот экран к тому моменту уже размонтирован
   const onFinish = () => {
+    setLeaving(false)
     clearLocal()
     finish.mutate({ id: workout.id, finishedAt: new Date().toISOString() })
   }
@@ -150,6 +153,12 @@ export const useWorkoutFlow = (saved: Workout) => {
       clearLocal()
       navigate(ROUTES.TODAY, { replace: true })
     })
+
+  // Тренировка и таймеры идут дальше: вернуться можно с «Сегодня» или по живой полосе
+  const onMinimize = () => {
+    setLeaving(false)
+    navigate(ROUTES.TODAY, { replace: true })
+  }
 
   const base = {
     workout,
@@ -163,6 +172,10 @@ export const useWorkoutFlow = (saved: Workout) => {
     finishPending: finish.isPending,
     onFinish,
     onDiscard,
+    leaving,
+    openLeave: () => setLeaving(true),
+    closeLeave: () => setLeaving(false),
+    onMinimize,
     stamp,
     editing,
     setEditing,
@@ -330,9 +343,33 @@ export const useWorkoutFlow = (saved: Workout) => {
     if (superset && supersetDoneWith(superset.members, [entryItem.id])) finishSuperset(superset.letter)
   }
 
+  // Закрыл ввод без записи — подход продолжается с того же времени; ручной ввод без секундомера это не трогает
+  const closeEntry = () => {
+    setEntryOpen(false)
+    backToSet()
+  }
+
+  // Закрыл без записи — круг продолжается с последнего упражнения с того же времени
+  const closeRound = () => {
+    setRoundOpen(false)
+    backToSet()
+  }
+
+  // «Назад» сначала закрывает то, что открыто поверх, и только потом спрашивает про уход
+  const onBack = () => {
+    if (leaving) setLeaving(false)
+    else if (confirmingFinish) setConfirmingFinish(false)
+    else if (editing) setEditing(null)
+    else if (entryOpen) closeEntry()
+    else if (roundOpen) closeRound()
+    else if (preview) setPreviewId(null)
+    else setLeaving(true)
+  }
+
   return {
     ...base,
     active: {
+      onBack,
       item,
       block,
       superset,
@@ -340,6 +377,7 @@ export const useWorkoutFlow = (saved: Workout) => {
       setNumber,
       focusTitle,
       preview,
+      previewBlock: preview?.superset == null ? (preview ? [preview] : []) : items.filter(e => e.superset === preview.superset),
       forward,
       planDone,
       timer,
@@ -362,10 +400,8 @@ export const useWorkoutFlow = (saved: Workout) => {
       onNext,
       onSaved,
       onRoundSaved,
-      // Дорожка: своё упражнение уже на экране, чужое — открываем просмотр
-      pickLane: (id: number) => {
-        if (!block.some(e => e.id === id)) setPreviewId(id)
-      },
+      // Своё упражнение — выйти из просмотра, чужое — открыть просмотр
+      pickLane: (id: number) => setPreviewId(block.some(e => e.id === id) ? null : id),
       closePreview: () => setPreviewId(null),
       goToPreview: () => {
         if (!preview) return
@@ -385,16 +421,8 @@ export const useWorkoutFlow = (saved: Workout) => {
         endWarmup()
         setRoundOpen(true)
       },
-      // Закрыл ввод без записи — подход продолжается с того же времени; ручной ввод без секундомера это не трогает
-      closeEntry: () => {
-        setEntryOpen(false)
-        backToSet()
-      },
-      // Закрыл без записи — круг продолжается с последнего упражнения с того же времени
-      closeRound: () => {
-        setRoundOpen(false)
-        backToSet()
-      },
+      closeEntry,
+      closeRound,
       pickEntryItem: () => setPickedId(entryItem.id),
       restNow: () => startRest(settings.restSeconds),
       openRest: () => setRestHidden(false),

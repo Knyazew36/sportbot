@@ -1,36 +1,39 @@
-import { pluralize } from '@front-cmdt/utils/pluralize'
 import type { Workout } from '@sportbot/api/entities/workout'
 
-import { ROUTES } from '@/shared/config/paths'
-import { EXERCISE_OF_FORMS } from '@/shared/lib/plural-forms'
-import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
-import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { Stamp } from '@/shared/ui/kit/Stamp'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet'
-import { EditSetSheet } from '@/widgets/workout/EditSetSheet'
-import { SetList } from '@/widgets/workout/SetList'
+import { useEffect } from 'react'
 
+import { Screen } from '@/shared/ui/kit/Screen'
+import { Stamp } from '@/shared/ui/kit/Stamp'
+import { EditSetSheet } from '@/widgets/workout/EditSetSheet'
+
+import { useLeaveGuard } from '../model/use-leave-guard'
 import { useWorkoutFlow } from '../model/use-workout-flow'
 
 import { ElapsedInline } from './ElapsedInline'
 import { EmptyWorkout } from './EmptyWorkout'
-import { ExerciseCard } from './ExerciseCard'
+import { ExerciseScreen } from './ExerciseScreen'
 import { FinishConfirm } from './FinishConfirm'
 import { FinishPending } from './FinishPending'
+import { LeaveDialog } from './LeaveDialog'
 import { RoundEntrySheet } from './RoundEntrySheet'
 import { SetEntrySheet } from './SetEntrySheet'
 import { SupersetScreen } from './SupersetScreen'
-import { SyncStatus } from './SyncStatus'
+import { ViewingFooter } from './ViewingFooter'
 import { WorkoutActions } from './WorkoutActions'
 import { WorkoutFocus } from './WorkoutFocus'
-import { WorkoutLanes } from './WorkoutLanes'
+import { WorkoutHeader } from './WorkoutHeader'
 
 // Экран идущей тренировки (frontend-tz, 8): спокойный экран упражнения, а подход и отдых — на весь экран поверх него
 export const WorkoutView = ({ workout: saved }: { workout: Workout }) => {
   const flow = useWorkoutFlow(saved)
   const { workout, active, doneCount, items, online } = flow
+  // Завершение уже отправлено или упражнений нет — удерживать не на чем
+  useLeaveGuard(active && !flow.finishing ? active.onBack : null)
+  // Другое упражнение читают с начала
+  const shownId = active ? (active.preview?.id ?? active.item.id) : null
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [shownId])
 
   // Завершение в очереди: тренировки для человека уже нет, ждём сервер или уходим на «Сегодня»
   if (flow.finishing) return <FinishPending />
@@ -44,88 +47,76 @@ export const WorkoutView = ({ workout: saved }: { workout: Workout }) => {
       />
     )
 
-  const { item, superset, block } = active
+  const { item, superset, block, preview } = active
   const { settings } = workout
 
   return (
     <div className='flex flex-1 flex-col'>
       <Screen
         // Внутри суперсета экран не пересоздаётся: лента карточек и её прокрутка живут, пока идёт суперсет
-        key={superset ? `s${superset.superset}` : item.id}
+        key={preview ? `v${preview.id}` : superset ? `s${superset.superset}` : item.id}
         header={
-          <>
-            <TopBar
-              back={ROUTES.TODAY}
-              title={workout.complexName}
-              subtitle={<ElapsedInline startedAt={workout.startedAt} />}
-              action={
-                // Засчитывается, если сделано хотя бы одно упражнение (business-tz, 7.3)
-                <ConfirmAction
-                  trigger={
-                    <Button
-                      variant='success'
-                      size='sm'
-                      // Засчитывать нечего — остаётся только отмена, а она без сети невозможна
-                      disabled={!doneCount && !online}
-                    />
-                  }
-                  title={doneCount ? 'Завершить тренировку?' : 'Засчитывать нечего'}
-                  description={
-                    doneCount
-                      ? `Сделано ${doneCount} из ${pluralize(items.length, EXERCISE_OF_FORMS)}.${flow.unfinished ? ' Не все подходы сделаны.' : ''}`
-                      : 'Пока не сделано ни одного упражнения. Можно отменить тренировку — очередь тренировок не сдвинется.'
-                  }
-                  confirmLabel={doneCount ? 'Завершить' : 'Отменить тренировку'}
-                  confirmVariant={doneCount ? 'default' : 'destructive'}
-                  onConfirm={doneCount ? flow.onFinish : flow.onDiscard}
-                >
-                  Завершить
-                </ConfirmAction>
-              }
-            />
-            <SyncStatus />
-            <WorkoutLanes
-              items={items}
-              currentId={item.id}
-              onPick={active.pickLane}
-            />
-          </>
+          <WorkoutHeader
+            title={workout.complexName}
+            elapsed={<ElapsedInline startedAt={workout.startedAt} />}
+            items={items}
+            shownId={preview?.id ?? item.id}
+            workingId={item.id}
+            onPick={active.pickLane}
+            onFinish={flow.openLeave}
+          />
         }
         footer={
-          <WorkoutActions
-            planDone={active.planDone}
-            next={active.forward}
-            nextPending={flow.finishPending}
-            // Отдых идёт сам после подхода; кнопка — запустить его заново, если он не идёт
-            restSeconds={settings.showRestTimer && block.some(e => e.sets.length) ? settings.restSeconds : null}
-            round={superset ? (superset.done ? null : superset.number) : undefined}
-            onRecordRound={active.recordRound}
-            onStartSet={active.startSet}
-            restLeft={active.restRunning && active.restHidden ? active.timer.left : null}
-            warmupLeft={active.warmupMinutes && active.warmupHidden ? active.warmupTimer.left : null}
-            onWarmupOpen={active.openWarmup}
-            onRest={active.restNow}
-            onRestOpen={active.openRest}
-            onNext={active.onNext}
-          />
+          preview ? (
+            <ViewingFooter
+              working={block.map(e => e.name).join(' + ')}
+              restLeft={active.restRunning ? active.timer.left : null}
+              onStart={active.goToPreview}
+              onBack={active.closePreview}
+            />
+          ) : (
+            <WorkoutActions
+              planDone={active.planDone}
+              next={active.forward}
+              nextPending={flow.finishPending}
+              // Отдых идёт сам после подхода; кнопка — запустить его заново, если он не идёт
+              restSeconds={settings.showRestTimer && block.some(e => e.sets.length) ? settings.restSeconds : null}
+              round={superset ? (superset.done ? null : superset.number) : undefined}
+              onRecordRound={active.recordRound}
+              onStartSet={active.startSet}
+              restLeft={active.restRunning && active.restHidden ? active.timer.left : null}
+              warmupLeft={active.warmupMinutes && active.warmupHidden ? active.warmupTimer.left : null}
+              onWarmupOpen={active.openWarmup}
+              onRest={active.restNow}
+              onRestOpen={active.openRest}
+              onNext={active.onNext}
+            />
+          )
         }
         className='px-gutter gap-6'
       >
-        {superset ? (
+        {preview ? (
+          // Суперсет смотрят целиком: участники друг под другом
+          active.previewBlock.map(member => (
+            <ExerciseScreen
+              key={member.id}
+              item={member}
+              onEdit={flow.setEditing}
+              viewing
+            />
+          ))
+        ) : superset ? (
           <SupersetScreen
             round={superset}
             onEdit={flow.setEditing}
             onAddSet={active.addSetFor}
           />
         ) : (
-          <>
-            <ExerciseCard item={item} />
-            <SetList
-              item={item}
-              onEdit={flow.setEditing}
-              onAdd={active.addSet}
-            />
-          </>
+          <ExerciseScreen
+            item={item}
+            onEdit={flow.setEditing}
+            onAdd={active.addSet}
+          />
         )}
       </Screen>
       <WorkoutFocus
@@ -147,26 +138,23 @@ export const WorkoutView = ({ workout: saved }: { workout: Workout }) => {
         onClose={active.closeRound}
         onSaved={active.onRoundSaved}
       />
-      <ExerciseSheet
-        exercise={active.preview && { id: active.preview.exerciseId, name: active.preview.name }}
-        onOpenChange={open => !open && active.closePreview()}
-        action={
-          active.preview && (
-            <Button
-              size='lg'
-              className='w-full'
-              onClick={active.goToPreview}
-            >
-              Перейти к упражнению
-            </Button>
-          )
-        }
-      />
       <FinishConfirm
         open={flow.confirmingFinish}
         unfinished={flow.unfinished}
         onClose={flow.closeFinishConfirm}
         onConfirm={flow.onFinish}
+      />
+      <LeaveDialog
+        open={flow.leaving}
+        doneCount={doneCount}
+        total={items.length}
+        unfinished={flow.unfinished}
+        setRunning={active.stopwatch.running}
+        online={online}
+        onClose={flow.closeLeave}
+        onMinimize={flow.onMinimize}
+        onFinish={flow.onFinish}
+        onDiscard={flow.onDiscard}
       />
       <Stamp text={flow.stamp} />
       <EditSetSheet

@@ -71,6 +71,13 @@
       "when": 1797873031176,
       "tag": "0009_real_quasar",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798138213098,
+      "tag": "0010_weight_mode",
+      "breakpoints": true
     }
   ]
 }

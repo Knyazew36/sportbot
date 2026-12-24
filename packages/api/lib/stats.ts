@@ -1,6 +1,6 @@
 // Статистика без сервера — порт server stats/stats.service.ts и stats-app.service.ts на строках
 // локальной базы (дни 'YYYY-MM-DD'). Запросов нет: история приходит готовыми строками
-import type { CalendarMark, ExerciseMeasure, MuscleRole, PlanDayStatus, PlanDayType } from '../generated/model'
+import type { CalendarMark, ExerciseMeasure, MuscleRole, PlanDayStatus, PlanDayType, WeightMode } from '../generated/model'
 import {
   type BestSet,
   betterSet,
@@ -31,6 +31,7 @@ export type HistoryRow = {
   exerciseId: number
   name: string
   measure: ExerciseMeasure
+  weightMode: WeightMode
   date: string
   /** Отдых нужен только истории упражнения: остальные расчёты его не читают */
   sets: (SetRow & { restBeforeSeconds?: number | null })[]
@@ -42,6 +43,7 @@ export type ExerciseProgress = {
   id: number
   name: string
   unit: ProgressUnit
+  weightMode: WeightMode
   best: BestSet
   delta: number
   deltaUnit: ProgressUnit
@@ -146,6 +148,7 @@ export const summarize = (rows: HistoryRow[], from: string, today: string): Exer
     id: first.exerciseId,
     name: first.name,
     unit,
+    weightMode: first.weightMode,
     best: { weight: top.weight, reps: top.reps, value: top.value },
     delta,
     deltaUnit,
@@ -194,7 +197,7 @@ export const e1rmOf = (sets: SetRow[]) => {
 /** Прогресс одного упражнения: шапка, точки периода и, по запросу, расчётный 1ПМ (только по весу) */
 export const exerciseProgress = (
   rows: HistoryRow[],
-  exercise: { id: number; name: string; measure: ExerciseMeasure },
+  exercise: { id: number; name: string; measure: ExerciseMeasure; weightMode: WeightMode },
   options: { from: string; today: string; addE1rm?: boolean },
 ) => {
   const { unit, points } = progressOf(rows, exercise.measure)
@@ -202,6 +205,7 @@ export const exerciseProgress = (
     id: exercise.id,
     name: exercise.name,
     unit,
+    weightMode: exercise.weightMode,
     summary: rows.length ? summarize(rows, options.from, options.today) : null,
     points: points.filter(p => p.date >= options.from),
   }
@@ -256,6 +260,7 @@ export const recordsFeed = (rows: HistoryRow[], options: { from?: string; limit?
     exerciseId: number
     name: string
     unit: ProgressUnit
+    weightMode: WeightMode
     set: BestSet
     previous: BestSet
   }[] = []
@@ -269,6 +274,7 @@ export const recordsFeed = (rows: HistoryRow[], options: { from?: string; limit?
           exerciseId,
           name: group[0]!.name,
           unit,
+          weightMode: group[0]!.weightMode,
           set: { weight: point.weight, reps: point.reps, value: point.value },
           previous: { weight: top.weight, reps: top.reps, value: top.value },
         })

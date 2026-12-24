@@ -26,6 +26,13 @@ export class ProgramExerciseResponseDto {
   repsMax: number;
 
   @ApiProperty({
+    enum: ['TOTAL', 'PAIR', 'PER_SIDE'],
+    description:
+      'Как считать вес: TOTAL — общий, PAIR — два одинаковых (вес подхода — одного), PER_SIDE — стороны по очереди (повторы — на сторону)',
+  })
+  weightMode: 'TOTAL' | 'PAIR' | 'PER_SIDE';
+
+  @ApiProperty({
     enum: ['REPS', 'TIME', 'MINUTES'],
     description: 'Чем меряется: TIME — в repsMin/repsMax секунды',
   })

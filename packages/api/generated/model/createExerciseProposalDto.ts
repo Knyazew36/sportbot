@@ -6,6 +6,7 @@
  */
 import type { CreateExerciseProposalDtoEquipment } from './createExerciseProposalDtoEquipment';
 import type { CreateExerciseProposalDtoMeasure } from './createExerciseProposalDtoMeasure';
+import type { CreateExerciseProposalDtoWeightMode } from './createExerciseProposalDtoWeightMode';
 
 export interface CreateExerciseProposalDto {
   /** Упражнение, к которому правка */
@@ -23,6 +24,8 @@ export interface CreateExerciseProposalDto {
   videoUrl?: string | null;
   /** @nullable */
   equipment?: CreateExerciseProposalDtoEquipment;
+  /** Как считать вес: общий, два одинаковых или стороны по очереди. Нет — у новой записи по инвентарю */
+  weightMode?: CreateExerciseProposalDtoWeightMode;
   /** Чем меряется: повторы или время (кардио, удержания) */
   measure?: CreateExerciseProposalDtoMeasure;
   /**

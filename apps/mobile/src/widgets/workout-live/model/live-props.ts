@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 
-import { currentItem, lastSetHint, supersetRound, weightText, type Workout, type WorkoutItem } from '@sportbot/api/entities/workout';
+import { currentItem, lastSetHint, lastSetText, supersetRound, type Workout, type WorkoutItem } from '@sportbot/api/entities/workout';
 import { durationText, isTimed, rangeText } from '@sportbot/api/lib/measure';
 
 import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer';
@@ -41,7 +41,7 @@ const targetOf = (item: WorkoutItem) => {
   const last = lastSetHint(item.last, item.sets.length + 1);
   if (!last) return '';
   if (isTimed(item.measure)) return `Прошлый раз ${durationText(last.reps)}`;
-  return `Прошлый раз ${last.weight === 0 ? 'свой вес' : weightText(last.weight)} × ${last.reps}`;
+  return `Прошлый раз ${lastSetText(last, item.measure, item.weightMode)}`;
 };
 
 /** Где человек сейчас: упражнение, номер подхода и цель — как на экране тренировки */
@@ -129,8 +129,18 @@ export const liveProps = (workout: Workout, now: number): WorkoutLiveProps => {
   }
 
   const stopwatch = readJson<Stopwatch>(stopwatchKey(id));
-  // На паузе секундомер ждёт записи подхода — это уже не «подход идёт»
-  if (stopwatch && stopwatch.pausedAt === null) {
+  if (stopwatch && stopwatch.pausedAt !== null) {
+    return {
+      ...base,
+      phase: 'paused',
+      label: 'Пауза',
+      from: stopwatch.startedAt,
+      to: null,
+      pausedAt: stopwatch.pausedAt,
+      clock: formatSeconds(Math.floor((stopwatch.pausedAt - stopwatch.startedAt) / 1000)),
+    };
+  }
+  if (stopwatch) {
     return {
       ...base,
       phase: 'set',
@@ -148,7 +158,6 @@ export const liveProps = (workout: Workout, now: number): WorkoutLiveProps => {
   if (warmupOn && warmup?.status === 'running' && warmup.endsAt > now) {
     return {
       ...base,
-      step: 'Разминка',
       phase: 'warmup',
       label: 'Разминка',
       from: warmup.endsAt - warmup.total * 1000,

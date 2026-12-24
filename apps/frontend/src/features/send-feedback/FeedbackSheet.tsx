@@ -57,7 +57,7 @@ const FeedbackForm = ({ onDone }: { onDone: () => void }) => {
   )
 }
 
-// Идея: короткое сообщение команде прямо с главной
+// Идея: короткое сообщение команде из профиля
 export const FeedbackSheet = ({ open, onOpenChange }: FeedbackSheetProps) => (
   <Sheet
     open={open}

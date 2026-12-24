@@ -13,7 +13,7 @@ import { Button } from './Button';
 import { ErrorText } from './ErrorText';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
-import { Text } from './Typography';
+import { Poster, Text } from './Typography';
 
 type Mode = 'date' | 'time';
 
@@ -34,6 +34,8 @@ type DateTimeFieldProps = {
   label: string;
   /** Подпись уже есть рядом (срок паузы) — над полем не дублируем */
   hideLabel?: boolean;
+  /** Крупное значение плакатным шрифтом — когда поле главное на экране */
+  poster?: boolean;
   /** Ошибка поля из react-hook-form: formState.errors.<name> */
   error?: { message?: string };
   placeholder?: string;
@@ -49,6 +51,7 @@ export const DateTimeField = ({
   onChange,
   label,
   hideLabel,
+  poster,
   error,
   placeholder = 'Выбрать',
   minimumDate,
@@ -92,14 +95,21 @@ export const DateTimeField = ({
         accessibilityLabel={label}
         onPress={pick}
         className={cn(
-          'bg-background h-12 w-full flex-row items-center justify-between gap-2 border-[1.5px] px-3.5',
-          error ? 'border-destructive' : open ? 'border-primary' : 'border-input',
+          'bg-background w-full flex-row items-center gap-2 border-[1.5px] px-3.5',
+          poster ? 'h-24 justify-center' : 'h-12 justify-between',
+          error ? 'border-destructive' : open ? 'border-primary' : poster ? 'border-foreground' : 'border-input',
         )}
       >
-        <Text size="lg" tone={shown ? 'inherit' : 'muted'} numberOfLines={1} className="min-w-0 flex-1">
-          {shown ?? placeholder}
-        </Text>
-        <Icon as={mode === 'date' ? CalendarDays : Clock} className="text-muted-foreground size-4 shrink-0" />
+        {poster ? (
+          <Poster size="2xl" className="leading-[54px]">{shown ?? placeholder}</Poster>
+        ) : (
+          <>
+            <Text size="lg" tone={shown ? 'inherit' : 'muted'} numberOfLines={1} className="min-w-0 flex-1">
+              {shown ?? placeholder}
+            </Text>
+            <Icon as={mode === 'date' ? CalendarDays : Clock} className="text-muted-foreground size-4 shrink-0" />
+          </>
+        )}
       </Pressable>
       <ErrorText errors={error} />
 

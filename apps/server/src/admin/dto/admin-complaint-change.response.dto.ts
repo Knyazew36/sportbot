@@ -7,6 +7,7 @@ const FIELDS = [
   'mistakes',
   'videoUrl',
   'equipment',
+  'weightMode',
   'imagePath',
   'measure',
   'primary',

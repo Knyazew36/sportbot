@@ -9,6 +9,8 @@ export const ROUTES = {
 
   // Mini App: открывается из бота, пользователь определяется по данным запуска мессенджера
   TODAY: '/today',
+  // Состав ближайшей тренировки: посмотреть, что предстоит, не начиная её
+  TODAY_WORKOUT: '/today/workout/:complexId',
   PROGRAMS: '/programs',
   LIBRARY: '/library',
   STATS: '/stats',

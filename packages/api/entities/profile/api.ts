@@ -7,14 +7,11 @@ import { bodyWeightControllerCreate } from '../../generated/body-weight/body-wei
 import type {
   AvatarFromMessengerDto,
   ProfileResponseDto,
-  SetTimezoneDto,
   UpdateProfileDto,
 } from '../../generated/model'
 import {
   profileControllerAvatarFromMessenger,
-  profileControllerCities,
   profileControllerRemoveAvatar,
-  profileControllerSetTimezone,
   profileControllerUpdate,
   profileControllerUploadAvatar,
   profileControllerView,
@@ -24,7 +21,6 @@ export type Profile = ProfileResponseDto
 
 export const profileKeys = {
   profile: ['profile'] as const,
-  cities: ['profile', 'cities'] as const,
 }
 
 /** Настройки пользователя: расписание, таймеры, пауза, последний вес */
@@ -32,14 +28,6 @@ export const useProfile = () =>
   useQuery({
     queryKey: profileKeys.profile,
     queryFn: () => profileControllerView(),
-  })
-
-/** Города России с поясами — выбор часового пояса, как в боте */
-export const useCities = () =>
-  useQuery({
-    queryKey: profileKeys.cities,
-    queryFn: () => profileControllerCities(),
-    staleTime: Infinity,
   })
 
 // Расписание и пауза меняют экран «Сегодня»: тренировочный ли день, спросит ли бот
@@ -56,15 +44,6 @@ export const useUpdateProfile = () => {
   return useMutation({
     mutationFn: (body: UpdateProfileDto) => profileControllerUpdate(body),
     meta: { successMessage: 'Сохранил', inlineFieldErrors: true },
-    onSuccess: apply,
-  })
-}
-
-export const useSetTimezone = () => {
-  const apply = useApplyProfile()
-  return useMutation({
-    mutationFn: (body: SetTimezoneDto) => profileControllerSetTimezone(body),
-    meta: { successMessage: 'Часовой пояс сохранён', inlineFieldErrors: true },
     onSuccess: apply,
   })
 }

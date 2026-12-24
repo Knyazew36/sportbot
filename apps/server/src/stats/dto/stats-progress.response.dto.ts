@@ -19,6 +19,12 @@ export class StatsProgressResponseDto {
   unit: ProgressUnit;
 
   @ApiProperty({
+    enum: ['TOTAL', 'PAIR', 'PER_SIDE'],
+    description: 'Как считать вес: вес подхода при PAIR — одного из двух',
+  })
+  weightMode: 'TOTAL' | 'PAIR' | 'PER_SIDE';
+
+  @ApiProperty({
     type: StatsProgressItemResponseDto,
     nullable: true,
     description: 'Шапка: лучший подход, рост, статус; null — подходов ещё нет',

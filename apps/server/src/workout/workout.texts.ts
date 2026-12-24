@@ -11,8 +11,9 @@ import {
   plural,
 } from '@/bot';
 import { holdText } from '@/catalog/catalog.texts';
+import { pairPrefix, sideSuffix } from '@/catalog/weight-mode';
 import { durationText, isTimed } from '@/catalog/measure';
-import type { ExerciseMeasure } from '@/generated/prisma/client';
+import type { WeightMode, ExerciseMeasure } from '@/generated/prisma/client';
 import { MessengerButton, MessengerMessage } from '@/messengers';
 import { ComplexFull } from '@/program/program.service';
 import { cardioText, exercisesCount, planText } from '@/program/program.texts';
@@ -49,13 +50,19 @@ const warn = (exercise: WithJoints, limited: Set<number>): string => {
 
 const num = (value: number): string => String(Number(value.toFixed(2)));
 
-/** Один подход: «22 кг × 10 повт.»; без веса — «без веса × 12 повт.»; на время — «45 с». */
+/** Один подход: «22 кг × 10 повт.», два веса — «2×10 кг × 12 повт.»; без веса — «без веса × 12 повт.»; на время — «45 с». */
 const setText =
-  (measure: ExerciseMeasure) =>
+  ({
+    measure,
+    weightMode,
+  }: {
+    measure: ExerciseMeasure;
+    weightMode: WeightMode;
+  }) =>
   (set: { weight: number; reps: number }): string =>
     isTimed(measure)
       ? durationText(set.reps)
-      : `${set.weight === 0 ? 'без веса' : `${num(set.weight)} кг`} × ${set.reps} повт.`;
+      : `${set.weight === 0 ? 'без веса' : `${pairPrefix(weightMode)}${num(set.weight)} кг`} × ${set.reps} повт.${sideSuffix(weightMode)}`;
 
 /**
  * Как записать подход. Пример — отдельной строкой, чтобы формат читался с одного взгляда,
@@ -63,6 +70,15 @@ const setText =
  */
 export const SET_INPUT_EXAMPLE =
   'например:\n60 10\nБез веса — только повторы: 10';
+
+/** Что вводить: у двух весов — вес одного, у работы по сторонам — повторы на каждую. */
+const setInputHint = (mode: WeightMode): string => {
+  if (mode === 'PAIR')
+    return 'вес на одну руку и повторы, например:\n10 12 — в каждой руке по 10 кг, 12 раз\nБез веса — только повторы: 12';
+  if (mode === 'PER_SIDE')
+    return 'вес и повторы на каждую сторону, например:\n20 10\nБез веса — только повторы: 10';
+  return `вес и повторы, ${SET_INPUT_EXAMPLE}`;
+};
 
 /** Подход на время: у удержания — секунды или мм:сс, у кардио — минуты. */
 export const timeInputExample = (measure: ExerciseMeasure) =>
@@ -125,17 +141,17 @@ export function stepMessage(
     lines.push(
       '',
       `🕓 Прошлый раз (${fmtDay(last.date)}):`,
-      ...last.sets.map(setText(item.exercise.measure)),
+      ...last.sets.map(setText(item.exercise)),
     );
   // Смайл выделяет блок: по нему видно, что только что введённый подход записан
   if (sets.length)
-    lines.push('', '🔥 Сегодня:', ...sets.map(setText(item.exercise.measure)));
+    lines.push('', '🔥 Сегодня:', ...sets.map(setText(item.exercise)));
   // Какой подход сейчас — чтобы не сбиться со счёта между подходами
   lines.push(
     '',
     sets.length < item.plannedSets
-      ? `Сейчас подход ${numEmoji(sets.length + 1)} из ${numEmoji(item.plannedSets)}.\n${hint(timed ? `❗ Введи время, ${timeInputExample(item.exercise.measure)}` : `❗ Введи вес и повторы, ${SET_INPUT_EXAMPLE}`)}`
-      : `Все подходы записаны: ${sets.length} из ${item.plannedSets}.\n${hint(`Жми «Следующее упражнение». Или запиши ещё подход (${sets.length + 1}-й), ${timed ? timeInputExample(item.exercise.measure) : SET_INPUT_EXAMPLE}`)}`,
+      ? `Сейчас подход ${numEmoji(sets.length + 1)} из ${numEmoji(item.plannedSets)}.\n${hint(timed ? `❗ Введи время, ${timeInputExample(item.exercise.measure)}` : `❗ Введи ${setInputHint(item.exercise.weightMode)}`)}`
+      : `Все подходы записаны: ${sets.length} из ${item.plannedSets}.\n${hint(`Жми «Следующее упражнение». Или запиши ещё подход (${sets.length + 1}-й), ${timed ? timeInputExample(item.exercise.measure) : `введи ${setInputHint(item.exercise.weightMode)}`}`)}`,
   );
 
   const rows: MessengerButton[][] = [
@@ -294,6 +310,7 @@ const kg = (value: number): string => `${value.toLocaleString('ru-RU')} кг`;
 const shareSetsText = (item: WorkoutExerciseFull): string => {
   if (isTimed(item.exercise.measure))
     return item.sets.map((s) => durationText(s.reps)).join(' · ');
+  const { weightMode } = item.exercise;
   const groups: { weight: number; reps: number[] }[] = [];
   for (const s of item.sets) {
     const weight = Number(s.weight);
@@ -304,7 +321,7 @@ const shareSetsText = (item: WorkoutExerciseFull): string => {
   return groups
     .map(
       (g) =>
-        `${g.weight === 0 ? '' : `${num(g.weight)} кг `}× ${g.reps.join(', ')}`,
+        `${g.weight === 0 ? '' : `${pairPrefix(weightMode)}${num(g.weight)} кг `}× ${g.reps.join(', ')}${sideSuffix(weightMode)}`,
     )
     .join(' · ');
 };

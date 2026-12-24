@@ -76,6 +76,7 @@ async function main() {
         imageLicense: e.imageLicense,
         imageAuthor: e.imageAuthor,
         equipment: e.equipment,
+        weightMode: e.weightMode,
         measure: e.measure,
         muscles: e.muscles.map((m) => ({ code: m.muscle.code, role: m.role })),
         joints: e.joints.map((j) => j.joint.code),

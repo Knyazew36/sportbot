@@ -49,6 +49,7 @@ export class DraftAppService {
       // У растяжки инвентаря и суставов нет
       ...(isExercise && {
         equipment: dto.equipment,
+        weightMode: dto.weightMode,
         measure: dto.measure,
         jointIds: dto.jointIds,
       }),

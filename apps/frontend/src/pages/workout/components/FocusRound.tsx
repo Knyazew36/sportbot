@@ -61,7 +61,8 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
           </Button>
           <div className='grid grid-cols-3 gap-3'>
             <Button
-              variant={stopwatch.paused ? 'default' : 'outline'}
+              variant='outline'
+              className={cn(stopwatch.paused && 'bg-(--sb-rest) text-black')}
               onClick={togglePause}
               aria-label={stopwatch.paused ? 'Продолжить круг' : 'Поставить круг на паузу'}
             >
@@ -126,7 +127,7 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
               type='button'
               onClick={togglePause}
               aria-label='Продолжить круг'
-              className='bg-primary text-primary-foreground focus-visible:ring-ring/25 pointer-events-auto flex size-[min(140px,20svh)] flex-col items-center justify-center rounded-full outline-none transition-[scale] duration-100 focus-visible:ring-4 active:scale-95'
+              className='bg-(--sb-rest) text-black focus-visible:ring-ring/25 pointer-events-auto flex size-[min(140px,20svh)] flex-col items-center justify-center rounded-full outline-none transition-[scale] duration-100 focus-visible:ring-4 active:scale-95'
             >
               <PlayIcon
                 className='size-7'
