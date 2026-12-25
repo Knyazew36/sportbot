@@ -1,4 +1,4 @@
-import type { SkPicture } from '@shopify/react-native-skia'
+import { Skia, type SkPicture } from '@shopify/react-native-skia'
 import { useReducedMotion, useSharedValue } from 'react-native-reanimated'
 
 import { useEffect, useState } from 'react'
@@ -17,7 +17,13 @@ export type Side = 'front' | 'back'
 export const useMuscleBody = (levels: Readonly<Record<string, number>>, reveal = false) => {
   const { colors } = useTheme()
   const still = useReducedMotion()
-  const picture = useSharedValue<SkPicture | null>(null)
+  // Не null: <Picture> без картинки роняет приложение, а первый кадр появляется только после layout и профиля
+  const [blank] = useState(() => {
+    const recorder = Skia.PictureRecorder()
+    recorder.beginRecording()
+    return recorder.finishRecordingAsPicture()
+  })
+  const picture = useSharedValue<SkPicture>(blank)
   const [selected, setSelected] = useState<string | null>(null)
   const [side, setSide] = useState<Side>('front')
   // Фигура — по полу из профиля. Пока профиль грузится, не ставим никакую: мужская не должна мелькнуть перед женской

@@ -1,9 +1,8 @@
-import { Canvas, Picture, type SkPicture } from '@shopify/react-native-skia'
+import { Canvas, Picture } from '@shopify/react-native-skia'
 import type { BodyLevel } from '@sportbot/api/lib/muscle-body'
 import { type Href, router } from 'expo-router'
 import { useWindowDimensions, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import type { SharedValue } from 'react-native-reanimated'
 
 import { useMemo } from 'react'
 
@@ -89,7 +88,7 @@ export const MuscleMap3D = ({ items, legend, label, linkTo, reveal }: MuscleMap3
             onLayout={e => scene.setSize(e.nativeEvent.layout.width, e.nativeEvent.layout.height)}
           >
             <Canvas style={{ flex: 1 }}>
-              <Picture picture={picture as SharedValue<SkPicture>} />
+              <Picture picture={picture} />
             </Canvas>
           </View>
         </GestureDetector>

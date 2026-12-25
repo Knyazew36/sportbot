@@ -6,9 +6,12 @@ import { StrictMode } from 'react'
 
 // Первым: общий API-клиент настраивается до любого запроса
 import '@/shared/api/setup'
+import { reloadOnStaleChunk } from '@/shared/lib/reload-on-stale-chunk'
 import { initMiniapp } from '@/shared/miniapp'
 
 import './global.css'
+
+reloadOnStaleChunk()
 
 const bootstrap = async () => {
   await initMiniapp()

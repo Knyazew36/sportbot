@@ -118,7 +118,7 @@ const DayCell = ({ cell, label, selected, today, hatch, onPress }: DayCellProps)
       )}
     </View>
   )
-  const ring = cn('aspect-square flex-1 border-2 p-[2px]', selected ? 'border-foreground' : 'border-transparent')
+  const ring = cn('aspect-square border-2 p-[2px]',selected ? 'border-foreground' : 'border-transparent')
 
   if (!onPress)
     return (
@@ -224,24 +224,25 @@ export const MonthCalendar = ({
             key={w}
             className='flex-row gap-1.5'
           >
-            {week.map((cell, i) =>
-              cell ? (
-                <DayCell
-                  key={cell.day}
-                  cell={cell}
-                  label={`${cell.day} ${month.toLowerCase()}${cell.day === today ? ', сегодня' : ''}: ${MARK_LABEL[cell.mark]}`}
-                  selected={selected === cell.day}
-                  today={cell.day === today}
-                  hatch={colors.hatch}
-                  onPress={onSelect && cell.mark === 'done' ? () => onSelect(cell.day) : undefined}
-                />
-              ) : (
-                <View
-                  key={`pad-${w}-${i}`}
-                  className='aspect-square flex-1'
-                />
-              ),
-            )}
+            {/* Ширину колонки задаёт обёртка без рамки и отступов: в Yoga они прибавляются к доле flex-1,
+                и неделя с пустыми клетками разъезжалась бы с остальными */}
+            {week.map((cell, i) => (
+              <View
+                key={cell?.day ?? `pad-${w}-${i}`}
+                className='flex-1'
+              >
+                {cell && (
+                  <DayCell
+                    cell={cell}
+                    label={`${cell.day} ${month.toLowerCase()}${cell.day === today ? ', сегодня' : ''}: ${MARK_LABEL[cell.mark]}`}
+                    selected={selected === cell.day}
+                    today={cell.day === today}
+                    hatch={colors.hatch}
+                    onPress={onSelect && cell.mark === 'done' ? () => onSelect(cell.day) : undefined}
+                  />
+                )}
+              </View>
+            ))}
           </View>
         ))}
       </View>
