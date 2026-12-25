@@ -28,6 +28,8 @@ export const META_KEYS = {
   transferId: 'transferId',
   /** '1' — после переноса сервер отклонил хоть одну операцию. «Очистить» в «Офлайне» это не стирает */
   transferRejected: 'transferRejected',
+  /** '1' — читать пульс и калории тренировок из Health Connect (только этот телефон) */
+  healthEnabled: 'healthEnabled',
 } as const;
 
 export type MetaKey = (typeof META_KEYS)[keyof typeof META_KEYS];

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { StepChart } from '@/shared/ui/kit/StepChart'
+import { BarTrend, type TrendBar } from '@/shared/ui/kit/BarTrend'
 import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography'
 
 import { StatsSection } from './StatsSection'
@@ -15,14 +15,21 @@ type TrendSectionProps = {
   headline?: ReactNode
   /** Подпись под крупным числом: что именно за число */
   caption?: ReactNode
-  data: { label: string; title?: string; value: number }[]
-  curve?: 'step' | 'line'
-  /** Подсказка над графиком: нажимается день или неделя */
+  /** Вывод одной фразой: среднее и сравнение с прошлым периодом. График — его доказательство */
+  conclusion?: ReactNode
+  data: TrendBar[]
+  /** Какой столбец выбран, пока не нажали: последний завершённый интервал */
+  initial?: number
+  /** Единица столбца, если она не та, что у итога: у посещаемости итог в %, столбцы — в тренировках */
+  barUnit?: string
+  format?: (value: number) => string
+  average?: number
+  /** Подсказка над графиком: нажимается неделя или месяц */
   hint?: string
   empty: string
 }
 
-// Ряд по датам за период страницы: вес тела, посещаемость по неделям (frontend-tz, 12.2)
+// Итог периода и ряд по неделям: тоннаж, посещаемость (frontend-tz, 12.2)
 export const TrendSection = ({
   title,
   aside,
@@ -30,8 +37,12 @@ export const TrendSection = ({
   unit,
   headline,
   caption,
+  conclusion,
   data,
-  curve = 'line',
+  initial,
+  barUnit = unit,
+  format,
+  average,
   hint,
   empty,
 }: TrendSectionProps) => (
@@ -51,19 +62,29 @@ export const TrendSection = ({
       {caption && (
         <Eyebrow
           as='p'
-          className='mt-2'
+          className='mt-3'
         >
           {caption}
         </Eyebrow>
       )}
+      {conclusion && (
+        <Text
+          size='sm'
+          className='mt-2'
+        >
+          {conclusion}
+        </Text>
+      )}
     </div>
     {data.length > 1 ? (
-      <StepChart
+      <BarTrend
         data={data}
-        unit={unit}
-        curve={curve}
+        initial={initial}
+        unit={barUnit}
+        format={format}
+        average={average}
         hint={hint}
-        className='-mx-2'
+        label={`${title}: ${note}`}
       />
     ) : (
       <Text

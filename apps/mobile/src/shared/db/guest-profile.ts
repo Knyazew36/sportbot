@@ -39,6 +39,7 @@ export const seedGuestProfile = (db: LocalDb): void => {
       restAutoStart: true,
       timerSound: true,
       timerVibration: true,
+      askReserve: true,
       warmupMinutes: 10,
       createdAt: now,
       updatedAt: now,

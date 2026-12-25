@@ -76,7 +76,7 @@ export class AdminService {
       this.prisma.workout.count({
         where: { status: { in: ['FINISHED', 'AUTO_CLOSED'] } },
       }),
-      // Активный — начал тренировку: в боте и в приложении она создаётся одинаково
+      // Активный — записал хотя бы один подход: открытая и брошенная пустой тренировка не в счёт
       this.prisma.$queryRaw<
         {
           activeToday: number;
@@ -87,13 +87,20 @@ export class AdminService {
         }[]
       >`
         SELECT
-          count(DISTINCT "userId") FILTER (WHERE "date" = ${today}::date)::int AS "activeToday",
-          count(DISTINCT "userId") FILTER (WHERE "date" >= ${from7}::date)::int AS "active7",
-          count(DISTINCT "userId")::int AS "active30",
+          count(DISTINCT "userId") FILTER (WHERE "trained" AND "date" = ${today}::date)::int AS "activeToday",
+          count(DISTINCT "userId") FILTER (WHERE "trained" AND "date" >= ${from7}::date)::int AS "active7",
+          count(DISTINCT "userId") FILTER (WHERE "trained")::int AS "active30",
           count(*) FILTER (WHERE "status" <> 'IN_PROGRESS' AND "date" >= ${from7}::date)::int AS "workouts7",
           count(*) FILTER (WHERE "status" <> 'IN_PROGRESS')::int AS "workouts30"
-        FROM "Workout"
-        WHERE "date" >= ${from30}::date`,
+        FROM (
+          SELECT w.*, EXISTS (
+            SELECT 1 FROM "WorkoutExercise" e
+            JOIN "WorkoutSet" s ON s."workoutExerciseId" = e."id"
+            WHERE e."workoutId" = w."id"
+          ) AS "trained"
+          FROM "Workout" w
+          WHERE w."date" >= ${from30}::date
+        ) w`,
       this.prisma.$queryRaw<
         {
           date: Date;
@@ -107,7 +114,11 @@ export class AdminService {
           (SELECT count(*) FROM "SportProfile" p
             WHERE p."createdAt" >= d AND p."createdAt" < d + interval '1 day')::int AS "newUsers",
           (SELECT count(DISTINCT w."userId") FROM "Workout" w
-            WHERE w."date" = d::date)::int AS "activeUsers",
+            WHERE w."date" = d::date AND EXISTS (
+              SELECT 1 FROM "WorkoutExercise" e
+              JOIN "WorkoutSet" s ON s."workoutExerciseId" = e."id"
+              WHERE e."workoutId" = w."id"
+            ))::int AS "activeUsers",
           (SELECT count(*) FROM "Workout" w
             WHERE w."date" = d::date AND w."status" <> 'IN_PROGRESS')::int AS "workouts"
         FROM generate_series(${from30}::date, ${today}::date, interval '1 day') d

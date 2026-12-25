@@ -54,12 +54,37 @@ const zonesOf = (codes: readonly string[]) => codes.flatMap(c => ZONES[c] ?? [])
 const COLORS = ['color-mix(in oklab, var(--sb-blue) 45%, var(--background))', 'var(--sb-blue)']
 const BODY = 'color-mix(in oklab, var(--sb-blue) 14%, var(--background))'
 
+/** Нагрузка в три ступени одной шкалы: светлее — меньше. Ступени различаются светлотой, а не оттенком */
+export type HeatLevel = 1 | 2 | 3
+const HEAT = [
+  'color-mix(in oklab, var(--sb-blue) 32%, var(--background))',
+  'color-mix(in oklab, var(--sb-blue) 64%, var(--background))',
+  'var(--sb-blue)',
+]
+
+// Зона может прийти от двух мышц (средние дельты красят и передние, и задние): берём большую ступень,
+// иначе библиотека сложила бы частоты и вышла за шкалу
+const heatData = (heat: Readonly<Record<string, HeatLevel>>): IExerciseData[] => {
+  const zones = new Map<Muscle, HeatLevel>()
+  for (const [code, level] of Object.entries(heat))
+    for (const zone of ZONES[code] ?? []) zones.set(zone, Math.max(zones.get(zone) ?? 1, level) as HeatLevel)
+  return ([1, 2, 3] as const).map(level => ({
+    name: `level-${level}`,
+    muscles: [...zones].filter(([, l]) => l === level).map(([zone]) => zone),
+    frequency: level,
+  }))
+}
+
 type BodyMapProps = {
   side: BodySide
   /** Залиты сплошным: выбранные или основные */
   selected?: readonly string[]
   /** Залиты наполовину: помогающие мышцы в карточке упражнения */
   secondary?: readonly string[]
+  /** Карта нагрузки вместо выбора: код мышцы → ступень. Мышцы без ступени остаются цвета тела */
+  heat?: Readonly<Record<string, HeatLevel>>
+  /** Что на картинке — для экранного диктора. По умолчанию — «Тело спереди / сзади» */
+  label?: string
   /** Тап по зоне — код мышцы. Без него карта — просто картинка */
   onToggle?: (code: string) => void
   className?: string
@@ -86,8 +111,8 @@ const polygonDistance = (polygon: SVGPolygonElement, x: number, y: number) => {
 }
 
 // Карта тела в цветах плаката: тело — светлый синий, выбранные мышцы — сплошной синий
-export const BodyMap = ({ side, selected = [], secondary = [], onToggle, className }: BodyMapProps) => {
-  const data: IExerciseData[] = [
+export const BodyMap = ({ side, selected = [], secondary = [], heat, label, onToggle, className }: BodyMapProps) => {
+  const data: IExerciseData[] = heat ? heatData(heat) : [
     { name: 'secondary', muscles: zonesOf(secondary.filter(c => !selected.includes(c))), frequency: 1 },
     { name: 'selected', muscles: zonesOf(selected), frequency: 2 },
   ]
@@ -126,7 +151,7 @@ export const BodyMap = ({ side, selected = [], secondary = [], onToggle, classNa
   return (
     <div
       role='img'
-      aria-label={side === 'front' ? 'Тело спереди' : 'Тело сзади'}
+      aria-label={label ?? (side === 'front' ? 'Тело спереди' : 'Тело сзади')}
       onClickCapture={onToggle ? () => (handled.current = false) : undefined}
       onClick={onToggle ? nearest : undefined}
       className={cn(
@@ -139,7 +164,7 @@ export const BodyMap = ({ side, selected = [], secondary = [], onToggle, classNa
         type={side === 'front' ? 'anterior' : 'posterior'}
         data={data}
         bodyColor={BODY}
-        highlightedColors={COLORS}
+        highlightedColors={heat ? HEAT : COLORS}
         onClick={onToggle ? click : undefined}
         style={{ width: '100%' }}
         svgStyle={{ display: 'block', width: '100%', height: 'auto' }}

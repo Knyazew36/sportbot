@@ -180,6 +180,7 @@ export class SyncPullService {
         restAutoStart: profile.restAutoStart,
         timerSound: profile.timerSound,
         timerVibration: profile.timerVibration,
+        askReserve: profile.askReserve,
         warmupMinutes: profile.warmupMinutes,
         createdAt: timeOf(profile.createdAt),
         updatedAt: timeOf(profile.updatedAt),
@@ -265,6 +266,9 @@ export class SyncPullService {
         warmupFinishedAt: timeOrNull(w.warmupFinishedAt),
         cooldownStartedAt: timeOrNull(w.cooldownStartedAt),
         cooldownFinishedAt: timeOrNull(w.cooldownFinishedAt),
+        heartRateAvg: w.heartRateAvg,
+        heartRateMax: w.heartRateMax,
+        calories: w.calories,
         updatedAt: timeOf(w.updatedAt),
       })),
       workoutExercises: workoutExercises.map((e) => ({
@@ -294,6 +298,7 @@ export class SyncPullService {
         doneAt: timeOrNull(s.doneAt),
         workSeconds: s.workSeconds,
         restTargetSeconds: s.restTargetSeconds,
+        reserve: s.reserve,
         updatedAt: timeOf(s.updatedAt),
       })),
       workoutStretches: workoutStretches.map((s) => ({

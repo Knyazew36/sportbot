@@ -7,6 +7,15 @@ export class StatsTonnageWeekResponseDto {
   @ApiProperty({ description: 'Поднято за неделю, кг (вес × повторы)' })
   tonnage: number;
 
-  @ApiProperty({ description: 'Тренировок за неделю' })
+  @ApiProperty({ description: 'Тренировок с поднятым весом за неделю' })
   workouts: number;
+
+  @ApiProperty({
+    description:
+      'Минут на тренировках с засечённым временем: без закрытых автоматически и внесённых вручную',
+  })
+  minutes: number;
+
+  @ApiProperty({ description: 'Тренировок с засечённым временем' })
+  timed: number;
 }

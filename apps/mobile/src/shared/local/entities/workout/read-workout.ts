@@ -11,6 +11,7 @@ import type {
 } from '@sportbot/api/entities/workout';
 import { cooldownMinutes, stretchSeconds } from '@sportbot/api/lib/cooldown';
 import { tonnageRecordOf, workoutRecords } from '@sportbot/api/lib/records';
+import { muscleLoad } from '@sportbot/api/lib/stats';
 import { loadOf } from '@sportbot/api/lib/weight-mode';
 import { localToday } from '@sportbot/api/lib/time';
 import { exerciseRests, workoutTiming } from '@sportbot/api/lib/workout-timing';
@@ -88,6 +89,31 @@ export const loadWorkout = (db: Reader, row: WorkoutRow): LoadedWorkout => {
   };
 };
 
+/** Подходы на мышцу за тренировку — тем же правилом, что баланс мышц в статистике */
+const workoutMuscles = (db: Reader, mode: WorkoutRow['mode'], { items }: LoadedWorkout) => {
+  const catalog = new Map(
+    db
+      .select({ id: exercises.id, muscles: exercises.muscles })
+      .from(exercises)
+      .all()
+      .map((e) => [e.id, e.muscles]),
+  );
+  const load = muscleLoad(
+    items.map((item) => ({
+      detailed: mode === 'DETAILED',
+      sets: item.sets.length,
+      plannedSets: item.done ? item.plannedSets : 0,
+      muscles: catalog.get(item.exerciseId) ?? [],
+    })),
+  );
+  return db
+    .select()
+    .from(muscles)
+    .orderBy(asc(muscles.bodyOrder))
+    .all()
+    .flatMap((m) => (load.get(m.id) ? [{ code: m.code, name: m.name, sets: load.get(m.id)! }] : []));
+};
+
 const timingOf = ({ row, items }: LoadedWorkout) =>
   workoutTiming({
     startedAt: row.startedAt,
@@ -142,6 +168,7 @@ const lastResultOf = (db: Reader, exerciseIds: number[]) => {
     return {
       date: found.date,
       sets: foundSets.map((s, index) => ({ weight: s.weight, reps: s.reps, restBeforeSeconds: rests[index] ?? null })),
+      reserve: foundSets.findLast((s) => s.reserve)?.reserve ?? null,
     };
   };
 };
@@ -217,6 +244,7 @@ export const workoutView = (db: Reader, loaded: LoadedWorkout): Workout | null =
             doneAt: s.doneAt,
             workSeconds: s.workSeconds,
             restTargetSeconds: s.restTargetSeconds,
+            reserve: s.reserve,
             restBeforeSeconds: restBefore.get(s.clientId) ?? null,
           })),
           last: last(item.exerciseId),
@@ -228,6 +256,7 @@ export const workoutView = (db: Reader, loaded: LoadedWorkout): Workout | null =
         restAutoStart: settings.restAutoStart,
         timerSound: settings.timerSound,
         timerVibration: settings.timerVibration,
+        askReserve: settings.askReserve,
       },
     };
   });
@@ -315,6 +344,7 @@ export const readSummary = (db: LocalDb, id: number): WorkoutSummary | null =>
           .all()
       : [];
     const timing = timingOf(loaded);
+    const muscleSets = workoutMuscles(db, row.mode, loaded);
     const tonnage = Math.round(
       loaded.items.reduce((sum, i) => sum + loadOf(lookup.get(i.exerciseId).weightMode, i.sets), 0),
     );
@@ -331,6 +361,7 @@ export const readSummary = (db: LocalDb, id: number): WorkoutSummary | null =>
       sets: sets.length,
       tonnage,
       tonnageRecord,
+      muscles: muscleSets,
       currentStreak: settings.currentStreak,
       cardioName: row.cardioName,
       cardioMinutes: row.cardioMinutes,
@@ -354,6 +385,10 @@ export const readSummary = (db: LocalDb, id: number): WorkoutSummary | null =>
         tailSeconds: timing.tailSeconds,
         cooldownSeconds: timing.cooldownSeconds,
       },
+      health:
+        row.heartRateAvg === null && row.heartRateMax === null && row.calories === null
+          ? null
+          : { heartRateAvg: row.heartRateAvg, heartRateMax: row.heartRateMax, calories: row.calories },
     };
   });
 

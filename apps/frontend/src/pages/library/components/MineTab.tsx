@@ -1,7 +1,3 @@
-import { ArrowUpRightIcon, SendIcon } from 'lucide-react'
-import { useState } from 'react'
-import { Link } from 'react-router'
-
 import {
   type CatalogKind,
   ENTRY_STATE_LABEL,
@@ -11,13 +7,18 @@ import {
   useMyEntries,
   usePublishEntry,
 } from '@sportbot/api/entities/catalog'
+import { ArrowUpRightIcon, SendIcon } from 'lucide-react'
+import { Link } from 'react-router'
+
+import { useState } from 'react'
+
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { formatDate } from '@/shared/lib/format'
 import { List, ListRow } from '@/shared/ui/kit/ListRow'
 import { LoadMore } from '@/shared/ui/kit/LoadMore'
+import { PosterTabs } from '@/shared/ui/kit/PosterTabs'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { Segmented } from '@/shared/ui/kit/Segmented'
 import { Text } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
@@ -48,11 +49,10 @@ export const MineTab = () => {
 
   return (
     <Rise className='px-gutter flex flex-col gap-4'>
-      <Segmented
-        options={KIND_OPTIONS}
+      <PosterTabs
+        tabs={KIND_OPTIONS}
         value={kind}
         onValueChange={setKind}
-        stretch
       />
       <QueryScreen
         query={entries}

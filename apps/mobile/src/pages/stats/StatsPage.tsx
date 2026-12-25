@@ -4,11 +4,13 @@ import { PosterTabs } from '@/shared/ui/kit/PosterTabs';
 import { Screen } from '@/shared/ui/kit/Screen';
 import { AttendanceSection } from '@/widgets/stats/AttendanceSection';
 import { CalendarSection } from '@/widgets/stats/CalendarSection';
+import { DurationSection } from '@/widgets/stats/DurationSection';
 import { MuscleLoadSection } from '@/widgets/stats/MuscleLoadSection';
 import { PeriodBar } from '@/widgets/stats/PeriodBar';
 import { usePeriod } from '@/widgets/stats/periods';
 import { ProgressListSection } from '@/widgets/stats/ProgressListSection';
 import { RecordsSection } from '@/widgets/stats/RecordsSection';
+import { StatsSummarySection } from '@/widgets/stats/StatsSummarySection';
 import { TonnageSection } from '@/widgets/stats/TonnageSection';
 
 import { AddWorkoutButton } from './components/AddWorkoutButton';
@@ -40,10 +42,12 @@ const StatsPage = () => {
       )}
       {tab === 'attendance' && (
         <>
+          <StatsSummarySection />
           <CalendarSection />
           <AddWorkoutButton />
           <PeriodBar />
           <AttendanceSection period={period} />
+          <DurationSection period={period} />
         </>
       )}
     </Screen>

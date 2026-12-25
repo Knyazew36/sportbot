@@ -14,7 +14,7 @@ import { SearchField } from '@/shared/ui/kit/SearchField';
 import { Segmented } from '@/shared/ui/kit/Segmented';
 import { exerciseStatsLink, statsHome } from '@/widgets/stats/links';
 import { PeriodBar } from '@/widgets/stats/PeriodBar';
-import { PERIOD_DAYS, usePeriod } from '@/widgets/stats/periods';
+import { periodDays, usePeriod } from '@/widgets/stats/periods';
 import { ProgressRow } from '@/widgets/stats/ProgressRow';
 
 const STATUSES = [
@@ -35,7 +35,7 @@ const StatsExercisesPage = () => {
   const muscles = useMuscleLoad(4, userId);
   const list = useProgressList(
     {
-      days: PERIOD_DAYS[period],
+      days: periodDays(period),
       filter_muscle: muscleId,
       filter_status: status === CHIP_ALL ? undefined : status,
       search: query || undefined,

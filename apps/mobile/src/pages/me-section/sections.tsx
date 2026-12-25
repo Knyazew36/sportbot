@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import type { Profile } from '@sportbot/api/entities/profile';
 
 import { ThemeSection } from '@/features/change-theme/ThemeSection';
+import { HEALTH_SUPPORTED } from '@/features/health-connect/health-connect';
+import { HealthSection } from '@/features/health-connect/HealthSection';
 import type { MeSectionSlug } from '@/shared/config/me-sections';
 
 import { LegalLinks } from '@/widgets/legal-links/LegalLinks';
@@ -41,6 +43,7 @@ export const SECTION_ITEMS: Record<MeSectionSlug, MeItem[]> = {
   ],
   body: [
     { title: 'Вес тела', render: (p) => <BodyWeightSection profile={p} /> },
+    ...(HEALTH_SUPPORTED ? [{ title: 'Часы и пульс', render: () => <HealthSection /> }] : []),
     { title: 'Ограничения по суставам', render: () => <LimitsSection /> },
     { title: 'Исключённые растяжки', render: () => <ExcludedStretchesSection /> },
   ],

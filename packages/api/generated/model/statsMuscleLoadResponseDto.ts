@@ -7,6 +7,8 @@
 
 export interface StatsMuscleLoadResponseDto {
   muscleId: number;
+  /** Код мышцы — для карты тела */
+  code: string;
   name: string;
   /** Подходов в неделю в среднем за период: основная мышца 1, вспомогательная 0,5 */
   sets: number;

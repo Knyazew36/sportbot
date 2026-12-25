@@ -14,6 +14,7 @@ import type {
   PollAnswer,
   ProgramPublication,
   ProgramTagResponseDto,
+  RepsReserve as Reserve,
   StretchKind,
   StretchPosition,
   SyncTemplateComplexDto,
@@ -61,6 +62,8 @@ export const profile = sqliteTable('profile', {
   restAutoStart: bool('restAutoStart').notNull(),
   timerSound: bool('timerSound').notNull(),
   timerVibration: bool('timerVibration').notNull(),
+  /** Спрашивать запас повторов на последнем подходе упражнения */
+  askReserve: bool('askReserve').notNull().default(true),
   warmupMinutes: integer('warmupMinutes').notNull(),
   /** Когда заведён профиль: баланс мышц новичка считается не дольше его возраста */
   createdAt: text('createdAt').notNull().default(''),
@@ -171,6 +174,10 @@ export const workouts = sqliteTable(
     warmupFinishedAt: text('warmupFinishedAt'),
     cooldownStartedAt: text('cooldownStartedAt'),
     cooldownFinishedAt: text('cooldownFinishedAt'),
+    /** Пульс и калории с часов (Health Connect); null — не доехали или не подключены */
+    heartRateAvg: integer('heartRateAvg'),
+    heartRateMax: integer('heartRateMax'),
+    calories: integer('calories'),
     updatedAt: text('updatedAt').notNull(),
   },
   (t) => [index('workouts_date').on(t.date)],
@@ -213,6 +220,8 @@ export const workoutSets = sqliteTable(
     doneAt: text('doneAt'),
     workSeconds: integer('workSeconds'),
     restTargetSeconds: integer('restTargetSeconds'),
+    /** Запас повторов после подхода; null — не спрашивали */
+    reserve: text('reserve').$type<Reserve>(),
     updatedAt: text('updatedAt').notNull(),
   },
   (t) => [index('workout_sets_item').on(t.workoutExerciseClientId)],

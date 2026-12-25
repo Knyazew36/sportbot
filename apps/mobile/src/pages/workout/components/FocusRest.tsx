@@ -25,6 +25,8 @@ type FocusRestProps = {
   plannedSets: number;
   /** Отдых между кругами суперсета: табло считает круги */
   round: { letter: string; number: number; rounds: number } | null;
+  /** Цель следующего подхода: «62,5 × 8»; null — подсказывать нечего */
+  nextText: string | null;
   /** Обычный отдых в прошлой тренировке с этим упражнением, с; null — не засекался */
   previousRest?: number | null;
   /** Отдых закончен или пропущен — сразу следующий подход */
@@ -48,6 +50,7 @@ export const FocusRest = ({
   nextSet,
   plannedSets,
   round,
+  nextText,
   previousRest,
   onToSet,
   onClose,
@@ -78,7 +81,9 @@ export const FocusRest = ({
           ? 'отдых · план выполнен'
           : round
             ? `суперсет ${round.letter} · дальше круг ${round.number} из ${round.rounds}`
-            : undefined
+            : nextText
+              ? `дальше · ${nextText}`
+              : undefined
       }
       // План выполнен — на табло сделанное «3/3», а не несуществующий четвёртый подход
       sets={

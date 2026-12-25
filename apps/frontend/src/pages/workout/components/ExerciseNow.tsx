@@ -19,11 +19,13 @@ type ExerciseNowProps = {
   /** Карточка суперсета уже: число мельче */
   compact?: boolean
   onHistory: () => void
+  /** Тап по расчётной цели — «Почему такая цель» */
+  onWhy: () => void
 }
 
 // Главный блок экрана — что делать в следующем подходе. Единственный синий акцент и единственный счёт подходов:
 // между подходами на экран смотрят секунду, и ответ должен быть один
-export const ExerciseNow = ({ item, view, viewing, compact, onHistory }: ExerciseNowProps) => {
+export const ExerciseNow = ({ item, view, viewing, compact, onHistory, onWhy }: ExerciseNowProps) => {
   const { done, number, planDone } = view
   const planned = item.plannedSets
   // План выполнен или упражнение чужое — показываем сделанное, а не «следующий подход»
@@ -59,6 +61,32 @@ export const ExerciseNow = ({ item, view, viewing, compact, onHistory }: Exercis
             >
               {view.today}
             </Poster>
+          ) : view.target ? (
+            // Расчётная цель — кнопка: по ней видно, из чего она посчитана. Подчёркнутая причина — намёк на нажатие
+            <button
+              type='button'
+              onClick={onWhy}
+              aria-label={`Цель ${view.now.text}: почему такая`}
+              className='focus-visible:ring-ring/25 flex w-full flex-col gap-2.5 text-left outline-none focus-visible:ring-4'
+            >
+              <Poster
+                as='span'
+                size={compact ? 'xl' : '3xl'}
+                tone='primary'
+                fit
+                className='block w-full'
+              >
+                {view.now.text}
+              </Poster>
+              <Text
+                as='span'
+                size='xs'
+                tone='muted'
+                className='decoration-foreground/30 underline decoration-dotted underline-offset-4'
+              >
+                {view.now.note}
+              </Text>
+            </button>
           ) : (
             <>
               <Poster

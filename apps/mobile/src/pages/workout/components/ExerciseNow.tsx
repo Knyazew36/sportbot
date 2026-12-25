@@ -21,11 +21,13 @@ type ExerciseNowProps = {
   /** Карточка суперсета уже: число мельче */
   compact?: boolean;
   onHistory: () => void;
+  /** Тап по расчётной цели — «Почему такая цель» */
+  onWhy: () => void;
 };
 
 // Главный блок экрана — что делать в следующем подходе. Единственный синий акцент и единственный счёт подходов:
 // между подходами на экран смотрят секунду, и ответ должен быть один
-export const ExerciseNow = ({ item, view, compact, onHistory }: ExerciseNowProps) => {
+export const ExerciseNow = ({ item, view, compact, onHistory, onWhy }: ExerciseNowProps) => {
   const { done, number, planDone } = view;
   const planned = item.plannedSets;
   const caption = planDone ? `план выполнен · ${done} из ${planned}` : setCaption(number, planned);
@@ -45,6 +47,24 @@ export const ExerciseNow = ({ item, view, compact, onHistory }: ExerciseNowProps
         {/* План выполнен — показываем сделанное, а не «следующий подход» */}
         {planDone && view.today ? (
           <Poster size={compact ? 'md' : 'lg'}>{view.today}</Poster>
+        ) : view.target ? (
+          // Расчётная цель — кнопка: по ней видно, из чего она посчитана. Подчёркнутая причина — намёк на нажатие
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Цель ${view.now.text}: почему такая`}
+            className="gap-2.5"
+            onPress={() => {
+              haptic.tap();
+              onWhy();
+            }}
+          >
+            <Poster size={compact ? 'xl' : '3xl'} tone="primary" fit>
+              {view.now.text}
+            </Poster>
+            <Text size="xs" tone="muted" className="underline decoration-dotted">
+              {view.now.note}
+            </Text>
+          </Pressable>
         ) : (
           <>
             <Poster size={compact ? 'xl' : '3xl'} tone="primary" fit>

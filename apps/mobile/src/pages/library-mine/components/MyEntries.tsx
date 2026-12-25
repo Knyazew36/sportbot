@@ -18,8 +18,8 @@ import { formatDate } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/kit/Button';
 import { List, ListRow } from '@/shared/ui/kit/ListRow';
 import { LoadMore } from '@/shared/ui/kit/LoadMore';
+import { PosterTabs } from '@/shared/ui/kit/PosterTabs';
 import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Segmented } from '@/shared/ui/kit/Segmented';
 import { Text } from '@/shared/ui/kit/Typography';
 
 const KIND_OPTIONS = [
@@ -110,7 +110,7 @@ const EntriesList = ({ kind }: { kind: CatalogKind }) => {
 };
 
 // Свои записи и их публикация в общий справочник (frontend-tz, 11.5).
-// Вкладки «Упражнения»/«Растяжки» листаются свайпом, сегмент сверху — тот же TabView
+// Вкладки «Упражнения»/«Растяжки» листаются свайпом, вкладки сверху — тот же TabView
 export const MyEntries = () => {
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
@@ -125,7 +125,7 @@ export const MyEntries = () => {
       renderScene={({ route }) => <EntriesList kind={route.key as CatalogKind} />}
       renderTabBar={() => (
         <View className="px-gutter">
-          <Segmented options={KIND_OPTIONS} value={kind} onValueChange={(k) => setIndex(k === 'exercise' ? 0 : 1)} stretch />
+          <PosterTabs tabs={KIND_OPTIONS} value={kind} onValueChange={(k) => setIndex(k === 'exercise' ? 0 : 1)} />
         </View>
       )}
     />

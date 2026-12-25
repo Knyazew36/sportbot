@@ -8,6 +8,7 @@ import {
   PlanDayType,
   PollAnswer,
   ProgramPublication,
+  RepsReserve,
   TrackingMode,
   WeightAskFrequency,
   WorkoutStatus,
@@ -105,6 +106,9 @@ export class SyncProfileRowDto {
 
   @ApiProperty()
   timerVibration: boolean;
+
+  @ApiProperty()
+  askReserve: boolean;
 
   @ApiProperty()
   warmupMinutes: number;
@@ -344,6 +348,15 @@ export class SyncWorkoutRowDto {
   @ApiProperty(nullableTime)
   cooldownFinishedAt: string | null;
 
+  @ApiProperty({ type: Number, nullable: true })
+  heartRateAvg: number | null;
+
+  @ApiProperty({ type: Number, nullable: true })
+  heartRateMax: number | null;
+
+  @ApiProperty({ type: Number, nullable: true })
+  calories: number | null;
+
   @ApiProperty(time)
   updatedAt: string;
 }
@@ -422,6 +435,9 @@ export class SyncWorkoutSetRowDto {
 
   @ApiProperty(nullableInt)
   restTargetSeconds: number | null;
+
+  @ApiProperty({ enum: RepsReserve, enumName: 'RepsReserve', nullable: true })
+  reserve: RepsReserve | null;
 
   @ApiProperty(time)
   updatedAt: string;

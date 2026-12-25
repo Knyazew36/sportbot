@@ -1,6 +1,6 @@
+import { type WorkoutSummary } from '@sportbot/api/entities/workout'
 import { ArrowRightIcon } from 'lucide-react'
 
-import { type WorkoutSummary } from '@sportbot/api/entities/workout'
 import { ShareWorkoutButton } from '@/features/share-workout/ShareWorkoutButton'
 import { ROUTES } from '@/shared/config/paths'
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
@@ -8,6 +8,9 @@ import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
 import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader'
 import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
 import { WorkoutRecords } from '@/widgets/workout-records/WorkoutRecords'
+import { SummaryHealth } from '@/widgets/workout-summary/SummaryHealth'
+import { SummaryMuscles } from '@/widgets/workout-summary/SummaryMuscles'
+import { SummaryNext } from '@/widgets/workout-summary/SummaryNext'
 import { SummaryTiming } from '@/widgets/workout-summary/SummaryTiming'
 import { WorkoutProtocol } from '@/widgets/workout-summary/WorkoutProtocol'
 
@@ -64,15 +67,25 @@ export const SummaryView = ({ summary }: { summary: WorkoutSummary }) => {
         >
           <WorkoutRecords
             records={summary.records}
-            tonnageRecord={summary.tonnageRecord && { tonnage: summary.tonnage, previous: summary.tonnageRecord.previous }}
+            tonnageRecord={
+              summary.tonnageRecord && { tonnage: summary.tonnage, previous: summary.tonnageRecord.previous }
+            }
           />
         </ScreenSection>
       )}
 
       <SummaryStats summary={summary} />
 
+      {/* Сразу за цифрами: ответ на «и что дальше», пока тренировка свежа */}
+      {counted && <SummaryNext workoutId={summary.workoutId} />}
+
+      {/* Сохранённые на устройстве старые итоги приходят без мышц */}
+      {summary.muscles?.length > 0 && <SummaryMuscles muscles={summary.muscles} />}
+
       {/* Старые тренировки и простой режим без времени подходов — блока нет */}
       {summary.timing && <SummaryTiming timing={summary.timing} />}
+
+      {summary.health && <SummaryHealth health={summary.health} />}
 
       <WorkoutProtocol workoutId={summary.workoutId} />
 

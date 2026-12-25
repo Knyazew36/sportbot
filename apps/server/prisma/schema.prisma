@@ -479,6 +479,7 @@ model SportProfile {
   timerSound     Boolean @default(true) /// звук по окончании таймеров
   timerVibration Boolean @default(true) /// вибрация по окончании таймеров
   warmupMinutes  Int     @default(10) /// разминка перед тренировкой, мин; 0 — без разминки
+  askReserve     Boolean @default(true) /// спрашивать запас повторов на последнем подходе упражнения
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -619,6 +620,13 @@ enum WeightMode {
   TOTAL /// общий вес: штанга, тренажёр, одна гантель двумя руками
   PAIR /// два одинаковых веса: гантели, гири, блоки кроссовера; в подходе — вес одного
   PER_SIDE /// один вес, стороны по очереди: повторы — на каждую сторону
+}
+
+/// Запас после подхода: сколько повторов человек ещё мог сделать. По нему считается цель на следующий раз.
+enum RepsReserve {
+  NONE /// ни одного — подход до отказа
+  FEW /// 1–2
+  MANY /// 3 и больше
 }
 
 /// Запись общего справочника или личный черновик автора.
@@ -1205,6 +1213,11 @@ model Workout {
   cooldownStartedAt  DateTime?
   cooldownFinishedAt DateTime?
 
+  /// Пульс и калории с часов: телефон читает их из Health Connect за время тренировки. null — данных нет.
+  heartRateAvg Int?
+  heartRateMax Int?
+  calories     Int?
+
   /// Токен ссылки «Поделиться» на страницу результата; появляется при первом шаринге.
   shareToken String? @unique
 
@@ -1272,6 +1285,8 @@ model WorkoutSet {
   workSeconds       Int?
   /// План отдыха перед подходом (настройка + «+30 с»); null — таймер не запускали.
   restTargetSeconds Int?
+  /// Запас повторов: спрашиваем на последнем плановом подходе упражнения. null — не спрашивали или не ответил.
+  reserve           RepsReserve?
 
   updatedAt DateTime @default(now()) @updatedAt
 

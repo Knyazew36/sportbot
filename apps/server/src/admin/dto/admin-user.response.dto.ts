@@ -35,7 +35,12 @@ export class AdminUserResponseDto {
   @ApiProperty({
     type: Date,
     nullable: true,
-    description: 'Начало последней тренировки',
+    description: 'Начало последней тренировки с записанными подходами',
   })
   lastActiveAt: Date | null;
+
+  @ApiProperty({
+    description: 'Тренировок с записанными подходами за 30 дней',
+  })
+  workouts30: number;
 }

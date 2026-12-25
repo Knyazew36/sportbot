@@ -15,6 +15,8 @@ type SearchFieldProps = {
   onFocus?: () => void;
   onBlur?: () => void;
   className?: string;
+  /** Само поле: рамка, когда она общая с соседями */
+  inputClassName?: string;
 };
 
 // Поиск по названию — порт shared/ui/kit/SearchField.tsx: лупа слева, крестик очистки справа.
@@ -26,6 +28,7 @@ export const SearchField = ({
   onFocus,
   onBlur,
   className,
+  inputClassName,
 }: SearchFieldProps) => {
   const ref = useRef<InputRef>(null);
 
@@ -41,7 +44,7 @@ export const SearchField = ({
         accessibilityLabel={placeholder}
         returnKeyType="search"
         autoCorrect={false}
-        className="px-10"
+        className={cn('px-10', inputClassName)}
       />
       <View pointerEvents="none" className="absolute left-3.5">
         <Icon as={Search} className="text-muted-foreground size-4" />

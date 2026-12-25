@@ -4,9 +4,15 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { RepsReserve } from './repsReserve';
 import type { WorkoutLastSetResponseDto } from './workoutLastSetResponseDto';
 
 export interface WorkoutLastResultResponseDto {
   date: string;
   sets: WorkoutLastSetResponseDto[];
+  /**
+     * Запас повторов в прошлый раз (последний ответ за упражнение); null — не отвечал
+     * @nullable
+     */
+  reserve: RepsReserve | null;
 }

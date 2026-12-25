@@ -47,6 +47,7 @@ export interface SyncProfileRowDto {
   restAutoStart: boolean;
   timerSound: boolean;
   timerVibration: boolean;
+  askReserve: boolean;
   warmupMinutes: number;
   /** Когда заведён профиль — баланс мышц новичка */
   createdAt: string;

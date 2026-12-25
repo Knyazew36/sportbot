@@ -1,14 +1,14 @@
+import { WEEKLY_SETS_MAX, WEEKLY_SETS_MIN } from '@sportbot/api/lib/strength'
 import { ChevronRightIcon } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router'
 
 import type { ReactNode } from 'react'
 
-import { WEEKLY_SETS_MAX, WEEKLY_SETS_MIN } from '@sportbot/api/lib/strength'
 import { cn } from '@/shared/lib/utils'
-
 import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
 
+import { ZONE_LABEL, zoneOf } from './muscle-zones'
 import { StatsSection } from './StatsSection'
 
 export type MuscleLoadItem = { muscleId?: number; name: string; sets: number; forgotten?: boolean }
@@ -20,28 +20,67 @@ type MuscleLoadProps = {
   aside?: string
   /** Что значат цифры */
   note?: string
+  /** Вывод словами над списком: что отстаёт и что забыто */
+  summary?: ReactNode
+  /** Карта тела над полосами */
+  map?: ReactNode
   /** Куда ведёт мышца: прогресс весов по ней. Без него строки не нажимаются (превью) */
   linkTo?: (item: MuscleLoadItem) => string
 }
 
 // Нагрузка по мышцам: полосы в подходах, забытые группы заштрихованы
-export const MuscleLoad = ({ items, title = 'Нагрузка по мышцам', aside = 'подходов за неделю', note = 'Подходы на мышцу: основная в упражнении — 1, вспомогательная — 0,5.', linkTo }: MuscleLoadProps) => {
+export const MuscleLoad = ({
+  items,
+  title = 'Нагрузка по мышцам',
+  aside = 'подходов за неделю',
+  note = 'Подходы на мышцу: основная в упражнении — 1, вспомогательная — 0,5.',
+  summary,
+  map,
+  linkTo,
+}: MuscleLoadProps) => {
   // Шкала не короче нормы, иначе зона 10–20 не поместилась бы
   const max = Math.max(...items.map(m => m.sets), WEEKLY_SETS_MAX)
-  const rowClass = cn('grid items-center gap-3', linkTo ? 'grid-cols-[84px_1fr_44px_16px]' : 'grid-cols-[84px_1fr_44px]')
+  const rowClass = cn(
+    'grid items-center gap-3',
+    linkTo ? 'grid-cols-[104px_1fr_44px_16px]' : 'grid-cols-[104px_1fr_44px]',
+  )
   return (
     <StatsSection
       title={title}
       aside={aside}
       note={note}
     >
+      {summary && <Text size='sm'>{summary}</Text>}
+      {map}
+      {/* Шкала одна на все строки: без чисел зона ориентира была бы просто полосой */}
+      <div
+        aria-hidden
+        className={cn(rowClass, !items.length && 'hidden')}
+      >
+        <span />
+        <span className='text-foreground/70 relative h-4 text-[11px]'>
+          <span className='absolute left-0'>0</span>
+          <span
+            className='absolute -translate-x-1/2'
+            style={{ left: `${(WEEKLY_SETS_MIN / max) * 100}%` }}
+          >
+            {WEEKLY_SETS_MIN}
+          </span>
+          <span
+            className='absolute -translate-x-1/2'
+            style={{ left: `${(WEEKLY_SETS_MAX / max) * 100}%` }}
+          >
+            {WEEKLY_SETS_MAX}
+          </span>
+        </span>
+      </div>
       <ul className='flex flex-col gap-2'>
         {items.map((m, i) => (
           <MuscleRow
             key={m.name}
             to={linkTo?.(m)}
             className={rowClass}
-            title={`${m.name}: ${m.sets} подх.`}
+            label={`${m.name}: ${m.sets.toString().replace('.', ',')} подходов в неделю, ${ZONE_LABEL[zoneOf(m)]}`}
           >
             <Text
               as='span'
@@ -49,6 +88,14 @@ export const MuscleLoad = ({ items, title = 'Нагрузка по мышцам'
               tone={m.forgotten ? 'muted' : 'inherit'}
             >
               {m.name}
+              {!m.forgotten && (
+                <Eyebrow
+                  size='sm'
+                  className='mt-0.5 block'
+                >
+                  {ZONE_LABEL[zoneOf(m)]}
+                </Eyebrow>
+              )}
             </Text>
             {m.forgotten ? (
               <span className='hatch border-foreground/30 text-foreground/70 flex h-6 items-center border border-dashed px-2'>
@@ -94,20 +141,27 @@ export const MuscleLoad = ({ items, title = 'Нагрузка по мышцам'
   )
 }
 
-type MuscleRowProps = { to?: string; className: string; title: string; children: ReactNode }
+type MuscleRowProps = { to?: string; className: string; label: string; children: ReactNode }
 
 // Строка мышцы: со ссылкой — вся строка нажимается и ведёт на прогресс весов
-const MuscleRow = ({ to, className, title, children }: MuscleRowProps) => (
-  <li title={title}>
+const MuscleRow = ({ to, className, label, children }: MuscleRowProps) => (
+  <li>
     {to ? (
       <Link
         to={to}
-        className={cn(className, '-mx-1 px-1 py-0.5 active:bg-foreground/5')}
+        aria-label={label}
+        className={cn(className, 'active:bg-foreground/5 -mx-1 px-1 py-0.5')}
       >
         {children}
       </Link>
     ) : (
-      <div className={className}>{children}</div>
+      <div
+        role='img'
+        aria-label={label}
+        className={className}
+      >
+        {children}
+      </div>
     )}
   </li>
 )

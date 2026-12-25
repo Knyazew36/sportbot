@@ -36,6 +36,7 @@ export const readProfile = (db: LocalDb): Profile | null => {
     restAutoStart: row.restAutoStart,
     timerSound: row.timerSound,
     timerVibration: row.timerVibration,
+    askReserve: row.askReserve,
     warmupMinutes: row.warmupMinutes,
     pause: pause && { endDate: pause.endDate, expired: !!pause.endDate && pause.endDate < today },
     lastBodyWeight: weight?.value ?? null,

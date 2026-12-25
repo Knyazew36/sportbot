@@ -1,23 +1,25 @@
+import { type Equipment, EQUIPMENT_LABEL, MUSCLE_GROUPS } from '@sportbot/api/entities/catalog'
 import { ChevronDownIcon, XIcon } from 'lucide-react'
 
 import { useState } from 'react'
 
-import { type Equipment, EQUIPMENT_LABEL, MUSCLE_GROUPS } from '@sportbot/api/entities/catalog'
 import { cn } from '@/shared/lib/utils'
+import { haptic } from '@/shared/miniapp'
 import { SearchField } from '@/shared/ui/kit/SearchField'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 import { EquipmentFilterSheet } from './EquipmentFilterSheet'
 import { MuscleFilterSheet } from './MuscleFilterSheet'
 
-// Чипы делят строку поровну: длинная подпись («Передние дельты») режется многоточием, а не выталкивает соседей
-const chip = (active: boolean) =>
+// Ячейки фильтров делят строку поровну: длинная подпись («Передние дельты») режется многоточием, а не выталкивает соседей.
+// Выбранная залита «чернилами», как вкладка PosterTabs
+const cell = (active: boolean) =>
   cn(
-    'bg-card h-9 min-w-0 flex-1 justify-between rounded-full px-3.5',
-    active && 'bg-foreground text-background [&_svg]:text-background!',
+    'sb-poster flex h-12 min-w-0 flex-1 items-center justify-between gap-2 px-3.5 text-[16px] tracking-[0.01em] outline-none select-none',
+    'focus-visible:ring-ring focus-visible:ring-4 focus-visible:ring-inset [&_svg]:size-4 [&_svg]:shrink-0',
+    active ? 'bg-foreground text-background' : 'bg-background text-foreground active:hatch',
   )
 
-/** Подпись чипа: одна группа целиком — её название, одна мышца — её, иначе счётчик */
+/** Подпись ячейки мышц: одна группа целиком — её название, одна мышца — её, иначе счётчик */
 const musclesLabel = (codes: readonly string[], names: Record<string, string>) => {
   if (codes.length === 0) return 'Мышцы'
   const group = MUSCLE_GROUPS.find(g => g.codes.length === codes.length && g.codes.every(c => codes.includes(c)))
@@ -43,8 +45,8 @@ type CatalogFilterBarProps = {
   showLabel?: (codes: string[]) => string
 }
 
-// Поиск и одна строка чипов над справочником: список начинается сразу под ними.
-// Каждый чип открывает свою шторку: мышцы — с картой тела, инвентарь — с подсказками
+// Поиск и фильтры над справочником одним блоком в общей рамке: сверху название, под ним ячейки фильтров.
+// Каждая открывает свою шторку: мышцы — с картой тела, инвентарь — с подсказками
 export const CatalogFilterBar = ({
   query,
   onQueryChange,
@@ -63,47 +65,57 @@ export const CatalogFilterBar = ({
   const active = muscleCodes.length > 0 || (withEquipment && equipment !== 'ALL')
   const close = (open: boolean) => !open && setOpened(null)
 
+  const open = (sheet: 'muscles' | 'equipment') => {
+    haptic.tap()
+    setOpened(sheet)
+  }
+
   return (
-    <div className='flex flex-col gap-2.5'>
-      <SearchField
-        value={query}
-        onValueChange={onQueryChange}
-        placeholder={placeholder}
-      />
-      <div className='flex gap-2'>
-        <Button
-          type='button'
-          variant='outline'
-          className={chip(muscleCodes.length > 0)}
-          onClick={() => setOpened('muscles')}
-        >
-          <span className='truncate'>{musclesLabel(muscleCodes, names)}</span>
-          <ChevronDownIcon />
-        </Button>
-        {withEquipment && (
-          <Button
+    <div>
+      <div className='border-foreground mr-[3px] mb-[3px] border-[1.5px] shadow-[3px_3px_0_var(--sb-ink)]'>
+        <SearchField
+          value={query}
+          onValueChange={onQueryChange}
+          placeholder={placeholder}
+          // Рамка у блока общая, своя у поля не нужна; фокус показываем внутренней обводкой
+          className='[&_input]:border-0 [&_input:focus-visible]:shadow-[inset_0_0_0_2px_var(--sb-blue)]'
+        />
+        <div className='border-foreground divide-foreground flex divide-x-[1.5px] border-t-[1.5px]'>
+          <button
             type='button'
-            variant='outline'
-            className={chip(equipment !== 'ALL')}
-            onClick={() => setOpened('equipment')}
+            aria-haspopup='dialog'
+            className={cell(muscleCodes.length > 0)}
+            onClick={() => open('muscles')}
           >
-            <span className='truncate'>{equipment === 'ALL' ? 'Инвентарь' : EQUIPMENT_LABEL[equipment]}</span>
-            <ChevronDownIcon />
-          </Button>
-        )}
-        {/* Сброс — квадратом с крестиком: со словом «Сбросить» строка не влезала в 320px */}
-        {active && (
-          <Button
-            type='button'
-            variant='outline'
-            size='icon'
-            className='size-9 shrink-0 rounded-full'
-            aria-label='Сбросить фильтры'
-            onClick={onReset}
-          >
-            <XIcon />
-          </Button>
-        )}
+            <span className='truncate'>{musclesLabel(muscleCodes, names)}</span>
+            <ChevronDownIcon className='max-[359px]:hidden' />
+          </button>
+          {withEquipment && (
+            <button
+              type='button'
+              aria-haspopup='dialog'
+              className={cell(equipment !== 'ALL')}
+              onClick={() => open('equipment')}
+            >
+              <span className='truncate'>{equipment === 'ALL' ? 'Инвентарь' : EQUIPMENT_LABEL[equipment]}</span>
+              <ChevronDownIcon className='max-[359px]:hidden' />
+            </button>
+          )}
+          {/* Сброс — ячейкой с крестиком: со словом «Сбросить» строка не влезала в 320px */}
+          {active && (
+            <button
+              type='button'
+              className={cn(cell(false), 'w-12 flex-none justify-center px-0')}
+              aria-label='Сбросить фильтры'
+              onClick={() => {
+                haptic.tap()
+                onReset()
+              }}
+            >
+              <XIcon />
+            </button>
+          )}
+        </div>
       </div>
 
       <MuscleFilterSheet

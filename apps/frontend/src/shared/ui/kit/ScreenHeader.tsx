@@ -10,13 +10,16 @@ import { Eyebrow, Poster } from './Typography'
 type ScreenHeaderProps = {
   title: ReactNode
   aside?: ReactNode
+  /** Кнопки раздела справа. Высоту шапки не растят: заезжают в её поля */
+  action?: ReactNode
 }
 
 // Шапка раздела, как выходные данные газеты: слева раздел синим, справа контекст
-export const ScreenHeader = ({ title, aside }: ScreenHeaderProps) => (
+export const ScreenHeader = ({ title, aside, action }: ScreenHeaderProps) => (
   <header className='border-border px-gutter flex items-center justify-between gap-3 border-b-[1.5px] pt-5 pb-3'>
     <Eyebrow tone='primary'>{title}</Eyebrow>
     {aside && <Eyebrow className='text-right'>{aside}</Eyebrow>}
+    {action && <div className='-my-2.5 flex items-center gap-2.5'>{action}</div>}
   </header>
 )
 

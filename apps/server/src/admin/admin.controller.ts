@@ -26,6 +26,7 @@ import { AdminRequestResponseDto } from './dto/admin-request.response.dto';
 import { AdminStatsResponseDto } from './dto/admin-stats.response.dto';
 import { AdminUserResponseDto } from './dto/admin-user.response.dto';
 import { AdminUserDetailResponseDto } from './dto/admin-user-detail.response.dto';
+import { AdminUsersQueryDto } from './dto/admin-users-query.dto';
 import { ApproveRequestDto } from './dto/approve-request.dto';
 import { CloseComplaintDto } from './dto/close-complaint.dto';
 import { DuplicateRequestDto } from './dto/duplicate-request.dto';
@@ -182,13 +183,13 @@ export class AdminController {
 
   @Get('users')
   @Swagger({
-    title: 'Пользователи с поиском',
-    query: PaginationQueryDto,
+    title: 'Пользователи с поиском и сортировкой',
+    query: AdminUsersQueryDto,
     response: AdminUserResponseDto,
     isArray: true,
     bearerAuth: true,
   })
-  public users(@Query() query: PaginationQueryDto) {
+  public users(@Query() query: AdminUsersQueryDto) {
     return this.adminAppService.users(query);
   }
 

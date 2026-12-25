@@ -21,7 +21,6 @@ export const StatsSection = ({ title, aside, note, children }: StatsSectionProps
     <Text
       size='sm'
       tone='muted'
-      className='-mt-2'
     >
       {note}
     </Text>

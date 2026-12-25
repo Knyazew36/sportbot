@@ -12,7 +12,6 @@ import { backTarget, isFocusRoute, isLiveHidden, isSectionRoot, type NavBadges, 
 
 type MiniAppShellProps = {
   nav: ShellNav
-  isAdmin?: boolean
   /** Счётчики на пунктах меню по их `to` */
   badges?: NavBadges
   /** Живая полоса идущей тренировки (LiveWorkoutBar). Слотом: превью макетов обходится без запросов */
@@ -21,7 +20,7 @@ type MiniAppShellProps = {
 }
 
 // Оболочка Mini App: телефонная колонка на бумаге с зерном, экран и нижнее меню
-export const MiniAppShell = ({ nav, isAdmin = false, badges, liveBar, className }: MiniAppShellProps) => {
+export const MiniAppShell = ({ nav, badges, liveBar, className }: MiniAppShellProps) => {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [searchFocused, setSearchFocused] = useState(false)
@@ -64,7 +63,6 @@ export const MiniAppShell = ({ nav, isAdmin = false, badges, liveBar, className 
       {navVisible && (
         <BottomNav
           nav={nav.items}
-          isAdmin={isAdmin}
           badges={badges}
         />
       )}

@@ -272,12 +272,12 @@ export class StatsExportService {
       '',
       '### Прогресс по упражнениям',
       '',
-      'Лучший подход — за всё время, рост и число тренировок — за период.',
+      'Лучший подход — за всё время; изменение (последняя тренировка против первой) и число тренировок — за период.',
       '',
       ...(progress.length
         ? progress.map(
             (e) =>
-              `- ${e.name} [${e.id}]: лучший ${bestText(e)}; рост ${e.delta ? `+${num(e.delta)} ${UNIT_TEXT[e.deltaUnit]}` : '0'}; тренировок ${e.sessions}; последняя ${isoDate(e.lastDate)}; ${STATUS_TEXT[e.status]}`,
+              `- ${e.name} [${e.id}]: лучший ${bestText(e)}; изменение ${e.delta ? `${e.delta > 0 ? '+' : '−'}${num(Math.abs(e.delta))} ${UNIT_TEXT[e.deltaUnit]}` : '0'}; тренировок ${e.sessions}; последняя ${isoDate(e.lastDate)}; ${STATUS_TEXT[e.status]}`,
           )
         : ['Записанных подходов пока нет.']),
       '',

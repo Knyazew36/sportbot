@@ -1,3 +1,4 @@
+import { nextSetText } from '@sportbot/api/entities/workout'
 import { isTimed } from '@sportbot/api/lib/measure'
 import { LiveWorkoutBar } from '@/widgets/miniapp/LiveWorkoutBar'
 
@@ -70,6 +71,8 @@ export const WorkoutFocus = ({ flow, startedAt }: WorkoutFocusProps) => {
             ? { letter: superset.letter, number: superset.number, rounds: superset.rounds }
             : null
         }
+        // Блины меняют во время отдыха — цель подхода нужна здесь, а не после «К подходу»
+        nextText={superset ? null : nextSetText(item)}
         onToSet={flow.startSet}
         onClose={flow.hideRest}
         planDone={flow.planDone}

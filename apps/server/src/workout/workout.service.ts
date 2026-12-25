@@ -17,6 +17,7 @@ import {
 import {
   ExerciseMeasure,
   Prisma,
+  RepsReserve,
   SportProfile,
   TrackingMode,
   WorkoutStatus,
@@ -69,11 +70,15 @@ export interface SetTiming {
   doneAt?: Date;
   workSeconds?: number;
   restTargetSeconds?: number;
+  /** Запас повторов: едет вместе с подходом, хотя это не время. */
+  reserve?: RepsReserve;
 }
 
 export interface LastResult {
   date: Date;
   sets: { weight: number; reps: number; restBeforeSeconds: number | null }[];
+  /** Последний ответ о запасе за упражнение; null — не отвечал. */
+  reserve: RepsReserve | null;
 }
 
 const ANALOGS_LIMIT = 8;
@@ -239,6 +244,7 @@ export class WorkoutService {
         reps: s.reps,
         restBeforeSeconds: rests[index],
       })),
+      reserve: item.sets.findLast((s) => s.reserve)?.reserve ?? null,
     };
   }
 
@@ -1007,6 +1013,26 @@ export class WorkoutService {
       );
   }
 
+  /** Пульс и калории с часов. Часы досылают замеры с задержкой — повторная запись заменяет прежнюю. */
+  public async saveHealth(
+    userId: number,
+    workoutId: number,
+    health: {
+      heartRateAvg: number | null;
+      heartRateMax: number | null;
+      calories: number | null;
+    },
+  ): Promise<void> {
+    await this.prisma.workout.updateMany({
+      where: { id: workoutId, userId },
+      data: health,
+    });
+    // Сами значения в лог не пишем: это данные о здоровье
+    this.logger.log(
+      `Данные часов записаны: workoutId=${workoutId}, userId=${userId}`,
+    );
+  }
+
   // ── Внутреннее ──────────────────────────────────────────────────────────
 
   /** Время нажатия с клиента (разминка, заминка); из будущего не берём. */
@@ -1103,7 +1129,7 @@ export class WorkoutService {
     closed: boolean,
   ): Pick<
     Prisma.WorkoutSetUncheckedCreateInput,
-    'doneAt' | 'workSeconds' | 'restTargetSeconds'
+    'doneAt' | 'workSeconds' | 'restTargetSeconds' | 'reserve'
   > {
     const { userId, id: workoutId, startedAt } = item.workout;
     if (closed) {
@@ -1111,7 +1137,12 @@ export class WorkoutService {
         this.logger.debug(
           `Время подхода отброшено, тренировка закрыта: workoutId=${workoutId}, userId=${userId}`,
         );
-      return { doneAt: null, workSeconds: null, restTargetSeconds: null };
+      return {
+        doneAt: null,
+        workSeconds: null,
+        restTargetSeconds: null,
+        reserve: timing.reserve ?? null,
+      };
     }
     const now = Date.now();
     let doneAt = timing.doneAt ?? new Date(now);
@@ -1129,6 +1160,7 @@ export class WorkoutService {
       doneAt,
       workSeconds: timing.workSeconds ?? null,
       restTargetSeconds: timing.restTargetSeconds ?? null,
+      reserve: timing.reserve ?? null,
     };
   }
 

@@ -1,16 +1,21 @@
-import { View } from 'react-native';
+import { View } from 'react-native'
 
-import { Segmented } from '@/shared/ui/kit/Segmented';
+import { Segmented } from '@/shared/ui/kit/Segmented'
 
-import { PERIODS, usePeriod } from './periods';
+import { PERIODS, usePeriod } from './periods'
 
 // Один переключатель периода на экран — порт widgets/stats/PeriodBar.tsx: прогресс, посещаемость и вес тела меняются вместе
 export const PeriodBar = () => {
-  const [period, setPeriod] = usePeriod();
+  const [period, setPeriod] = usePeriod()
 
   return (
-    <View className="px-gutter">
-      <Segmented options={PERIODS} value={period} onValueChange={setPeriod} stretch />
+    <View className='px-gutter'>
+      <Segmented
+        options={PERIODS}
+        value={period}
+        onValueChange={setPeriod}
+        stretch
+      />
     </View>
-  );
-};
+  )
+}

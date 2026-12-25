@@ -32,7 +32,7 @@ type CatalogBrowserProps = {
   onSearchFocusChange?: (focused: boolean) => void;
 };
 
-// Справочник как блок — порт widgets/catalog/CatalogBrowser.tsx: поиск, чипы мышц и инвентаря со шторками,
+// Справочник как блок — порт widgets/catalog/CatalogBrowser.tsx: поиск и фильтры мышц и инвентаря со шторками,
 // выдача страницами. Один и тот же в справочнике и в подборе упражнений — отличается только строкой
 export const CatalogBrowser = ({
   kind,

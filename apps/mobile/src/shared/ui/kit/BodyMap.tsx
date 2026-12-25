@@ -56,6 +56,22 @@ const PICK: Partial<Record<BodyZone, string>> = {
 
 const zonesOf = (codes: readonly string[]) => new Set(codes.flatMap((c) => ZONES[c] ?? []));
 
+/** Нагрузка в три ступени одной шкалы: светлее — меньше. Ступени различаются светлотой, а не оттенком */
+export type HeatLevel = 1 | 2 | 3;
+
+// Непрозрачность синего поверх фона: тело, «помогают» и три ступени нагрузки — доли color-mix фронта
+const BODY_OPACITY = 0.14;
+const HALF_OPACITY = 0.45;
+const HEAT_OPACITY: Record<HeatLevel, number> = { 1: 0.32, 2: 0.64, 3: 1 };
+
+// Зона может прийти от двух мышц (средние дельты красят и передние, и задние): берём большую ступень
+const heatZones = (heat: Readonly<Record<string, HeatLevel>>) => {
+  const zones = new Map<BodyZone, HeatLevel>();
+  for (const [code, level] of Object.entries(heat))
+    for (const zone of ZONES[code] ?? []) zones.set(zone, Math.max(zones.get(zone) ?? 1, level) as HeatLevel);
+  return zones;
+};
+
 // Тап мимо мышцы (в просвет, по колену) ищет ближайшую в этом радиусе — единицы viewBox, ширина фигуры 100
 const REACH = 10;
 
@@ -112,6 +128,10 @@ type BodyMapProps = {
   selected?: readonly string[];
   /** Залиты наполовину: помогающие мышцы в карточке упражнения */
   secondary?: readonly string[];
+  /** Карта нагрузки вместо выбора: код мышцы → ступень. Мышцы без ступени остаются цвета тела */
+  heat?: Readonly<Record<string, HeatLevel>>;
+  /** Что на картинке — для экранного диктора. По умолчанию — «Тело спереди / сзади» */
+  label?: string;
   /** Тап по зоне — код мышцы. Без него карта — просто картинка */
   onToggle?: (code: string) => void;
   className?: string;
@@ -120,21 +140,24 @@ type BodyMapProps = {
 // Карта тела в цветах плаката — порт shared/ui/kit/BodyMap.tsx на react-native-svg.
 // Тело — светлый синий, выбранные мышцы — сплошной синий. Прозрачность синего поверх фона
 // даёт те же оттенки, что color-mix во фронте
-export const BodyMap = ({ side, selected = [], secondary = [], onToggle, className }: BodyMapProps) => {
+export const BodyMap = ({ side, selected = [], secondary = [], heat, label, onToggle, className }: BodyMapProps) => {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const full = zonesOf(selected);
   const half = zonesOf(secondary.filter((c) => !selected.includes(c)));
+  const levels = heat ? heatZones(heat) : null;
+  const opacity = (zone: BodyZone) => {
+    if (levels) {
+      const level = levels.get(zone);
+      return level ? HEAT_OPACITY[level] : BODY_OPACITY;
+    }
+    return full.has(zone) ? 1 : half.has(zone) ? HALF_OPACITY : BODY_OPACITY;
+  };
 
   const figure = (
     <Svg width="100%" height="100%" viewBox="0 0 100 200">
       {SHAPES[side].map((s, i) => (
-        <Polygon
-          key={i}
-          points={s.points}
-          fill={colors.blue}
-          fillOpacity={full.has(s.muscle) ? 1 : half.has(s.muscle) ? 0.45 : 0.14}
-        />
+        <Polygon key={i} points={s.points} fill={colors.blue} fillOpacity={opacity(s.muscle)} />
       ))}
     </Svg>
   );
@@ -142,7 +165,7 @@ export const BodyMap = ({ side, selected = [], secondary = [], onToggle, classNa
   return (
     <View
       accessibilityRole="image"
-      accessibilityLabel={side === 'front' ? 'Тело спереди' : 'Тело сзади'}
+      accessibilityLabel={label ?? (side === 'front' ? 'Тело спереди' : 'Тело сзади')}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       className={cn('aspect-[1/2]', className)}
     >

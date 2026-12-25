@@ -1,4 +1,10 @@
-import { supersetCharge, supersetLetter, toBlocks, type WorkoutItem } from '@sportbot/api/entities/workout'
+import {
+  supersetCharge,
+  supersetLetter,
+  toBlocks,
+  weightChangeOf,
+  type WorkoutItem,
+} from '@sportbot/api/entities/workout'
 
 /** Дорожки тренировки: упражнение с номером или суперсет с буквой */
 export const toLanes = (items: WorkoutItem[], shownId: number, workingId: number) => {
@@ -18,6 +24,8 @@ export const toLanes = (items: WorkoutItem[], shownId: number, workingId: number
       charge: block.superset === null ? (first.done ? 1 : 0) : supersetCharge(block.items),
       sets: block.items.reduce((sum, e) => sum + e.sets.length, 0),
       planned: block.items.reduce((sum, e) => sum + e.plannedSets, 0),
+      /** Цель меняет вес («прибавь вес») — видно заранее, пока упражнение не начато; у суперсета не показываем */
+      weightChange: block.superset === null && !first.sets.length ? weightChangeOf(first) : null,
     }
   })
 }

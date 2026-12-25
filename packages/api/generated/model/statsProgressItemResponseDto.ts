@@ -18,15 +18,22 @@ export interface StatsProgressItemResponseDto {
   weightMode: StatsProgressItemResponseDtoWeightMode;
   /** Лучший подход за всё время */
   best: StatsBestSetResponseDto;
-  /** Рост за период: лучшая тренировка против первой; 0 — не выросло */
+  /**
+     * Лучший подход за период; null — в периоде не делали
+     * @nullable
+     */
+  periodBest: StatsBestSetResponseDto | null;
+  /** Изменение за период: последняя тренировка против первой, со знаком; 0 — без изменений */
   delta: number;
-  /** В чём рост: у упражнения с весом — reps, если вес не менялся */
+  /** В чём изменение: у упражнения с весом — reps, если вес не менялся */
   deltaUnit: ProgressUnit;
   /** Тренировок с упражнением за период */
   sessions: number;
   lastDate: string;
   /** growing — растёт; flat — без изменений; stalled — 3 недели без роста; idle — в периоде не делали */
   status: ProgressStatus;
-  /** Значения для мини-графика за период */
+  /** Пора прибавить вес: в последней тренировке во всех рабочих подходах взят верх диапазона повторов */
+  raise: boolean;
+  /** Значения для мини-графика за период: у упражнений с весом — расчётный максимум, он растёт и от веса, и от повторов */
   spark: number[];
 }

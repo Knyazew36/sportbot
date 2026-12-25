@@ -1,38 +1,57 @@
-import { useAttendanceWeeks } from '@/shared/local/entities/stats';
+import { capitalize } from '@/shared/lib/format'
+import { useAttendanceWeeks } from '@/shared/local/entities/stats'
 
-import { formatDate } from '@/shared/lib/format';
+import { type Period, PERIOD_BEFORE_TEXT, PERIOD_TEXT, PERIOD_WEEKS } from './periods'
+import { TrendSection } from './TrendSection'
+import { foldMonths, splitPeriods, sumOf, weekBars } from './week-points'
 
-import { PERIOD_TEXT, type Period } from './periods';
-import { TrendSection } from './TrendSection';
+const percentOf = (done: number, planned: number) => Math.min(100, Math.round((done / planned) * 100))
 
-const WEEKS: Record<Period, number> = { month: 5, quarter: 13, year: 52 };
-
-// Посещаемость за период — порт widgets/stats/AttendanceSection.tsx: итог крупно, ниже — по неделям.
-// userId — статистика друга
+// Посещаемость за период — порт widgets/stats/AttendanceSection.tsx: итог крупно, ниже — по неделям. Столбец —
+// тренировки в штуках: контур — сколько было по расписанию, заливка — сколько сделано. Процент недели из трёх
+// тренировок принимал бы всего четыре значения и рисовал пилу. userId — статистика друга
 export const AttendanceSection = ({ period, userId }: { period: Period; userId?: number }) => {
-  const weeks = useAttendanceWeeks(WEEKS[period], userId);
-  const list = weeks.data ?? [];
-  const done = list.reduce((sum, w) => sum + w.done, 0);
-  const planned = list.reduce((sum, w) => sum + w.planned, 0);
-  // Выбранная неделя подписана числом тренировок: один процент без «из скольких» ни о чём не говорит
-  const data = list.map((w) => ({
-    label: `с ${formatDate(w.weekStart, 'd MMM')}`,
-    title: `неделя с ${formatDate(w.weekStart, 'd MMM')} · ${w.done} из ${w.planned} тренировок`,
-    value: w.percent,
-  }));
+  const weeks = useAttendanceWeeks(PERIOD_WEEKS[period] * 2, userId)
+  const { cur, prev } = splitPeriods(weeks.data ?? [], PERIOD_WEEKS[period])
+  const done = sumOf(cur, w => w.done)
+  const planned = sumOf(cur, w => w.planned)
+  const plannedBefore = prev ? sumOf(prev, w => w.planned) : 0
+  const monthly = period === 'year'
+  // Неделя без дней плана (пауза, ещё не начали) — не ноль, а «нет данных»: столбца у неё нет
+  const { data, initial } = weekBars(
+    (monthly ? foldMonths(cur) : cur).filter(w => w.planned > 0),
+    monthly,
+    w => ({
+      text: `${w.done} из ${w.planned} тренировок`,
+      head: `${w.done} из ${w.planned}`,
+      value: w.done,
+      cap: w.planned,
+    }),
+  )
 
   return (
     <TrendSection
-      title="Посещаемость"
+      title='Посещаемость'
       aside={PERIOD_TEXT[period]}
-      note="Сколько тренировок по расписанию сделано. Дни на паузе не считаются. График — по неделям."
-      unit="%"
-      headline={planned ? Math.min(100, Math.round((done / planned) * 100)) : undefined}
+      note={`Сколько тренировок по расписанию сделано. Дни на паузе не считаются. Контур — план ${monthly ? 'месяца' : 'недели'}, заливка — сделано.`}
+      unit='%'
+      barUnit=''
+      headline={planned ? percentOf(done, planned) : undefined}
       caption={planned ? `${done} из ${planned} тренировок` : undefined}
+      conclusion={
+        planned > 0 && prev && plannedBefore > 0
+          ? capitalize(
+              `${PERIOD_BEFORE_TEXT[period]} было ${percentOf(
+                sumOf(prev, w => w.done),
+                plannedBefore,
+              )}%.`,
+            )
+          : undefined
+      }
       data={data}
-      curve="step"
-      hint="нажми на неделю"
-      empty="Пока мало недель для графика."
+      initial={initial}
+      hint={monthly ? 'нажми на месяц' : 'нажми на неделю'}
+      empty='График появится после двух недель с тренировками по расписанию.'
     />
-  );
-};
+  )
+}

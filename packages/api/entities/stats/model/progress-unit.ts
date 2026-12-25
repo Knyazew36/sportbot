@@ -22,10 +22,12 @@ export const setText = (set: Pick<StatsBestSetResponseDto, 'weight' | 'reps' | '
   return `${num(set.value)} ${PROGRESS_UNIT[unit].short}`
 }
 
-/** Рост текстом: «+7,5 кг», «+3 повт.»; без роста — null */
+/** Изменение текстом, со знаком: «+7,5 кг», «−2,5 кг», «+3 повт.»; без изменений — null */
 export const deltaText = (delta: number, unit: ProgressUnit) => {
-  if (delta <= 0) return null
-  return unit === 'sec' ? `+${durationText(delta)}` : `+${num(delta)} ${PROGRESS_UNIT[unit].short}`
+  if (!delta) return null
+  const sign = delta > 0 ? '+' : '−'
+  const size = Math.abs(delta)
+  return unit === 'sec' ? `${sign}${durationText(size)}` : `${sign}${num(size)} ${PROGRESS_UNIT[unit].short}`
 }
 
 /** Подход из истории упражнения: у кардио хранится в секундах, а показывается в минутах; без веса — повторами */

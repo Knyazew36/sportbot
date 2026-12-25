@@ -1,12 +1,13 @@
+import type { CatalogKind } from '@sportbot/api/entities/catalog'
 import { useSearchParams } from 'react-router'
 
 import { useState } from 'react'
 
-import type { CatalogKind } from '@sportbot/api/entities/catalog'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
+import { PosterTabs } from '@/shared/ui/kit/PosterTabs'
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
-import { Segmented } from '@/shared/ui/kit/Segmented'
+import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader'
 import { CatalogBrowser, type CatalogFilterState, EMPTY_CATALOG_FILTER } from '@/widgets/catalog/CatalogBrowser'
 import { ExerciseCreateSheet } from '@/widgets/catalog/ExerciseCreateSheet'
 import { StretchCreateSheet } from '@/widgets/catalog/StretchCreateSheet'
@@ -24,7 +25,7 @@ const TABS = [
 ]
 
 // Справочник (frontend-tz, 11): упражнения и растяжки с поиском и фильтрами, «Мои» со статусами заявок.
-// Две вкладки и блок справочника; «Мои» — отдельный раздел, кнопка перехода — вверху экрана
+// Две вкладки и блок справочника; «Мои» — отдельный раздел, кнопка перехода — в шапке экрана
 const LibraryPage = () => {
   const [params, setParams] = useSearchParams()
   const tab = (params.get('tab') as Tab | null) ?? 'exercises'
@@ -40,33 +41,39 @@ const LibraryPage = () => {
     <Screen
       header={
         <>
-          <div className='px-gutter flex justify-end pt-5'>
-            <MineButton
-              active={tab === 'mine'}
-              onClick={() => {
-                if (tab !== 'mine') setLastTab(tab)
-                openTab(tab === 'mine' ? lastTab : 'mine')
-              }}
-            />
-          </div>
+          <ScreenHeader
+            title='Справочник'
+            action={
+              <>
+                {tab === 'stretches' && (
+                  <ButtonLink
+                    to={ROUTES.STRETCH_ROUTINES}
+                    variant='outline'
+                    size='sm'
+                    className='h-11'
+                    aria-label='Готовые комплексы'
+                  >
+                    Комплексы
+                  </ButtonLink>
+                )}
+                <MineButton
+                  active={tab === 'mine'}
+                  onClick={() => {
+                    if (tab !== 'mine') setLastTab(tab)
+                    openTab(tab === 'mine' ? lastTab : 'mine')
+                  }}
+                />
+              </>
+            }
+          />
           {/* В «Моих» своя вкладка упражнений и растяжек — общая сверху её дублировала бы */}
           {tab !== 'mine' && (
-            <div className='px-gutter flex flex-col gap-3 pt-3'>
-              <Segmented
-                options={TABS}
+            <div className='px-gutter pt-4'>
+              <PosterTabs
+                tabs={TABS}
                 value={tab}
                 onValueChange={openTab}
-                size='default'
-                stretch
               />
-              {tab === 'stretches' && (
-                <ButtonLink
-                  to={ROUTES.STRETCH_ROUTINES}
-                  variant='outline'
-                >
-                  Готовые комплексы
-                </ButtonLink>
-              )}
             </div>
           )}
         </>

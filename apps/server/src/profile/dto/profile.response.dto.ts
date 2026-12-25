@@ -64,6 +64,11 @@ export class ProfileResponseDto {
   timerVibration: boolean;
 
   @ApiProperty({
+    description: 'Спрашивать запас повторов на последнем подходе упражнения',
+  })
+  askReserve: boolean;
+
+  @ApiProperty({
     description: 'Разминка перед тренировкой, мин; 0 — без разминки',
   })
   warmupMinutes: number;

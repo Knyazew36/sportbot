@@ -1,6 +1,7 @@
 // Статистика без сервера — порт server stats/stats.service.ts и stats-app.service.ts на строках
 // локальной базы (дни 'YYYY-MM-DD'). Запросов нет: история приходит готовыми строками
 import type { CalendarMark, ExerciseMeasure, MuscleRole, PlanDayStatus, PlanDayType, WeightMode } from '../generated/model'
+import { type Reserve, reserveOf } from './reserve'
 import {
   type BestSet,
   betterSet,
@@ -10,7 +11,7 @@ import {
   type SetRow,
   unitOf,
 } from './records'
-import { addDays, weekdayOf } from './time'
+import { addDays, diffDays, weekdayOf, weekStart } from './time'
 
 /** Период по умолчанию, дней */
 export const DEFAULT_PERIOD_DAYS = 92
@@ -29,12 +30,14 @@ export type HistoryRow = {
   /** id экрана упражнения тренировки */
   id: number
   exerciseId: number
+  /** Верх диапазона повторов из плана — для «пора прибавить вес» */
+  repsMax: number
   name: string
   measure: ExerciseMeasure
   weightMode: WeightMode
   date: string
   /** Отдых нужен только истории упражнения: остальные расчёты его не читают */
-  sets: (SetRow & { restBeforeSeconds?: number | null })[]
+  sets: (SetRow & { restBeforeSeconds?: number | null; reserve?: Reserve | null })[]
 }
 
 export type ProgressPoint = BestSet & { date: string }
@@ -45,11 +48,13 @@ export type ExerciseProgress = {
   unit: ProgressUnit
   weightMode: WeightMode
   best: BestSet
+  periodBest: BestSet | null
   delta: number
   deltaUnit: ProgressUnit
   sessions: number
   lastDate: string
   status: ProgressStatus
+  raise: boolean
   spark: number[]
 }
 
@@ -76,7 +81,29 @@ export const attendance = (
   return { done, planned, percent: planned ? Math.min(100, Math.round((done / planned) * 100)) : 0 }
 }
 
+/**
+ * Недели до регистрации без данных — не «ноль», а «нас ещё не было»: с начала ряда их убираем.
+ * Неделя с данными остаётся и раньше регистрации — тренировку могли внести задним числом.
+ * joined — день регистрации; пустая строка — неизвестен, ряд не трогаем
+ */
+export const sinceKnown = <T extends { weekStart: string }>(weeks: T[], joined: string, hasData: (week: T) => boolean) => {
+  if (!joined) return weeks
+  const from = weekStart(joined)
+  const first = weeks.findIndex(w => w.weekStart >= from || hasData(w))
+  return first < 0 ? weeks.slice(-1) : weeks.slice(first)
+}
+
 // ── Нагрузка ────────────────────────────────────────────────────────────────
+
+/**
+ * Окно баланса мышц: weeks календарных недель, считая текущую, но не раньше регистрации.
+ * span — на сколько недель делить: по прошедшим дням (текущая неделя ещё идёт), не меньше одной
+ */
+export const muscleWindow = (today: string, weeks: number, joined: string) => {
+  const start = addDays(weekStart(today), -7 * (weeks - 1))
+  const from = joined && start < joined ? joined : start
+  return { from, span: Math.max(1, (diffDays(today, from) + 1) / 7) }
+}
 
 /** Подходы на мышцу: основная — 1 за подход, вспомогательная — 0,5; простой режим — плановые подходы */
 export const muscleLoad = (
@@ -113,13 +140,16 @@ export const progressOf = (rows: HistoryRow[], measure: ExerciseMeasure) => {
 
 const topOf = (points: ProgressPoint[]) => points.reduce((top, p) => (betterSet(p, top) ? p : top))
 
-/** Рост за период: лучшая точка против первой; вес не менялся — рост в повторах */
+/**
+ * Изменение за период: последняя тренировка против первой, со знаком — спад виден так же, как рост.
+ * Вес не менялся — изменение в повторах
+ */
 const deltaOf = (points: ProgressPoint[], unit: ProgressUnit) => {
   if (points.length < 2) return { delta: 0, deltaUnit: unit }
   const first = points[0]!
-  const top = topOf(points)
-  if (unit === 'kg' && top.weight === first.weight) return { delta: top.reps - first.reps, deltaUnit: 'reps' as const }
-  return { delta: round1(top.value - first.value), deltaUnit: unit }
+  const last = points.at(-1)!
+  if (unit === 'kg' && last.weight === first.weight) return { delta: last.reps - first.reps, deltaUnit: 'reps' as const }
+  return { delta: round1(last.value - first.value), deltaUnit: unit }
 }
 
 /** «Не делали» — в периоде пусто; «стоит» — за STALL_DAYS ≥2 тренировки, и ни одна не побила лучшее до них */
@@ -135,6 +165,29 @@ const statusOf = (points: ProgressPoint[], period: ProgressPoint[], delta: numbe
   return delta > 0 ? 'growing' : 'flat'
 }
 
+/** Пора прибавить вес: во всех подходах с самым тяжёлым весом взят верх диапазона повторов */
+const raiseOf = (row: HistoryRow, unit: ProgressUnit) => {
+  if (unit !== 'kg') return false
+  const top = Math.max(...row.sets.map(s => s.weight))
+  if (top <= 0) return false
+  // Большой запас — вес лёгкий, прибавлять можно и не добрав повторы: как add-weight-easy у nextTarget
+  return reserveOf(row.sets) === 'MANY' || row.sets.filter(s => s.weight === top).every(s => s.reps >= row.repsMax)
+}
+
+/** Значение мини-графика: у упражнения с весом — расчётный максимум, он растёт и от веса, и от повторов */
+const sparkOf = (point: ProgressPoint, unit: ProgressUnit) =>
+  unit === 'kg' ? round1(point.weight * (1 + point.reps / 30)) : point.value
+
+/** Тренировка короче — случайное нажатие, длиннее — забыли закрыть: в среднюю длительность не идут */
+const TIMED_MINUTES = { min: 5, max: 300 }
+
+/** Длительность тренировки, мин; null — времени верить нельзя: закрыта автоматически или внесена вручную */
+export const timedMinutes = (workout: { status: string; startedAt: string; finishedAt: string | null }) => {
+  if (workout.status !== 'FINISHED' || !workout.finishedAt) return null
+  const minutes = Math.round((Date.parse(workout.finishedAt) - Date.parse(workout.startedAt)) / 60_000)
+  return minutes >= TIMED_MINUTES.min && minutes <= TIMED_MINUTES.max ? minutes : null
+}
+
 /** Сводка упражнения за период; null — точек нет */
 export const summarize = (rows: HistoryRow[], from: string, today: string): ExerciseProgress | null => {
   const first = rows[0]
@@ -144,18 +197,21 @@ export const summarize = (rows: HistoryRow[], from: string, today: string): Exer
   const period = points.filter(p => p.date >= from)
   const { delta, deltaUnit } = deltaOf(period, unit)
   const top = topOf(points)
+  const periodTop = period.length ? topOf(period) : null
   return {
     id: first.exerciseId,
     name: first.name,
     unit,
     weightMode: first.weightMode,
     best: { weight: top.weight, reps: top.reps, value: top.value },
+    periodBest: periodTop && { weight: periodTop.weight, reps: periodTop.reps, value: periodTop.value },
     delta,
     deltaUnit,
     sessions: period.length,
     lastDate: points.at(-1)!.date,
     status: statusOf(points, period, delta, today),
-    spark: period.slice(-SPARK_POINTS).map(p => p.value),
+    raise: period.length > 0 && raiseOf(rows.at(-1)!, unit),
+    spark: period.slice(-SPARK_POINTS).map(p => sparkOf(p, unit)),
   }
 }
 

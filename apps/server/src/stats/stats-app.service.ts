@@ -1,7 +1,14 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'prisma/prisma.service';
 
-import { addDays, localToday, monthStart, weekdayOf, weekStart } from '@/bot';
+import {
+  addDays,
+  diffDays,
+  localToday,
+  monthStart,
+  weekdayOf,
+  weekStart,
+} from '@/bot';
 import { SportAccountService } from '@/bot/sport-account.service';
 import { PlanDay, SportProfile } from '@/generated/prisma/client';
 import { FIX_WINDOW_DAYS } from '@/plan/poll.service';
@@ -35,6 +42,20 @@ const parseDate = (value: string): Date => new Date(`${value}T00:00:00.000Z`);
 /** Первый день периода из days дней, считая сегодня. */
 const periodStart = (today: Date, days = DEFAULT_PERIOD_DAYS): Date =>
   addDays(today, -(days - 1));
+
+/**
+ * Недели до регистрации без данных — не «ноль», а «нас ещё не было»: с начала ряда их убираем.
+ * Неделя с данными остаётся и раньше регистрации — тренировку могли внести задним числом.
+ */
+const sinceKnown = <T extends { weekStart: Date }>(
+  weeks: T[],
+  profile: SportProfile,
+  hasData: (week: T) => boolean,
+): T[] => {
+  const joined = weekStart(localToday(profile.timeZone, profile.createdAt));
+  const first = weeks.findIndex((w) => w.weekStart >= joined || hasData(w));
+  return first < 0 ? weeks.slice(-1) : weeks.slice(first);
+};
 
 const e1rmView = (e: E1rm | null): StatsE1rmSetResponseDto | null =>
   e && { value: e.value, weight: e.weight, reps: e.reps };
@@ -88,7 +109,10 @@ export class StatsAppService {
     const profile = await this.target(viewerId, targetId);
     const current = weekStart(localToday(profile.timeZone));
     const list = await this.stats.tonnageWeekly(profile.userId, current, weeks);
-    return list.map((w) => ({ ...w, weekStart: isoDate(w.weekStart) }));
+    return sinceKnown(list, profile, (w) => w.tonnage > 0).map((w) => ({
+      ...w,
+      weekStart: isoDate(w.weekStart),
+    }));
   }
 
   /** Посещаемость по неделям — от старых к новым. */
@@ -99,19 +123,16 @@ export class StatsAppService {
   ): Promise<StatsAttendanceWeekResponseDto[]> {
     const profile = await this.target(viewerId, targetId);
     const today = localToday(profile.timeZone);
-    const current = weekStart(today);
-    return Promise.all(
-      Array.from({ length: weeks }, async (_, i) => {
-        const monday = addDays(current, -7 * (weeks - 1 - i));
-        const result = await this.stats.attendance(
-          profile.userId,
-          monday,
-          addDays(monday, 6),
-          today,
-        );
-        return { weekStart: isoDate(monday), ...result };
-      }),
+    const list = await this.stats.attendanceWeekly(
+      profile.userId,
+      weekStart(today),
+      weeks,
+      today,
     );
+    return sinceKnown(list, profile, (w) => w.planned > 0).map((w) => ({
+      ...w,
+      weekStart: isoDate(w.weekStart),
+    }));
   }
 
   /** Прогресс по упражнениям за период: лучший подход, рост, «стоит» / «не делали». */
@@ -178,9 +199,10 @@ export class StatsAppService {
     );
     return {
       meta,
-      items: items.map(
-        (s): StatsSessionResponseDto => ({ ...s, date: isoDate(s.date) }),
-      ),
+      items: items.map((s): StatsSessionResponseDto => ({
+        ...s,
+        date: isoDate(s.date),
+      })),
     };
   }
 
@@ -214,8 +236,9 @@ export class StatsAppService {
   }
 
   /**
-   * Баланс мышц: подходов в неделю в среднем за последние weeks недель. Одна неделя — шум:
-   * пропущенная тренировка переворачивает картину. «Забыто» — ноль подходов за весь период.
+   * Баланс мышц: подходов в неделю в среднем за weeks календарных недель, считая текущую, — то же окно,
+   * что у тоннажа и посещаемости. Одна неделя — шум: пропущенная тренировка переворачивает картину.
+   * Делим на прошедшие дни, а не на weeks: текущая неделя ещё идёт. «Забыто» — ноль за весь период.
    */
   public async muscleLoad(
     viewerId: number,
@@ -225,24 +248,22 @@ export class StatsAppService {
     const profile = await this.target(viewerId, targetId);
     const today = localToday(profile.timeZone);
     // Новичок за неделю иначе получил бы среднее за год, поделённое на 52, — сплошные нули
-    const known = Math.ceil(
-      (today.getTime() - profile.createdAt.getTime() + 1) / (7 * 86_400_000),
-    );
-    weeks = Math.max(1, Math.min(weeks, known));
+    const joined = localToday(profile.timeZone, profile.createdAt);
+    const start = addDays(weekStart(today), -7 * (weeks - 1));
+    const from = start < joined ? joined : start;
+    // Меньше недели не делим: два дня новичка иначе раздулись бы в 3,5 раза
+    const span = Math.max(1, (diffDays(today, from) + 1) / 7);
     const [muscles, load] = await Promise.all([
       this.prisma.muscle.findMany({ orderBy: { bodyOrder: 'asc' } }),
-      this.stats.muscleLoad(
-        profile.userId,
-        addDays(today, -(7 * weeks - 1)),
-        today,
-      ),
+      this.stats.muscleLoad(profile.userId, from, today),
     ]);
     // Пока тренировок не было совсем, «забыто всё» — шум, а не подсказка
     const anyLoad = [...load.values()].some((v) => v > 0);
     return muscles.map((m) => ({
       muscleId: m.id,
+      code: m.code,
       name: m.name,
-      sets: Number(((load.get(m.id) ?? 0) / weeks).toFixed(1)),
+      sets: Number(((load.get(m.id) ?? 0) / span).toFixed(1)),
       forgotten: anyLoad && !(load.get(m.id) ?? 0),
     }));
   }

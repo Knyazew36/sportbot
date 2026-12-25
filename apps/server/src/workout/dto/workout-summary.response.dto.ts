@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+import { WorkoutHealthResponseDto } from './workout-health.response.dto';
+import { WorkoutMuscleResponseDto } from './workout-muscle.response.dto';
 import { WorkoutRecordResponseDto } from './workout-record.response.dto';
 import { WorkoutTimingResponseDto } from './workout-timing.response.dto';
 import { WorkoutTonnageRecordResponseDto } from './workout-tonnage-record.response.dto';
@@ -39,6 +41,12 @@ export class WorkoutSummaryResponseDto {
   cardioMinutes: number | null;
 
   @ApiProperty({
+    type: [WorkoutMuscleResponseDto],
+    description: 'Нагрузка по мышцам за эту тренировку; только нагруженные',
+  })
+  muscles: WorkoutMuscleResponseDto[];
+
+  @ApiProperty({
     type: [WorkoutRecordResponseDto],
     description: 'Личные рекорды этой тренировки',
   })
@@ -58,4 +66,11 @@ export class WorkoutSummaryResponseDto {
     description: 'Разбивка времени; null — подходов со временем нет',
   })
   timing: WorkoutTimingResponseDto | null;
+
+  @ApiProperty({
+    type: WorkoutHealthResponseDto,
+    nullable: true,
+    description: 'Пульс и калории с часов; null — не подключены или не доехали',
+  })
+  health: WorkoutHealthResponseDto | null;
 }

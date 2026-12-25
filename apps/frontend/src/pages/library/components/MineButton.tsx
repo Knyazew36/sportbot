@@ -1,4 +1,5 @@
 import { useMyEntriesCount } from '@sportbot/api/entities/catalog'
+
 import { CountBadge } from '@/shared/ui/kit/CountBadge'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
@@ -17,7 +18,7 @@ export const MineButton = ({ active, onClick }: MineButtonProps) => {
       size='sm'
       aria-pressed={active}
       aria-label={count.data ? `Мои, записей: ${count.data}` : 'Мои'}
-      className='relative'
+      className='relative h-11'
       onClick={onClick}
     >
       Мои

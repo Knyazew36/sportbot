@@ -175,7 +175,7 @@ const mapSets = (items: WorkoutItem[], ref: SetRef, fn: (sets: WorkoutSet[], ind
 const applyEntry = (items: WorkoutItem[], entry: QueueEntry): WorkoutItem[] => {
   switch (entry.kind) {
     case 'set-add': {
-      const { itemId, clientId, weight, reps, doneAt, workSeconds, restTargetSeconds } = entry.variables
+      const { itemId, clientId, weight, reps, doneAt, workSeconds, restTargetSeconds, reserve } = entry.variables
       return items.map(item => {
         // Сервер уже принял подход, ответ пришёл раньше, чем мутация закрылась
         if (item.id !== itemId || item.sets.some(s => s.clientId === clientId)) return item
@@ -189,6 +189,7 @@ const applyEntry = (items: WorkoutItem[], entry: QueueEntry): WorkoutItem[] => {
           doneAt: doneAt ?? null,
           workSeconds: workSeconds ?? null,
           restTargetSeconds: restTargetSeconds ?? null,
+          reserve: reserve ?? null,
           // Отдых считает сервер по шкале всей тренировки — до ответа подпись без него
           restBeforeSeconds: null,
           pending: true,

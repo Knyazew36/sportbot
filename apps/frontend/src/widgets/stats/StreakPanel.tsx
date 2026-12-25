@@ -23,6 +23,14 @@ export const StreakPanel = ({ current, record, className = 'px-gutter' }: Streak
           >
             {current}
           </Poster>
+          {/* Число без единицы не читается: серия — в тренировках, а не в днях */}
+          <Eyebrow
+            as='p'
+            tone='inverseMuted'
+            className='mt-2.5'
+          >
+            тренировок подряд
+          </Eyebrow>
         </div>
         <div className='text-right'>
           <Eyebrow
@@ -55,7 +63,13 @@ type AttendanceProps = {
   className?: string
 }
 
-export const Attendance = ({ month, week, weekNote, label = 'посещаемость', className = 'px-gutter' }: AttendanceProps) => (
+export const Attendance = ({
+  month,
+  week,
+  weekNote,
+  label = 'посещаемость',
+  className = 'px-gutter',
+}: AttendanceProps) => (
   <Rise className={className}>
     {label && <Lead>{label}</Lead>}
     <div className='mt-2 grid grid-cols-2 items-end'>

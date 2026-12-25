@@ -128,6 +128,7 @@ export const WorkoutView = ({ workout: saved }: { workout: Workout }) => {
         onClose={active.closeEntry}
         item={active.entryItem}
         timing={active.setTiming}
+        askReserve={settings.askReserve}
         onSubmitStart={active.pickEntryItem}
         onSaved={active.onSaved}
       />

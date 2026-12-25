@@ -29,3 +29,5 @@ export {
   useWorkoutSummary,
   useWorkoutSync,
 } from './api';
+export { DONE_STATUSES } from './read-workout';
+export { saveWorkoutHealth } from './write-workout';

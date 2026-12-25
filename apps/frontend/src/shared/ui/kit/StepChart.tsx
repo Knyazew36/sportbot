@@ -1,12 +1,13 @@
-import { Area, AreaChart, CartesianGrid, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
-import { useId, useState } from 'react'
+import { useState } from 'react'
 
 import { PointerIcon } from 'lucide-react'
 
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/miniapp'
 
+import { levelDomain, tickIndexes } from './trend-ticks'
 import { Eyebrow, Poster } from './Typography'
 
 type Point = {
@@ -19,17 +20,8 @@ type Point = {
 
 const defaultFormat = (v: number) => v.toString().replace('.', ',')
 
-// Больше подписей на узком экране (от 375px) не помещается: даты наезжают друг на друга
-const MAX_TICKS = 5
-
 // На длинном ряду точки сливаются в сплошную полосу и только мешают линии
 const MAX_DOTS = 40
-
-// Какие даты подписать: первая и последняя всегда, между ними — равномерно, не больше MAX_TICKS
-const tickIndexes = (count: number) => {
-  if (count <= MAX_TICKS) return new Set(Array.from({ length: count }, (_, i) => i))
-  return new Set(Array.from({ length: MAX_TICKS }, (_, i) => Math.round((i * (count - 1)) / (MAX_TICKS - 1))))
-}
 
 type TickProps = {
   x?: number | string
@@ -40,6 +32,8 @@ type TickProps = {
 
 type StepChartProps = {
   data: Point[]
+  /** Точка, выбранная до первого нажатия; по умолчанию — последняя. У недель — последняя завершённая: текущая ещё идёт */
+  initial?: number
   unit: string
   /** Как писать значение: для времени — «1:51», а не «111» */
   format?: (value: number) => string
@@ -50,16 +44,26 @@ type StepChartProps = {
   className?: string
 }
 
-// График прогресса: синяя линия и растровая заливка — печатная фактура плаката вместо градиента.
+// График уровня (вес подхода, расчётный максимум, вес тела): линия без заливки — шкала идёт не от нуля,
+// а площадь под линией читалась бы как количество. Границы шкалы подписаны: минимум и максимум ряда.
+// Для сумм по неделям — BarTrend, столбцы от нуля.
 // Значение дня — строкой над графиком, а не всплывашкой: всплывашка у краёв уезжает за график.
 // Пока день не выбран, строка показывает последний и подсказывает, что точки нажимаются
-export const StepChart = ({ data, unit, format = defaultFormat, curve = 'step', hint = 'нажми на день', className }: StepChartProps) => {
-  const dots = useId().replace(/:/g, '')
+export const StepChart = ({ data, initial, unit, format = defaultFormat, curve = 'step', hint = 'нажми на день', className }: StepChartProps) => {
   const [picked, setPicked] = useState<number | null>(null)
   const last = data.length - 1
-  const index = picked != null && picked <= last ? picked : last
+  const start = initial != null && initial >= 0 && initial <= last ? initial : last
+  const index = picked != null && picked <= last ? picked : start
   const point = data[index]
   const ticks = tickIndexes(data.length)
+  const scale = levelDomain(data.map(p => p.value))
+  const scaleLabel = (value: number) => ({
+    value: `${format(value)}${unit ? ` ${unit}` : ''}`,
+    position: 'insideBottomRight' as const,
+    fontSize: 11,
+    fill: 'color-mix(in oklab, var(--sb-ink) 70%, transparent)',
+  })
+  const still = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Ось по номеру точки, а не по подписи: у двух точек может совпасть дата, и по подписи они слипнутся
   const rows = data.map((p, i) => ({ ...p, i }))
 
@@ -81,7 +85,7 @@ export const StepChart = ({ data, unit, format = defaultFormat, curve = 'step', 
         dy={12}
         textAnchor={anchor}
         fontSize={11}
-        fill='color-mix(in oklab, var(--sb-ink) 55%, transparent)'
+        fill='color-mix(in oklab, var(--sb-ink) 70%, transparent)'
       >
         {data[Number(payload?.value)]?.label ?? ''}
       </text>
@@ -90,7 +94,7 @@ export const StepChart = ({ data, unit, format = defaultFormat, curve = 'step', 
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <div className='flex min-h-11 items-end justify-between gap-3 px-2'>
+      <div className='flex min-h-12 items-end justify-between gap-3 px-2'>
         {point && (
           <div className='min-w-0'>
             <Poster
@@ -100,8 +104,11 @@ export const StepChart = ({ data, unit, format = defaultFormat, curve = 'step', 
               {format(point.value)}
               {unit && ` ${unit}`}
             </Poster>
-            <Eyebrow as='p'>
-              {picked == null ? 'последняя · ' : ''}
+            <Eyebrow
+              as='p'
+              className='mt-1.5'
+            >
+              {picked == null && index === last ? 'последняя · ' : ''}
               {point.title ?? point.label}
             </Eyebrow>
           </div>
@@ -116,7 +123,15 @@ export const StepChart = ({ data, unit, format = defaultFormat, curve = 'step', 
           </Eyebrow>
         )}
       </div>
-      <div className='h-[190px]'>
+      <div
+        role='img'
+        aria-label={
+          data.length
+            ? `График: от ${format(scale.min)} до ${format(scale.max)}${unit ? ` ${unit}` : ''}, последнее значение ${format(data[last]!.value)}`
+            : undefined
+        }
+        className='h-[190px]'
+      >
         <ResponsiveContainer>
           <AreaChart
             data={rows}
@@ -125,27 +140,21 @@ export const StepChart = ({ data, unit, format = defaultFormat, curve = 'step', 
             onMouseMove={s => s.isTooltipActive && pick(s.activeTooltipIndex)}
             className='cursor-pointer outline-none [&_*]:outline-none'
           >
-            <defs>
-              <pattern
-                id={dots}
-                width='6'
-                height='6'
-                patternUnits='userSpaceOnUse'
-              >
-                <circle
-                  cx='3'
-                  cy='3'
-                  r='1.2'
-                  fill='var(--sb-blue)'
-                  opacity='0.45'
-                />
-              </pattern>
-            </defs>
-            <CartesianGrid
-              vertical={false}
+            {/* Вместо безымянной сетки — две подписанные линии: максимум и минимум ряда */}
+            <ReferenceLine
+              y={scale.max}
               stroke='var(--sb-rule)'
               strokeWidth={1}
+              label={scaleLabel(scale.max)}
             />
+            {scale.max > scale.min && (
+              <ReferenceLine
+                y={scale.min}
+                stroke='var(--sb-rule)'
+                strokeWidth={1}
+                label={scaleLabel(scale.min)}
+              />
+            )}
             <XAxis
               dataKey='i'
               tickLine={false}
@@ -157,7 +166,7 @@ export const StepChart = ({ data, unit, format = defaultFormat, curve = 'step', 
             />
             <YAxis
               hide
-              domain={['dataMin - 4', 'dataMax + 2']}
+              domain={[scale.low, scale.high]}
             />
             {/* Всплывашка не нужна, но без Tooltip график не сообщает, какая точка под пальцем */}
             <Tooltip
@@ -166,11 +175,12 @@ export const StepChart = ({ data, unit, format = defaultFormat, curve = 'step', 
             />
             <Area
               // Ступенька с центром на точке: у каждого дня своя площадка, последний не схлопывается в черту у края
-              type={curve === 'step' ? 'step' : 'monotone'}
+              // Линия — прямыми отрезками: сглаживание дорисовывало бы плавность между редкими замерами
+              type={curve === 'step' ? 'step' : 'linear'}
               dataKey='value'
               stroke='var(--sb-blue)'
               strokeWidth={2}
-              fill={`url(#${dots})`}
+              fill='none'
               dot={
                 data.length <= MAX_DOTS
                   ? { r: 3, fill: 'var(--sb-blue)', stroke: 'var(--sb-paper)', strokeWidth: 1.5 }
@@ -178,6 +188,7 @@ export const StepChart = ({ data, unit, format = defaultFormat, curve = 'step', 
               }
               activeDot={false}
               animationDuration={1200}
+              isAnimationActive={!still}
             />
             {point && (
               <ReferenceLine

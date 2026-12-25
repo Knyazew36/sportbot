@@ -11,7 +11,7 @@ export type StatsControllerAttendanceParams = {
  */
 userId?: number;
 /**
- * Сколько последних недель
+ * Сколько последних недель; до двух лет — вторая половина идёт на сравнение с прошлым периодом
  */
 weeks?: number;
 };

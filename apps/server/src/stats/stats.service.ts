@@ -17,9 +17,11 @@ import { normalizeName, uploadRoot } from '@/catalog/catalog.service';
 import { pairPrefix, sideSuffix, tonnageOf } from '@/catalog/weight-mode';
 import { paginatePrisma } from '@/common/prisma';
 import {
-  ExerciseMeasure, WeightMode,
+  ExerciseMeasure,
   Prisma,
+  RepsReserve,
   SportProfile,
+  WeightMode,
 } from '@/generated/prisma/client';
 import { MessengerMessage, strike } from '@/messengers';
 import { exerciseRests } from '@/workout/workout-timing';
@@ -76,13 +78,17 @@ export interface ExerciseProgress {
   weightMode: WeightMode;
   /** Лучший подход за всё время */
   best: BestSet;
-  /** Рост за период: лучшая точка периода против первой; 0 — не выросло или точка одна */
+  /** Лучший подход за период; null — в периоде не делали */
+  periodBest: BestSet | null;
+  /** Изменение за период: последняя тренировка против первой, со знаком; 0 — без изменений или точка одна */
   delta: number;
-  /** В чём рост: у упражнения с весом — повторы, если вес не менялся */
+  /** В чём изменение: у упражнения с весом — повторы, если вес не менялся */
   deltaUnit: ProgressUnit;
   sessions: number;
   lastDate: Date;
   status: ProgressStatus;
+  /** Пора прибавить вес: в последней тренировке все рабочие подходы — на верхней границе повторов */
+  raise: boolean;
   spark: number[];
 }
 
@@ -117,6 +123,7 @@ interface SessionRow extends ProgressRow {
 interface HistoryRow extends ProgressRow {
   id: number;
   exerciseId: number;
+  repsMax: number;
   exercise: {
     name: string;
     measure: ExerciseMeasure;
@@ -160,18 +167,39 @@ export class StatsService {
       where: { userId, type: 'PLANNED', date: { gte: from, lte: to } },
       select: { status: true, date: true },
     });
-    const done = days.filter((d) => d.status === 'DONE').length;
-    const planned =
-      done +
-      days.filter(
-        (d) =>
-          d.status === 'MISSED' || (d.status === 'PENDING' && d.date < today),
-      ).length;
-    return {
-      done,
-      planned,
-      percent: planned ? Math.min(100, Math.round((done / planned) * 100)) : 0,
-    };
+    return attendanceOf(days, today);
+  }
+
+  /**
+   * Посещаемость по неделям, от старых к новым: weeks недель, последняя — текущая (current — её понедельник).
+   * Один запрос на весь срок: год по неделям иначе стоил бы 52 запроса.
+   */
+  public async attendanceWeekly(
+    userId: number,
+    current: Date,
+    weeks: number,
+    today: Date,
+  ): Promise<({ weekStart: Date } & Attendance)[]> {
+    const first = addDays(current, -7 * (weeks - 1));
+    const days = await this.prisma.planDay.findMany({
+      where: {
+        userId,
+        type: 'PLANNED',
+        date: { gte: first, lte: addDays(current, 6) },
+      },
+      select: { status: true, date: true },
+    });
+    return Array.from({ length: weeks }, (_, i) => {
+      const monday = addDays(first, 7 * i);
+      const sunday = addDays(monday, 6);
+      return {
+        weekStart: monday,
+        ...attendanceOf(
+          days.filter((d) => d.date >= monday && d.date <= sunday),
+          today,
+        ),
+      };
+    });
   }
 
   // ── Нагрузка ────────────────────────────────────────────────────────────
@@ -695,12 +723,23 @@ export class StatsService {
     return { previous };
   }
 
-  /** Тоннаж по неделям, от старых к новым: weeks недель, последняя — текущая. */
+  /**
+   * Тоннаж по неделям, от старых к новым: weeks недель, последняя — текущая.
+   * workouts — тренировки с поднятым весом: подпись «за N тренировок» стоит под тоннажем.
+   */
   public async tonnageWeekly(
     userId: number,
     current: Date,
     weeks: number,
-  ): Promise<{ weekStart: Date; tonnage: number; workouts: number }[]> {
+  ): Promise<
+    {
+      weekStart: Date;
+      tonnage: number;
+      workouts: number;
+      minutes: number;
+      timed: number;
+    }[]
+  > {
     const first = addDays(current, -7 * (weeks - 1));
     const rows = await this.workoutTonnages(userId, {
       date: { gte: first, lte: addDays(current, 6) },
@@ -713,7 +752,9 @@ export class StatsService {
       return {
         weekStart: monday,
         tonnage: inWeek.reduce((sum, w) => sum + w.tonnage, 0),
-        workouts: inWeek.length,
+        workouts: inWeek.filter((w) => w.tonnage > 0).length,
+        minutes: inWeek.reduce((sum, w) => sum + (w.minutes ?? 0), 0),
+        timed: inWeek.filter((w) => w.minutes != null).length,
       };
     });
   }
@@ -724,11 +765,14 @@ export class StatsService {
   private async workoutTonnages(
     userId: number,
     where: Prisma.WorkoutWhereInput,
-  ): Promise<{ date: Date; tonnage: number }[]> {
+  ): Promise<{ date: Date; tonnage: number; minutes: number | null }[]> {
     const rows = await this.prisma.workout.findMany({
       where: { ...where, userId, status: { in: [...DONE_STATUSES] } },
       select: {
         date: true,
+        status: true,
+        startedAt: true,
+        finishedAt: true,
         exercises: {
           select: {
             exercise: { select: { weightMode: true } },
@@ -740,6 +784,7 @@ export class StatsService {
     return rows.map((w) => ({
       date: w.date,
       tonnage: tonnageOf(w.exercises),
+      minutes: timedMinutes(w),
     }));
   }
 
@@ -758,18 +803,38 @@ export class StatsService {
       select: {
         id: true,
         exerciseId: true,
+        repsMax: true,
         exercise: { select: { name: true, measure: true, weightMode: true } },
         workout: { select: { date: true } },
         sets: {
           orderBy: { number: 'asc' },
-          select: { weight: true, reps: true },
+          select: { weight: true, reps: true, reserve: true },
         },
       },
     });
   }
 }
 
-type SetRow = { weight: unknown; reps: number };
+type SetRow = { weight: unknown; reps: number; reserve?: RepsReserve | null };
+
+/** Посещаемость по дням плана: сделано, сколько дней уже прошло, процент (не больше 100). */
+function attendanceOf(
+  days: { status: string; date: Date }[],
+  today: Date,
+): Attendance {
+  const done = days.filter((d) => d.status === 'DONE').length;
+  const planned =
+    done +
+    days.filter(
+      (d) =>
+        d.status === 'MISSED' || (d.status === 'PENDING' && d.date < today),
+    ).length;
+  return {
+    done,
+    planned,
+    percent: planned ? Math.min(100, Math.round((done / planned) * 100)) : 0,
+  };
+}
 
 export interface PersonalRecord {
   exerciseId: number;
@@ -858,8 +923,10 @@ function topOf(points: ProgressPoint[]): ProgressPoint {
 }
 
 /**
- * Рост за период: лучшая точка против первой. У упражнения с весом, если вес не менялся,
- * рост — в повторах: иначе +2 повтора на том же весе выглядели бы как «0 кг».
+ * Изменение за период: последняя тренировка против первой, со знаком — спад виден так же, как рост
+ * (с лучшей точкой вместо последней пик в середине периода выглядел бы ростом). Так же считается
+ * тренд расчётного 1ПМ. У упражнения с весом, если вес не менялся, изменение — в повторах:
+ * иначе +2 повтора на том же весе выглядели бы как «0 кг».
  */
 function deltaOf(
   points: ProgressPoint[],
@@ -867,10 +934,10 @@ function deltaOf(
 ): { delta: number; deltaUnit: ProgressUnit } {
   if (points.length < 2) return { delta: 0, deltaUnit: unit };
   const first = points[0];
-  const top = topOf(points);
-  if (unit === 'kg' && top.weight === first.weight)
-    return { delta: top.reps - first.reps, deltaUnit: 'reps' };
-  return { delta: round1(top.value - first.value), deltaUnit: unit };
+  const last = points.at(-1)!;
+  if (unit === 'kg' && last.weight === first.weight)
+    return { delta: last.reps - first.reps, deltaUnit: 'reps' };
+  return { delta: round1(last.value - first.value), deltaUnit: unit };
 }
 
 /** Строки тренировок, где лучший подход побил все более ранние. Первая тренировка — не рекорд. */
@@ -897,18 +964,25 @@ function summarize(
   const period = points.filter((p) => p.date >= from);
   const { delta, deltaUnit } = deltaOf(period, unit);
   const top = topOf(points);
+  const periodTop = period.length ? topOf(period) : null;
   return {
     id: rows[0].exerciseId,
     name: rows[0].exercise.name,
     unit,
     weightMode: rows[0].exercise.weightMode,
     best: { weight: top.weight, reps: top.reps, value: top.value },
+    periodBest: periodTop && {
+      weight: periodTop.weight,
+      reps: periodTop.reps,
+      value: periodTop.value,
+    },
     delta,
     deltaUnit,
     sessions: period.length,
     lastDate: points.at(-1)!.date,
     status: statusOf(points, period, delta, today),
-    spark: period.slice(-SPARK_POINTS).map((p) => p.value),
+    raise: period.length > 0 && raiseOf(rows.at(-1)!, unit),
+    spark: period.slice(-SPARK_POINTS).map((p) => sparkOf(p, unit)),
   };
 }
 
@@ -931,6 +1005,52 @@ function statusOf(
     if (!recent.some((p) => betterSet(p, top))) return 'stalled';
   }
   return delta > 0 ? 'growing' : 'flat';
+}
+
+/**
+ * Пора прибавить вес — двойная прогрессия, как подсказка цели на тренировке (lib/strength nextTarget):
+ * во всех подходах с самым тяжёлым весом взят верх диапазона повторов. Разминочные подходы не в счёт.
+ */
+function raiseOf(row: HistoryRow, unit: ProgressUnit): boolean {
+  if (unit !== 'kg') return false;
+  const top = Math.max(...row.sets.map((s) => Number(s.weight)));
+  if (top <= 0) return false;
+  // Большой запас — вес лёгкий, прибавлять можно и не добрав повторы: как add-weight-easy у nextTarget
+  if (row.sets.findLast((s) => s.reserve)?.reserve === 'MANY') return true;
+  return row.sets
+    .filter((s) => Number(s.weight) === top)
+    .every((s) => s.reps >= row.repsMax);
+}
+
+/**
+ * Значение мини-графика: у упражнения с весом — расчётный максимум по Эпли. По одному весу линия
+ * стояла бы ровно рядом с «+2 повт.».
+ */
+function sparkOf(point: ProgressPoint, unit: ProgressUnit): number {
+  return unit === 'kg'
+    ? round1(point.weight * (1 + point.reps / 30))
+    : point.value;
+}
+
+/** Тренировка короче — случайное нажатие, длиннее — забыли закрыть: в среднюю длительность не идут. */
+const TIMED_MINUTES = { min: 5, max: 300 };
+
+/**
+ * Длительность тренировки, мин; null — времени верить нельзя: закрыта автоматически (конец —
+ * момент крона) или внесена вручную (начало и конец совпадают).
+ */
+function timedMinutes(workout: {
+  status: string;
+  startedAt: Date;
+  finishedAt: Date | null;
+}): number | null {
+  if (workout.status !== 'FINISHED' || !workout.finishedAt) return null;
+  const minutes = Math.round(
+    (workout.finishedAt.getTime() - workout.startedAt.getTime()) / 60_000,
+  );
+  return minutes >= TIMED_MINUTES.min && minutes <= TIMED_MINUTES.max
+    ? minutes
+    : null;
 }
 
 /** Единица прогресса упражнения на время: удержание — секунды, кардио — минуты. null — не на время. */

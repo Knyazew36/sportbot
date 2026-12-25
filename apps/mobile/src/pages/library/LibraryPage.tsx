@@ -7,10 +7,11 @@ import { DownloadMediaButton } from '@/features/download-catalog-media/DownloadM
 import { useIsGuest } from '@/shared/api';
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
+import { PosterTabs } from '@/shared/ui/kit/PosterTabs';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { Segmented } from '@/shared/ui/kit/Segmented';
+import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader';
 import { CatalogBrowser } from '@/widgets/catalog/CatalogBrowser';
-import { EMPTY_CATALOG_FILTER, type CatalogFilterState } from '@/widgets/catalog/catalog-filter';
+import { type CatalogFilterState, EMPTY_CATALOG_FILTER } from '@/widgets/catalog/catalog-filter';
 import { ExerciseCreateSheet } from '@/widgets/catalog/ExerciseCreateSheet';
 import { NewEntryLinks } from '@/widgets/catalog/NewEntryLinks';
 import { StretchCreateSheet } from '@/widgets/catalog/StretchCreateSheet';
@@ -25,7 +26,7 @@ const TABS = [
 ] as const;
 
 // Справочник (frontend-tz, 11): упражнения и растяжки с поиском и фильтрами.
-// «Мои» — отдельный экран со своими записями, кнопка перехода — вверху экрана
+// «Мои» — отдельный экран со своими записями, кнопка перехода — в шапке экрана
 const LibraryPage = () => {
   const [tab, setTab] = useState<Tab>('exercises');
   const guest = useIsGuest();
@@ -37,17 +38,28 @@ const LibraryPage = () => {
     <Screen
       header={
         <>
-          <View className="px-gutter flex-row items-center justify-end gap-2 pt-4">
-            <DownloadMediaButton />
-            {!guest && <MineButton onPress={() => router.push(routeHref(ROUTES.LIBRARY_MINE))} />}
-          </View>
-          <View className="px-gutter gap-3 pt-3">
-            <Segmented options={TABS} value={tab} onValueChange={setTab} stretch />
-            {tab === 'stretches' && (
-              <ButtonLink href={routeHref(ROUTES.STRETCH_ROUTINES)} variant="outline">
-                Готовые комплексы
-              </ButtonLink>
-            )}
+          <ScreenHeader
+            title="Справочник"
+            action={
+              <>
+                <DownloadMediaButton />
+                {tab === 'stretches' && (
+                  <ButtonLink
+                    href={routeHref(ROUTES.STRETCH_ROUTINES)}
+                    variant="outline"
+                    size="sm"
+                    contentClassName="min-h-11 px-2.5"
+                    accessibilityLabel="Готовые комплексы"
+                  >
+                    Комплексы
+                  </ButtonLink>
+                )}
+                {!guest && <MineButton onPress={() => router.push(routeHref(ROUTES.LIBRARY_MINE))} />}
+              </>
+            }
+          />
+          <View className="px-gutter pt-4">
+            <PosterTabs tabs={TABS} value={tab} onValueChange={setTab} />
           </View>
         </>
       }

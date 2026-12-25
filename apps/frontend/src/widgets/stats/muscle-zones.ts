@@ -1,0 +1,41 @@
+import { volumeZone } from '@sportbot/api/lib/strength'
+
+import type { HeatLevel } from '@/shared/ui/kit/BodyMap'
+
+export type MuscleZone = 'forgotten' | 'low' | 'ok' | 'high'
+
+type Load = { name: string; sets: number; forgotten?: boolean }
+
+export const zoneOf = (item: Load): MuscleZone => (item.forgotten || !item.sets ? 'forgotten' : volumeZone(item.sets))
+
+/** Зона словом в строке мышцы: положение конца полосы относительно ориентира читается не сразу */
+export const ZONE_LABEL: Record<MuscleZone, string> = { forgotten: 'забыто', low: 'мало', ok: 'норма', high: 'много' }
+
+/** Ступень заливки на карте тела; забытая мышца остаётся цвета тела */
+export const ZONE_HEAT: Record<MuscleZone, HeatLevel | null> = { forgotten: null, low: 1, ok: 2, high: 3 }
+
+const names = (items: Load[], zone: MuscleZone) =>
+  items
+    .filter(i => zoneOf(i) === zone)
+    .map(i => i.name.toLowerCase())
+    .join(', ')
+
+/** Вывод по балансу словами: что отстаёт и что забыто. Пусто — тренировок в периоде не было */
+export const balanceText = (items: Load[]) => {
+  if (!items.some(i => i.sets > 0)) return null
+  const low = names(items, 'low')
+  const forgotten = names(items, 'forgotten')
+  const high = names(items, 'high')
+  const parts = [
+    low && `Ниже ориентира: ${low}.`,
+    forgotten && `Без нагрузки: ${forgotten}.`,
+    high && `Выше ориентира: ${high}.`,
+  ].filter(Boolean)
+  return parts.length ? parts.join(' ') : 'Все мышцы в пределах ориентира.'
+}
+
+/** Карта словами для экранного диктора: что недобрано и что забыто */
+export const loadDescription = (items: Load[]) =>
+  (['low', 'forgotten'] as const)
+    .map(zone => (names(items, zone) ? `. ${ZONE_LABEL[zone]}: ${names(items, zone)}` : ''))
+    .join('')

@@ -1,11 +1,13 @@
+import { type Equipment, EQUIPMENT_LABEL } from '@sportbot/api/entities/catalog'
+
 import { useState } from 'react'
 
-import { type Equipment, EQUIPMENT_LABEL } from '@sportbot/api/entities/catalog'
 import { BodyMap } from '@/shared/ui/kit/BodyMap'
 import { CountBadge } from '@/shared/ui/kit/CountBadge'
 import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
+import { PosterTabs } from '@/shared/ui/kit/PosterTabs'
+import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader'
+import { Text } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { CatalogFilterBar } from '@/widgets/catalog/CatalogFilterBar'
 
@@ -54,7 +56,7 @@ const TABS = [
   { value: 'stretches' as const, label: 'Растяжки' },
 ]
 
-// Новый верх справочника: две вкладки, «Мои» — кнопкой в шапке, поиск и строка чипов со шторками
+// Новый верх справочника: две вкладки, «Мои» — кнопкой в шапке, поиск с фильтрами одним блоком
 export const LibraryFiltersDemo = () => {
   const [tab, setTab] = useState<'exercises' | 'stretches'>('exercises')
   const [query, setQuery] = useState('')
@@ -72,24 +74,24 @@ export const LibraryFiltersDemo = () => {
 
   return (
     <div className='border-foreground bg-background overflow-hidden border-2'>
-      <header className='border-border px-gutter flex items-center justify-between gap-3 border-b-[1.5px] pt-4 pb-3'>
-        <Eyebrow tone='primary'>Справочник</Eyebrow>
-        <Button
-          variant='outline'
-          size='sm'
-          className='relative -my-1.5'
-        >
-          Мои
-          <CountBadge count={2} />
-        </Button>
-      </header>
-      <div className='px-gutter flex flex-col gap-3 py-4'>
-        <Segmented
-          options={TABS}
+      <ScreenHeader
+        title='Справочник'
+        action={
+          <Button
+            variant='outline'
+            size='sm'
+            className='relative h-11'
+          >
+            Мои
+            <CountBadge count={2} />
+          </Button>
+        }
+      />
+      <div className='px-gutter flex flex-col gap-4 py-4'>
+        <PosterTabs
+          tabs={TABS}
           value={tab}
           onValueChange={setTab}
-          size='default'
-          stretch
         />
         <CatalogFilterBar
           query={query}

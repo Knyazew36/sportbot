@@ -26,6 +26,8 @@ export interface UpdateProfileDto {
   /** Отдых между подходами, с */
   restSeconds?: number;
   restAutoStart?: boolean;
+  /** Спрашивать запас повторов на последнем подходе упражнения */
+  askReserve?: boolean;
   timerSound?: boolean;
   timerVibration?: boolean;
   /** Разминка перед тренировкой, мин: 0, 5, 10 или 15; 0 — без разминки */

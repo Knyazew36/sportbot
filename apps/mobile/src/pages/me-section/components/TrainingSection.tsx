@@ -93,6 +93,19 @@ export const TrainingSection = ({ profile }: { profile: Profile }) => {
           </View>
         </>
       )}
+      {/* От таймера не зависит: вопрос живёт в окне ввода подхода */}
+      <SettingRow
+        title="Спрашивать запас повторов"
+        hint="На последнем подходе упражнения: по ответу подбираем цель на следующую тренировку"
+        className="border-t-[1.5px]"
+      >
+        <Switch
+          accessibilityLabel="Спрашивать запас повторов"
+          value={profile.askReserve}
+          disabled={update.isPending}
+          onValueChange={(askReserve) => update.mutate({ askReserve })}
+        />
+      </SettingRow>
     </ScreenSection>
   );
 };

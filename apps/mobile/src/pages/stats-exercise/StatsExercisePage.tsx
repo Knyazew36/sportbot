@@ -17,7 +17,7 @@ import { Text } from '@/shared/ui/kit/Typography';
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet';
 import { statsHome } from '@/widgets/stats/links';
 import { PeriodBar } from '@/widgets/stats/PeriodBar';
-import { PERIOD_DAYS, PERIOD_TEXT, usePeriod } from '@/widgets/stats/periods';
+import { periodDays, PERIOD_TEXT, usePeriod } from '@/widgets/stats/periods';
 
 import { E1rmCard } from './components/E1rmCard';
 import { E1rmSheet } from './components/E1rmSheet';
@@ -31,7 +31,7 @@ const StatsExercisePage = () => {
   const exerciseId = Number(params.exerciseId);
   const userId = Number(params.userId) || undefined;
   const [period] = usePeriod();
-  const progress = useProgress(exerciseId, PERIOD_DAYS[period], userId);
+  const progress = useProgress(exerciseId, periodDays(period), userId);
   const [e1rmOpen, setE1rmOpen] = useState(false);
   const [techniqueOpen, setTechniqueOpen] = useState(false);
 

@@ -3,7 +3,6 @@ import {
   ChartNoAxesColumnIcon,
   LayersIcon,
   type LucideIcon,
-  ShieldIcon,
   TargetIcon,
   UserRoundIcon,
 } from 'lucide-react'
@@ -15,7 +14,6 @@ export type NavItem = {
   label: string
   to: string
   icon: LucideIcon
-  adminOnly?: boolean
   /** Главный раздел: число дня по центру меню */
   hero?: boolean
 }
@@ -33,7 +31,7 @@ export type ShellNav = {
   backTo?: Partial<Record<string, string>>
 }
 
-// Пять разделов нижнего меню, у администратора шестой (frontend-tz, раздел 6). «Сегодня» стоит по центру, порядок остальных — слева направо
+// Пять разделов нижнего меню (frontend-tz, раздел 6); вход в админку — из профиля. «Сегодня» стоит по центру, порядок остальных — слева направо
 export const MINIAPP_NAV: ShellNav = {
   items: [
     { label: 'Сегодня', to: ROUTES.TODAY, icon: TargetIcon, hero: true },
@@ -41,7 +39,6 @@ export const MINIAPP_NAV: ShellNav = {
     { label: 'Программы', to: ROUTES.PROGRAMS, icon: LayersIcon },
     { label: 'Статистика', to: ROUTES.STATS, icon: ChartNoAxesColumnIcon },
     { label: 'Профиль', to: ROUTES.ME, icon: UserRoundIcon },
-    { label: 'Админ', to: ROUTES.ADMIN, icon: ShieldIcon, adminOnly: true },
   ],
   // Тренировка и заминка (frontend-tz, раздел 6), первый запуск и вложенные экраны со своей кнопкой «Назад»
   focus: [
@@ -65,6 +62,7 @@ export const MINIAPP_NAV: ShellNav = {
     ROUTES.STRETCH_ROUTINE_RUN,
     ROUTES.ME_SECTION,
     ROUTES.FRIEND,
+    ROUTES.ADMIN,
     ROUTES.ADMIN_REQUEST,
     ROUTES.ADMIN_USER,
     ROUTES.ADMIN_PROGRAM_REVIEW,
@@ -82,7 +80,8 @@ export const MINIAPP_NAV: ShellNav = {
     ROUTES.COOLDOWN,
   ],
   // С тренировки «Назад» всегда на «Сегодня»: в истории до неё могли быть замена, заминка или чужой экран
-  backTo: { [ROUTES.WORKOUT]: ROUTES.TODAY },
+  // Админка открывается и кнопкой бота, без истории, поэтому «Назад» из неё всегда в профиль
+  backTo: { [ROUTES.WORKOUT]: ROUTES.TODAY, [ROUTES.ADMIN]: ROUTES.ME },
 }
 
 export const isLiveHidden = (nav: ShellNav, pathname: string) =>

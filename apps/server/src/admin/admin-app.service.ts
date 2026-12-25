@@ -44,6 +44,7 @@ import { AdminComplaintsQueryDto } from './dto/admin-complaints-query.dto';
 import { AdminRequestResponseDto } from './dto/admin-request.response.dto';
 import { AdminUserResponseDto } from './dto/admin-user.response.dto';
 import { AdminUserDetailResponseDto } from './dto/admin-user-detail.response.dto';
+import { AdminUsersQueryDto } from './dto/admin-users-query.dto';
 import { ApproveRequestDto } from './dto/approve-request.dto';
 import { ImportReportResponseDto } from './dto/import-report.response.dto';
 import { ImportService } from './import.service';
@@ -65,28 +66,30 @@ const USER_INCLUDE = {
 type UserRow = Prisma.UserGetPayload<{ include: typeof USER_INCLUDE }>;
 
 const USER_DETAIL_INCLUDE = {
-    sportProfile: {
-      include: { activeProgram: { select: { name: true } } },
+  sportProfile: {
+    include: { activeProgram: { select: { name: true } } },
+  },
+  pauses: { where: { endedAt: null }, select: { id: true }, take: 1 },
+  workouts: {
+    orderBy: { startedAt: 'desc' },
+    take: 20,
+    include: {
+      exercises: { select: { _count: { select: { sets: true } } } },
     },
-    pauses: { where: { endedAt: null }, select: { id: true }, take: 1 },
-    workouts: {
-      orderBy: { startedAt: 'desc' },
-      take: 20,
-      include: {
-        exercises: { select: { _count: { select: { sets: true } } } },
-      },
+  },
+  _count: {
+    select: {
+      workouts: { where: { status: { in: ['FINISHED', 'AUTO_CLOSED'] } } },
+      programs: { where: { isTemplate: false } },
+      friendshipsA: true,
+      friendshipsB: true,
+      moderationRequests: true,
+      complaints: true,
     },
-    _count: {
-      select: {
-        workouts: { where: { status: { in: ['FINISHED', 'AUTO_CLOSED'] } } },
-        programs: { where: { isTemplate: false } },
-        friendshipsA: true,
-        friendshipsB: true,
-        moderationRequests: true,
-        complaints: true,
-      },
-    },
+  },
 } satisfies Prisma.UserInclude;
+
+type Activity = { lastAt: Date; workouts30: number };
 
 const username = (data: unknown): string | null => {
   const value = (data as { username?: unknown } | null)?.username;
@@ -206,8 +209,11 @@ export class AdminAppService {
 
   // ── Пользователи ────────────────────────────────────────────────────────
 
-  /** Список с поиском по имени, нику или id. */
-  public async users(query: PaginationQueryDto) {
+  /**
+   * Список с поиском по имени, нику или id. Порядок зависит от агрегата по тренировкам,
+   * поэтому сортируем все id в памяти и только страницу читаем целиком.
+   */
+  public async users(query: AdminUsersQueryDto) {
     const text = query.search?.trim();
     const id = text && /^\d+$/.test(text) ? Number(text) : undefined;
     const where: Prisma.UserWhereInput = {
@@ -224,30 +230,48 @@ export class AdminAppService {
         ],
       }),
     };
-    const page = await paginatePrisma(this.prisma.user, {
-      page: query.page,
-      limit: query.limit,
-      where,
-      orderBy: { id: 'desc' },
+    const sort = query.filter_sort ?? 'active';
+    const [found, activity] = await Promise.all([
+      this.prisma.user.findMany({ where, select: { id: true } }),
+      this.trainedActivity(),
+    ]);
+    const workouts30 = (userId: number) =>
+      activity.get(userId)?.workouts30 ?? 0;
+    const lastAt = (userId: number) =>
+      activity.get(userId)?.lastAt.getTime() ?? 0;
+    const ids = found
+      .map((u) => u.id)
+      .filter((userId) => sort !== 'active' || workouts30(userId) > 0)
+      .sort((a, b) => {
+        if (sort === 'new') return b - a;
+        const byCount = sort === 'active' ? workouts30(b) - workouts30(a) : 0;
+        return byCount || lastAt(b) - lastAt(a) || b - a;
+      });
+
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 25;
+    const pageIds = ids.slice((page - 1) * limit, page * limit);
+    const rows: UserRow[] = await this.prisma.user.findMany({
+      where: { id: { in: pageIds } },
       include: USER_INCLUDE,
     });
-    const users = page.items as unknown as UserRow[];
-    const ids = users.map((u) => u.id);
-    const [isBlocked, lastActive] = await Promise.all([
-      this.blockedOf(users),
-      this.prisma.workout.groupBy({
-        by: ['userId'],
-        where: { userId: { in: ids } },
-        _max: { startedAt: true },
-      }),
-    ]);
-    const lastActiveOf = (userId: number) =>
-      lastActive.find((w) => w.userId === userId)?._max.startedAt ?? null;
+    const users = pageIds.flatMap((userId) =>
+      rows.filter((u) => u.id === userId),
+    );
+    const isBlocked = await this.blockedOf(users);
+    const totalPages = Math.ceil(ids.length / limit);
     return {
       items: users.map((u) =>
-        this.userView(u, isBlocked(u), lastActiveOf(u.id)),
+        this.userView(u, isBlocked(u), activity.get(u.id)),
       ),
-      meta: page.meta,
+      meta: {
+        total: ids.length,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
     };
   }
 
@@ -256,7 +280,7 @@ export class AdminAppService {
     const since30 = addDays(new Date(new Date().setUTCHours(0, 0, 0, 0)), -29);
     const monday = weekStart(new Date(new Date().setUTCHours(0, 0, 0, 0)));
     const from12 = addDays(monday, -7 * 11);
-    const [user, planDays, weeks] = await Promise.all([
+    const [user, planDays, weeks, activity] = await Promise.all([
       this.prisma.user.findUnique({
         where: { id: userId },
         include: USER_DETAIL_INCLUDE,
@@ -271,6 +295,7 @@ export class AdminAppService {
         FROM "Workout"
         WHERE "userId" = ${userId} AND "status" <> 'IN_PROGRESS' AND "date" >= ${from12}::date
         GROUP BY 1`,
+      this.trainedActivity(userId),
     ]);
     if (!user?.sportProfile)
       throw new NotFoundException('Пользователь не найден.');
@@ -282,7 +307,7 @@ export class AdminAppService {
     const isBlocked = await this.blockedOf([user]);
     const recent = user.workouts;
     return {
-      ...this.userView(user, isBlocked(user), recent[0]?.startedAt ?? null),
+      ...this.userView(user, isBlocked(user), activity.get(userId)),
       onboardedAt: profile.onboardedAt,
       timeZone: profile.timeZone,
       gender: profile.gender,
@@ -302,7 +327,9 @@ export class AdminAppService {
       daysMissed: days('MISSED'),
       // Пустые недели тоже в ряду: без них график сжимает перерывы
       weeks: Array.from({ length: 12 }, (_, i) => {
-        const week = addDays(from12, i * 7).toISOString().slice(0, 10);
+        const week = addDays(from12, i * 7)
+          .toISOString()
+          .slice(0, 10);
         return {
           week,
           workouts:
@@ -355,7 +382,7 @@ export class AdminAppService {
   private userView(
     u: UserRow,
     blocked: boolean,
-    lastActiveAt: Date | null,
+    activity?: Activity,
   ): AdminUserResponseDto {
     return {
       id: u.id,
@@ -367,8 +394,30 @@ export class AdminAppService {
       onboarded: !!u.sportProfile?.onboardedAt,
       isAdmin: isAdmin(u),
       createdAt: u.createdAt,
-      lastActiveAt,
+      lastActiveAt: activity?.lastAt ?? null,
+      workouts30: activity?.workouts30 ?? 0,
     };
+  }
+
+  /** Реальная активность: только тренировки, где записан хотя бы один подход. */
+  private async trainedActivity(
+    userId?: number,
+  ): Promise<Map<number, Activity>> {
+    const since30 = addDays(new Date(new Date().setUTCHours(0, 0, 0, 0)), -29);
+    const rows = await this.prisma.$queryRaw<({ userId: number } & Activity)[]>`
+      SELECT
+        w."userId",
+        max(w."startedAt") AS "lastAt",
+        count(*) FILTER (WHERE w."date" >= ${since30}::date)::int AS "workouts30"
+      FROM "Workout" w
+      WHERE ${userId ? Prisma.sql`w."userId" = ${userId}` : Prisma.sql`TRUE`}
+        AND EXISTS (
+          SELECT 1 FROM "WorkoutExercise" e
+          JOIN "WorkoutSet" s ON s."workoutExerciseId" = e."id"
+          WHERE e."workoutId" = w."id"
+        )
+      GROUP BY w."userId"`;
+    return new Map(rows.map((r) => [r.userId, r]));
   }
 
   /** Блокировка хранится по аккаунтам мессенджеров — одним запросом на всю страницу. */

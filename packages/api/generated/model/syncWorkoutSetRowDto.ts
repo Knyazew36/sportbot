@@ -4,6 +4,7 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { RepsReserve } from './repsReserve';
 
 export interface SyncWorkoutSetRowDto {
   id: number;
@@ -20,5 +21,7 @@ export interface SyncWorkoutSetRowDto {
   workSeconds: number | null;
   /** @nullable */
   restTargetSeconds: number | null;
+  /** @nullable */
+  reserve: RepsReserve | null;
   updatedAt: string;
 }

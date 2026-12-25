@@ -10,6 +10,10 @@ export interface StatsTonnageWeekResponseDto {
   weekStart: string;
   /** Поднято за неделю, кг (вес × повторы) */
   tonnage: number;
-  /** Тренировок за неделю */
+  /** Тренировок с поднятым весом за неделю */
   workouts: number;
+  /** Минут на тренировках с засечённым временем: без закрытых автоматически и внесённых вручную */
+  minutes: number;
+  /** Тренировок с засечённым временем */
+  timed: number;
 }

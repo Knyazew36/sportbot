@@ -45,6 +45,7 @@ export const ExerciseScreen = ({ item, onEdit, onAdd, viewing, label }: Exercise
         viewing={viewing}
         compact={!!label}
         onHistory={sheets.openHistory}
+        onWhy={sheets.openTarget}
       />
       <ExerciseTools
         item={item}
@@ -65,6 +66,7 @@ export const ExerciseScreen = ({ item, onEdit, onAdd, viewing, label }: Exercise
       <ExerciseSheets
         item={item}
         sheets={sheets}
+        target={view.target}
       />
     </>
   )

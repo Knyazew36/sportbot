@@ -1,23 +1,25 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CheckIcon } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 
 import {
   lastSetHint,
   lastSetText,
   newClientId,
   restText,
+  type SetEntryInput,
+  setEntrySchema,
+  type SetEntryValues,
   type SetTiming,
   type TimeSetInput,
   timeSetSchema,
   useAddSet,
   weightText,
   type WorkoutItem,
-  type WorkoutSetInput,
-  workoutSetSchema,
   type WorkoutSetValues,
 } from '@sportbot/api/entities/workout'
 import { durationText, isTimed, timeInput, timeLabel } from '@sportbot/api/lib/measure'
+import { asksReserve } from '@sportbot/api/lib/reserve'
 import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode'
 import { BoxInput } from '@/shared/ui/kit/BoxInput'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
@@ -27,24 +29,28 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 
 import { exerciseNow } from '../model/exercise-now'
 
+import { ReserveField } from './ReserveField'
 import { setCaption } from './set-caption'
 
 type SetEntryFormProps = {
   item: WorkoutItem
-  onSubmit: (values: WorkoutSetValues) => void
+  /** Спросить запас повторов: последний плановый подход упражнения */
+  askReserve: boolean
+  onSubmit: (values: SetEntryValues) => void
 }
 
-const SetEntryForm = ({ item, onSubmit }: SetEntryFormProps) => {
+const SetEntryForm = ({ item, askReserve, onSubmit }: SetEntryFormProps) => {
   // Подсказка в полях — то же число, что крупно на экране упражнения: цель, иначе прошлый раз
   const { target, hint } = exerciseNow(item)
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
-  } = useForm<WorkoutSetInput, unknown, WorkoutSetValues>({
-    resolver: zodResolver(workoutSetSchema),
+  } = useForm<SetEntryInput, unknown, SetEntryValues>({
+    resolver: zodResolver(setEntrySchema),
     // Поля открываются пустыми — прошлое значение только подсказкой
-    defaultValues: { weight: '', reps: '' },
+    defaultValues: { weight: '', reps: '', reserve: null },
   })
   const about = weightHint(item.weightMode)
 
@@ -80,6 +86,18 @@ const SetEntryForm = ({ item, onSubmit }: SetEntryFormProps) => {
         >
           {about}
         </Text>
+      )}
+      {askReserve && (
+        <Controller
+          control={control}
+          name='reserve'
+          render={({ field }) => (
+            <ReserveField
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
       )}
       <ErrorText errors={[errors.weight, errors.reps]} />
       <Button
@@ -150,6 +168,8 @@ type SetEntrySheetProps = {
   item: WorkoutItem
   /** Время подхода на момент записи */
   timing: () => SetTiming
+  /** Настройка профиля: спрашивать запас повторов на последнем подходе */
+  askReserve: boolean
   onClose: () => void
   /** Подход отправляется — экран закрепляет упражнение за собой */
   onSubmitStart: () => void
@@ -160,13 +180,13 @@ type SetEntrySheetProps = {
 // Ввод подхода после «Закончил подход»: два крупных поля и одна кнопка (frontend-tz, 8.2).
 // Отправка не держит экран: подход встаёт в офлайн-очередь, шторка закрывается сразу,
 // подход виден в списке с меткой «ждёт отправки», пока сервер его не принял
-export const SetEntrySheet = ({ open, item, timing, onClose, onSubmitStart, onSaved }: SetEntrySheetProps) => {
+export const SetEntrySheet = ({ open, item, timing, askReserve, onClose, onSubmitStart, onSaved }: SetEntrySheetProps) => {
   const add = useAddSet()
   const hint = lastSetHint(item.last, item.sets.length + 1)
   const number = item.sets.length + 1
   const timed = isTimed(item.measure)
 
-  const submit = (values: WorkoutSetValues) => {
+  const submit = ({ reserve, ...values }: WorkoutSetValues & { reserve?: SetEntryValues['reserve'] }) => {
     // До onSaved: он останавливает секундомер, и время подхода пропало бы
     const time = timing()
     // Первый подход делает упражнение «сделанным», и без закрепления экран ушёл бы к следующему несделанному
@@ -174,7 +194,7 @@ export const SetEntrySheet = ({ open, item, timing, onClose, onSubmitStart, onSa
     // Клавиатура уходит вместе со шторкой, а не после неё
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     onSaved()
-    add.mutate({ itemId: item.id, ...values, ...time, clientId: newClientId() })
+    add.mutate({ itemId: item.id, ...values, ...time, reserve: reserve ?? undefined, clientId: newClientId() })
   }
 
   return (
@@ -209,6 +229,7 @@ export const SetEntrySheet = ({ open, item, timing, onClose, onSubmitStart, onSa
             <SetEntryForm
               key={number}
               item={item}
+              askReserve={asksReserve(item, number, askReserve)}
               onSubmit={submit}
             />
           ))}

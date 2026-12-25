@@ -1,5 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react'
 
+import { useId } from 'react'
+
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/miniapp'
 
@@ -15,6 +17,8 @@ type PosterTabsProps<T extends string> = {
 // под ними стоит переключатель периода, и два ряда одинаковых кнопок читались бы как один выбор
 export const PosterTabs = <T extends string>({ tabs, value, onValueChange, className }: PosterTabsProps<T>) => {
   const still = useReducedMotion()
+  // Своя заливка у каждого набора: иначе она перелетала бы между соседними
+  const fillId = useId()
 
   return (
     <div
@@ -39,13 +43,14 @@ export const PosterTabs = <T extends string>({ tabs, value, onValueChange, class
             }}
             className={cn(
               'group relative flex min-w-0 flex-col items-start gap-1 px-2.5 pt-2 pb-2.5 text-left outline-none',
-              'focus-visible:ring-ring/25 focus-visible:ring-4 focus-visible:ring-inset',
+              // Обводку рисуем поверх заливки выбранной вкладки: тень самой кнопки она закрывает
+              "focus-visible:after:ring-ring focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-10 focus-visible:after:ring-4 focus-visible:after:content-[''] focus-visible:after:ring-inset",
               !active && 'active:hatch',
             )}
           >
             {active && (
               <motion.span
-                layoutId='poster-tab-fill'
+                layoutId={fillId}
                 aria-hidden
                 className='bg-foreground absolute inset-0'
                 transition={still ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 38 }}

@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  IsEnum,
   IsInt,
   IsISO8601,
   IsNumber,
@@ -8,6 +9,8 @@ import {
   Max,
   Min,
 } from 'class-validator';
+
+import { RepsReserve } from '@/generated/prisma/client';
 
 export class CreateWorkoutSetDto {
   @ApiProperty({ description: 'Упражнение тренировки (WorkoutExercise)' })
@@ -69,4 +72,14 @@ export class CreateWorkoutSetDto {
   @Min(0)
   @Max(3600)
   restTargetSeconds?: number;
+
+  @ApiPropertyOptional({
+    enum: RepsReserve,
+    enumName: 'RepsReserve',
+    description:
+      'Запас повторов после подхода: NONE — ни одного, FEW — 1–2, MANY — 3 и больше. Не спрашивали — не передавать',
+  })
+  @IsOptional()
+  @IsEnum(RepsReserve)
+  reserve?: RepsReserve;
 }

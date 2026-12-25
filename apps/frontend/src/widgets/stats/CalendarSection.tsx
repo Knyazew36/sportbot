@@ -1,11 +1,13 @@
+import { pluralize } from '@front-cmdt/utils/pluralize'
+import { type StatsDay, useCalendar, useStatsDay } from '@sportbot/api/entities/stats'
 import { addMonths, format, getDaysInMonth, parseISO } from 'date-fns'
-
-import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 
-import { type StatsDay, useCalendar, useStatsDay } from '@sportbot/api/entities/stats'
+import { useEffect, useState } from 'react'
+
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { formatDate } from '@/shared/lib/format'
+import { DAY_FORMS, WORKOUT_FORMS } from '@/shared/lib/plural-forms'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Eyebrow, Poster } from '@/shared/ui/kit/Typography'
 
@@ -19,18 +21,18 @@ const workoutLink = (workoutId: number, month: string) =>
 // Детали дня под календарём: день друга с составом тренировок.
 // Свои тренировки открываются отдельной страницей, правка и удаление — там
 const DayDetails = ({ day }: { day: StatsDay }) => (
-    <div className='border-foreground/80 mt-2 flex flex-col gap-3 border-[1.5px] p-4'>
-      <div className='flex items-baseline justify-between gap-3'>
-        <Poster size='lg'>{formatDate(day.date, 'd MMMM')}</Poster>
-        <Eyebrow tone='primary'>{MARK_LABEL[DAY_MARK[day.mark]]}</Eyebrow>
-      </div>
-      {day.workouts.map(w => (
-        <DayWorkout
-          key={w.id}
-          workout={w}
-        />
-      ))}
+  <div className='border-foreground/80 mt-2 flex flex-col gap-3 border-[1.5px] p-4'>
+    <div className='flex items-baseline justify-between gap-3'>
+      <Poster size='lg'>{formatDate(day.date, 'd MMMM')}</Poster>
+      <Eyebrow tone='primary'>{MARK_LABEL[DAY_MARK[day.mark]]}</Eyebrow>
     </div>
+    {day.workouts.map(w => (
+      <DayWorkout
+        key={w.id}
+        workout={w}
+      />
+    ))}
+  </div>
 )
 
 type CalendarSectionProps = {
@@ -42,6 +44,7 @@ type CalendarSectionProps = {
 export const CalendarSection = ({ userId }: CalendarSectionProps) => {
   // Текущий месяц фиксируем при открытии: дальше него листать некуда
   const [current] = useState(() => format(new Date(), 'yyyy-MM'))
+  const [todayDay] = useState(() => new Date().getDate())
   // Месяц в адресе: со страницы тренировки «Назад» возвращает на тот же месяц
   const [params, setParams] = useSearchParams()
   const month = params.get('month') ?? current
@@ -60,11 +63,12 @@ export const CalendarSection = ({ userId }: CalendarSectionProps) => {
   const own = userId == null
   const workouts = own && day.data?.date === selected ? day.data.workouts : []
   // Свой день с тренировками уходит на свою страницу: одна — сразу на неё, несколько — на разводящую дня
-  const target = !selected || !workouts.length
-    ? null
-    : workouts.length === 1
-      ? workoutLink(workouts[0]!.id, month)
-      : buildPath(ROUTES.STATS_DAY, { date: selected })
+  const target =
+    !selected || !workouts.length
+      ? null
+      : workouts.length === 1
+        ? workoutLink(workouts[0]!.id, month)
+        : buildPath(ROUTES.STATS_DAY, { date: selected })
 
   useEffect(() => {
     if (!target) return
@@ -85,6 +89,18 @@ export const CalendarSection = ({ userId }: CalendarSectionProps) => {
     setSelected(null)
   }
   const title = formatDate(first, 'LLLL yyyy')
+  const count = (mark: (typeof days)[number]['mark']) => days.filter(d => d.mark === mark).length
+  // Итог месяца словами: без него регулярность приходится считать по клеткам
+  const summary = calendar.data
+    ? [
+        pluralize(count('done'), WORKOUT_FORMS),
+        count('skip') > 0 && pluralize(count('skip'), ['пропуск', 'пропуска', 'пропусков']),
+        count('pause') > 0 && `${pluralize(count('pause'), DAY_FORMS)} на паузе`,
+        count('plan') > 0 && `впереди по плану: ${count('plan')}`,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : undefined
 
   return (
     <MonthCalendar
@@ -92,6 +108,8 @@ export const CalendarSection = ({ userId }: CalendarSectionProps) => {
       lead={lead}
       days={days}
       selected={selected ? Number(selected.slice(-2)) : undefined}
+      today={month === current ? todayDay : undefined}
+      summary={summary}
       onSelect={d => {
         const date = `${month}-${String(d).padStart(2, '0')}`
         // Нажимается только день с тренировкой

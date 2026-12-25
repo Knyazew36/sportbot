@@ -3,9 +3,9 @@ import { ChevronLeftIcon, ChevronRightIcon, XIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
 import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 import { type DayMark, MARK_LABEL } from './marks'
 
@@ -15,7 +15,7 @@ const MARK_CELL: Record<DayMark, string> = {
   skip: 'border-foreground/70 text-foreground/70',
   pause: 'hatch border-border text-foreground/60',
   plan: 'border-primary text-primary',
-  rest: 'text-foreground/35 border-transparent',
+  rest: 'text-foreground/55 border-transparent',
 }
 
 const LEGEND: DayMark[] = ['done', 'skip', 'plan', 'pause']
@@ -26,6 +26,10 @@ type MonthCalendarProps = {
   lead: number
   days: { day: number; mark: DayMark }[]
   selected?: number
+  /** Сегодняшнее число, если показан текущий месяц: граница прошлого и будущего */
+  today?: number
+  /** Итог месяца одной строкой: «9 тренировок · 2 пропуска» — чтобы не пересчитывать клетки */
+  summary?: string
   onSelect?: (day: number) => void
   /** Детали выбранного дня под календарём */
   children?: ReactNode
@@ -41,6 +45,8 @@ export const MonthCalendar = ({
   lead,
   days,
   selected,
+  today,
+  summary,
   onSelect,
   children,
   onPrev,
@@ -74,6 +80,14 @@ export const MonthCalendar = ({
       </div>
     }
   >
+    {summary && (
+      <Text
+        size='sm'
+        className='mb-1'
+      >
+        {summary}
+      </Text>
+    )}
     <div className='grid grid-cols-7 gap-1.5'>
       {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(d => (
         <Eyebrow
@@ -88,7 +102,8 @@ export const MonthCalendar = ({
         <span key={`lead-${i}`} />
       ))}
       {days.map(({ day, mark }) => {
-        const label = `${day} ${month.toLowerCase()}: ${MARK_LABEL[mark]}`
+        const label = `${day} ${month.toLowerCase()}${day === today ? ', сегодня' : ''}: ${MARK_LABEL[mark]}`
+        const todayDot = day === today && <span className='absolute bottom-1 size-1 rounded-full bg-current' />
         const cellClass = cn(
           'relative flex aspect-square items-center justify-center border-[1.5px] text-[13px]',
           MARK_CELL[mark],
@@ -107,21 +122,23 @@ export const MonthCalendar = ({
             )}
           >
             {day}
+            {todayDot}
           </button>
         ) : (
           <div
             key={day}
-            title={label}
+            role='img'
             aria-label={label}
             className={cn(cellClass, mark === 'done' && 'font-display text-[17px] font-bold')}
           >
             {day}
             {mark === 'skip' && (
               <XIcon
-                className='absolute inset-0 m-auto size-full p-1 opacity-30'
+                className='absolute inset-0 m-auto size-full p-1 opacity-60'
                 strokeWidth={1.25}
               />
             )}
+            {todayDot}
           </div>
         )
       })}
@@ -135,7 +152,15 @@ export const MonthCalendar = ({
           tone='soft'
           className='flex items-center gap-1.5'
         >
-          <span className={cn('size-3 border-[1.5px]', MARK_CELL[m])} />
+          <span className={cn('relative size-3 border-[1.5px]', MARK_CELL[m])}>
+            {/* Пропуск и тренировочный день иначе отличались бы только цветом рамки */}
+            {m === 'skip' && (
+              <XIcon
+                className='absolute inset-0 size-full opacity-60'
+                strokeWidth={2}
+              />
+            )}
+          </span>
           {MARK_LABEL[m]}
         </Text>
       ))}

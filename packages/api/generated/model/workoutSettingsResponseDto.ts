@@ -16,4 +16,6 @@ export interface WorkoutSettingsResponseDto {
   timerSound: boolean;
   /** Вибрация по окончании таймеров */
   timerVibration: boolean;
+  /** Спрашивать запас повторов на последнем подходе упражнения */
+  askReserve: boolean;
 }

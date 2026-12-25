@@ -1,7 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { catalogKeys } from '../catalog'
-import { programKeys } from '../program'
 import {
   adminControllerApplyComplaint,
   adminControllerApprove,
@@ -22,6 +20,7 @@ import {
 } from '../../generated/admin/admin'
 import type {
   AdminComplaintResponseDto,
+  AdminControllerUsersFilterSort,
   AdminRequestResponseDto,
   AdminStatsResponseDto,
   AdminUserDetailResponseDto,
@@ -30,12 +29,15 @@ import type {
   CloseComplaintDto,
   ImportReportResponseDto,
 } from '../../generated/model'
+import { catalogKeys } from '../catalog'
+import { programKeys } from '../program'
 
 import { adminCatalogKeys } from './catalog-api'
 
 export type AdminRequest = AdminRequestResponseDto
 export type AdminComplaint = AdminComplaintResponseDto
 export type AdminUser = AdminUserResponseDto
+export type AdminUsersSort = AdminControllerUsersFilterSort
 export type AdminUserDetail = AdminUserDetailResponseDto
 export type AdminStats = AdminStatsResponseDto
 export type ImportReport = ImportReportResponseDto
@@ -53,7 +55,7 @@ export const adminKeys = {
   request: (id: number) => ['admin', 'request', id] as const,
   complaints: ['admin', 'complaints'] as const,
   stats: ['admin', 'stats'] as const,
-  users: (search: string) => ['admin', 'users', search] as const,
+  users: (search: string, sort: AdminUsersSort) => ['admin', 'users', search, sort] as const,
   user: (id: number) => ['admin', 'user', id] as const,
 }
 
@@ -171,11 +173,11 @@ export const useApplyComplaint = () => {
 
 // ── Пользователи ────────────────────────────────────────────────────────────
 
-export const useAdminUsers = (search: string) =>
+export const useAdminUsers = (search: string, sort: AdminUsersSort) =>
   useInfiniteQuery({
-    queryKey: adminKeys.users(search),
+    queryKey: adminKeys.users(search, sort),
     queryFn: ({ pageParam }) =>
-      adminControllerUsers({ page: pageParam, limit: PAGE_SIZE, search: search || undefined }),
+      adminControllerUsers({ page: pageParam, limit: PAGE_SIZE, search: search || undefined, filter_sort: sort }),
     initialPageParam: 1,
     getNextPageParam: nextPage,
     placeholderData: keepPreviousData,

@@ -6,19 +6,30 @@ import { ChevronLeft } from 'lucide-react-native';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { Eyebrow, Poster } from './Typography';
+import { cn } from '@/shared/lib/utils';
 
 type ScreenHeaderProps = {
   title: ReactNode;
   aside?: ReactNode;
-  /** Действие справа вместо подписи */
+  /** Кнопки раздела справа вместо подписи. Высоту шапки почти не растят: заезжают в её поля */
   action?: ReactNode;
 };
 
 // Шапка раздела: слева раздел синим, справа контекст или кнопка — порт shared/ui/kit/ScreenHeader.tsx
 export const ScreenHeader = ({ title, aside, action }: ScreenHeaderProps) => (
-  <View className="border-border px-gutter flex-row items-center justify-between gap-3 border-b-[1.5px] pt-4 pb-2">
+  <View
+    className={cn(
+      'border-border px-gutter flex-row items-center justify-between gap-3 border-b-[1.5px] pt-4 pb-2',
+      action && 'pt-5 pb-3',
+    )}
+  >
     <Eyebrow tone="primary">{title}</Eyebrow>
-    {action ?? (aside ? <Eyebrow className="flex-1 text-right">{aside}</Eyebrow> : null)}
+    {action ? (
+      // Не влезли в узкий экран — переносятся строкой ниже, а не уезжают за край
+      <View className="-my-2.5 flex-1 flex-row flex-wrap items-center justify-end gap-2">{action}</View>
+    ) : aside ? (
+      <Eyebrow className="flex-1 text-right">{aside}</Eyebrow>
+    ) : null}
   </View>
 );
 

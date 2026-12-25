@@ -16,6 +16,7 @@ import { SyncItemAddDto } from './dto/sync/sync-item-add.dto';
 import { SyncItemReplaceDto } from './dto/sync/sync-item-replace.dto';
 import { SyncSetAddDto } from './dto/sync/sync-set-add.dto';
 import { SyncSetUpdateDto } from './dto/sync/sync-set-update.dto';
+import { SyncWorkoutHealthDto } from './dto/sync/sync-workout-health.dto';
 import { SyncWorkoutManualDto } from './dto/sync/sync-workout-manual.dto';
 import { SyncWorkoutStartDto } from './dto/sync/sync-workout-start.dto';
 import { WorkoutAppService } from './workout-app.service';
@@ -69,6 +70,7 @@ export class WorkoutSyncService implements OnModuleInit {
       'cooldown.swap': (ctx) => this.cooldownSwap(ctx),
       'cooldown.add': (ctx) => this.cooldownAdd(ctx),
       'workout.finish': (ctx) => this.finish(ctx),
+      'workout.health': (ctx) => this.health(ctx),
       'workout.discard': (ctx) => this.discard(ctx),
       'workout.delete': (ctx) => this.remove(ctx),
     };
@@ -122,6 +124,18 @@ export class WorkoutSyncService implements OnModuleInit {
     return applied();
   }
 
+  private async health({ userId, op }: SyncOpContext) {
+    const dto = await parsePayload(SyncWorkoutHealthDto, op.payload);
+    const workout = await this.workoutOf(userId, op.clientId);
+    if (!workout) return skipped('Тренировка удалена');
+    await this.workouts.saveHealth(userId, workout.id, {
+      heartRateAvg: dto.heartRateAvg ?? null,
+      heartRateMax: dto.heartRateMax ?? null,
+      calories: dto.calories ?? null,
+    });
+    return applied();
+  }
+
   private async discard({ userId, op }: SyncOpContext) {
     const workout = await this.workoutOf(userId, op.clientId);
     if (!workout) return skipped('Тренировка уже удалена');
@@ -166,6 +180,7 @@ export class WorkoutSyncService implements OnModuleInit {
         doneAt: dto.doneAt ? new Date(dto.doneAt) : undefined,
         workSeconds: dto.workSeconds ?? undefined,
         restTargetSeconds: dto.restTargetSeconds ?? undefined,
+        reserve: dto.reserve ?? undefined,
       },
     );
     const set = await this.setOf(userId, op.clientId);

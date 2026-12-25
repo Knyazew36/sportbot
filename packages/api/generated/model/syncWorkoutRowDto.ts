@@ -35,5 +35,11 @@ export interface SyncWorkoutRowDto {
   cooldownStartedAt: string | null;
   /** @nullable */
   cooldownFinishedAt: string | null;
+  /** @nullable */
+  heartRateAvg: number | null;
+  /** @nullable */
+  heartRateMax: number | null;
+  /** @nullable */
+  calories: number | null;
   updatedAt: string;
 }

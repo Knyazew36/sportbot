@@ -234,6 +234,8 @@ export const addSet = (db: LocalDb, vars: AddSetVars): number =>
           workSeconds: vars.workSeconds ?? null,
           restTargetSeconds: vars.restTargetSeconds ?? null,
         };
+    // Запас — не время: в исправлении прошедшей тренировки его тоже можно прислать
+    const reserve = vars.reserve ?? null;
     tx.insert(workoutSets)
       .values({
         clientId: vars.clientId,
@@ -243,6 +245,7 @@ export const addSet = (db: LocalDb, vars: AddSetVars): number =>
         weight,
         reps: vars.reps,
         ...timing,
+        reserve,
         updatedAt: now(),
       })
       .run();
@@ -253,7 +256,7 @@ export const addSet = (db: LocalDb, vars: AddSetVars): number =>
       entity: 'WorkoutSet',
       clientId: vars.clientId,
       at: timing.doneAt ?? now(),
-      payload: { itemClientId: item.clientId, weight, reps: vars.reps, ...timing },
+      payload: { itemClientId: item.clientId, weight, reps: vars.reps, ...timing, reserve },
     });
     return uiIdOf(workout);
   });
@@ -408,6 +411,26 @@ const markOnce = (
 export const warmupFinish = (db: LocalDb, workoutId: number) => markOnce(db, workoutId, 'warmup.finish');
 export const cooldownStart = (db: LocalDb, workoutId: number) => markOnce(db, workoutId, 'cooldown.start');
 export const cooldownFinish = (db: LocalDb, workoutId: number) => markOnce(db, workoutId, 'cooldown.finish');
+
+/** Пульс и калории с часов. Пустое значение не стирает прежнее; без изменений в очередь ничего не кладём */
+export const saveWorkoutHealth = (
+  db: LocalDb,
+  clientId: string,
+  health: { heartRateAvg: number | null; heartRateMax: number | null; calories: number | null },
+): void =>
+  db.transaction((tx) => {
+    const row = tx.select().from(workouts).where(eq(workouts.clientId, clientId)).get();
+    if (!row) return;
+    const next = {
+      heartRateAvg: health.heartRateAvg ?? row.heartRateAvg,
+      heartRateMax: health.heartRateMax ?? row.heartRateMax,
+      calories: health.calories ?? row.calories,
+    };
+    if (next.heartRateAvg === row.heartRateAvg && next.heartRateMax === row.heartRateMax && next.calories === row.calories)
+      return;
+    tx.update(workouts).set(next).where(eq(workouts.clientId, clientId)).run();
+    enqueue(tx, { type: 'workout.health', entity: 'Workout', clientId, payload: next });
+  });
 
 /** Кандидаты в заминку: заминочные растяжки справочника, кроме исключённых человеком */
 const cooldownCandidates = (tx: Pick<LocalDb, 'select'>) => {

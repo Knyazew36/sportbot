@@ -1,5 +1,7 @@
 import { clockText, durationText, isTimed, type Measure, timeInput } from '../../lib/measure'
 import { unitOf } from '../../lib/records'
+import { reserveOf } from '../../lib/reserve'
+import { nextTarget, type NextTarget, WEIGHT_CHANGE } from '../../lib/strength'
 import { supersetLetter, toBlocks } from '../../lib/superset'
 import { pairPrefix, sideSuffix, type WeightMode } from '../../lib/weight-mode'
 
@@ -40,6 +42,55 @@ export const lastSetText = (
   isTimed(measure)
     ? durationText(set.reps)
     : `${set.weight === 0 ? 'свой вес' : `${pairPrefix(mode)}${num(set.weight)}`} × ${set.reps}${sideSuffix(mode)}`
+
+/** Цель следующего подхода строкой: расчёт, иначе тот же подход прошлого раза. null — плана хватит и так */
+export const nextSetText = (item: WorkoutItem): string | null => {
+  const number = item.sets.length + 1
+  if (item.plannedSets > 0 && number > item.plannedSets) return null
+  const set = nextTarget(item.last, item) ?? lastSetHint(item.last, number)
+  return set ? lastSetText(set, item.measure, item.weightMode) : null
+}
+
+/** Что цель делает с весом в этом упражнении: «прибавь вес», «сбавь вес»; null — вес прежний или цели нет */
+export const weightChangeOf = (item: WorkoutItem): string | null => {
+  const target = nextTarget(item.last, item)
+  return (target && WEIGHT_CHANGE[target.kind]) ?? null
+}
+
+export type NextTimeChange = {
+  id: number
+  name: string
+  kind: NextTarget['kind']
+  /** «прибавь вес» */
+  action: string
+  /** Сегодняшний рабочий вес и цель: «60 × 12» → «62,5 × 8» */
+  from: string
+  to: string
+}
+
+/**
+ * «В следующий раз» для итога тренировки: упражнения, где по сегодняшним подходам и ответу о запасе
+ * меняется вес. Остальные (тот же вес, повтор сверху) не показываем — это и так видно на экране упражнения
+ */
+export const nextTimeChanges = (items: WorkoutItem[]): NextTimeChange[] =>
+  items.flatMap(item => {
+    if (!item.sets.length) return []
+    const target = nextTarget({ sets: item.sets, reserve: reserveOf(item.sets) }, item)
+    const action = target && WEIGHT_CHANGE[target.kind]
+    if (!target || !action) return []
+    const top = Math.max(...item.sets.map(s => s.weight))
+    const reps = Math.min(...item.sets.filter(s => s.weight === top).map(s => s.reps))
+    return [
+      {
+        id: item.id,
+        name: item.name,
+        kind: target.kind,
+        action,
+        from: lastSetText({ weight: top, reps }, item.measure, item.weightMode),
+        to: lastSetText(target, item.measure, item.weightMode),
+      },
+    ]
+  })
 
 /**
  * Обычный отдых между подходами: медиана, а не среднее — одна долгая пауза у телефона его не раздувает.

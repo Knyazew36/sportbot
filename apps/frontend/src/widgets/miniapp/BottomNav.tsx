@@ -23,11 +23,10 @@ const Badge = ({ count }: { count?: number }) =>
   )
 
 // Нижнее меню: «Сегодня» — число дня по центру, остальные разделы делятся по бокам.
-// Активный боковой раздел отмечен отрезком беговой дорожки сверху. У администратора шестой пункт уходит вправо
-export const BottomNav = ({ nav, isAdmin, badges }: { nav: NavItem[]; isAdmin: boolean; badges?: NavBadges }) => {
-  const items = nav.filter(item => isAdmin || !item.adminOnly)
-  const hero = items.find(item => item.hero)
-  const rest = items.filter(item => item !== hero)
+// Активный боковой раздел отмечен отрезком беговой дорожки сверху
+export const BottomNav = ({ nav, badges }: { nav: NavItem[]; badges?: NavBadges }) => {
+  const hero = nav.find(item => item.hero)
+  const rest = nav.filter(item => item !== hero)
   const left = hero ? rest.slice(0, Math.floor(rest.length / 2)) : rest
   const right = hero ? rest.slice(left.length) : []
 

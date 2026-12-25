@@ -11,6 +11,7 @@ import { TopBar } from '@/shared/ui/kit/ScreenHeader';
 import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
 import { Lead, Poster } from '@/shared/ui/kit/Typography';
 import { WorkoutRecords } from '@/widgets/workout-records/WorkoutRecords';
+import { SummaryHealth } from '@/widgets/workout-summary/SummaryHealth';
 import { SummaryTiming } from '@/widgets/workout-summary/SummaryTiming';
 import { WorkoutProtocol } from '@/widgets/workout-summary/WorkoutProtocol';
 
@@ -60,6 +61,7 @@ const StatsWorkoutPage = () => {
               </ScreenSection>
             )}
             {data.timing && <SummaryTiming timing={data.timing} />}
+            <SummaryHealth health={data.health} />
             <WorkoutProtocol workoutId={workoutId} />
           </>
         )}

@@ -4,6 +4,7 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { RepsReserve } from './repsReserve';
 
 export interface WorkoutSetResponseDto {
   id: number;
@@ -29,6 +30,11 @@ export interface WorkoutSetResponseDto {
      * @nullable
      */
   restTargetSeconds: number | null;
+  /**
+     * Запас повторов после подхода; null — не спрашивали
+     * @nullable
+     */
+  reserve: RepsReserve | null;
   /**
      * Фактический отдых перед подходом, с; null — первый, после перехода, простоя или без времени
      * @nullable

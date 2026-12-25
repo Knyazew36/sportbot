@@ -23,6 +23,13 @@ export const workoutSetSchema = z.object({ weight, reps })
 export type WorkoutSetInput = z.input<typeof workoutSetSchema>
 export type WorkoutSetValues = z.output<typeof workoutSetSchema>
 
+// Ввод подхода в идущей тренировке: к весу и повторам — запас повторов. null — не спрашивали или не ответил.
+// Отдельная схема: формы исправления подхода запас не трогают
+export const setEntrySchema = workoutSetSchema.extend({ reserve: z.enum(['NONE', 'FEW', 'MANY']).nullable() })
+
+export type SetEntryInput = z.input<typeof setEntrySchema>
+export type SetEntryValues = z.output<typeof setEntrySchema>
+
 // Подход на время: у удержания «45» — секунды, у кардио «20» — минуты; «мм:сс» понимают обе.
 // В подходе reps — секунды, веса нет
 const seconds = (measure: Measure) =>

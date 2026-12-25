@@ -4,6 +4,8 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { WorkoutHealthResponseDto } from './workoutHealthResponseDto';
+import type { WorkoutMuscleResponseDto } from './workoutMuscleResponseDto';
 import type { WorkoutRecordResponseDto } from './workoutRecordResponseDto';
 import type { WorkoutSummaryResponseDtoStatus } from './workoutSummaryResponseDtoStatus';
 import type { WorkoutTimingResponseDto } from './workoutTimingResponseDto';
@@ -29,6 +31,8 @@ export interface WorkoutSummaryResponseDto {
   cardioMinutes: number | null;
   /** Личные рекорды этой тренировки */
   records: WorkoutRecordResponseDto[];
+  /** Нагрузка по мышцам за эту тренировку; только нагруженные */
+  muscles: WorkoutMuscleResponseDto[];
   /**
      * Рекорд тоннажа: больше, чем в любой прежней тренировке; null — не рекорд или сравнивать не с чем
      * @nullable
@@ -39,4 +43,9 @@ export interface WorkoutSummaryResponseDto {
      * @nullable
      */
   timing: WorkoutTimingResponseDto | null;
+  /**
+     * Пульс и калории с часов; null — не подключены или не доехали
+     * @nullable
+     */
+  health: WorkoutHealthResponseDto | null;
 }

@@ -30,7 +30,7 @@ export const ExerciseScreen = ({ item, onEdit, onAdd, label }: ExerciseScreenPro
   return (
     <>
       <ExerciseTitle item={item} view={view} label={label} onTechnique={sheets.openTechnique} />
-      <ExerciseNow item={item} view={view} compact={!!label} onHistory={sheets.openHistory} />
+      <ExerciseNow item={item} view={view} compact={!!label} onHistory={sheets.openHistory} onWhy={sheets.openTarget} />
       <ExerciseTools item={item} onTechnique={sheets.openTechnique} />
       <SetList
         item={item}
@@ -40,7 +40,7 @@ export const ExerciseScreen = ({ item, onEdit, onAdd, label }: ExerciseScreenPro
           <BlockTitle title="Подходы" right={<Eyebrow>{`${item.sets.length} из ${item.plannedSets}`}</Eyebrow>} />
         }
       />
-      <ExerciseSheets item={item} sheets={sheets} />
+      <ExerciseSheets item={item} sheets={sheets} target={view.target} />
     </>
   );
 };

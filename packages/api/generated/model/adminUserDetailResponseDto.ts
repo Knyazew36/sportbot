@@ -26,10 +26,12 @@ export interface AdminUserDetailResponseDto {
   isAdmin: boolean;
   createdAt: string;
   /**
-     * Начало последней тренировки
+     * Начало последней тренировки с записанными подходами
      * @nullable
      */
   lastActiveAt: string | null;
+  /** Тренировок с записанными подходами за 30 дней */
+  workouts30: number;
   /** @nullable */
   onboardedAt: string | null;
   timeZone: string;

@@ -16,9 +16,11 @@ import { CooldownView } from './cooldown.service';
 import { CooldownStretchResponseDto } from './dto/cooldown-stretch.response.dto';
 import { cooldownStretchView } from './cooldown-stretch-view';
 import { CooldownResponseDto } from './dto/cooldown.response.dto';
+import { WorkoutMuscleResponseDto } from './dto/workout-muscle.response.dto';
 import { CreateWorkoutSetDto } from './dto/create-workout-set.dto';
 import { WorkoutAnalogResponseDto } from './dto/workout-analog.response.dto';
 import { WorkoutCurrentResponseDto } from './dto/workout-current.response.dto';
+import { WorkoutHealthResponseDto } from './dto/workout-health.response.dto';
 import { WorkoutItemResponseDto } from './dto/workout-item.response.dto';
 import { WorkoutSummaryResponseDto } from './dto/workout-summary.response.dto';
 import { WorkoutTimingResponseDto } from './dto/workout-timing.response.dto';
@@ -42,6 +44,30 @@ const primaryMuscles = (muscles: MuscleLink[]): string =>
     .filter((m) => m.role === 'PRIMARY')
     .map((m) => m.muscle.name)
     .join(' · ');
+
+/** Подходы на мышцу за тренировку — тем же правилом, что баланс мышц в статистике */
+const muscleLoadOf = (workout: WorkoutFull): WorkoutMuscleResponseDto[] => {
+  const load = new Map<string, WorkoutMuscleResponseDto>();
+  for (const item of workout.exercises) {
+    const sets =
+      workout.mode === 'DETAILED'
+        ? item.sets.length
+        : item.done
+          ? item.plannedSets
+          : 0;
+    if (!sets) continue;
+    for (const { role, muscle } of item.exercise.muscles) {
+      const entry = load.get(muscle.code) ?? {
+        code: muscle.code,
+        name: muscle.name,
+        sets: 0,
+      };
+      entry.sets += sets * (role === 'PRIMARY' ? 1 : 0.5);
+      load.set(muscle.code, entry);
+    }
+  }
+  return [...load.values()];
+};
 
 /** Тренировка в Mini App (frontend-tz, 8): ответы экрану поверх WorkoutService, общего с ботом. */
 @Injectable()
@@ -101,7 +127,9 @@ export class WorkoutAppService {
       cardioMinutes: workout.cardioMinutes,
       records,
       tonnageRecord,
+      muscles: muscleLoadOf(workout),
       timing: this.timingView(workout),
+      health: this.healthView(workout),
     };
   }
 
@@ -209,6 +237,7 @@ export class WorkoutAppService {
         doneAt: dto.doneAt ? new Date(dto.doneAt) : undefined,
         workSeconds: dto.workSeconds,
         restTargetSeconds: dto.restTargetSeconds,
+        reserve: dto.reserve,
       },
     );
     return this.find(userId, workoutId);
@@ -330,11 +359,7 @@ export class WorkoutAppService {
     workoutId: number,
     stretchId: number,
   ): Promise<CooldownResponseDto> {
-    const view = await this.workouts.cooldownSwap(
-      userId,
-      workoutId,
-      stretchId,
-    );
+    const view = await this.workouts.cooldownSwap(userId, workoutId, stretchId);
     return this.cooldownView(userId, workoutId, view);
   }
 
@@ -393,6 +418,13 @@ export class WorkoutAppService {
     if (!timing) return null;
     const { restBefore: _restBefore, ...totals } = timing;
     return totals;
+  }
+
+  private healthView(workout: WorkoutFull): WorkoutHealthResponseDto | null {
+    const { heartRateAvg, heartRateMax, calories } = workout;
+    if (heartRateAvg === null && heartRateMax === null && calories === null)
+      return null;
+    return { heartRateAvg, heartRateMax, calories };
   }
 
   private async cooldownView(
@@ -465,6 +497,7 @@ export class WorkoutAppService {
         restAutoStart: profile.restAutoStart,
         timerSound: profile.timerSound,
         timerVibration: profile.timerVibration,
+        askReserve: profile.askReserve,
       },
     };
   }
@@ -512,12 +545,14 @@ export class WorkoutAppService {
         doneAt: s.doneAt,
         workSeconds: s.workSeconds,
         restTargetSeconds: s.restTargetSeconds,
+        reserve: s.reserve,
         restBeforeSeconds: restBefore.get(s.id) ?? null,
       })),
       last: last
         ? {
             date: isoDate(last.date),
             sets: last.sets,
+            reserve: last.reserve,
           }
         : null,
     };

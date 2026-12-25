@@ -92,6 +92,13 @@ export class UpdateProfileDto {
   @IsBoolean()
   restAutoStart?: boolean;
 
+  @ApiPropertyOptional({
+    description: 'Спрашивать запас повторов на последнем подходе упражнения',
+  })
+  @IsOptional()
+  @IsBoolean()
+  askReserve?: boolean;
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsBoolean()

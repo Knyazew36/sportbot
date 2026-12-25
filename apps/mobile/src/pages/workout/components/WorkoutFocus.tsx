@@ -1,4 +1,4 @@
-import { typicalRest } from '@sportbot/api/entities/workout';
+import { nextSetText, typicalRest } from '@sportbot/api/entities/workout';
 import { isTimed } from '@sportbot/api/lib/measure';
 
 import type { ActiveWorkout } from '../model/use-workout-flow';
@@ -59,6 +59,8 @@ export const WorkoutFocus = ({ flow, startedAt }: WorkoutFocusProps) => {
         nextSet={flow.setNumber}
         plannedSets={item.plannedSets}
         round={superset && !superset.done ? { letter: superset.letter, number: superset.number, rounds: superset.rounds } : null}
+        // Блины меняют во время отдыха — цель подхода нужна здесь, а не после «К подходу»
+        nextText={superset ? null : nextSetText(item)}
         onToSet={flow.startSet}
         onClose={flow.hideRest}
         previousRest={entryItem.last ? typicalRest(entryItem.last.sets) : null}

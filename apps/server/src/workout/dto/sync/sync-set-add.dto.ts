@@ -1,4 +1,5 @@
 import {
+  IsEnum,
   IsInt,
   IsISO8601,
   IsNumber,
@@ -7,6 +8,8 @@ import {
   Max,
   Min,
 } from 'class-validator';
+
+import { RepsReserve } from '@/generated/prisma/client';
 
 /** set.add: подход, записанный на телефоне. clientId подхода — clientId операции. */
 export class SyncSetAddDto {
@@ -38,4 +41,8 @@ export class SyncSetAddDto {
   @Min(0)
   @Max(14_400)
   restTargetSeconds: number | null;
+
+  @IsOptional()
+  @IsEnum(RepsReserve)
+  reserve?: RepsReserve | null;
 }

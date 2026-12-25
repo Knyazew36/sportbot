@@ -1,3 +1,4 @@
+import type { Reserve } from '@sportbot/api/lib/reserve';
 import { and, asc, eq, gte, inArray, lt } from 'drizzle-orm';
 
 import type {
@@ -20,10 +21,13 @@ import {
   exerciseProgress,
   type HistoryRow,
   muscleLoad,
+  muscleWindow,
   periodStart,
   progressList,
   recordsFeed,
   sessionsOf,
+  sinceKnown,
+  timedMinutes,
 } from '@sportbot/api/lib/stats';
 import { addDays, localToday, weekStart } from '@sportbot/api/lib/time';
 import { exerciseRests } from '@sportbot/api/lib/workout-timing';
@@ -61,6 +65,10 @@ const todayOf = (db: LocalDb) => {
   const settings = db.select().from(profile).get();
   return settings ? { settings, today: localToday(settings.timeZone) } : null;
 };
+
+/** День регистрации по поясу пользователя; '' — в базе телефона его нет */
+const joinedDay = (settings: { createdAt: string; timeZone: string }) =>
+  settings.createdAt ? localToday(settings.timeZone, new Date(settings.createdAt)) : '';
 
 const monthStartOf = (day: string) => `${day.slice(0, 7)}-01`;
 
@@ -116,6 +124,7 @@ export const historyRows = (db: LocalDb, filter: { exerciseIds?: number[] } = {}
       return {
         id: uiIdOf(r.item),
         exerciseId: r.item.exerciseId,
+        repsMax: r.item.repsMax,
         name: exercise.name,
         measure: exercise.measure,
         weightMode: exercise.weightMode,
@@ -126,9 +135,16 @@ export const historyRows = (db: LocalDb, filter: { exerciseIds?: number[] } = {}
 };
 
 /** Подходы с отдыхом перед каждым — для истории упражнения, как у сервера */
-const withRests = (rows: { weight: number; reps: number; doneAt: string | null; workSeconds: number | null }[]) => {
+const withRests = (
+  rows: { weight: number; reps: number; doneAt: string | null; workSeconds: number | null; reserve?: Reserve | null }[],
+) => {
   const rests = exerciseRests(rows);
-  return rows.map((s, index) => ({ weight: s.weight, reps: s.reps, restBeforeSeconds: rests[index] ?? null }));
+  return rows.map((s, index) => ({
+    weight: s.weight,
+    reps: s.reps,
+    restBeforeSeconds: rests[index] ?? null,
+    reserve: s.reserve ?? null,
+  }));
 };
 
 /** Нет упражнения в справочнике телефона — null, ответит сервер */
@@ -161,10 +177,11 @@ export const readAttendanceWeeks = (db: LocalDb, weeks = ATTENDANCE_WEEKS) => {
   if (!now) return null;
   const days = db.select().from(planDays).all();
   const current = weekStart(now.today);
-  return Array.from({ length: weeks }, (_, i) => {
+  const list = Array.from({ length: weeks }, (_, i) => {
     const monday = addDays(current, -7 * (weeks - 1 - i));
     return { weekStart: monday, ...attendance(days, monday, addDays(monday, 6), now.today) };
   });
+  return sinceKnown(list, joinedDay(now.settings), (w) => w.planned > 0);
 };
 
 /** Тоннаж (вес × повторы) по неделям — как StatsService.tonnageWeekly */
@@ -194,16 +211,39 @@ export const readTonnageWeeks = (db: LocalDb, weeks = ATTENDANCE_WEEKS) => {
       ),
     )
     .all();
-  return Array.from({ length: weeks }, (_, i) => {
+  // Округление — на тренировку, а «тренировки» — только с поднятым весом: как tonnageWeekly на сервере
+  const byWorkout = new Map<string, { date: string; load: number }>();
+  for (const r of rows) {
+    const entry = byWorkout.get(r.workoutClientId) ?? { date: r.date, load: 0 };
+    entry.load += loadOf(r.weightMode ?? 'TOTAL', [r]);
+    byWorkout.set(r.workoutClientId, entry);
+  }
+  const lifted = [...byWorkout.values()].map((w) => ({ date: w.date, tonnage: Math.round(w.load) }));
+  // Длительность — по всем засчитанным тренировкам, а не только с подходами
+  const timed = db
+    .select({ date: workouts.date, status: workouts.status, startedAt: workouts.startedAt, finishedAt: workouts.finishedAt })
+    .from(workouts)
+    .where(
+      and(inArray(workouts.status, [...DONE_STATUSES]), gte(workouts.date, first), lt(workouts.date, addDays(current, 7))),
+    )
+    .all()
+    .flatMap((w) => {
+      const minutes = timedMinutes(w);
+      return minutes == null ? [] : [{ date: w.date, minutes }];
+    });
+  const list = Array.from({ length: weeks }, (_, i) => {
     const monday = addDays(first, 7 * i);
     const sunday = addDays(monday, 6);
-    const inWeek = rows.filter((r) => r.date >= monday && r.date <= sunday);
+    const inWeek = lifted.filter((w) => w.date >= monday && w.date <= sunday);
     return {
       weekStart: monday,
-      tonnage: Math.round(inWeek.reduce((sum, r) => sum + loadOf(r.weightMode ?? 'TOTAL', [r]), 0)),
-      workouts: new Set(inWeek.map((r) => r.workoutClientId)).size,
+      tonnage: inWeek.reduce((sum, w) => sum + w.tonnage, 0),
+      workouts: inWeek.filter((w) => w.tonnage > 0).length,
+      minutes: timed.filter((w) => w.date >= monday && w.date <= sunday).reduce((sum, w) => sum + w.minutes, 0),
+      timed: timed.filter((w) => w.date >= monday && w.date <= sunday).length,
     };
   });
+  return sinceKnown(list, joinedDay(now.settings), (w) => w.tonnage > 0);
 };
 
 // ── Прогресс ────────────────────────────────────────────────────────────────
@@ -286,18 +326,14 @@ export const readBodyWeight = (db: LocalDb, days = BODY_WEIGHT_DAYS): StatsPoint
 };
 
 /**
- * Баланс мышц: подходов в неделю в среднем за weeks недель, но не дольше возраста профиля —
- * иначе у новичка вышли бы сплошные нули. «Забыто» — ноль за весь период, если нагрузка вообще была
+ * Баланс мышц: подходов в неделю в среднем за weeks календарных недель, считая текущую, но не раньше
+ * регистрации — иначе у новичка вышли бы сплошные нули. «Забыто» — ноль за весь период, если нагрузка вообще была
  */
 export const readMuscleLoad = (db: LocalDb, weeks = MUSCLE_WEEKS): StatsMuscleLoad[] | null =>
   orNull(() => {
     const now = todayOf(db);
     if (!now || !now.settings.createdAt) return null;
-    const known = Math.ceil(
-      (Date.parse(`${now.today}T00:00:00Z`) - Date.parse(now.settings.createdAt) + 1) / (7 * 86_400_000),
-    );
-    const span = Math.max(1, Math.min(weeks, known));
-    const from = addDays(now.today, -(7 * span - 1));
+    const { from, span } = muscleWindow(now.today, weeks, joinedDay(now.settings));
     const items = db
       .select({ item: workoutExercises, mode: workouts.mode })
       .from(workoutExercises)
@@ -347,6 +383,7 @@ export const readMuscleLoad = (db: LocalDb, weeks = MUSCLE_WEEKS): StatsMuscleLo
       .all()
       .map((m) => ({
         muscleId: m.id,
+        code: m.code,
         name: m.name,
         sets: Number(((load.get(m.id) ?? 0) / span).toFixed(1)),
         forgotten: anyLoad && !(load.get(m.id) ?? 0),

@@ -29,6 +29,8 @@ export const useExerciseView = (item: WorkoutItem) => {
     number,
     planDone,
     now,
+    /** Расчётная цель: по ней открывается «Почему такая цель». null — на экране прошлый раз или план */
+    target,
     /** Сделанное сегодня одной строкой — вместо цели, когда план выполнен */
     today: lastText({ sets: item.sets }, item.measure, item.weightMode),
     last: last && item.last ? { text: last, date: formatDate(item.last.date, 'd MMMM') } : null,

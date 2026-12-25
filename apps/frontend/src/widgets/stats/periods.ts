@@ -9,10 +9,23 @@ export const PERIODS = [
 ] as const
 export type Period = (typeof PERIODS)[number]['value']
 
-export const PERIOD_DAYS: Record<Period, number> = { month: 31, quarter: 92, year: 366 }
+// Период — календарные недели, считая текущую: одно и то же окно у прогресса, рекордов, тоннажа,
+// посещаемости и мышц. Раньше «за месяц» значило 31 день в одном блоке, 5 недель в другом и 4 в третьем
+export const PERIOD_WEEKS: Record<Period, number> = { month: 5, quarter: 13, year: 52 }
+
+/** Дней в периоде до сегодня включительно: от понедельника первой недели. Для запросов, где период задан днями */
+export const periodDays = (period: Period, now = new Date()) =>
+  7 * (PERIOD_WEEKS[period] - 1) + ((now.getDay() + 6) % 7) + 1
 
 /** Период словами для подписей: «за месяц», «за 3 месяца», «за год» */
 export const PERIOD_TEXT: Record<Period, string> = { month: 'за месяц', quarter: 'за 3 месяца', year: 'за год' }
+
+/** С чем сравниваем период: «…чем за прошлые 3 месяца» */
+export const PERIOD_BEFORE_TEXT: Record<Period, string> = {
+  month: 'за прошлый месяц',
+  quarter: 'за прошлые 3 месяца',
+  year: 'за прошлый год',
+}
 
 const DEFAULT_PERIOD: Period = 'quarter'
 

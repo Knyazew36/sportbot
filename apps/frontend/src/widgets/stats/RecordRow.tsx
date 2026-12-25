@@ -1,14 +1,24 @@
+import { deltaText, setText, type StatsRecord } from '@sportbot/api/entities/stats'
 import { TrophyIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
-import { setText, type StatsRecord } from '@sportbot/api/entities/stats'
 import { formatDate } from '@/shared/lib/format'
 import { ListRow } from '@/shared/ui/kit/ListRow'
 import { Poster } from '@/shared/ui/kit/Typography'
 
 type RecordRowProps = { record: StatsRecord; to: string }
 
-// Личный рекорд: новый лучший подход против прежнего. Строка ведёт на прогресс упражнения
+const round1 = (value: number) => Math.round(value * 10) / 10
+
+/** На сколько побит прежний лучший подход: в весе, а при том же весе — в повторах */
+const gainText = ({ unit, set, previous }: StatsRecord) => {
+  if (unit !== 'kg') return deltaText(round1(set.value - previous.value), unit)
+  return set.weight !== previous.weight
+    ? deltaText(round1(set.weight - previous.weight), 'kg')
+    : deltaText(set.reps - previous.reps, 'reps')
+}
+
+// Личный рекорд: прирост крупно, под названием — «было → стало». Строка ведёт на прогресс упражнения
 export const RecordRow = ({ record, to }: RecordRowProps) => (
   <ListRow
     className='relative'
@@ -21,7 +31,7 @@ export const RecordRow = ({ record, to }: RecordRowProps) => (
         {record.name}
       </Link>
     }
-    meta={`${formatDate(record.date, 'd MMM')} · было ${setText(record.previous, record.unit, record.weightMode)}`}
+    meta={`${formatDate(record.date, 'd MMM')} · ${setText(record.previous, record.unit, record.weightMode)} → ${setText(record.set, record.unit, record.weightMode)}`}
     trail={
       <Poster
         as='span'
@@ -29,7 +39,7 @@ export const RecordRow = ({ record, to }: RecordRowProps) => (
         tone='primary'
         numeric
       >
-        {setText(record.set, record.unit, record.weightMode)}
+        {gainText(record)}
       </Poster>
     }
   />

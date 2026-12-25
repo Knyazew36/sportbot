@@ -18,4 +18,9 @@ export class WorkoutSettingsResponseDto {
 
   @ApiProperty({ description: 'Вибрация по окончании таймеров' })
   timerVibration: boolean;
+
+  @ApiProperty({
+    description: 'Спрашивать запас повторов на последнем подходе упражнения',
+  })
+  askReserve: boolean;
 }

@@ -78,6 +78,20 @@
       "when": 1798138213098,
       "tag": "0010_weight_mode",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798186423363,
+      "tag": "0011_strange_pride",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798189592326,
+      "tag": "0012_reps_reserve",
+      "breakpoints": true
     }
   ]
 }

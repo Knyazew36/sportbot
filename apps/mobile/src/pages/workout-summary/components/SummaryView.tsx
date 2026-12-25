@@ -9,6 +9,9 @@ import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
 import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader';
 import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
 import { WorkoutRecords } from '@/widgets/workout-records/WorkoutRecords';
+import { SummaryHealth } from '@/widgets/workout-summary/SummaryHealth';
+import { SummaryMuscles } from '@/widgets/workout-summary/SummaryMuscles';
+import { SummaryNext } from '@/widgets/workout-summary/SummaryNext';
 import { SummaryTiming } from '@/widgets/workout-summary/SummaryTiming';
 import { WorkoutProtocol } from '@/widgets/workout-summary/WorkoutProtocol';
 
@@ -58,8 +61,16 @@ export const SummaryView = ({ summary }: { summary: WorkoutSummary }) => {
 
       <SummaryStats summary={summary} />
 
+      {/* Сразу за цифрами: ответ на «и что дальше», пока тренировка свежа */}
+      {counted && <SummaryNext workoutId={summary.workoutId} />}
+
+      {/* Итог, пришедший из очереди со старого сервера, — без мышц */}
+      {summary.muscles?.length > 0 && <SummaryMuscles muscles={summary.muscles} />}
+
       {/* Старые тренировки и простой режим без времени подходов — блока нет */}
       {summary.timing && <SummaryTiming timing={summary.timing} />}
+
+      <SummaryHealth health={summary.health} />
 
       <WorkoutProtocol workoutId={summary.workoutId} />
 

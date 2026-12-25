@@ -16,6 +16,7 @@ export const MineButton = ({ onPress }: MineButtonProps) => {
       <Button
         variant="outline"
         size="sm"
+        contentClassName="min-h-11 px-2.5"
         accessibilityLabel={count.data ? `Мои, записей: ${count.data}` : 'Мои'}
         onPress={onPress}
       >

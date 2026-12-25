@@ -33,7 +33,9 @@ export const ExerciseListSheet = ({ open, title, lanes, onClose, onPick }: Exerc
         <List>
           {lanes.map(lane => {
             const done = lane.charge >= 1
-            const state = lane.working ? 'делаю сейчас' : lane.shown ? 'смотрю' : null
+            const state = [lane.working ? 'делаю сейчас' : lane.shown ? 'смотрю' : null, lane.weightChange]
+              .filter(Boolean)
+              .join(' · ')
             return (
               <ListRow
                 key={lane.key}

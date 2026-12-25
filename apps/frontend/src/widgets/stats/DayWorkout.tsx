@@ -1,6 +1,7 @@
 import type { StatsDay } from '@sportbot/api/entities/stats'
 import { durationText, isTimed, type Measure } from '@sportbot/api/lib/measure'
 import { pairPrefix, sideSuffix, type WeightMode } from '@sportbot/api/lib/weight-mode'
+
 import { ExerciseBlocks } from '@/shared/ui/kit/ExerciseBlocks'
 import { List, ListRow } from '@/shared/ui/kit/ListRow'
 import { Poster, Text } from '@/shared/ui/kit/Typography'
@@ -16,7 +17,11 @@ const setsText = (sets: { weight: number; reps: number }[], measure: Measure, mo
     const [w] = weights
     return (w ? `${pairPrefix(mode)}${String(w).replace('.', ',')} × ${reps}` : reps) + sideSuffix(mode)
   }
-  return sets.map(s => (s.weight ? `${pairPrefix(mode)}${String(s.weight).replace('.', ',')}×${s.reps}` : s.reps)).join(', ') + sideSuffix(mode)
+  return (
+    sets
+      .map(s => (s.weight ? `${pairPrefix(mode)}${String(s.weight).replace('.', ',')}×${s.reps}` : s.reps))
+      .join(', ') + sideSuffix(mode)
+  )
 }
 
 type DayWorkoutProps = { workout: StatsDay['workouts'][number] }

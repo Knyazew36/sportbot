@@ -1,9 +1,9 @@
+import { useAdminCounters } from '@sportbot/api/entities/admin'
+import { useSportUser } from '@sportbot/api/entities/sport-user'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 
 import { useEffect, useRef } from 'react'
 
-import { useAdminCounters } from '@sportbot/api/entities/admin'
-import { useSportUser } from '@sportbot/api/entities/sport-user'
 import { EntryErrorScreen } from '@/pages/entry/EntryErrorScreen'
 import { getApiErrorCode, getApiErrorStatus } from '@/shared/api'
 import { ROUTES } from '@/shared/config/paths'
@@ -35,7 +35,7 @@ const MiniappGate = () => {
   const me = useSportUser()
   const { pathname } = useLocation()
   useStartRoute(me.data?.onboarded ?? false)
-  // Что ждёт реакции администратора: заявки, жалобы и программы на проверке — числом на пункте «Админ»
+  // Что ждёт реакции администратора: заявки, жалобы и программы на проверке — числом на пункте «Профиль», где вход в админку
   const counters = useAdminCounters({ enabled: me.data?.isAdmin ?? false })
   const adminPending =
     (counters.data?.requests ?? 0) + (counters.data?.complaints ?? 0) + (counters.data?.programReviews ?? 0)
@@ -82,8 +82,7 @@ const MiniappGate = () => {
   return (
     <MiniAppShell
       nav={MINIAPP_NAV}
-      isAdmin={isAdmin}
-      badges={{ [ROUTES.ADMIN]: adminPending }}
+      badges={{ [ROUTES.ME]: adminPending }}
       liveBar={onboarded && <LiveWorkoutBar />}
     />
   )

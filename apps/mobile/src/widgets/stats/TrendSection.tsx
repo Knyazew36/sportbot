@@ -1,29 +1,37 @@
-import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { View } from 'react-native'
 
-import { StepChart } from '@/shared/ui/kit/StepChart';
-import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography';
+import type { ReactNode } from 'react'
 
-import { StatsSection } from './StatsSection';
+import { BarTrend, type TrendBar } from '@/shared/ui/kit/BarTrend'
+import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography'
+
+import { StatsSection } from './StatsSection'
 
 type TrendSectionProps = {
-  title: string;
-  aside?: string;
+  title: string
+  aside?: string
   /** Что показывает график */
-  note: string;
-  unit: string;
+  note: string
+  unit: string
   /** Крупное число над графиком — итог периода */
-  headline?: ReactNode;
+  headline?: ReactNode
   /** Подпись под крупным числом: что именно за число */
-  caption?: ReactNode;
-  data: { label: string; title?: string; value: number }[];
-  curve?: 'step' | 'line';
-  /** Подсказка над графиком: нажимается день или неделя */
-  hint?: string;
-  empty: string;
-};
+  caption?: ReactNode
+  /** Вывод одной фразой: среднее и сравнение с прошлым периодом. График — его доказательство */
+  conclusion?: ReactNode
+  data: TrendBar[]
+  /** Какой столбец выбран, пока не нажали: последний завершённый интервал */
+  initial?: number
+  /** Единица столбца, если она не та, что у итога: у посещаемости итог в %, столбцы — в тренировках */
+  barUnit?: string
+  format?: (value: number) => string
+  average?: number
+  /** Подсказка над графиком: нажимается неделя или месяц */
+  hint?: string
+  empty: string
+}
 
-// Ряд по датам за период экрана — порт widgets/stats/TrendSection.tsx: вес тела, посещаемость по неделям
+// Итог периода и ряд по неделям — порт widgets/stats/TrendSection.tsx: тоннаж, посещаемость
 export const TrendSection = ({
   title,
   aside,
@@ -31,25 +39,55 @@ export const TrendSection = ({
   unit,
   headline,
   caption,
+  conclusion,
   data,
-  curve = 'line',
+  initial,
+  barUnit = unit,
+  format,
+  average,
   hint,
   empty,
 }: TrendSectionProps) => (
-  <StatsSection title={title} aside={aside} note={note}>
+  <StatsSection
+    title={title}
+    aside={aside}
+    note={note}
+  >
     <View>
-      <Poster size="3xl" numeric>
+      <Poster
+        size='3xl'
+        numeric
+      >
         {headline ?? '—'}
         <Unit>{unit}</Unit>
       </Poster>
-      {caption ? <Eyebrow className="mt-2">{caption}</Eyebrow> : null}
+      {caption ? <Eyebrow className='mt-3'>{caption}</Eyebrow> : null}
+      {conclusion ? (
+        <Text
+          size='sm'
+          className='mt-2'
+        >
+          {conclusion}
+        </Text>
+      ) : null}
     </View>
     {data.length > 1 ? (
-      <StepChart data={data} unit={unit} curve={curve} hint={hint} className="-mx-2" />
+      <BarTrend
+        data={data}
+        initial={initial}
+        unit={barUnit}
+        format={format}
+        average={average}
+        hint={hint}
+        label={`${title}: ${note}`}
+      />
     ) : (
-      <Text size="sm" tone="muted">
+      <Text
+        size='sm'
+        tone='muted'
+      >
         {empty}
       </Text>
     )}
   </StatsSection>
-);
+)

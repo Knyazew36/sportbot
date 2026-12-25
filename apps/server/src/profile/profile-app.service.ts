@@ -61,6 +61,7 @@ export class ProfileAppService {
       restAutoStart: profile.restAutoStart,
       timerSound: profile.timerSound,
       timerVibration: profile.timerVibration,
+      askReserve: profile.askReserve,
       warmupMinutes: profile.warmupMinutes,
       pause: pause
         ? {

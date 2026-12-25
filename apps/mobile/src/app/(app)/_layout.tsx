@@ -12,6 +12,7 @@ import { ROUTES, routeHref } from '@/shared/config/routes';
 import { DbProvider, GUEST_DB_KEY, useLocalDb } from '@/shared/db';
 import { KeptCopyWatcher } from '@/features/guest-transfer/KeptCopyWatcher';
 import { TransferGate } from '@/features/guest-transfer/TransferGate';
+import { HealthImporter } from '@/features/health-connect/HealthImporter';
 import { useOnboardedLocally } from '@/shared/local/entities/onboarding';
 import { SyncRunner } from '@/shared/sync';
 import { Button } from '@/shared/ui/kit/Button';
@@ -121,6 +122,7 @@ const AppGuard = () => {
     // Локальная база — своя на пользователя: key пересоздаёт всё под ней при смене аккаунта
     <DbProvider key={dbKey} dbKey={dbKey}>
       <SyncRunner />
+      <HealthImporter />
       {typeof dbKey === 'number' && <KeptCopyWatcher userId={dbKey} />}
       <OnboardingRedirect
         serverOnboarded={onboarded}

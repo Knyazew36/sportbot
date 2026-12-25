@@ -160,7 +160,7 @@ export const adminControllerApplyComplaint = (
       );
     }
   /**
- * @summary Пользователи с поиском
+ * @summary Пользователи с поиском и сортировкой
  */
 export const adminControllerUsers = (
     params?: AdminControllerUsersParams,

@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+import { RepsReserve } from '@/generated/prisma/client';
+
 export class WorkoutSetResponseDto {
   @ApiProperty()
   id: number;
@@ -39,6 +41,14 @@ export class WorkoutSetResponseDto {
     description: 'План отдыха перед подходом, с',
   })
   restTargetSeconds: number | null;
+
+  @ApiProperty({
+    enum: RepsReserve,
+    enumName: 'RepsReserve',
+    nullable: true,
+    description: 'Запас повторов после подхода; null — не спрашивали',
+  })
+  reserve: RepsReserve | null;
 
   @ApiProperty({
     type: Number,

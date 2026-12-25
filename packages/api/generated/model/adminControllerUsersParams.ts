@@ -4,6 +4,7 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { AdminControllerUsersFilterSort } from './adminControllerUsersFilterSort';
 import type { AdminControllerUsersOrder } from './adminControllerUsersOrder';
 
 export type AdminControllerUsersParams = {
@@ -30,4 +31,8 @@ order?: AdminControllerUsersOrder;
  * Поиск/фильтр (опционально)
  */
 search?: string;
+/**
+ * active — только тренировавшиеся за 30 дней, чаще — выше; recent — по последней тренировке; new — по регистрации
+ */
+filter_sort?: AdminControllerUsersFilterSort;
 };

@@ -33,15 +33,23 @@ export class StatsProgressItemResponseDto {
   best: StatsBestSetResponseDto;
 
   @ApiProperty({
+    type: StatsBestSetResponseDto,
+    nullable: true,
+    description: 'Лучший подход за период; null — в периоде не делали',
+  })
+  periodBest: StatsBestSetResponseDto | null;
+
+  @ApiProperty({
     description:
-      'Рост за период: лучшая тренировка против первой; 0 — не выросло',
+      'Изменение за период: последняя тренировка против первой, со знаком; 0 — без изменений',
   })
   delta: number;
 
   @ApiProperty({
     enum: UNITS,
     enumName: 'ProgressUnit',
-    description: 'В чём рост: у упражнения с весом — reps, если вес не менялся',
+    description:
+      'В чём изменение: у упражнения с весом — reps, если вес не менялся',
   })
   deltaUnit: ProgressUnit;
 
@@ -60,8 +68,15 @@ export class StatsProgressItemResponseDto {
   status: ProgressStatus;
 
   @ApiProperty({
+    description:
+      'Пора прибавить вес: в последней тренировке во всех рабочих подходах взят верх диапазона повторов',
+  })
+  raise: boolean;
+
+  @ApiProperty({
     type: [Number],
-    description: 'Значения для мини-графика за период',
+    description:
+      'Значения для мини-графика за период: у упражнений с весом — расчётный максимум, он растёт и от веса, и от повторов',
   })
   spark: number[];
 }

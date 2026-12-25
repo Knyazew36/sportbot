@@ -14,16 +14,21 @@ const Inner = ({ db }: InnerProps) => {
 
   if (progress) {
     return (
-      <Button variant="outline" size="sm" icon={X} onPress={cancel}>
+      <Button variant="outline" size="sm" contentClassName="min-h-11 px-2.5" icon={X} onPress={cancel}>
         {`${progress.done}/${progress.total}`}
       </Button>
     );
   }
   if (!missing) return null;
   return (
-    <Button variant="outline" size="sm" icon={ImageDown} accessibilityLabel="Скачать картинки справочника" onPress={start}>
-      Скачать
-    </Button>
+    <Button
+      variant="outline"
+      size="icon"
+      contentClassName="size-11"
+      icon={ImageDown}
+      accessibilityLabel="Скачать картинки справочника"
+      onPress={start}
+    />
   );
 };
 

@@ -4,6 +4,7 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { RepsReserve } from './repsReserve';
 
 export interface CreateWorkoutSetDto {
   /** Упражнение тренировки (WorkoutExercise) */
@@ -20,4 +21,6 @@ export interface CreateWorkoutSetDto {
   workSeconds?: number;
   /** План отдыха перед подходом, с; нет — таймер не запускали */
   restTargetSeconds?: number;
+  /** Запас повторов после подхода: NONE — ни одного, FEW — 1–2, MANY — 3 и больше. Не спрашивали — не передавать */
+  reserve?: RepsReserve;
 }

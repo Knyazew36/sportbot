@@ -4,7 +4,7 @@ import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
 
 const STATUS: Record<StatsProgressItem['status'], string | null> = {
   growing: null,
-  flat: 'без роста',
+  flat: 'без изменений',
   stalled: 'стоит 3 недели',
   idle: null,
 }
@@ -43,7 +43,7 @@ export const ProgressHeadline = ({ summary, points, periodText }: ProgressHeadli
           {delta ? (
             <Poster
               size='sm'
-              tone='primary'
+              tone={summary.delta > 0 ? 'primary' : 'inherit'}
               numeric
             >
               {delta} {periodText}
@@ -53,7 +53,7 @@ export const ProgressHeadline = ({ summary, points, periodText }: ProgressHeadli
               size='sm'
               tone='muted'
             >
-              {points.length ? `${periodText} ${status ?? 'без роста'}` : `${periodText} не делали`}
+              {points.length ? `${periodText} ${status ?? 'без изменений'}` : `${periodText} не делали`}
             </Text>
           )}
           {delta && status && (

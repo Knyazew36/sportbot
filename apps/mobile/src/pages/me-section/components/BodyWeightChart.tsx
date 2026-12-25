@@ -7,14 +7,14 @@ import { formatDate } from '@/shared/lib/format';
 import { Segmented } from '@/shared/ui/kit/Segmented';
 import { StepChart } from '@/shared/ui/kit/StepChart';
 import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
-import { PERIOD_DAYS, PERIOD_TEXT, PERIODS, type Period } from '@/widgets/stats/periods';
+import { periodDays, PERIOD_TEXT, PERIODS, type Period } from '@/widgets/stats/periods';
 
 import { weightChange } from '../model/body-weight';
 
 // График веса тела рядом с его записью: это про тело, а не про тренировки, поэтому в профиле, а не в статистике
 export const BodyWeightChart = () => {
   const [period, setPeriod] = useState<Period>('quarter');
-  const weights = useBodyWeightStats(PERIOD_DAYS[period]);
+  const weights = useBodyWeightStats(periodDays(period));
   const points = weights.data ?? [];
   const change = weightChange(points);
 
