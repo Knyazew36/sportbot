@@ -14,7 +14,8 @@ export const AddView = ({ workout }: { workout: Workout }) => {
         presentIds={workout.exercises.map((e) => e.exerciseId)}
         subtitle="в сегодняшнюю тренировку"
         adding={flow.pending}
-        onAdd={flow.setPicked}
+        instant
+        onAdd={flow.pick}
       />
       <AddPlaceSheet
         open={flow.picked !== null}

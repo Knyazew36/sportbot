@@ -20,18 +20,19 @@ internal data class WorkoutLiveState(
   val to: Long?,
   val pausedAt: Long?,
   val clock: String,
-  val setsDone: Int,
-  val setsTotal: Int,
-  val segments: List<Int>
+  val startable: Boolean,
+  val startRound: Boolean
 ) {
   val resting get() = phase == PHASE_REST || phase == PHASE_REST_OVER
 
   /** Отсчёт отдыха идёт (не на паузе и время не вышло) */
   val restRunning get() = phase == PHASE_REST && pausedAt == null && to != null
 
-  /** Кнопки: прибавить можно только идущему отдыху, пропустить — любому */
+  /** Кнопки: прибавить можно только идущему отдыху. Где есть «Начать», «Пропустить» не нужна */
   val canAdd get() = restRunning || phase == PHASE_REST_OVER
-  val canSkip get() = resting
+  // Пропуск вышедшего отдыха дал бы зелёное «Тренировка идёт», хотя подход не начат
+  val canSkip get() = resting && !canStart
+  val canStart get() = phase == PHASE_REST_OVER && startable
 
   /** Время отдыха вышло: дальше счёт вверх от конца отдыха, как на экране тренировки */
   fun restOver() = copy(phase = PHASE_REST_OVER, label = "Пора к подходу", from = to ?: from, to = null, pausedAt = null)
@@ -45,16 +46,19 @@ internal data class WorkoutLiveState(
   /** Отдых закончен: тренировка идёт дальше, счёт от её начала */
   fun skipRest() = copy(phase = PHASE_WORKOUT, label = "Тренировка идёт", from = startedAt, to = null, pausedAt = null)
 
+  /** Следующий подход пошёл: секундомер с нажатия */
+  fun startSet(now: Long) = copy(phase = PHASE_SET, label = "Подход идёт", from = now, to = null, pausedAt = null)
+
   companion object {
     const val PHASE_WARMUP = "warmup"
     const val PHASE_REST = "rest"
     const val PHASE_REST_OVER = "restOver"
     const val PHASE_PAUSED = "paused"
+    const val PHASE_SET = "set"
     const val PHASE_WORKOUT = "workout"
 
     fun fromJson(raw: String): WorkoutLiveState {
       val json = JSONObject(raw)
-      val segments = json.optJSONArray("segments")
       return WorkoutLiveState(
         workoutId = json.getInt("workoutId"),
         startedAt = json.getLong("startedAt"),
@@ -69,9 +73,8 @@ internal data class WorkoutLiveState(
         to = json.optLongOrNull("to"),
         pausedAt = json.optLongOrNull("pausedAt"),
         clock = json.optString("clock"),
-        setsDone = json.optInt("setsDone"),
-        setsTotal = json.optInt("setsTotal"),
-        segments = if (segments == null) emptyList() else List(segments.length()) { segments.getInt(it) }
+        startable = json.optBoolean("startable"),
+        startRound = json.optBoolean("startRound")
       )
     }
 

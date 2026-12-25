@@ -24,6 +24,8 @@ type ExercisePickerProps = {
   /** Добавить в суперсет: к упражнению комплекса или новым суперсетом (тогда выбрать хотя бы два) */
   target?: SupersetTarget;
   adding: boolean;
+  /** Добавлять по нажатию «+», без набора и кнопки внизу: при открытой клавиатуре её не видно */
+  instant?: boolean;
   onAdd: (exerciseIds: number[]) => void;
 };
 
@@ -32,7 +34,7 @@ type ExercisePickerProps = {
 // Отдельный экран, а не шторка: список длинный, клавиатура съедает половину экрана.
 // Во фронте поиск и выбор живут в адресе, чтобы «назад» из создания их не сбрасывал;
 // здесь создание — шторка поверх, экран не уходит, поэтому хватает состояния
-export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, onAdd }: ExercisePickerProps) => {
+export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, instant, onAdd }: ExercisePickerProps) => {
   const [filter, setFilter] = useState<CatalogFilterState>(EMPTY_CATALOG_FILTER);
   const [picked, setPicked] = useState<number[]>([]);
   const [createOpen, setCreateOpen] = useState(false);
@@ -41,7 +43,10 @@ export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, onA
 
   const present = new Set(presentIds);
   const minPicked = target?.newSuperset ? 2 : 1;
-  const toggle = (id: number) => setPicked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const toggle = (id: number) => {
+    if (!instant) setPicked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    else if (!adding) onAdd([id]);
+  };
 
   // Нужного нет в справочнике — создаём своё и сразу добавляем вместе с уже выбранными
   const addCreated = (created: CreatedExercise) => onAdd([...new Set([...picked, created.id])]);
@@ -63,6 +68,7 @@ export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, onA
       }
       footer={
         // Пока печатаем в поиске, футер прячем: клавиатура и так съедает пол-экрана
+        !instant &&
         !typing && (
           <StickyFooter>
             <Button size="lg" block loading={adding} disabled={picked.length < minPicked} onPress={() => onAdd(picked)}>
@@ -104,7 +110,7 @@ export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, onA
                 <Button
                   variant={on ? 'default' : 'outline'}
                   size="icon-sm"
-                  accessibilityLabel={on ? `Убрать «${e.name}»` : `Выбрать «${e.name}»`}
+                  accessibilityLabel={on ? `Убрать «${e.name}»` : `${instant ? 'Добавить' : 'Выбрать'} «${e.name}»`}
                   onPress={() => toggle(e.id)}
                 >
                   <Icon as={on ? Check : Plus} strokeWidth={on ? 3 : 2.5} className="size-4" />
@@ -129,7 +135,9 @@ export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, onA
                 setPreview(null);
               }}
             >
-              {picked.includes(preview.id) ? 'Убрать из выбора' : present.has(preview.id) ? 'Выбрать ещё раз' : 'Выбрать'}
+              {picked.includes(preview.id)
+                ? 'Убрать из выбора'
+                : `${instant ? 'Добавить' : 'Выбрать'}${present.has(preview.id) ? ' ещё раз' : ''}`}
             </Button>
           )
         }

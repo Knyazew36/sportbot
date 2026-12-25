@@ -1,4 +1,4 @@
-import { nextSetText, typicalRest } from '@sportbot/api/entities/workout';
+import { nextSetText } from '@sportbot/api/entities/workout';
 import { isTimed } from '@sportbot/api/lib/measure';
 
 import type { ActiveWorkout } from '../model/use-workout-flow';
@@ -63,7 +63,6 @@ export const WorkoutFocus = ({ flow, startedAt }: WorkoutFocusProps) => {
         nextText={superset ? null : nextSetText(item)}
         onToSet={flow.startSet}
         onClose={flow.hideRest}
-        previousRest={entryItem.last ? typicalRest(entryItem.last.sets) : null}
         planDone={flow.planDone}
         next={flow.forward}
         onNext={flow.nextFromRest}

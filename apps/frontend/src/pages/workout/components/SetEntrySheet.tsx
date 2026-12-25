@@ -16,6 +16,7 @@ import { isTimed, timeInput, timeLabel } from '@sportbot/api/lib/measure'
 import { asksReserve } from '@sportbot/api/lib/reserve'
 import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode'
 import { CheckIcon } from 'lucide-react'
+import type { FormEvent } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
 import { cn } from '@/shared/lib/utils'
@@ -29,6 +30,9 @@ import { exerciseNow } from '../model/exercise-now'
 
 import { ReserveField } from './ReserveField'
 import { setCaption } from './set-caption'
+
+/** Подсказка, которую запишет кнопка: чуть тусклее введённого числа */
+const SUGGESTED = '[&_input]:placeholder:text-foreground/45'
 
 type SetEntryFormProps = {
   item: WorkoutItem
@@ -44,6 +48,8 @@ const SetEntryForm = ({ item, askReserve, onSubmit }: SetEntryFormProps) => {
     register,
     control,
     handleSubmit,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm<SetEntryInput, unknown, SetEntryValues>({
     resolver: zodResolver(setEntrySchema),
@@ -51,10 +57,21 @@ const SetEntryForm = ({ item, askReserve, onSubmit }: SetEntryFormProps) => {
     defaultValues: { weight: '', reps: '', reserve: null },
   })
   const about = weightHint(item.weightMode)
+  // Нулевой вес не подсказка: weightText даёт «свой», а это не число
+  const weight = (target ?? hint)?.weight
+  const suggestedWeight = weight ? weightText(weight) : ''
+  const suggestedReps = String((target?.reps ?? hint?.reps ?? item.repsMax) || '')
+  // Пустое поле — согласие с подсказкой: она записывается как введённая
+  const save = (e: FormEvent) => {
+    e.preventDefault()
+    if (!getValues('weight').trim()) setValue('weight', suggestedWeight)
+    if (!getValues('reps').trim()) setValue('reps', suggestedReps)
+    void handleSubmit(onSubmit)()
+  }
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={save}
       autoComplete='off'
       // С вопросом о запасе повторов шторка чуть выше: отступ снизу поднимает ответы и кнопку
       className={cn('px-gutter flex flex-col gap-3 pt-3 pb-6', askReserve && 'pb-14')}
@@ -62,18 +79,16 @@ const SetEntryForm = ({ item, askReserve, onSubmit }: SetEntryFormProps) => {
       <div className='grid grid-cols-2 gap-2'>
         <BoxInput
           label={item.bodyweight ? 'вес, если есть' : weightLabel(item.weightMode)}
-          placeholder={
-            target ? weightText(target.weight) : hint ? weightText(hint.weight) : item.bodyweight ? 'свой' : '0'
-          }
-          className='py-2 [&_input]:h-12 [&_input]:text-[40px]'
+          placeholder={suggestedWeight || (item.bodyweight ? 'свой' : '0')}
+          className={cn('py-2 [&_input]:h-12 [&_input]:text-[40px]', suggestedWeight && SUGGESTED)}
           autoFocus={!item.bodyweight}
           {...register('weight')}
         />
         <BoxInput
           label={repsLabel(item.weightMode)}
           inputMode='numeric'
-          placeholder={String(target?.reps ?? hint?.reps ?? item.repsMax)}
-          className='py-2 [&_input]:h-12 [&_input]:text-[40px]'
+          placeholder={suggestedReps}
+          className={cn('py-2 [&_input]:h-12 [&_input]:text-[40px]', SUGGESTED)}
           autoFocus={item.bodyweight}
           {...register('reps')}
         />

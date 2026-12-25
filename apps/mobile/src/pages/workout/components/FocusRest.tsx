@@ -1,7 +1,6 @@
 import { View } from 'react-native';
 import { ArrowRight, Play, Plus } from 'lucide-react-native';
 
-import { restText } from '@sportbot/api/entities/workout';
 import { formatSeconds, type useDeadlineTimer } from '@/shared/lib/hooks/use-deadline-timer';
 import { cn } from '@/shared/lib/utils';
 import { useTheme } from '@/shared/theme/ThemeProvider';
@@ -28,8 +27,6 @@ type FocusRestProps = {
   round: { letter: string; number: number; rounds: number } | null;
   /** Цель следующего подхода: «62,5 × 8»; null — подсказывать нечего */
   nextText: string | null;
-  /** Обычный отдых в прошлой тренировке с этим упражнением, с; null — не засекался */
-  previousRest?: number | null;
   /** Отдых закончен или пропущен — сразу следующий подход */
   onToSet: () => void;
   /** К экрану упражнения: отдых сворачивается, таймер идёт и виден на кнопке отдыха */
@@ -52,7 +49,6 @@ export const FocusRest = ({
   plannedSets,
   round,
   nextText,
-  previousRest,
   onToSet,
   onClose,
   planDone,
@@ -170,7 +166,6 @@ export const FocusRest = ({
                 <Eyebrow className="tabular-nums">
                   {formatSeconds(rested)} из {formatSeconds(timer.total)}
                 </Eyebrow>
-                {previousRest != null && <Eyebrow className="tabular-nums">в прошлый раз {restText(previousRest)}</Eyebrow>}
               </UnderClock>
             </View>
           )}

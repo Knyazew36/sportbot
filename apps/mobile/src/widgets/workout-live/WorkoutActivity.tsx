@@ -19,13 +19,14 @@ import type { WorkoutLiveProps } from './model/types';
 const WorkoutActivityLayout = (props: WorkoutLiveProps, environment: LiveActivityEnvironment) => {
   'widget';
   // Цвета состояний закреплены в packages/brand (BRAND.md, color.state):
-  // мятный — работа и конец отдыха, абрикосовый — отдых и пауза, коралловый — разминка
+  // мятный — работа, абрикосовый — отдых и пауза, коралловый — разминка и конец отдыха
   const resting = props.phase === 'rest' || props.phase === 'restOver';
   const warming = props.phase === 'warmup';
   const stopped = props.phase === 'rest' || props.phase === 'paused';
   const ink = '#0a0a0a';
-  const paper = stopped ? '#ffdcae' : warming ? '#ffa98f' : '#d1ffca';
-  const deep = stopped ? '#ffc98a' : warming ? '#ff9475' : '#b4f5a8';
+  const ready = warming || props.phase === 'restOver';
+  const paper = stopped ? '#ffdcae' : ready ? '#ffa98f' : '#d1ffca';
+  const deep = stopped ? '#ffc98a' : ready ? '#ff9475' : '#b4f5a8';
   // На тёмном фоне Dynamic Island и Always-On светлые заливки гаснут — там просто белый
   const glow = environment.isLuminanceReduced ? '#ffffff' : deep;
   const icon = resting ? 'timer' : 'figure.strengthtraining.traditional';

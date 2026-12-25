@@ -9,6 +9,7 @@ import { useStopwatch } from '@/shared/lib/hooks/use-stopwatch';
 import { local } from '@/shared/lib/local';
 import { haptic } from '@/shared/lib/haptics';
 import { timerEndSignal } from '@/shared/lib/signal';
+import { storage } from '@/shared/lib/storage';
 import * as keys from '@/shared/lib/workout-keys';
 
 import type { EditingSet } from '@/widgets/workout/EditSetSheet';
@@ -18,6 +19,13 @@ import type { NextMode } from '../components/WorkoutActions';
 /** Флаг в хранилище: переживает уход с экрана и перезапуск */
 const useStoredFlag = (key: string) => {
   const [value, setValue] = useState(() => local.get(key) !== null);
+  // Флаг круга ставит и кнопка «Начать» в уведомлении
+  useEffect(() => {
+    const listener = storage.addOnValueChangedListener((changed) => {
+      if (changed === key) setValue(local.get(key) !== null);
+    });
+    return () => listener.remove();
+  }, [key]);
   const set = (next: boolean) => {
     setValue(next);
     if (next) local.set(key, '1');

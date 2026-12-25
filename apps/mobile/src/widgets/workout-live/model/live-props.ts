@@ -49,7 +49,7 @@ const position = (workout: Workout) => {
   const items = workout.exercises;
   const picked = Number(local.get(pickedKey(workout.id))) || null;
   const item = items.find((e) => e.id === picked) ?? currentItem(items);
-  if (!item) return { exercise: 'Добавьте упражнения', step: '', target: '' };
+  if (!item) return { exercise: 'Добавьте упражнения', step: '', target: '', startable: false, startRound: false };
 
   const superset = supersetRound(items, item);
   if (superset) {
@@ -59,22 +59,21 @@ const position = (workout: Workout) => {
       exercise: superset.done ? `Суперсет ${superset.letter}` : `${superset.letter} · ${member.name}`,
       step: superset.done ? 'Суперсет готов' : `Круг ${superset.number} из ${superset.rounds}`,
       target: superset.done ? '' : targetOf(member),
+      // Последний участник круга, не тот, что на экране: кому писать подход, знает только экран тренировки
+      startable: !superset.done && (superset.round.length > 1 || member.id === item.id),
+      startRound: superset.round.length > 1,
     };
   }
-  if (!item.plannedSets) return { exercise: item.name, step: `Подход ${item.sets.length + 1}`, target: targetOf(item) };
-  if (item.sets.length >= item.plannedSets) return { exercise: item.name, step: 'Подходы сделаны', target: '' };
+  const single = { exercise: item.name, startRound: false };
+  if (!item.plannedSets)
+    return { ...single, step: `Подход ${item.sets.length + 1}`, target: targetOf(item), startable: true };
+  if (item.sets.length >= item.plannedSets) return { ...single, step: 'Подходы сделаны', target: '', startable: false };
   return {
-    exercise: item.name,
+    ...single,
     step: `Подход ${item.sets.length + 1} из ${item.plannedSets}`,
     target: targetOf(item),
+    startable: true,
   };
-};
-
-/** Подходы по плану: сделанное упражнение засчитываем целиком, сверх плана — растягиваем сегмент */
-const setsProgress = (items: WorkoutItem[]) => {
-  const segments = items.map((e) => Math.max(e.plannedSets, e.sets.length, 1));
-  const done = items.reduce((sum, e, i) => sum + (e.done ? segments[i]! : Math.min(e.sets.length, segments[i]!)), 0);
-  return { segments, setsDone: done, setsTotal: segments.reduce((sum, n) => sum + n, 0) };
 };
 
 /** Что показать на экране блокировки прямо сейчас. Таймеры читаем из хранилища — экран тренировки может быть закрыт */
@@ -89,8 +88,10 @@ export const liveProps = (workout: Workout, now: number): WorkoutLiveProps => {
     ...position(workout),
     done: items.filter((e) => e.done).length,
     total: items.length,
-    ...setsProgress(items),
   };
+
+  // Подход на паузе ждёт ввода: отдых уже идёт, но «Начать» было бы нечего запускать
+  if (local.get(stopwatchKey(id)) !== null) base.startable = false;
 
   const rest = settings.showRestTimer ? readJson<Deadline>(restTimerKey(id)) : null;
   if (rest?.status === 'paused') {

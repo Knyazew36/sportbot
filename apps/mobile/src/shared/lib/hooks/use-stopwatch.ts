@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { local } from '../local';
+import { storage } from '../storage';
 
 /** pausedAt — момент паузы; на продолжении startedAt сдвигается на длину паузы, и она не идёт в зачёт */
 type StopwatchState = { startedAt: number; pausedAt: number | null } | null;
@@ -36,6 +37,17 @@ export const useStopwatch = ({ storageKey }: { storageKey?: string } = {}) => {
   const [state, setState] = useState<StopwatchState>(() => read(storageKey));
   const [now, setNow] = useState(() => Date.now());
   const ticking = state !== null && state.pausedAt === null;
+
+  // Секундомер запускают и снаружи: кнопка «Начать» в уведомлении на экране блокировки
+  useEffect(() => {
+    if (!storageKey) return;
+    const listener = storage.addOnValueChangedListener((changed) => {
+      if (changed !== storageKey) return;
+      setState(read(storageKey));
+      setNow(Date.now());
+    });
+    return () => listener.remove();
+  }, [storageKey]);
 
   useEffect(() => {
     if (!ticking) return;

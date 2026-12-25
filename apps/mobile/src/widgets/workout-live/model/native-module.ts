@@ -1,7 +1,7 @@
 import { type EventSubscription, requireOptionalNativeModule } from 'expo';
 
-/** Нажатие кнопки уведомления: «+30 с» или «Пропустить» отдых */
-export type LiveAction = { type: 'add' | 'skip'; workoutId: number; at: number };
+/** Нажатие кнопки уведомления: «+30 с», «Пропустить» отдых или «Начать» подход (круг суперсета) */
+export type LiveAction = { type: 'add' | 'skip' | 'start' | 'startRound'; workoutId: number; at: number };
 
 type WorkoutLiveModule = {
   show: (state: string) => Promise<void>;

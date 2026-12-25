@@ -18,11 +18,10 @@ export type WorkoutLiveProps = {
   /** Упражнения: сделано из всех */
   done: number;
   total: number;
-  /** Подходы: сделано из всех по плану */
-  setsDone: number;
-  setsTotal: number;
-  /** Подходов в каждом упражнении — сегменты прогресса Live Update на Android 16 */
-  segments: number[];
+  /** Следующий подход можно начать кнопкой уведомления */
+  startable: boolean;
+  /** Кнопка начнёт круг суперсета, а не одиночный подход */
+  startRound: boolean;
   phase: WorkoutLivePhase;
   /** Подпись к таймеру: «Отдых», «Подход идёт» */
   label: string;

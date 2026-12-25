@@ -25,13 +25,13 @@ internal object WorkoutLiveController {
   const val NOTIFICATION_ID = 7301
   const val ACTION_ADD = "expo.modules.workoutlive.ADD"
   const val ACTION_SKIP = "expo.modules.workoutlive.SKIP"
+  const val ACTION_START = "expo.modules.workoutlive.START"
 
   private const val TAG = "WorkoutLive"
   private const val CHANNEL_ID = "workout-live"
   private const val ADD_SECONDS = 30
-  private const val MAX_SEGMENTS = 40
 
-  // Цвета состояний закреплены в packages/brand (BRAND.md, color.state): работа, отдых и пауза, разминка
+  // Цвета состояний закреплены в packages/brand (BRAND.md, color.state): работа, отдых и пауза, разминка и «пора»
   private val LIVE = Color.parseColor("#d1ffca")
   private val REST = Color.parseColor("#ffdcae")
   private val WARMUP = Color.parseColor("#ffa98f")
@@ -72,6 +72,8 @@ internal object WorkoutLiveController {
     val (next, type) = when (action) {
       ACTION_ADD -> if (current.canAdd) current.addRest(ADD_SECONDS, now) to "add" else return
       ACTION_SKIP -> if (current.canSkip) current.skipRest() to "skip" else return
+      ACTION_START ->
+        if (current.canStart) current.startSet(now) to (if (current.startRound) "startRound" else "start") else return
       else -> return
     }
     Log.d(TAG, "Кнопка «$type», workoutId=${current.workoutId}")
@@ -157,16 +159,17 @@ internal object WorkoutLiveController {
       builder.setWhen(state.to ?: state.from)
     }
 
+    if (state.canStart) builder.addAction(action(context, ACTION_START, "Начать"))
     if (state.canAdd) builder.addAction(action(context, ACTION_ADD, "+$ADD_SECONDS с"))
     if (state.canSkip) builder.addAction(action(context, ACTION_SKIP, "Пропустить"))
 
-    // Полоса подходов уже в макете, системная не нужна. Свой макет на всех версиях, включая 16:
+    // Свой макет на всех версиях, включая 16:
     // у Live Update кастомный вид запрещён, поэтому чип в статус-баре не используем
     // Свой макет подписывает фазу сам, в шапке она была бы второй раз
     if (!custom) builder.setSubText(state.label)
 
     if (custom) {
-      colorized(builder, state, progress = false)
+      colorized(builder, state)
       builder
         .setStyle(Notification.DecoratedCustomViewStyle())
         .setCustomContentView(compactView(context, state, title, detail))
@@ -197,7 +200,6 @@ internal object WorkoutLiveController {
     }
     views.setTextViewText(R.id.live_step, step)
     views.setViewVisibility(R.id.live_step, if (step.isEmpty()) View.GONE else View.VISIBLE)
-    segments(context, views, state)
     return views
   }
 
@@ -222,37 +224,17 @@ internal object WorkoutLiveController {
     views.setChronometer(R.id.live_timer, base, null, true)
   }
 
-  /** Ряд плиток-подходов: закрашены сделанные, между упражнениями — просвет */
-  private fun segments(context: Context, views: RemoteViews, state: WorkoutLiveState) {
-    views.removeAllViews(R.id.live_segments)
-    val groups = state.segments.filter { it > 0 }.ifEmpty { listOf(state.setsTotal) }
-    if (groups.sum() !in 1..MAX_SEGMENTS) {
-      views.setViewVisibility(R.id.live_segments, View.GONE)
-      return
-    }
-    views.setViewVisibility(R.id.live_segments, View.VISIBLE)
-    var index = 0
-    groups.forEachIndexed { group, size ->
-      if (group > 0) views.addView(R.id.live_segments, RemoteViews(context.packageName, R.layout.workout_live_gap))
-      repeat(size) {
-        val layout = if (index < state.setsDone) R.layout.workout_live_seg_on else R.layout.workout_live_seg_off
-        views.addView(R.id.live_segments, RemoteViews(context.packageName, layout))
-        index++
-      }
-    }
-  }
-
-  /** Цветное уведомление (работает только у foreground service) и обычная полоса */
-  private fun colorized(builder: Notification.Builder, state: WorkoutLiveState, progress: Boolean = true) {
+  /** Цветное уведомление: работает только у foreground service */
+  private fun colorized(builder: Notification.Builder, state: WorkoutLiveState) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       builder.setColor(paper(state)).setColorized(true)
     }
-    if (progress && state.setsTotal > 0) builder.setProgress(state.setsTotal, state.setsDone.coerceIn(0, state.setsTotal), false)
   }
 
   private fun paper(state: WorkoutLiveState) = when {
     state.phase == WorkoutLiveState.PHASE_REST || state.phase == WorkoutLiveState.PHASE_PAUSED -> REST
-    state.phase == WorkoutLiveState.PHASE_WARMUP -> WARMUP
+    // Отдых вышел, а подход не начат: не зелёный, иначе выглядит так, будто уже идёт
+    state.phase == WorkoutLiveState.PHASE_WARMUP || state.phase == WorkoutLiveState.PHASE_REST_OVER -> WARMUP
     else -> LIVE
   }
 

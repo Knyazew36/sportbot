@@ -23,6 +23,9 @@ import { ReserveField } from './ReserveField';
 import { ReserveHelpSheet } from './ReserveHelpSheet';
 import { setCaption } from './set-caption';
 
+/** Подсказка, которую запишет кнопка: чуть тусклее введённого числа */
+const SUGGESTED = 'accent-foreground/45';
+
 type SetEntryFormProps = {
   item: WorkoutItem;
   /** Спросить запас повторов: последний плановый подход упражнения */
@@ -34,11 +37,21 @@ type SetEntryFormProps = {
 const SetEntryForm = ({ item, askReserve, onReserveHelp, onSubmit }: SetEntryFormProps) => {
   // Подсказка в полях — то же число, что крупно на экране упражнения: цель, иначе прошлый раз
   const { target, hint } = exerciseNow(item);
-  const { control, handleSubmit, formState } = useForm<SetEntryInput, unknown, SetEntryValues>({
+  const { control, handleSubmit, formState, getValues, setValue } = useForm<SetEntryInput, unknown, SetEntryValues>({
     resolver: zodResolver(setEntrySchema),
     defaultValues: { weight: '', reps: '', reserve: null },
   });
   const about = weightHint(item.weightMode);
+  // Нулевой вес не подсказка: weightText даёт «свой», а это не число
+  const weight = (target ?? hint)?.weight;
+  const suggestedWeight = weight ? weightText(weight) : '';
+  const suggestedReps = String((target?.reps ?? hint?.reps ?? item.repsMax) || '');
+  // Пустое поле — согласие с подсказкой: она записывается как введённая
+  const save = () => {
+    if (!getValues('weight').trim()) setValue('weight', suggestedWeight);
+    if (!getValues('reps').trim()) setValue('reps', suggestedReps);
+    void handleSubmit(onSubmit)();
+  };
 
   return (
     // С вопросом о запасе повторов шторка чуть выше: отступ снизу поднимает ответы и кнопку
@@ -50,7 +63,8 @@ const SetEntryForm = ({ item, askReserve, onReserveHelp, onSubmit }: SetEntryFor
           render={({ field }) => (
             <BoxInput large
               label={item.bodyweight ? 'вес, если есть' : weightLabel(item.weightMode)}
-              placeholder={target ? weightText(target.weight) : hint ? weightText(hint.weight) : item.bodyweight ? 'свой' : '0'}
+              placeholder={suggestedWeight || (item.bodyweight ? 'свой' : '0')}
+              {...(suggestedWeight && { placeholderTextColorClassName: SUGGESTED })}
               keyboardType="decimal-pad"
               autoFocus={!item.bodyweight}
               {...field}
@@ -66,7 +80,8 @@ const SetEntryForm = ({ item, askReserve, onReserveHelp, onSubmit }: SetEntryFor
           render={({ field }) => (
             <BoxInput large
               label={repsLabel(item.weightMode)}
-              placeholder={String(target?.reps ?? hint?.reps ?? item.repsMax)}
+              placeholder={suggestedReps}
+              placeholderTextColorClassName={SUGGESTED}
               keyboardType="number-pad"
               autoFocus={item.bodyweight}
               {...field}
@@ -90,7 +105,7 @@ const SetEntryForm = ({ item, askReserve, onReserveHelp, onSubmit }: SetEntryFor
         />
       ) : null}
       <ErrorText errors={[formState.errors.weight, formState.errors.reps]} />
-      <Button size="xl" block onPress={handleSubmit(onSubmit)}>
+      <Button size="xl" block onPress={save}>
         <Icon as={Check} className="size-7" strokeWidth={3} />
         Записать подход
       </Button>
