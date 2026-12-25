@@ -4,15 +4,16 @@ import { Check } from 'lucide-react-native';
 import { useState } from 'react';
 import { Keyboard, View } from 'react-native';
 
-import { lastSetHint, lastSetText, newClientId, restText, type SetEntryInput, setEntrySchema, type SetEntryValues, type SetTiming, type TimeSetInput, timeSetSchema, weightText, type WorkoutItem, type WorkoutSetValues } from '@sportbot/api/entities/workout';
+import { newClientId, type SetEntryInput, setEntrySchema, type SetEntryValues, type SetTiming, type TimeSetInput, timeSetSchema, weightText, type WorkoutItem, type WorkoutSetValues } from '@sportbot/api/entities/workout';
 import { useAddSet } from '@/shared/local/entities/workout';
-import { durationText, isTimed, timeInput, timeLabel } from '@sportbot/api/lib/measure';
+import { isTimed, timeInput, timeLabel } from '@sportbot/api/lib/measure';
 import { asksReserve } from '@sportbot/api/lib/reserve';
 import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode';
 import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
 import { Icon } from '@/shared/ui/kit/Icon';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { cn } from '@/shared/lib/utils';
 import { BoxInput } from '@/shared/ui/kit/BoxInput';
 import { Text } from '@/shared/ui/kit/Typography';
 
@@ -40,7 +41,8 @@ const SetEntryForm = ({ item, askReserve, onReserveHelp, onSubmit }: SetEntryFor
   const about = weightHint(item.weightMode);
 
   return (
-    <View className="gap-3 pt-3">
+    // С вопросом о запасе повторов шторка чуть выше: отступ снизу поднимает ответы и кнопку
+    <View className={cn('gap-3 pt-3', askReserve && 'pb-8')}>
       <View className="flex-row gap-2">
         <Controller
           control={control}
@@ -152,7 +154,6 @@ type SetEntrySheetProps = {
 export const SetEntrySheet = ({ open, item, timing, askReserve, onClose, onSubmitStart, onSaved }: SetEntrySheetProps) => {
   const add = useAddSet();
   const [helpOpen, setHelpOpen] = useState(false);
-  const hint = lastSetHint(item.last, item.sets.length + 1);
   const number = item.sets.length + 1;
   const timed = isTimed(item.measure);
 
@@ -164,18 +165,9 @@ export const SetEntrySheet = ({ open, item, timing, askReserve, onClose, onSubmi
     add.mutate({ itemId: item.id, ...values, ...time, reserve: reserve ?? undefined, clientId: newClientId() });
   };
 
-  const result = timed
-    ? hint
-      ? `Прошлый раз ${durationText(hint.reps)}`
-      : 'Сколько по времени'
-    : hint && `Прошлый раз ${lastSetText(hint, item.measure, item.weightMode)}`;
-  // Отдых прошлого раза рядом с весом: видно, сколько тогда сидел перед этим подходом
-  const description =
-    hint?.restBeforeSeconds != null ? `${result} · отдых ${restText(hint.restBeforeSeconds)}` : result;
-
   return (
     <>
-      <Sheet open={open} onOpenChange={(next) => !next && onClose()} title={setCaption(number, item.plannedSets)} description={description}>
+      <Sheet open={open} onOpenChange={(next) => !next && onClose()} title={setCaption(number, item.plannedSets)}>
         {open &&
           (timed ? (
             <TimeEntryForm key={number} item={item} elapsed={timing().workSeconds ?? undefined} onSubmit={submit} />

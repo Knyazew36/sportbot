@@ -41,11 +41,6 @@ const SIDES = [
   { value: 'back', label: 'Сзади' },
 ] as const
 
-const FIGURES = [
-  { value: 'male', label: 'М' },
-  { value: 'female', label: 'Ж' },
-] as const
-
 // Объёмная карта нагрузки — порт widgets/muscle-body/MuscleMap3D.tsx на Skia: фигуру крутят пальцем,
 // тап по мышце приближает её и показывает подходы
 export const MuscleMap3D = ({ items, legend, label, linkTo, reveal }: MuscleMap3DProps) => {
@@ -56,7 +51,7 @@ export const MuscleMap3D = ({ items, legend, label, linkTo, reveal }: MuscleMap3
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key],
   )
-  const { scene, picture, selected, side, figure, turn, changeFigure } = useMuscleBody(levels, reveal)
+  const { scene, picture, selected, side, turn } = useMuscleBody(levels, reveal)
   const stage = Math.min(440, useWindowDimensions().height * 0.64)
   const current = items.find(item => item.code === selected)
   const link = current && linkTo?.(current.code)
@@ -98,13 +93,6 @@ export const MuscleMap3D = ({ items, legend, label, linkTo, reveal }: MuscleMap3
             </Canvas>
           </View>
         </GestureDetector>
-        <View className='bg-card absolute top-2 right-2'>
-          <Segmented
-            options={FIGURES}
-            value={figure}
-            onValueChange={changeFigure}
-          />
-        </View>
         <View
           pointerEvents='box-none'
           className='absolute inset-x-0 bottom-2 items-center'

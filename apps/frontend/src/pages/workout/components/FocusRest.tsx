@@ -1,4 +1,5 @@
 import { ArrowRightIcon, PlayIcon, PlusIcon } from 'lucide-react'
+
 import { formatSeconds, type useDeadlineTimer } from '@/shared/lib/hooks/use-deadline-timer'
 import { cn } from '@/shared/lib/utils'
 import { Ring } from '@/shared/ui/kit/Ring'
@@ -31,8 +32,7 @@ type FocusRestProps = {
 }
 
 // Сверх минуты — целыми минутами: «134 с назад» приходится пересчитывать в уме
-const agoLabel = (seconds: number) =>
-  seconds > 59 ? `${Math.floor(seconds / 60)} мин назад` : `${seconds} с назад`
+const agoLabel = (seconds: number) => (seconds > 59 ? `${Math.floor(seconds / 60)} мин назад` : `${seconds} с назад`)
 
 // Отдых между подходами (frontend-tz, 8.3): обратный отсчёт на весь экран, «+30 с», «К подходу»
 export const FocusRest = ({
@@ -50,6 +50,8 @@ export const FocusRest = ({
   onNext,
 }: FocusRestProps) => {
   const over = timer.left <= 0
+  // Что ждёт после отдыха — второй строкой в главной кнопке
+  const hint = round ? `суперсет ${round.letter} · круг ${round.number} из ${round.rounds}` : (nextText ?? undefined)
   // Впереди последний подход (или круг) плана — отдых перед ним провожаем лучами
   const lastAhead = !planDone && (round ? round.number === round.rounds : nextSet === plannedSets)
   // total растёт с каждым «+30 с», поэтому прошедшее считаем от него: видно, сколько отдыхали всего, с добавками
@@ -65,15 +67,6 @@ export const FocusRest = ({
       lanes={over ? 'color-mix(in oklab, var(--foreground) 40%, transparent)' : 'var(--sb-rest-ink)'}
       title={title}
       startedAt={startedAt}
-      status={
-        planDone
-          ? 'отдых · план выполнен'
-          : round
-            ? `суперсет ${round.letter} · дальше круг ${round.number} из ${round.rounds}`
-            : nextText
-              ? `дальше · ${nextText}`
-              : undefined
-      }
       // План выполнен — на табло сделанное «3/3», а не несуществующий четвёртый подход
       sets={
         round
@@ -90,7 +83,9 @@ export const FocusRest = ({
               onClick={next ? onNext : onClose}
             >
               {/* Длинная подпись в две строки: высота h-24 под это и рассчитана */}
-              <span className='text-balance whitespace-normal'>{next ? NEXT_LABEL[next] : 'К упражнению'}</span>
+              <span className='leading-[1.2] text-balance whitespace-normal'>
+                {next ? NEXT_LABEL[next] : 'К упражнению'}
+              </span>
               <ArrowRightIcon
                 className='size-7'
                 strokeWidth={2.5}
@@ -104,7 +99,10 @@ export const FocusRest = ({
               onClick={onToSet}
             >
               <PlayIcon className='size-7' />
-              {round ? (over ? 'Начать круг' : 'К кругу') : over ? 'Начать подход' : 'К подходу'}
+              <span className='flex min-w-0 flex-col items-start gap-1'>
+                <span>{round ? (over ? 'Начать круг' : 'К кругу') : over ? 'Начать подход' : 'К подходу'}</span>
+                {hint && <span className='text-[16px] leading-[1.2] whitespace-normal'>{hint}</span>}
+              </span>
             </Button>
           )}
           {/* «+30 с» по содержимому, остальное место отдаём соседней кнопке */}

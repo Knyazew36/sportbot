@@ -1,12 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckIcon } from 'lucide-react'
-import { Controller, useForm } from 'react-hook-form'
-
 import {
-  lastSetHint,
-  lastSetText,
   newClientId,
-  restText,
   type SetEntryInput,
   setEntrySchema,
   type SetEntryValues,
@@ -18,14 +12,18 @@ import {
   type WorkoutItem,
   type WorkoutSetValues,
 } from '@sportbot/api/entities/workout'
-import { durationText, isTimed, timeInput, timeLabel } from '@sportbot/api/lib/measure'
+import { isTimed, timeInput, timeLabel } from '@sportbot/api/lib/measure'
 import { asksReserve } from '@sportbot/api/lib/reserve'
 import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode'
+import { CheckIcon } from 'lucide-react'
+import { Controller, useForm } from 'react-hook-form'
+
+import { cn } from '@/shared/lib/utils'
 import { BoxInput } from '@/shared/ui/kit/BoxInput'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
 import { Text } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 import { exerciseNow } from '../model/exercise-now'
 
@@ -58,7 +56,8 @@ const SetEntryForm = ({ item, askReserve, onSubmit }: SetEntryFormProps) => {
     <form
       onSubmit={handleSubmit(onSubmit)}
       autoComplete='off'
-      className='flex flex-col gap-3 px-gutter pt-3 pb-6'
+      // С вопросом о запасе повторов шторка чуть выше: отступ снизу поднимает ответы и кнопку
+      className={cn('px-gutter flex flex-col gap-3 pt-3 pb-6', askReserve && 'pb-14')}
     >
       <div className='grid grid-cols-2 gap-2'>
         <BoxInput
@@ -137,7 +136,7 @@ const TimeEntryForm = ({ item, elapsed, onSubmit }: TimeEntryFormProps) => {
     <form
       onSubmit={handleSubmit(onSubmit)}
       autoComplete='off'
-      className='flex flex-col gap-3 px-gutter pt-3 pb-6'
+      className='px-gutter flex flex-col gap-3 pt-3 pb-6'
     >
       <BoxInput
         label={`время, ${timeLabel(item.measure)}`}
@@ -180,9 +179,16 @@ type SetEntrySheetProps = {
 // Ввод подхода после «Закончил подход»: два крупных поля и одна кнопка (frontend-tz, 8.2).
 // Отправка не держит экран: подход встаёт в офлайн-очередь, шторка закрывается сразу,
 // подход виден в списке с меткой «ждёт отправки», пока сервер его не принял
-export const SetEntrySheet = ({ open, item, timing, askReserve, onClose, onSubmitStart, onSaved }: SetEntrySheetProps) => {
+export const SetEntrySheet = ({
+  open,
+  item,
+  timing,
+  askReserve,
+  onClose,
+  onSubmitStart,
+  onSaved,
+}: SetEntrySheetProps) => {
   const add = useAddSet()
-  const hint = lastSetHint(item.last, item.sets.length + 1)
   const number = item.sets.length + 1
   const timed = isTimed(item.measure)
 
@@ -205,17 +211,6 @@ export const SetEntrySheet = ({ open, item, timing, askReserve, onClose, onSubmi
       <SheetContent>
         <SheetHeader>
           <SheetTitle className='first-letter:uppercase'>{setCaption(number, item.plannedSets)}</SheetTitle>
-          {/* Отдых прошлого раза рядом с весом: видно, сколько тогда сидел перед этим подходом */}
-          {(hint || timed) && (
-            <SheetDescription>
-              {timed
-                ? hint
-                  ? `Прошлый раз ${durationText(hint.reps)}`
-                  : 'Сколько по времени'
-                : hint && `Прошлый раз ${lastSetText(hint, item.measure, item.weightMode)}`}
-              {hint?.restBeforeSeconds != null && ` · отдых ${restText(hint.restBeforeSeconds)}`}
-            </SheetDescription>
-          )}
         </SheetHeader>
         {open &&
           (timed ? (

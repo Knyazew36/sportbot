@@ -11,8 +11,11 @@ import { useStopwatch } from '@/shared/lib/hooks/use-stopwatch'
 import { repaintMessengerChrome } from '@/shared/lib/hooks/use-messenger-theme'
 import { haptic, setMessengerHeaderAccent } from '@/shared/miniapp'
 
-/** Высота полосы под отступом мессенджера: тонкая заливка 6px и волна 10px. Без текста — цвет сам говорит, что идёт тренировка */
-const LIVE_H = '16px'
+/**
+ * Высота полосы под отступом мессенджера: тонкая заливка 6px и волна 10px. Без текста — цвет сам говорит, что идёт тренировка.
+ * В полноэкранном Telegram волна заезжает на 12px вверх, в пустой низ ряда его кнопок: иначе шапка слишком высокая
+ */
+const LIVE_H = 'calc(16px - min(12px, var(--tg-content-safe-area-inset-top, 0px)))'
 
 type LivePhase = 'work' | 'rest' | 'warmup'
 

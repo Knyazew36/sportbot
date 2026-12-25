@@ -12,6 +12,7 @@ import { Icon } from '@/shared/ui/kit/Icon';
 
 import { useFocusSizes } from '../model/use-focus-sizes';
 import { FocusShell } from './FocusShell';
+import { RestButtonLabel } from './RestButtonLabel';
 import { RestRays } from './RestRays';
 import { TimeBumps, useTimeBumps } from './TimeBumps';
 import { UnderClock } from './UnderClock';
@@ -61,6 +62,10 @@ export const FocusRest = ({
   const sizes = useFocusSizes();
   const { colors } = useTheme();
   const over = timer.left <= 0;
+  // Что ждёт после отдыха — второй строкой в главной кнопке
+  const hint = round
+    ? `суперсет ${round.letter} · круг ${round.number} из ${round.rounds}`
+    : (nextText ?? undefined);
   // Впереди последний подход (или круг) плана — отдых перед ним провожаем лучами
   const lastAhead = !planDone && (round ? round.number === round.rounds : nextSet === plannedSets);
   // total растёт с каждым «+30 с», поэтому прошедшее считаем от него: видно, сколько отдыхали всего, с добавками
@@ -76,15 +81,6 @@ export const FocusRest = ({
       lanes={over ? colors.ink : colors.restInk}
       title={title}
       startedAt={startedAt}
-      status={
-        planDone
-          ? 'отдых · план выполнен'
-          : round
-            ? `суперсет ${round.letter} · дальше круг ${round.number} из ${round.rounds}`
-            : nextText
-              ? `дальше · ${nextText}`
-              : undefined
-      }
       // План выполнен — на табло сделанное «3/3», а не несуществующий четвёртый подход
       sets={
         round
@@ -107,7 +103,7 @@ export const FocusRest = ({
           ) : (
             <Button variant={over ? 'success' : 'default'} size="xl" block className="h-24" onPress={onToSet}>
               <Icon as={Play} className="size-7" />
-              {round ? (over ? 'Начать круг' : 'К кругу') : over ? 'Начать подход' : 'К подходу'}
+              <RestButtonLabel label={round ? (over ? 'Начать круг' : 'К кругу') : over ? 'Начать подход' : 'К подходу'} hint={hint} />
             </Button>
           )}
           <View className="flex-row gap-3">

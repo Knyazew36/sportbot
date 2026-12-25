@@ -6,7 +6,6 @@ import type { ReactNode } from 'react'
 import { Segmented } from '@/shared/ui/kit/Segmented'
 import { Poster, Text } from '@/shared/ui/kit/Typography'
 
-
 import { BodyLegend } from './BodyLegend'
 import { useMuscleBody } from './use-muscle-body'
 
@@ -39,16 +38,11 @@ const SIDES = [
   { value: 'back', label: 'Сзади' },
 ] as const
 
-const FIGURES = [
-  { value: 'male', label: 'М' },
-  { value: 'female', label: 'Ж' },
-] as const
-
 // Объёмная карта нагрузки: фигуру крутят пальцем, тап по мышце приближает её и показывает подходы.
 // Без WebGL остаётся плоская карта
 export const MuscleMap3D = ({ items, legend, label, linkTo, fallback, reveal }: MuscleMap3DProps) => {
   const levels = Object.fromEntries(items.map(item => [item.code, item.level]))
-  const { hostRef, selected, side, figure, ready, failed, turn, changeFigure } = useMuscleBody(levels, reveal)
+  const { hostRef, selected, side, ready, failed, turn } = useMuscleBody(levels, reveal)
   const current = items.find(item => item.code === selected)
   const link = current && linkTo?.(current.code)
 
@@ -72,12 +66,6 @@ export const MuscleMap3D = ({ items, legend, label, linkTo, fallback, reveal }: 
             Загружаю фигуру…
           </Text>
         )}
-        <Segmented
-          options={FIGURES}
-          value={figure}
-          onValueChange={changeFigure}
-          className='bg-card absolute top-2 right-2'
-        />
         <Segmented
           options={SIDES}
           value={side}
