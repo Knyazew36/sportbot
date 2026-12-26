@@ -11,6 +11,7 @@ import type {
 } from '@sportbot/api/entities/workout';
 import { cooldownMinutes, stretchSeconds } from '@sportbot/api/lib/cooldown';
 import { tonnageRecordOf, workoutRecords } from '@sportbot/api/lib/records';
+import { reserveOf } from '@sportbot/api/lib/reserve';
 import { muscleLoad } from '@sportbot/api/lib/stats';
 import { loadOf } from '@sportbot/api/lib/weight-mode';
 import { localToday } from '@sportbot/api/lib/time';
@@ -168,7 +169,7 @@ const lastResultOf = (db: Reader, exerciseIds: number[]) => {
     return {
       date: found.date,
       sets: foundSets.map((s, index) => ({ weight: s.weight, reps: s.reps, restBeforeSeconds: rests[index] ?? null })),
-      reserve: foundSets.findLast((s) => s.reserve)?.reserve ?? null,
+      reserve: reserveOf(foundSets),
     };
   };
 };

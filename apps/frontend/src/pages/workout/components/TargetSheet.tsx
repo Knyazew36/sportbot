@@ -1,6 +1,6 @@
 import { lastSetText, lastText, type WorkoutItem } from '@sportbot/api/entities/workout'
 import { RESERVE_LABEL } from '@sportbot/api/lib/reserve'
-import { type NextTarget, TARGET_ABOUT } from '@sportbot/api/lib/strength'
+import { type SetTarget, TARGET_ABOUT } from '@sportbot/api/lib/strength'
 import { formatDate } from '@/shared/lib/format'
 import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
@@ -9,7 +9,7 @@ type TargetSheetProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   item: WorkoutItem
-  target: NextTarget
+  target: SetTarget
 }
 
 const Fact = ({ label, value }: { label: string; value: string }) => (
@@ -28,6 +28,8 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
 // «Почему такая цель»: из чего она посчитана. Цель — совет, и человек должен видеть, на чём он стоит
 export const TargetSheet = ({ open, onOpenChange, item, target }: TargetSheetProps) => {
   const last = lastText(item.last, item.measure, item.weightMode)
+  // Цель подхода считается и от сделанного сегодня — показываем и это
+  const today = lastText({ sets: item.sets }, item.measure, item.weightMode)
   return (
     <Sheet
       open={open}
@@ -53,6 +55,12 @@ export const TargetSheet = ({ open, onOpenChange, item, target }: TargetSheetPro
                 label={`прошлый раз · ${formatDate(item.last.date, 'd MMMM')}`}
                 value={last}
               />
+              {today && (
+                <Fact
+                  label='сегодня'
+                  value={today}
+                />
+              )}
               <Fact
                 label='план'
                 value={`${item.repsMin}–${item.repsMax} повторов`}

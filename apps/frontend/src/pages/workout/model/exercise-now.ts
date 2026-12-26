@@ -1,9 +1,9 @@
-import { lastSetHint, type WorkoutItem } from '@sportbot/api/entities/workout'
-import { nextTarget } from '@sportbot/api/lib/strength'
+import { setTargetOf, type WorkoutItem } from '@sportbot/api/entities/workout'
 
 /**
- * Следующий подход упражнения: номер, цель и тот же подход прошлого раза.
- * Цель держится до выполнения плана, а не до первого подхода: вес нужен перед каждым
+ * Следующий подход упражнения: номер и цель.
+ * Цель считается на каждый подход заново — от прошлого раза и от сделанного сегодня.
+ * После плана она остаётся: по ней подставляются поля подхода сверх плана
  */
 export const exerciseNow = (item: WorkoutItem) => {
   const done = item.sets.length
@@ -13,7 +13,6 @@ export const exerciseNow = (item: WorkoutItem) => {
     done,
     number,
     planDone,
-    target: planDone ? null : nextTarget(item.last, item),
-    hint: lastSetHint(item.last, number) ?? null,
+    target: setTargetOf(item),
   }
 }

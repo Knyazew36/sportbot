@@ -9,19 +9,17 @@ import { exerciseNow } from './exercise-now'
 /** Общее для вариантов экрана упражнения: что делать в следующем подходе, прошлый раз и статус */
 export const useExerciseView = (item: WorkoutItem) => {
   const online = useIsOnline()
-  const { done, number, planDone, target, hint } = exerciseNow(item)
+  const { done, number, planDone, target } = exerciseNow(item)
   const last = lastText(item.last, item.measure, item.weightMode)
 
-  // Главное число: цель, иначе тот же подход прошлого раза, иначе диапазон плана
+  // Главное число: цель подхода, иначе диапазон плана
   const now = target
     ? { text: lastSetText(target, item.measure, item.weightMode), note: TARGET_REASON[target.kind] }
-    : hint
-      ? { text: lastSetText(hint, item.measure, item.weightMode), note: 'как в прошлый раз' }
-      : {
-          // У времени единица уже в тексте («30–60 с»), повторам её дописываем: голое «5» не читается
-          text: `${rangeText(item.measure, item.repsMin, item.repsMax)}${isTimed(item.measure) ? '' : ' раз'}`,
-          note: 'по плану',
-        }
+    : {
+        // У времени единица уже в тексте («30–60 с»), повторам её дописываем: голое «5» не читается
+        text: `${rangeText(item.measure, item.repsMin, item.repsMax)}${isTimed(item.measure) ? '' : ' раз'}`,
+        note: 'по плану',
+      }
 
   return {
     online,
@@ -29,7 +27,7 @@ export const useExerciseView = (item: WorkoutItem) => {
     number,
     planDone,
     now,
-    /** Расчётная цель: по ней открывается «Почему такая цель». null — на экране прошлый раз или план */
+    /** Цель подхода: по ней открывается «Почему такая цель». null — на экране план */
     target,
     /** Сделанное сегодня одной строкой — вместо цели, когда план выполнен */
     today: lastText({ sets: item.sets }, item.measure, item.weightMode),

@@ -1,5 +1,5 @@
 import { historyUnit, type WorkoutItem } from '@sportbot/api/entities/workout';
-import type { NextTarget } from '@sportbot/api/lib/strength';
+import type { SetTarget } from '@sportbot/api/lib/strength';
 import { ExerciseHistorySheet } from '@/widgets/exercise-history/ExerciseHistorySheet';
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet';
 
@@ -11,7 +11,7 @@ type ExerciseSheetsProps = {
   item: WorkoutItem;
   sheets: Sheets;
   /** Расчётная цель подхода — для «Почему такая цель» */
-  target: NextTarget | null;
+  target: SetTarget | null;
 };
 
 // Справка об упражнении поверх экрана: техника с фото и история по тренировкам

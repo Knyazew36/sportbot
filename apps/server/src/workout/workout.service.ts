@@ -28,6 +28,7 @@ import { ProgramService } from '@/program/program.service';
 import { resolveWarmup } from '@/program/warmup';
 
 import { CooldownService, CooldownView } from './cooldown.service';
+import { reserveOf } from './reserve';
 import { exerciseRests } from './workout-timing';
 
 export const WORKOUT_INCLUDE = {
@@ -244,7 +245,7 @@ export class WorkoutService {
         reps: s.reps,
         restBeforeSeconds: rests[index],
       })),
-      reserve: item.sets.findLast((s) => s.reserve)?.reserve ?? null,
+      reserve: reserveOf(item.sets),
     };
   }
 

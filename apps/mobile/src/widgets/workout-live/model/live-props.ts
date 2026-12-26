@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 
-import { currentItem, lastSetHint, lastSetText, supersetRound, type Workout, type WorkoutItem } from '@sportbot/api/entities/workout';
+import { currentItem, lastSetHint, lastSetText, nextSetText, supersetRound, type Workout, type WorkoutItem } from '@sportbot/api/entities/workout';
 import { durationText, isTimed, rangeText } from '@sportbot/api/lib/measure';
 
 import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer';
@@ -33,8 +33,11 @@ const readJson = <T>(key: string): T | null => {
 
 const hhmm = (ms: number) => format(ms, 'HH:mm');
 
-/** Цель следующего подхода: план из программы, без плана — тот же подход в прошлый раз */
+/** Цель следующего подхода — та же, что на экране упражнения; без неё план из программы или прошлый раз */
 const targetOf = (item: WorkoutItem) => {
+  // На время цель подхода — прошлый раз, а в уведомлении полезнее диапазон плана
+  const next = isTimed(item.measure) ? null : nextSetText(item);
+  if (next) return `Цель ${next}`;
   if (item.repsMin > 0) {
     return `Цель ${rangeText(item.measure, item.repsMin, item.repsMax)}${isTimed(item.measure) ? '' : ' повт.'}`;
   }

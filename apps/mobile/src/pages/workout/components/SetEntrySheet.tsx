@@ -35,17 +35,16 @@ type SetEntryFormProps = {
 };
 
 const SetEntryForm = ({ item, askReserve, onReserveHelp, onSubmit }: SetEntryFormProps) => {
-  // Подсказка в полях — то же число, что крупно на экране упражнения: цель, иначе прошлый раз
-  const { target, hint } = exerciseNow(item);
+  // Подсказка в полях — то же число, что крупно на экране упражнения: цель этого подхода
+  const { target } = exerciseNow(item);
   const { control, handleSubmit, formState, getValues, setValue } = useForm<SetEntryInput, unknown, SetEntryValues>({
     resolver: zodResolver(setEntrySchema),
     defaultValues: { weight: '', reps: '', reserve: null },
   });
   const about = weightHint(item.weightMode);
   // Нулевой вес не подсказка: weightText даёт «свой», а это не число
-  const weight = (target ?? hint)?.weight;
-  const suggestedWeight = weight ? weightText(weight) : '';
-  const suggestedReps = String((target?.reps ?? hint?.reps ?? item.repsMax) || '');
+  const suggestedWeight = target?.weight ? weightText(target.weight) : '';
+  const suggestedReps = String((target?.reps ?? item.repsMax) || '');
   // Пустое поле — согласие с подсказкой: она записывается как введённая
   const save = () => {
     if (!getValues('weight').trim()) setValue('weight', suggestedWeight);

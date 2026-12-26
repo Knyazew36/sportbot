@@ -24,6 +24,7 @@ import {
   WeightMode,
 } from '@/generated/prisma/client';
 import { MessengerMessage, strike } from '@/messengers';
+import { reserveOf } from '@/workout/reserve';
 import { exerciseRests } from '@/workout/workout-timing';
 
 import { renderProgressChart } from './progress-chart';
@@ -1016,7 +1017,7 @@ function raiseOf(row: HistoryRow, unit: ProgressUnit): boolean {
   const top = Math.max(...row.sets.map((s) => Number(s.weight)));
   if (top <= 0) return false;
   // Большой запас — вес лёгкий, прибавлять можно и не добрав повторы: как add-weight-easy у nextTarget
-  if (row.sets.findLast((s) => s.reserve)?.reserve === 'MANY') return true;
+  if (reserveOf(row.sets) === 'MANY') return true;
   return row.sets
     .filter((s) => Number(s.weight) === top)
     .every((s) => s.reps >= row.repsMax);

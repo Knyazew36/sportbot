@@ -1,7 +1,7 @@
 import { clockText, durationText, isTimed, type Measure, timeInput } from '../../lib/measure'
 import { unitOf } from '../../lib/records'
 import { reserveOf } from '../../lib/reserve'
-import { nextTarget, type NextTarget, WEIGHT_CHANGE } from '../../lib/strength'
+import { nextTarget, type NextTarget, setTarget, type SetTarget, WEIGHT_CHANGE } from '../../lib/strength'
 import { supersetLetter, toBlocks } from '../../lib/superset'
 import { pairPrefix, sideSuffix, type WeightMode } from '../../lib/weight-mode'
 
@@ -43,11 +43,13 @@ export const lastSetText = (
     ? durationText(set.reps)
     : `${set.weight === 0 ? 'свой вес' : `${pairPrefix(mode)}${num(set.weight)}`} × ${set.reps}${sideSuffix(mode)}`
 
-/** Цель следующего подхода строкой: расчёт, иначе тот же подход прошлого раза. null — плана хватит и так */
+/** Цель следующего подхода упражнения: одна на экран упражнения, отдых, поля ввода и уведомление */
+export const setTargetOf = (item: WorkoutItem): SetTarget | null => setTarget(item.last, item, item.sets)
+
+/** Цель следующего подхода строкой. null — план выполнен или подсказывать нечего */
 export const nextSetText = (item: WorkoutItem): string | null => {
-  const number = item.sets.length + 1
-  if (item.plannedSets > 0 && number > item.plannedSets) return null
-  const set = nextTarget(item.last, item) ?? lastSetHint(item.last, number)
+  if (item.plannedSets > 0 && item.sets.length >= item.plannedSets) return null
+  const set = setTargetOf(item)
   return set ? lastSetText(set, item.measure, item.weightMode) : null
 }
 
@@ -165,13 +167,13 @@ export const supersetDoneWith = (members: WorkoutItem[], addedIds: number[]): bo
   members.every(e => e.sets.length + (addedIds.includes(e.id) ? 1 : 0) >= e.plannedSets)
 
 /**
- * Что подставить в строку ввода круга: прошлый круг этой тренировки, иначе тот же подход прошлой тренировки,
- * иначе план — нижняя граница повторов: прибавить легче, чем убавить. Вес без истории не угадываем
+ * Что подставить в строку ввода круга: цель подхода, на время — прошлый круг этой тренировки или тот же подход
+ * прошлой, иначе план — нижняя граница повторов: прибавить легче, чем убавить. Вес без истории не угадываем
  */
 export const roundPrefill = (item: WorkoutItem): { weight: string; reps: string } => {
   // У упражнения на время в reps секунды — в поле по мере: секунды или минуты
   const reps = (value: number) => (isTimed(item.measure) ? timeInput(item.measure, value) : String(value))
-  const source = item.sets.at(-1) ?? lastSetHint(item.last, item.sets.length + 1)
+  const source = setTargetOf(item) ?? item.sets.at(-1) ?? lastSetHint(item.last, item.sets.length + 1)
   if (source) return { weight: source.weight === 0 ? '' : num(source.weight), reps: reps(source.reps) }
   return { weight: '', reps: reps(item.repsMin) }
 }
