@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 
 import { useCountdown } from '@/shared/lib/hooks/use-countdown'
 import { StickyFooter } from '@/shared/ui/kit/Screen'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { TimerButton } from '@/shared/ui/kit/TimerButton'
-import { Eyebrow, Lead } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { Text } from '@/shared/ui/kit/Typography'
 
 type SideAction = { label: string; icon: LucideIcon; onClick: () => void; disabled?: boolean }
 
@@ -21,6 +21,9 @@ type HoldControlsProps = {
   /** Отсчёт сразу, без нажатия: «Попробовать» в карточке растяжки — человек уже нажал старт */
   autoStart?: boolean
 }
+
+// Боковая кнопка: иконка над подписью — в одну строку кнопки не помещались по бокам от таймера
+const SIDE_BUTTON = 'rounded-inner h-14 flex-col gap-0.5 px-3'
 
 // Низ экрана удержания растяжки: таймер вокруг кнопки паузы и два перехода по бокам.
 // Общий для заминки и «Попробовать» в карточке растяжки. Отсчёт перезапускается сменой key снаружи.
@@ -41,31 +44,37 @@ export const HoldControls = ({ holdSeconds, side, back, next, onEnd, autoStart =
   return (
     <StickyFooter className='block pt-3'>
       <div className='flex items-baseline justify-center gap-2'>
-        <Eyebrow tone={over || !started ? 'primary' : 'muted'}>
+        <Text
+          as='span'
+          size='sm'
+          className={over || !started ? 'text-sb-blue font-medium' : 'text-sb-ink/55'}
+        >
           {over ? 'готово' : !started ? 'жми старт' : paused ? 'пауза' : 'держи'}
-        </Eyebrow>
+        </Text>
         {side && (
-          <Lead
+          <Text
             as='span'
             size='sm'
-            tone='primary'
+            className='text-sb-blue'
           >
             {side === 1 ? 'правая сторона' : 'левая сторона'}
-          </Lead>
+          </Text>
         )}
       </div>
       <div className='mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-3'>
-        {/* Иконка над подписью: в одну строку кнопки не помещались по бокам от таймера на 320px */}
-        <Button
-          variant='outline'
-          size='sm'
+        <SoftButton
           onClick={back.onClick}
           disabled={back.disabled}
-          className='h-14 flex-col gap-0.5 justify-self-start px-3 text-[12px]'
+          className={`${SIDE_BUTTON} justify-self-start`}
         >
-          <back.icon />
-          {back.label}
-        </Button>
+          <back.icon aria-hidden />
+          <Text
+            as='span'
+            size='2xs'
+          >
+            {back.label}
+          </Text>
+        </SoftButton>
         <TimerButton
           left={left}
           total={holdSeconds}
@@ -76,15 +85,19 @@ export const HoldControls = ({ holdSeconds, side, back, next, onEnd, autoStart =
           }}
         />
         {/* Когда время вышло, переход дальше становится главным действием */}
-        <Button
-          variant={over ? 'default' : 'outline'}
-          size='sm'
+        <SoftButton
+          variant={over ? 'primary' : 'outline'}
           onClick={next.onClick}
-          className='h-14 flex-col gap-0.5 justify-self-end px-3 text-[12px]'
+          className={`${SIDE_BUTTON} justify-self-end`}
         >
-          <next.icon />
-          {next.label}
-        </Button>
+          <next.icon aria-hidden />
+          <Text
+            as='span'
+            size='2xs'
+          >
+            {next.label}
+          </Text>
+        </SoftButton>
       </div>
     </StickyFooter>
   )

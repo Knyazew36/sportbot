@@ -7,20 +7,19 @@ import {
   useMyEntries,
   usePublishEntry,
 } from '@sportbot/api/entities/catalog'
-import { ArrowUpRightIcon, SendIcon } from 'lucide-react'
-import { Link } from 'react-router'
+import { SendIcon } from 'lucide-react'
 
 import { useState } from 'react'
 
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { formatDate } from '@/shared/lib/format'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
 import { LoadMore } from '@/shared/ui/kit/LoadMore'
-import { PosterTabs } from '@/shared/ui/kit/PosterTabs'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { Rise } from '@/shared/ui/kit/Reveal'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 const KIND_OPTIONS = [
   { value: 'exercise', label: 'Упражнения' },
@@ -48,73 +47,67 @@ export const MineTab = () => {
   const publish = usePublishEntry()
 
   return (
-    <Rise className='px-gutter flex flex-col gap-4'>
-      <PosterTabs
-        tabs={KIND_OPTIONS}
+    <div className='px-gutter flex flex-col gap-4'>
+      <SoftTabs<CatalogKind>
+        ariaLabel='Мои записи'
+        options={KIND_OPTIONS}
         value={kind}
         onValueChange={setKind}
+        size='sm'
       />
       <QueryScreen
         query={entries}
         className=''
-        isEmpty={data => !data.pages[0]?.items?.length}
-        empty={{
-          title: kind === 'exercise' ? 'Своих упражнений нет' : 'Своих растяжек нет',
-          // Кнопка добавления — в подвале вкладки, здесь её не дублируем
-          description: 'Не нашёл нужное в справочнике — добавь своё кнопкой ниже. Оно сразу доступно тебе.',
-        }}
       >
-        {data => (
-          <>
-            <List>
-              {data.pages
-                .flatMap(page => page.items ?? [])
-                .map(e => {
-                  const state = entryState(e)
-                  const hint = STATE_HINT[state]
-                  return (
-                    <ListRow
-                      key={e.id}
-                      title={e.name}
-                      meta={`${ENTRY_STATE_LABEL[state]}${hint ? ` · ${hint}` : ''} · ${formatDate(e.createdAt, 'd MMMM')}`}
-                    >
-                      {e.reason && state !== 'PUBLISHED' && (
-                        <Text
-                          size='sm'
-                          tone='soft'
-                          className='mt-2'
-                        >
-                          «{e.reason}»
-                        </Text>
-                      )}
-                      <div className='mt-2 flex flex-wrap items-center gap-3'>
-                        <Link
-                          to={entryPath(e)}
-                          className='text-primary inline-flex items-center gap-1 text-[14px] underline-offset-4 hover:underline'
-                        >
-                          Открыть
-                          <ArrowUpRightIcon className='size-3.5' />
-                        </Link>
-                        {CAN_PUBLISH.includes(state) && (
-                          <Button
-                            size='sm'
-                            variant='outline'
-                            disabled={publish.isPending}
-                            onClick={() => publish.mutate({ kind: e.kind, id: e.id })}
-                          >
-                            <SendIcon />
-                            Опубликовать
-                          </Button>
+        {data =>
+          data.pages[0]?.items?.length ? (
+            <>
+              <RowGroup>
+                {data.pages
+                  .flatMap(page => page.items ?? [])
+                  .map(e => {
+                    const state = entryState(e)
+                    const hint = STATE_HINT[state]
+                    const canPublish = CAN_PUBLISH.includes(state)
+                    const reason = state !== 'PUBLISHED' ? e.reason : null
+                    return (
+                      <Row
+                        key={e.id}
+                        title={e.name}
+                        meta={[ENTRY_STATE_LABEL[state], hint, formatDate(e.createdAt, 'd MMMM')].filter(Boolean).join(', ')}
+                        to={entryPath(e)}
+                      >
+                        {(reason || canPublish) && (
+                          <div className='flex flex-col items-start gap-2'>
+                            {reason && <Text size='sm'>«{reason}»</Text>}
+                            {canPublish && (
+                              <SoftButton
+                                variant='tonal'
+                                size='sm'
+                                disabled={publish.isPending}
+                                onClick={() => publish.mutate({ kind: e.kind, id: e.id })}
+                              >
+                                <SendIcon aria-hidden />
+                                Опубликовать
+                              </SoftButton>
+                            )}
+                          </div>
                         )}
-                      </div>
-                    </ListRow>
-                  )
-                })}
-            </List>
-            <LoadMore query={entries} />
-          </>
-        )}
+                      </Row>
+                    )
+                  })}
+              </RowGroup>
+              <LoadMore query={entries} />
+            </>
+          ) : (
+            <SoftEmpty
+              title={kind === 'exercise' ? 'Своих упражнений нет' : 'Своих растяжек нет'}
+              // Кнопка добавления — в подвале вкладки, здесь её не дублируем
+              description='Не нашёл нужное в справочнике — добавь своё кнопкой ниже. Оно сразу доступно тебе.'
+            />
+          )
+        }
       </QueryScreen>
-    </Rise>
+    </div>
   )
 }

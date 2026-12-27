@@ -8,11 +8,11 @@ type ImageCreditProps = {
 // Подпись под фото: CC BY и CC BY-SA обязывают указать автора, лицензию и источник
 export const ImageCredit = ({ credit }: ImageCreditProps) => {
   if (!credit) return null
-  const label = [credit.author, credit.license].filter(Boolean).join(' · ')
+  const label = [credit.author, credit.license].filter(Boolean).join(', ')
   return (
     <Text
       size='2xs'
-      tone='muted'
+      className='text-sb-ink/55 px-1'
     >
       Фото:{' '}
       {credit.source ? (

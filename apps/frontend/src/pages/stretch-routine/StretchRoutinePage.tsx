@@ -1,14 +1,13 @@
-import { ArrowRightIcon } from 'lucide-react'
 import { useParams } from 'react-router'
 
 import { useStretchRoutine } from '@sportbot/api/entities/stretch-routine'
 import { buildPath, ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
+import { KeyLink } from '@/shared/ui/kit/KeyButton'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { Lead, Poster } from '@/shared/ui/kit/Typography'
+import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
+import { StatTiles } from '@/shared/ui/kit/StatTiles'
 
 import { RoutineStretches } from './components/RoutineStretches'
 
@@ -21,38 +20,29 @@ const StretchRoutinePage = () => {
       {data => (
         <Screen
           header={
-            <TopBar
-              back={ROUTES.STRETCH_ROUTINES}
-              title={data.name}
+            <SoftTopBar
+              backTo={ROUTES.STRETCH_ROUTINES}
+              sticky
             />
           }
           footer={
             <StickyFooter>
-              <ButtonLink
-                to={buildPath(ROUTES.STRETCH_ROUTINE_RUN, { routineId })}
-                size='lg'
-              >
-                Начать
-                <ArrowRightIcon
-                  className='size-7'
-                  strokeWidth={2.5}
-                />
-              </ButtonLink>
+              <KeyLink to={buildPath(ROUTES.STRETCH_ROUTINE_RUN, { routineId })}>Начать</KeyLink>
             </StickyFooter>
           }
-          className='px-gutter'
+          className='gap-5 pt-2'
         >
-          <Rise>
-            <Lead>{data.description}</Lead>
-            <Poster
-              as='p'
-              size='display'
-              tone='primary'
-              numeric
-            >
-              ~{data.minutes} мин
-            </Poster>
-          </Rise>
+          <ScreenTitle
+            title={data.name}
+            description={data.description}
+          />
+          <StatTiles
+            className='px-gutter'
+            items={[
+              { label: 'минут', value: `~${data.minutes}` },
+              { label: 'растяжек', value: data.stretches.length },
+            ]}
+          />
           <RoutineStretches stretches={data.stretches} />
         </Screen>
       )}

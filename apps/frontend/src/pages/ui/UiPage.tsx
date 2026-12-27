@@ -3,7 +3,10 @@ import type { ReactNode } from 'react'
 import { FinishArt, PodiumArt, RestArt, TrainingArt } from '@/shared/ui/kit/Art'
 import { Lead, Poster } from '@/shared/ui/kit/Typography'
 
-import { BodyMapCardDemo, LibraryFiltersDemo } from './components/LibraryFiltersDemo'
+import { LibraryFiltersDemo } from './components/LibraryFiltersDemo'
+import { SoftKitDemo } from './components/SoftKitDemo'
+import { SoftSurfacesDemo } from './components/SoftSurfacesDemo'
+import { SoftSystemDemo } from './components/SoftSystemDemo'
 import { StatsChartsDemo } from './components/StatsChartsDemo'
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -23,12 +26,18 @@ const UiPage = () => (
     >
       Иллюстрации
     </Poster>
+    <Section title='Мягкая система'>
+      <SoftSystemDemo />
+    </Section>
+    <Section title='Мягкая система: компоненты'>
+      <SoftKitDemo />
+    </Section>
+    <Section title='Мягкая система: поверхности'>
+      <SoftSurfacesDemo />
+    </Section>
     <Section title='Справочник — фильтры в шторках'>
       <StatsChartsDemo />
       <LibraryFiltersDemo />
-    </Section>
-    <Section title='Карта тела в карточке упражнения'>
-      <BodyMapCardDemo />
     </Section>
     <Section title='Отдых'>
       <RestArt />

@@ -1,14 +1,13 @@
 import { BarTrend } from '@/shared/ui/kit/BarTrend'
-import { BodyMap } from '@/shared/ui/kit/BodyMap'
 import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
 import { Sparkline } from '@/shared/ui/kit/Sparkline'
 import { StepChart } from '@/shared/ui/kit/StepChart'
 import { Text } from '@/shared/ui/kit/Typography'
 
-import { ATTENDANCE_BARS, HEAT, LEVEL_POINTS, SPARKS, TONNAGE_BARS } from './stats-demo-data'
+import { ATTENDANCE_BARS, LEVEL_POINTS, SPARKS, TONNAGE_BARS } from './stats-demo-data'
 
 // Графики статистики на одних и тех же данных: столбцы от нуля для сумм, линия без заливки для уровня,
-// мини-графики на общей шкале, карта тела в три ступени
+// мини-графики на общей шкале
 export const StatsChartsDemo = () => (
   <>
     <ScreenSection
@@ -57,21 +56,6 @@ export const StatsChartsDemo = () => (
             <Text size='sm'>{s.name}</Text>
           </div>
         ))}
-      </div>
-    </ScreenSection>
-    <ScreenSection
-      title='Карта нагрузки'
-      aside='три ступени'
-    >
-      <div className='mx-auto grid w-full max-w-[320px] grid-cols-2 gap-4'>
-        <BodyMap
-          side='front'
-          heat={HEAT}
-        />
-        <BodyMap
-          side='back'
-          heat={HEAT}
-        />
       </div>
     </ScreenSection>
   </>

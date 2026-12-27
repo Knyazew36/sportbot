@@ -3,7 +3,7 @@ import { ArrowRightIcon, PlayIcon, PlusIcon } from 'lucide-react'
 import { formatSeconds, type useDeadlineTimer } from '@/shared/lib/hooks/use-deadline-timer'
 import { cn } from '@/shared/lib/utils'
 import { Ring } from '@/shared/ui/kit/Ring'
-import { Digits, Eyebrow, Poster } from '@/shared/ui/kit/Typography'
+import { Digits, Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 import { FocusShell } from './FocusShell'
@@ -101,7 +101,7 @@ export const FocusRest = ({
               <PlayIcon className='size-7' />
               <span className='flex min-w-0 flex-col items-start gap-1'>
                 <span>{round ? (over ? 'Начать круг' : 'К кругу') : over ? 'Начать подход' : 'К подходу'}</span>
-                {hint && <span className='text-[16px] leading-[1.2] whitespace-normal'>{hint}</span>}
+                {hint && <Text as='span' size='lg' className='whitespace-normal'>{hint}</Text>}
               </span>
             </Button>
           )}

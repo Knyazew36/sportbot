@@ -15,10 +15,10 @@ import {
   useUpdateComplexExercise,
 } from '@sportbot/api/entities/program'
 import { buildPath, ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { ComplexEditor } from '@/widgets/program-editor/ComplexEditor'
 import { useComplexEditing } from '@/widgets/program-editor/use-complex-editing'
 
@@ -69,21 +69,23 @@ const ComplexPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={back}
+        <SoftTopBar
+          backTo={back}
+          sticky
           title={program.data?.complexes.find(c => c.id === complexId)?.name ?? 'Тренировка'}
           action={
             // Правки уже ушли на сервер по ходу; кнопка подтверждает и возвращает в программу
-            <ButtonLink
+            <SoftLink
               to={back}
               size='sm'
               variant='success'
             >
               Сохранить
-            </ButtonLink>
+            </SoftLink>
           }
         />
       }
+      className='gap-6 pt-4'
     >
       <QueryScreen
         query={program}

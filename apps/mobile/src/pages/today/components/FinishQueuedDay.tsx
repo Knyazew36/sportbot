@@ -17,7 +17,7 @@ export const FinishQueuedDay = ({ day }: { day: DayToday }) => {
       <Rise className="px-gutter">
         <Eyebrow tone="primary">Тренировка завершена</Eyebrow>
         <Lead className="mt-4">засчитаем —</Lead>
-        <Poster size="4xl" tone="primary" numberOfLines={2} adjustsFontSizeToFit className="mt-1">
+        <Poster size="2xl" className="mt-1 leading-[46px]">
           {day.workout!.complexName}
         </Poster>
         <View className="mt-4 flex-row items-center gap-1.5">

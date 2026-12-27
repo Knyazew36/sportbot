@@ -9,7 +9,7 @@ import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { LoadMore } from '@/shared/ui/kit/LoadMore'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Eyebrow, Text, Title } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { Badge } from '@/shared/ui/shadcn/badge'
 
@@ -51,7 +51,7 @@ export const ComplaintsTab = () => {
                       {c.author ?? 'удалённый пользователь'} · {formatDate(c.createdAt, 'd MMM')}
                     </Eyebrow>
                   </div>
-                  <Poster>{c.entryName}</Poster>
+                  <Title>{c.entryName}</Title>
                   {isProposal && (
                     <ProposalDiff
                       changes={c.changes}

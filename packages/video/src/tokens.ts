@@ -9,7 +9,7 @@ export const rose = tokens.color.rose
 export const roseDark = tokens.color.roseDark
 export const font = {
   display: `'Oswald Variable', 'Arial Narrow', sans-serif`,
-  sans: `'Onest Variable', system-ui, sans-serif`,
+  sans: `'Golos Text Variable', system-ui, sans-serif`,
 }
 
 // Обводка и жёсткая тень как в приложении (1.5px и 3–6px), пересчитаны под кадр 1080

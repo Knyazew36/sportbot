@@ -75,6 +75,8 @@ export const miniappRoutes: AppRoute[] = [
 // ── Публичные: доступны всем ────────────────────────────────────────────────
 export const publicRoutes: AppRoute[] = [
   { path: ROUTES.UI, lazy: () => import('@/pages/ui/UiPage') },
+  // Концепт редизайна главной: мок-данные, без входа из бота
+  { path: ROUTES.CONCEPT, lazy: () => import('@/pages/concept/ConceptPage') },
   // 404 грузим сразу: страница крошечная, отдельный чанк не окупается
   { path: '*', Component: NotFoundPage },
 ]

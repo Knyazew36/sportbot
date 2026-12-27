@@ -1,9 +1,9 @@
 import {
   BookOpenIcon,
   ChartNoAxesColumnIcon,
+  HouseIcon,
   LayersIcon,
   type LucideIcon,
-  TargetIcon,
   UserRoundIcon,
 } from 'lucide-react'
 import { matchPath } from 'react-router'
@@ -14,8 +14,6 @@ export type NavItem = {
   label: string
   to: string
   icon: LucideIcon
-  /** Главный раздел: число дня по центру меню */
-  hero?: boolean
 }
 
 /** Число на пункте меню по его `to`; ноль не показываем */
@@ -31,12 +29,12 @@ export type ShellNav = {
   backTo?: Partial<Record<string, string>>
 }
 
-// Пять разделов нижнего меню (frontend-tz, раздел 6); вход в админку — из профиля. «Сегодня» стоит по центру, порядок остальных — слева направо
+// Пять разделов нижнего меню (frontend-tz, раздел 6); вход в админку — из профиля. Порядок — слева направо: главная первой, как в приложениях
 export const MINIAPP_NAV: ShellNav = {
   items: [
-    { label: 'Сегодня', to: ROUTES.TODAY, icon: TargetIcon, hero: true },
-    { label: 'Справочник', to: ROUTES.LIBRARY, icon: BookOpenIcon },
+    { label: 'Сегодня', to: ROUTES.TODAY, icon: HouseIcon },
     { label: 'Программы', to: ROUTES.PROGRAMS, icon: LayersIcon },
+    { label: 'Справочник', to: ROUTES.LIBRARY, icon: BookOpenIcon },
     { label: 'Статистика', to: ROUTES.STATS, icon: ChartNoAxesColumnIcon },
     { label: 'Профиль', to: ROUTES.ME, icon: UserRoundIcon },
   ],

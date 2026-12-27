@@ -1,15 +1,12 @@
-import { pluralize } from '@front-cmdt/utils/pluralize'
-
 import type { ReactNode } from 'react'
 
-import { complexLetter, type ProgramComplex } from '@sportbot/api/entities/program'
-import { SET_FORMS } from '@/shared/lib/plural-forms'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import type { ProgramComplex } from '@sportbot/api/entities/program'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SkeletonRows } from '@/shared/ui/kit/Skeleton'
 import { Text } from '@/shared/ui/kit/Typography'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
-import { Spinner } from '@/shared/ui/shadcn/spinner'
 
-import { ComplexPlanList } from './ComplexPlanList'
+import { ComplexSection } from './ComplexSection'
 
 export type PreviewProgram = {
   name: string
@@ -38,42 +35,28 @@ export const ProgramPreviewSheet = ({ program, onOpenChange, note, action, loadi
         <SheetTitle>{program?.name ?? 'Программа'}</SheetTitle>
         <SheetDescription>{program?.description || 'Тренировки идут по очереди, по кругу.'}</SheetDescription>
       </SheetHeader>
-      <div className='px-gutter flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto pb-2'>
-        {loading && (
-          <div
-            className='flex justify-center py-10'
-            aria-busy='true'
-            aria-label='Загрузка'
-          >
-            <Spinner className='text-smoke size-6' />
-          </div>
+      <SheetSection className='min-h-0 flex-1 gap-6 overflow-y-auto'>
+        {loading && <SkeletonRows rows={4} />}
+        {!loading && program && program.complexes.length === 0 && (
+          <Text className='text-sb-ink/55 px-1'>Тренировок пока нет.</Text>
         )}
-        {!loading && program && program.complexes.length === 0 && <Text tone='muted'>Тренировок пока нет.</Text>}
         {program?.complexes.map((c, i) => (
-          // Дни идут подряд и однотипны — без жирной шапки сливаются в один список.
-          // Поля уже даёт шторка, поэтому у секции свои отключены
-          <ScreenSection
+          <ComplexSection
             key={c.id}
-            variant='block'
-            className='px-0'
-            title={`${complexLetter(i)} · ${c.name}`}
-            aside={pluralize(
-              c.exercises.reduce((sum, e) => sum + e.sets, 0),
-              SET_FORMS,
-            )}
-          >
-            <ComplexPlanList complex={c} />
-          </ScreenSection>
+            complex={c}
+            index={i}
+          />
         ))}
         {note && (
           <Text
+            as='div'
             size='xs'
-            tone='muted'
+            className='text-sb-ink/55 px-1'
           >
             {note}
           </Text>
         )}
-      </div>
+      </SheetSection>
       {action && <div className='px-gutter pt-2 pb-6'>{action}</div>}
     </SheetContent>
   </Sheet>

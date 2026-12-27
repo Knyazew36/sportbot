@@ -6,15 +6,13 @@ import { type Equipment, EQUIPMENT_LABEL, type ExerciseFormInput, useJoints, use
 import { type Measure, MEASURE_LABEL } from '@sportbot/api/lib/measure'
 import { WEIGHT_MODE_ABOUT, WEIGHT_MODE_LABEL, type WeightMode, weightModeFor } from '@sportbot/api/lib/weight-mode'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { Rise } from '@/shared/ui/kit/Reveal'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { TextField } from '@/shared/ui/kit/TextField'
+import { MultiChoice } from '@/shared/ui/kit/MultiChoice'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftFieldBox, SoftInput, SoftTextarea } from '@/shared/ui/kit/SoftField'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Label } from '@/shared/ui/shadcn/label'
-import { Textarea } from '@/shared/ui/shadcn/textarea'
-import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/shadcn/toggle-group'
 
+import { FieldSection } from './FieldSection'
 import { ImageField } from './ImageField'
 import { MuscleRoles } from './MuscleRoles'
 import { TextListField } from './TextListField'
@@ -53,28 +51,29 @@ export const ExerciseFields = ({ isNew, initialImageUrl, upload, afterName, endI
 
   return (
     <>
-      <Rise className='px-gutter'>
-        <TextField
+      <SheetSection>
+        <SoftFieldBox
           label='Название'
-          error={errors.name}
-          {...register('name')}
-        />
-      </Rise>
+          error={errors.name?.message}
+        >
+          <SoftInput {...register('name')} />
+        </SoftFieldBox>
+      </SheetSection>
       {afterName?.(name)}
 
-      <ScreenSection title='Картинка'>
+      <FieldSection title='Картинка'>
         <ImageField
           initialUrl={initialImageUrl}
           alt={name}
           upload={upload}
           onUploaded={path => setValue('imagePath', path, { shouldDirty: true })}
         />
-      </ScreenSection>
+      </FieldSection>
 
       {endImage && (
-        <ScreenSection
+        <FieldSection
           title='Фото финиша'
-          aside='можно пропустить'
+          hint='можно пропустить'
         >
           <ImageField
             initialUrl={endImage.initialUrl}
@@ -82,61 +81,60 @@ export const ExerciseFields = ({ isNew, initialImageUrl, upload, afterName, endI
             upload={upload}
             onUploaded={path => setValue('imageEndPath', path, { shouldDirty: true })}
           />
-        </ScreenSection>
+        </FieldSection>
       )}
 
-      <ScreenSection title='Инвентарь'>
-        <div className='no-scrollbar -mx-gutter px-gutter overflow-x-auto pb-1'>
-          <Controller
-            control={control}
-            name='equipment'
-            render={({ field }) => (
-              <Segmented
-                options={EQUIPMENT}
-                // У записи инвентаря может не быть — тогда ни один сегмент не выбран
-                value={field.value ?? ''}
-                onValueChange={v => {
-                  field.onChange(v || null)
-                  if (isNew && !modePicked) setValue('weightMode', weightModeFor(v))
-                }}
-              />
-            )}
-          />
-        </div>
-      </ScreenSection>
+      <FieldSection title='Инвентарь'>
+        <Controller
+          control={control}
+          name='equipment'
+          render={({ field }) => (
+            <SoftTabs<Equipment | ''>
+              ariaLabel='Инвентарь'
+              size='sm'
+              stretch
+              options={EQUIPMENT}
+              // У записи инвентаря может не быть — тогда ни одна вкладка не выбрана
+              value={field.value ?? ''}
+              onValueChange={v => {
+                field.onChange(v || null)
+                if (isNew && !modePicked) setValue('weightMode', weightModeFor(v))
+              }}
+            />
+          )}
+        />
+      </FieldSection>
 
-      <ScreenSection title='Чем меряется'>
-        <Text
-          size='sm'
-          tone='muted'
-        >
-          Секунды — для удержаний вроде планки, минуты — для кардио: дорожка, велотренажёр, скакалка. Без веса.
-        </Text>
+      <FieldSection
+        title='Чем меряется'
+        hint='Секунды — для удержаний вроде планки, минуты — для кардио: дорожка, велотренажёр, скакалка. Без веса.'
+      >
         <Controller
           control={control}
           name='measure'
           render={({ field }) => (
-            <Segmented
+            <SoftTabs
+              ariaLabel='Чем меряется'
               options={MEASURES}
               value={field.value}
-              onValueChange={v => v && field.onChange(v)}
+              onValueChange={field.onChange}
               stretch
             />
           )}
         />
-      </ScreenSection>
+      </FieldSection>
 
       {measure === 'REPS' && (
-        <ScreenSection title='Как считать вес'>
+        <FieldSection title='Как считать вес'>
           <Controller
             control={control}
             name='weightMode'
             render={({ field }) => (
-              <Segmented
+              <SoftTabs
+                ariaLabel='Как считать вес'
                 options={WEIGHT_MODES}
                 value={field.value}
                 onValueChange={v => {
-                  if (!v) return
                   setModePicked(true)
                   field.onChange(v)
                 }}
@@ -146,23 +144,17 @@ export const ExerciseFields = ({ isNew, initialImageUrl, upload, afterName, endI
           />
           <Text
             size='sm'
-            tone='muted'
+            className='text-sb-ink/55 px-1'
           >
             {WEIGHT_MODE_ABOUT[weightMode]}
           </Text>
-        </ScreenSection>
+        </FieldSection>
       )}
 
-      <ScreenSection
+      <FieldSection
         title='Мышцы'
-        aside='нажимай по кругу'
+        hint='Нажимай по кругу: 1 нажатие — основная (делает главную работу), 2 — помогает, 3 — не участвует.'
       >
-        <Text
-          size='sm'
-          tone='muted'
-        >
-          1 нажатие — основная (делает главную работу), 2 — помогает, 3 — не участвует.
-        </Text>
         <MuscleRoles
           muscles={muscles.data ?? []}
           primary={primary}
@@ -173,53 +165,37 @@ export const ExerciseFields = ({ isNew, initialImageUrl, upload, afterName, endI
           }}
         />
         <ErrorText errors={errors.primary} />
-      </ScreenSection>
+      </FieldSection>
 
-      <ScreenSection
+      <FieldSection
         title='Суставы под нагрузкой'
-        aside='можно пропустить'
+        hint='Можно пропустить. У кого в профиле ограничение на отмеченный сустав, тот увидит предупреждение на этом упражнении.'
       >
-        <Text
-          size='sm'
-          tone='muted'
-        >
-          У кого в профиле ограничение на отмеченный сустав, тот увидит предупреждение на этом упражнении.
-        </Text>
         <Controller
           control={control}
           name='jointIds'
           render={({ field }) => (
-            <ToggleGroup
-              multiple
-              value={field.value.map(String)}
-              onValueChange={v => field.onChange(v.map(Number))}
-              className='grid w-full grid-cols-2 gap-2'
-            >
-              {(joints.data ?? []).map(j => (
-                <ToggleGroupItem
-                  key={j.id}
-                  value={String(j.id)}
-                  className='h-11 justify-start px-3'
-                >
-                  {j.name}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+            <MultiChoice
+              aria-label='Суставы под нагрузкой'
+              columns={2}
+              options={(joints.data ?? []).map(j => ({ value: j.id, label: j.name }))}
+              value={field.value}
+              onChange={field.onChange}
+            />
           )}
         />
-      </ScreenSection>
+      </FieldSection>
 
-      <ScreenSection title='Техника'>
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='item-technique'>Описание</Label>
-          <Textarea
-            id='item-technique'
+      <FieldSection title='Техника'>
+        <SoftFieldBox
+          label='Описание'
+          error={errors.technique?.message}
+        >
+          <SoftTextarea
             placeholder='Исходное положение и на что обратить внимание'
-            aria-invalid={!!errors.technique}
             {...register('technique')}
           />
-          <ErrorText errors={errors.technique} />
-        </div>
+        </SoftFieldBox>
         <TextListField
           name='steps'
           label='Шаги'
@@ -232,15 +208,18 @@ export const ExerciseFields = ({ isNew, initialImageUrl, upload, afterName, endI
           placeholder='Ошибка — как исправить'
           addLabel='Добавить ошибку'
         />
-        <TextField
+        <SoftFieldBox
           label='Ссылка на видео'
-          type='url'
-          inputMode='url'
-          placeholder='https://'
-          error={errors.videoUrl}
-          {...register('videoUrl')}
-        />
-      </ScreenSection>
+          error={errors.videoUrl?.message}
+        >
+          <SoftInput
+            type='url'
+            inputMode='url'
+            placeholder='https://'
+            {...register('videoUrl')}
+          />
+        </SoftFieldBox>
+      </FieldSection>
     </>
   )
 }

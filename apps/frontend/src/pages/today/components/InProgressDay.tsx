@@ -27,10 +27,8 @@ export const InProgressDay = ({ day }: { day: DayToday }) => {
         <Lead>сейчас —</Lead>
         <Poster
           as='h1'
-          size='4xl'
-          tone='primary'
-          fit
-          className='mt-1'
+          size='2xl'
+          className='mt-1 leading-[1.05] text-balance'
         >
           {workout.complexName}
         </Poster>

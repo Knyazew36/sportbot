@@ -2,10 +2,10 @@ import { useNavigate, useParams, useSearchParams } from 'react-router'
 
 import { type CatalogSource, SOURCE_PARAM, useTakeTemplate, useTemplates } from '@sportbot/api/entities/program'
 import { buildPath, ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 import { ProgramDetails } from '@/widgets/program-details/ProgramDetails'
 import { TakeFooter } from '@/widgets/program-details/TakeFooter'
@@ -21,14 +21,15 @@ const TemplatePage = () => {
   const take = useTakeTemplate()
   const navigate = useNavigate()
   const template = templates.data?.find(t => t.id === templateId)
+  const back = users ? `${ROUTES.PROGRAM_TEMPLATES}?${SOURCE_PARAM}=users` : ROUTES.PROGRAM_TEMPLATES
 
   return (
     <Screen
       header={
-        <TopBar
-          back={users ? `${ROUTES.PROGRAM_TEMPLATES}?${SOURCE_PARAM}=users` : ROUTES.PROGRAM_TEMPLATES}
-          title={template?.name ?? (users ? 'Программа' : 'Шаблон')}
-          subtitle={users ? 'программа пользователя' : 'шаблон'}
+        <SoftTopBar
+          backTo={back}
+          title={users ? 'Программа пользователя' : 'Шаблон'}
+          sticky
         />
       }
       footer={
@@ -44,6 +45,7 @@ const TemplatePage = () => {
           />
         )
       }
+      className='gap-6 pt-4'
     >
       <QueryScreen
         query={templates}
@@ -51,14 +53,7 @@ const TemplatePage = () => {
         empty={{
           title: users ? 'Программа не найдена' : 'Шаблон не найден',
           description: 'Возможно, его убрали из каталога.',
-          action: (
-            <ButtonLink
-              to={users ? `${ROUTES.PROGRAM_TEMPLATES}?${SOURCE_PARAM}=users` : ROUTES.PROGRAM_TEMPLATES}
-              variant='outline'
-            >
-              В каталог
-            </ButtonLink>
-          ),
+          action: <SoftLink to={back}>В каталог</SoftLink>,
         }}
       >
         {list => <ProgramDetails program={list.find(x => x.id === templateId)!} />}

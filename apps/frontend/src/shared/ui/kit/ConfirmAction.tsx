@@ -11,7 +11,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/shared/ui/shadcn/alert-dialog'
-import { Input } from '@/shared/ui/shadcn/input'
+
+import { SoftInput } from './SoftField'
 
 type ConfirmActionProps = {
   /** Кнопка-триггер, например <Button variant="destructive" /> */
@@ -71,7 +72,7 @@ export const ConfirmAction = ({
           {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
         </AlertDialogHeader>
         {confirmWord && (
-          <Input
+          <SoftInput
             value={typed}
             onChange={e => setTyped(e.target.value)}
             placeholder={`Введите «${confirmWord}»`}

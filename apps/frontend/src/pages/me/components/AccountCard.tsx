@@ -9,7 +9,7 @@ import { toAssetUrl } from '@/shared/api'
 import { InkPanel } from '@/shared/ui/kit/InkPanel'
 import { PersonAvatar } from '@/shared/ui/kit/PersonAvatar'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Eyebrow, Poster, Text, Title } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 const ROLE = { MALE: 'спортсмен', FEMALE: 'спортсменка' } as const
@@ -110,14 +110,13 @@ export const AccountCard = ({ profile }: { profile: Profile }) => {
                 {ROLE[profile.gender]}
               </Eyebrow>
             )}
-            <Poster
+            <Title
               as='h2'
               size='3xl'
               tone='inverse'
-              fit
             >
               {profile.displayName}
-            </Poster>
+            </Title>
           </div>
         </div>
 

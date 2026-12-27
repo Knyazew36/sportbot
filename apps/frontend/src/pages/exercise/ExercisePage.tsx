@@ -3,13 +3,14 @@ import { useParams } from 'react-router'
 
 import { useState } from 'react'
 
-import { EQUIPMENT_LABEL, exerciseGuide, useCatalogExercise } from '@sportbot/api/entities/catalog'
+import { exerciseGuide, useCatalogExercise } from '@sportbot/api/entities/catalog'
 import { complexLetter, useActiveProgram, useAddComplexExercises } from '@sportbot/api/entities/program'
 import { ROUTES } from '@/shared/config/paths'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { AddToComplexSheet } from '@/widgets/catalog/AddToComplexSheet'
 import { ExerciseEditSheet } from '@/widgets/catalog/ExerciseEditSheet'
 import { CatalogGuide } from '@/widgets/catalog-guide/CatalogGuide'
@@ -32,77 +33,72 @@ const ExercisePage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={ROUTES.LIBRARY}
-          title={exercise.data?.name ?? 'Упражнение'}
-          subtitle={exercise.data?.equipment ? EQUIPMENT_LABEL[exercise.data.equipment] : undefined}
+        <SoftTopBar
+          backTo={ROUTES.LIBRARY}
+          sticky
         />
       }
       footer={
         exercise.data && (
-          <StickyFooter>
-            <Button
-              variant='outline'
-              size='icon-lg'
-              className='size-[60px]'
+          <StickyFooter className='flex-nowrap items-start'>
+            <SoftButton
+              size='icon'
+              className='size-14'
               onClick={() => setEditOpen(true)}
               aria-label='Предложить правку'
             >
-              <PencilLineIcon className='size-6' />
-            </Button>
-            <Button
-              size='lg'
+              <PencilLineIcon aria-hidden />
+            </SoftButton>
+            <KeyButton
+              icon={PlusIcon}
+              className='min-w-0 flex-1'
               disabled={!program.data}
               onClick={() => setAddOpen(true)}
             >
-              <PlusIcon
-                className='size-6'
-                strokeWidth={2.5}
-              />
               {program.data ? 'В тренировку' : 'Нет активной программы'}
-            </Button>
+            </KeyButton>
           </StickyFooter>
         )
       }
-      className='gap-7'
+      className='gap-6 pt-2'
     >
       <QueryScreen query={exercise}>
         {e => (
-            <>
-              <ExerciseHero exercise={e} />
-              <ExerciseMuscles exercise={e} />
-              <CatalogGuide
-                guide={exerciseGuide(e)}
-                title='Техника'
-              />
-              <OwnVideoSection onOpen={() => setOverlayOpen(true)} />
+          <>
+            <ExerciseHero exercise={e} />
+            <ExerciseMuscles exercise={e} />
+            <CatalogGuide
+              guide={exerciseGuide(e)}
+              title='Техника'
+            />
+            <OwnVideoSection onOpen={() => setOverlayOpen(true)} />
 
-              {program.data && (
-                <AddToComplexSheet
-                  open={addOpen}
-                  onOpenChange={setAddOpen}
-                  program={program.data.name}
-                  complexes={program.data.complexes.map((c, i) => ({
-                    id: c.id,
-                    letter: complexLetter(i),
-                    title: c.name,
-                    count: c.exercises.length,
-                  }))}
-                  onPick={complexId => add.mutateAsync({ complexId, exerciseIds: [e.id] })}
-                />
-              )}
-              <OverlaySheet
-                open={overlayOpen}
-                onOpenChange={setOverlayOpen}
-                exercise={e}
-                program={program.data ?? undefined}
+            {program.data && (
+              <AddToComplexSheet
+                open={addOpen}
+                onOpenChange={setAddOpen}
+                program={program.data.name}
+                complexes={program.data.complexes.map((c, i) => ({
+                  id: c.id,
+                  letter: complexLetter(i),
+                  title: c.name,
+                  count: c.exercises.length,
+                }))}
+                onPick={complexId => add.mutateAsync({ complexId, exerciseIds: [e.id] })}
               />
-              <ExerciseEditSheet
-                open={editOpen}
-                onOpenChange={setEditOpen}
-                exercise={e}
-              />
-            </>
+            )}
+            <OverlaySheet
+              open={overlayOpen}
+              onOpenChange={setOverlayOpen}
+              exercise={e}
+              program={program.data ?? undefined}
+            />
+            <ExerciseEditSheet
+              open={editOpen}
+              onOpenChange={setEditOpen}
+              exercise={e}
+            />
+          </>
         )}
       </QueryScreen>
     </Screen>

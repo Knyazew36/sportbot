@@ -4,6 +4,7 @@ import { PointerIcon } from 'lucide-react'
 
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/miniapp'
+import { Text } from '@/shared/ui/kit/Typography'
 
 import { Eyebrow, Poster } from './Typography'
 import { tickIndexes } from './trend-ticks'
@@ -89,13 +90,13 @@ export const BarTrend = ({ data, initial, unit, format = defaultFormat, hint = '
         )}
       </div>
       {/* Верх шкалы — своей строкой над полем: внутри поля подпись ложилась бы на столбцы и линию среднего */}
-      <span
+      <Text as='span' size='2xs'
         aria-hidden
-        className='text-foreground/70 -mb-1 self-end text-[11px]'
+        className='text-foreground/70 -mb-1 self-end'
       >
         {format(max)}
         {unit && ` ${unit}`}
-      </span>
+      </Text>
       <div
         role='group'
         aria-label={label}
@@ -107,7 +108,7 @@ export const BarTrend = ({ data, initial, unit, format = defaultFormat, hint = '
             className='border-foreground/60 pointer-events-none absolute inset-x-0 z-10 border-t border-dashed'
             style={{ bottom: share(average) }}
           >
-            <span className='bg-background text-foreground/70 absolute -top-2 left-0 pr-1 text-[11px]'>среднее</span>
+            <Text as='span' size='2xs' className='bg-background text-foreground/70 absolute -top-2 left-0 pr-1'>среднее</Text>
           </div>
         )}
         <div className='flex h-full items-end gap-[3px]'>
@@ -148,16 +149,16 @@ export const BarTrend = ({ data, initial, unit, format = defaultFormat, hint = '
       >
         {data.map((d, i) =>
           ticks.has(i) ? (
-            <span
+            <Text as='span' size='2xs'
               key={i}
               className={cn(
-                'text-foreground/70 absolute top-0 text-[11px] whitespace-nowrap',
+                'text-foreground/70 absolute top-0 whitespace-nowrap',
                 i === 0 ? 'left-0' : i === last ? 'right-0' : '-translate-x-1/2',
               )}
               style={i === 0 || i === last ? undefined : { left: `${((i + 0.5) / data.length) * 100}%` }}
             >
               {d.label}
-            </span>
+            </Text>
           ) : null,
         )}
       </div>

@@ -2,10 +2,9 @@ import { SearchIcon, XIcon } from 'lucide-react'
 
 import { useEffect, useRef } from 'react'
 
-import { cn } from '@/shared/lib/utils'
-import { Input } from '@/shared/ui/shadcn/input'
-
 import { useScreenChrome } from './screen-chrome'
+import { SoftButton } from './SoftButton'
+import { SoftInput } from './SoftField'
 
 type SearchFieldProps = {
   value: string
@@ -23,9 +22,9 @@ export const SearchField = ({ value, onValueChange, placeholder = 'Назван�
   useEffect(() => () => setSearchFocused(false), [setSearchFocused])
 
   return (
-    <div className={cn('relative', className)}>
-      <SearchIcon className='text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2' />
-      <Input
+    // Обёртка держит отступы вызывающего: на самом поле они растянули бы заливку
+    <div className={className}>
+      <SoftInput
         ref={inputRef}
         type='search'
         value={value}
@@ -34,23 +33,27 @@ export const SearchField = ({ value, onValueChange, placeholder = 'Назван�
         onBlur={() => setSearchFocused(false)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className='px-10 [&::-webkit-search-cancel-button]:hidden'
+        // Обводку фокуса рисует всё поле: своя тень у инпута внутри была бы прямоугольной
+        className='h-12 [&_input]:shadow-none!'
+        lead={<SearchIcon aria-hidden />}
+        trail={
+          value && (
+            <SoftButton
+              variant='ghost'
+              size='icon-sm'
+              // Фокус остаётся в поле: иначе меню мигнёт, а клавиатура закроется
+              onMouseDown={e => e.preventDefault()}
+              onClick={() => {
+                onValueChange('')
+                inputRef.current?.focus()
+              }}
+              aria-label='Очистить поиск'
+            >
+              <XIcon aria-hidden />
+            </SoftButton>
+          )
+        }
       />
-      {value && (
-        <button
-          type='button'
-          // Фокус остаётся в поле: иначе меню мигнёт, а клавиатура закроется
-          onMouseDown={e => e.preventDefault()}
-          onClick={() => {
-            onValueChange('')
-            inputRef.current?.focus()
-          }}
-          className='text-muted-foreground hover:text-foreground absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 items-center justify-center'
-          aria-label='Очистить поиск'
-        >
-          <XIcon className='size-4' />
-        </button>
-      )}
     </div>
   )
 }

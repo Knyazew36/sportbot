@@ -14,14 +14,13 @@ import {
   useUploadEntryImage,
 } from '@sportbot/api/entities/catalog'
 import { applyFieldErrors } from '@/shared/lib/form'
-import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftFieldBox, SoftTextarea } from '@/shared/ui/kit/SoftField'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Label } from '@/shared/ui/shadcn/label'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
-import { Textarea } from '@/shared/ui/shadcn/textarea'
 
+import { FieldSection } from './FieldSection'
 import { ExerciseFields } from './ExerciseFields'
 
 const FORM_ID = 'exercise-proposal'
@@ -58,7 +57,7 @@ const ProposalForm = ({ exercise, onSent }: { exercise: CatalogExercise; onSent:
     <FormProvider {...form}>
       <form
         id={FORM_ID}
-        className='flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain pt-1 pb-4'
+        className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pt-1 pb-4'
         // Бэк сам оставит только реально изменённые поля — шлём форму целиком
         onSubmit={form.handleSubmit(({ comment, ...values }) =>
           propose
@@ -71,32 +70,29 @@ const ProposalForm = ({ exercise, onSent }: { exercise: CatalogExercise; onSent:
           initialImageUrl={exercise.imageUrl}
           upload={upload}
         />
-        <ScreenSection title='Комментарий'>
-          <div className='flex flex-col gap-2'>
-            <Label htmlFor='proposal-comment'>Что было не так</Label>
-            <Textarea
-              id='proposal-comment'
+        <FieldSection title='Комментарий'>
+          <SoftFieldBox
+            label='Что было не так'
+            error={form.formState.errors.comment?.message}
+          >
+            <SoftTextarea
               placeholder='Например: на картинке другое упражнение'
               maxLength={500}
-              aria-invalid={!!form.formState.errors.comment}
               {...form.register('comment')}
             />
-            <ErrorText errors={form.formState.errors.comment} />
-          </div>
-        </ScreenSection>
+          </SoftFieldBox>
+        </FieldSection>
       </form>
-      <SheetFooter className='border-foreground/15 border-t-[1.5px]'>
-        <Button
+      <SheetFooter>
+        <KeyButton
           type='submit'
           form={FORM_ID}
-          size='lg'
-          className='w-full'
+          icon={SendIcon}
           // Один комментарий — не правка: для него есть жалоба текстом
           disabled={!Object.keys(changed).length || propose.isPending || upload.isPending}
         >
-          <SendIcon />
           На модерацию
-        </Button>
+        </KeyButton>
       </SheetFooter>
     </FormProvider>
   )
@@ -125,22 +121,20 @@ export const ExerciseEditSheet = ({ open, onOpenChange, exercise }: ExerciseEdit
         </SheetHeader>
         {sent ? (
           <div className='px-gutter flex flex-col gap-3 pb-6'>
-            <Button
-              variant='outline'
-              className='w-full'
+            <SoftButton
+              size='lg'
               onClick={() => close(false)}
             >
-              <CheckIcon strokeWidth={3} />
+              <CheckIcon aria-hidden />
               Готово
-            </Button>
+            </SoftButton>
           </div>
         ) : (
           open && (
             <>
               <Text
                 size='sm'
-                tone='muted'
-                className='px-gutter pb-2'
+                className='text-sb-ink/55 px-gutter pb-2'
               >
                 Поправь, что неверно. Запись изменится после проверки администратором.
               </Text>

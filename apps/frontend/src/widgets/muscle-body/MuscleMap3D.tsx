@@ -1,12 +1,10 @@
 import type { BodyLevel } from '@sportbot/api/lib/muscle-body'
 import { Link } from 'react-router'
 
-import type { ReactNode } from 'react'
-
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { Poster, Text } from '@/shared/ui/kit/Typography'
+import { Poster, Text, Title } from '@/shared/ui/kit/Typography'
 
 import { BodyLegend } from './BodyLegend'
+import { BodyStage } from './BodyStage'
 import { useMuscleBody } from './use-muscle-body'
 
 export type BodyItem = {
@@ -27,51 +25,29 @@ type MuscleMap3DProps = {
   label: string
   /** Куда ведёт выбранная мышца; без него ссылки нет */
   linkTo?: (code: string) => string | undefined
-  /** Что показать, если WebGL нет */
-  fallback: ReactNode
   /** Мышцы заливаются на глазах: итог только что сделанной тренировки */
   reveal?: boolean
 }
 
-const SIDES = [
-  { value: 'front', label: 'Спереди' },
-  { value: 'back', label: 'Сзади' },
-] as const
-
 // Объёмная карта нагрузки: фигуру крутят пальцем, тап по мышце приближает её и показывает подходы.
-// Без WebGL остаётся плоская карта
-export const MuscleMap3D = ({ items, legend, label, linkTo, fallback, reveal }: MuscleMap3DProps) => {
+// Без WebGL карты нет: те же цифры есть рядом словами и полосами
+export const MuscleMap3D = ({ items, legend, label, linkTo, reveal }: MuscleMap3DProps) => {
   const levels = Object.fromEntries(items.map(item => [item.code, item.level]))
-  const { hostRef, selected, side, ready, failed, turn } = useMuscleBody(levels, reveal)
+  const { hostRef, selected, side, ready, failed, turn } = useMuscleBody(levels, { reveal })
   const current = items.find(item => item.code === selected)
   const link = current && linkTo?.(current.code)
 
-  if (failed) return fallback
+  if (failed) return null
 
   return (
     <figure className='flex flex-col gap-3'>
-      <div className='border-foreground bg-card relative h-[min(440px,64vh)] border-[1.5px]'>
-        <div
-          ref={hostRef}
-          role='img'
-          aria-label={label}
-          className='size-full overflow-hidden select-none'
-        />
-        {!ready && (
-          <Text
-            size='sm'
-            tone='muted'
-            className='pointer-events-none absolute inset-0 grid place-items-center'
-          >
-            Загружаю фигуру…
-          </Text>
-        )}
-        <Segmented
-          options={SIDES}
-          value={side}
-          onValueChange={turn}
-          className='bg-card absolute bottom-2 left-1/2 -translate-x-1/2'
-        />
+      <BodyStage
+        hostRef={hostRef}
+        ready={ready}
+        side={side}
+        onTurn={turn}
+        label={label}
+      >
         {current && (
           <figcaption
             aria-live='polite'
@@ -84,12 +60,12 @@ export const MuscleMap3D = ({ items, legend, label, linkTo, fallback, reveal }: 
             >
               {current.value}
             </Poster>
-            <Poster
-              size='xs'
+            <Title
+              size='sm'
               className='mt-1'
             >
               {current.name}
-            </Poster>
+            </Title>
             <Text
               size='xs'
               tone='muted'
@@ -111,7 +87,7 @@ export const MuscleMap3D = ({ items, legend, label, linkTo, fallback, reveal }: 
             )}
           </figcaption>
         )}
-      </div>
+      </BodyStage>
       <BodyLegend labels={legend} />
     </figure>
   )

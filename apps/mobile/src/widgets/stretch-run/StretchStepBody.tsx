@@ -7,7 +7,7 @@ import { toAssetUrl } from '@/shared/api';
 import { PhotoPair } from '@/shared/ui/kit/CatalogImage';
 import { Rise } from '@/shared/ui/kit/Reveal';
 import { StepList } from '@/shared/ui/kit/StepList';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Eyebrow, Text, Title } from '@/shared/ui/kit/Typography';
 import { ImageCredit } from '@/widgets/catalog/ImageCredit';
 
 import { SideTrack } from './SideTrack';
@@ -38,9 +38,9 @@ export const StretchStepBody = ({ stretch, side, eyebrow, actions }: StretchStep
       )}
       <Rise>
         <Eyebrow tone="primary">{eyebrow}</Eyebrow>
-        <Poster size="2xl" className="mt-2">
+        <Title size="2xl" className="mt-2">
           {stretch.name}
-        </Poster>
+        </Title>
         {stretch.feel && (
           <Text tone="soft" className="mt-2">
             Тянет: {stretch.feel}

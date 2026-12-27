@@ -32,8 +32,12 @@ export const StickyFooter = ({ children, className }: StickyFooterProps) => {
   return (
     <div
       className={cn(
-        'bg-background/85 border-border sticky backdrop-blur-glass z-20 flex flex-wrap items-center justify-end gap-2 border-t-[1.5px] px-gutter pt-3',
-        navVisible ? 'bottom-(--sb-nav-h) pb-3' : 'bottom-0 pb-[max(0.75rem,var(--sb-bottom-inset))]',
+        // Прозрачная рамка держит прежнюю высоту футера: по ней рассчитаны прилипания экрана тренировки
+        'bg-background/85 sticky backdrop-blur-glass z-20 flex flex-wrap items-center justify-end gap-2 border-t-[1.5px] border-transparent px-gutter pt-3',
+        // Меню — остров с полями по бокам: без подложки под футером вокруг него проезжал бы контент
+        navVisible
+          ? 'after:bg-background bottom-(--sb-nav-h) pb-3 after:absolute after:inset-x-0 after:top-full after:h-(--sb-nav-h)'
+          :'bottom-0 pb-[max(0.75rem,var(--sb-bottom-inset))]',
         className,
       )}
     >

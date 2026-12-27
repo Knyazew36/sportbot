@@ -35,6 +35,7 @@ export const TrainingDay = ({ day, onPickComplex, onMissed }: TrainingDayProps) 
         complexes={day.complexes}
       />
 
+      <ComplexExercises complex={complex} />
       <WeekStreak
         week={day.week}
       />
@@ -44,8 +45,6 @@ export const TrainingDay = ({ day, onPickComplex, onMissed }: TrainingDayProps) 
         byQueue={complex.byQueue}
         onPick={onPickComplex}
       />
-
-      <ComplexExercises complex={complex} />
 
       {/* Подписи переносятся: на узком экране две кнопки в строку не влезают в одну линию */}
       <Rise className='grid grid-cols-2 gap-2 px-gutter'>

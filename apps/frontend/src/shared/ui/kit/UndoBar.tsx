@@ -3,17 +3,16 @@ import { AnimatePresence, motion, type PanInfo, useReducedMotion } from 'motion/
 
 import { type RefObject, useRef, useState, useSyncExternalStore } from 'react'
 
-import { haptic } from '@/shared/miniapp'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 import { useScreenChrome } from './screen-chrome'
+import { SoftButton } from './SoftButton'
 import { Text } from './Typography'
 import { undoBar, type UndoItem } from './undo-bar'
 
 /** Смахнули дальше — плашка уходит без отмены */
 const SWIPE_AWAY = 80
 
-// Отмена последней правки: чёрная плашка у большого пальца, над нижним меню.
+// Отмена последней правки: чернильная плитка у большого пальца, над нижним меню.
 // Снизу тает дорожка — видно, сколько осталось до отправки.
 // Подключается один раз в оболочке; показывают её через undoBar.show
 export const UndoBar = () => {
@@ -49,7 +48,7 @@ export const UndoBar = () => {
             onPointerDownCapture={() => (dragged.current = false)}
             onDragStart={() => (dragged.current = true)}
             onDragEnd={(_, info: PanInfo) => Math.abs(info.offset.x) > SWIPE_AWAY && undoBar.close(item.id)}
-            className='pointer-events-auto mr-[3px] mb-[3px] touch-pan-y'
+            className='pointer-events-auto mb-[3px] touch-pan-y'
           >
             <Plate item={item} dragged={dragged} />
           </motion.div>
@@ -67,9 +66,7 @@ const Plate = ({ item, dragged }: { item: UndoItem; dragged: RefObject<boolean> 
   })
 
   return (
-    <div className='bg-foreground text-background relative flex items-center gap-3 overflow-hidden py-2.5 pr-2.5 pl-4 shadow-[3px_3px_0_var(--sb-blue)]'>
-      <div className='sb-lanes pointer-events-none absolute inset-0 opacity-[0.1]' />
-
+    <div className='bg-sb-ink text-sb-paper rounded-tile relative flex items-center gap-3 overflow-hidden py-2.5 pr-2.5 pl-4'>
       <Text
         as='span'
         size='sm'
@@ -78,19 +75,17 @@ const Plate = ({ item, dragged }: { item: UndoItem; dragged: RefObject<boolean> 
         {item.title}
       </Text>
 
-      <Button
-        variant='paper'
+      <SoftButton
+        variant='ghost'
         size='sm'
-        className='relative shrink-0'
+        className='bg-sb-paper/15 text-sb-paper shrink-0'
         onClick={() => {
-          if (dragged.current) return
-          haptic.tap()
-          undoBar.undo(item.id)
+          if (!dragged.current) undoBar.undo(item.id)
         }}
       >
-        <Undo2Icon strokeWidth={2.5} />
-        Отменить
-      </Button>
+        <Undo2Icon aria-hidden />
+        Вернуть
+      </SoftButton>
 
       {/* Дорожка тает до нуля за всё время плашки */}
       <motion.span
@@ -98,7 +93,7 @@ const Plate = ({ item, dragged }: { item: UndoItem; dragged: RefObject<boolean> 
         initial={{ scaleX: lane.from }}
         animate={{ scaleX: 0 }}
         transition={{ duration: lane.duration, ease: 'linear' }}
-        className='bg-primary absolute inset-x-0 bottom-0 h-[3px] origin-left'
+        className='bg-primary absolute inset-x-5 bottom-0 h-[3px] origin-left rounded-full'
       />
     </div>
   )

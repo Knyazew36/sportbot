@@ -4,7 +4,8 @@ import { cn } from '@/shared/lib/utils'
 
 // Типографика Спортбота. Четыре голоса:
 //   Poster  — плакатный кондензированный: заголовки и цифры
-//   Lead    — волосяная антиква-курсив: вводная строка перед плакатом
+//   Title   — названия из данных: тренировка, упражнение, программа, имя
+//   Lead    — приглушённая вводная строка перед заголовком
 //   Eyebrow — метка капсом с разрядкой: заголовок секции, подпись над значением
 //   Text    — основной гротеск: абзацы, строки списков, пояснения
 // Размер, межстрочный и цвет настроены здесь: на страницах выбирают size и tone, а не подбирают классы.
@@ -166,13 +167,40 @@ export const Suffix = ({ className, ...props }: HTMLAttributes<HTMLSpanElement>)
   />
 )
 
+// ── Title ───────────────────────────────────────────────────────────────────
+
+const TITLE_SIZE = {
+  sm: 'text-[16px]',
+  md: 'text-[18px]',
+  lg: 'text-[20px]',
+  xl: 'text-[24px]',
+  '2xl': 'text-[28px]',
+  '3xl': 'text-[32px]',
+} as const
+
+type TitleProps = BaseProps & { size?: keyof typeof TITLE_SIZE; tone?: Tone }
+
+// Названия из данных (тренировка, упражнение, программа, имя): обычный регистр и перенос по словам —
+// длинное название не ужимается и не режется
+export const Title = ({ as: Tag = 'p', size = 'md', tone = 'inherit', className, ...props }: TitleProps) => (
+  <Tag
+    className={cn(
+      TITLE_SIZE[size],
+      'font-grotesk leading-[1.15] font-bold tracking-[-0.02em] wrap-break-word normal-case',
+      TONE[tone],
+      className,
+    )}
+    {...props}
+  />
+)
+
 // ── Lead ────────────────────────────────────────────────────────────────────
 
 const LEAD_SIZE = {
-  sm: 'text-[22px]',
-  md: 'text-[26px]',
-  lg: 'text-[min(34px,8.5vw)]',
-  xl: 'text-[min(40px,10vw)]',
+  sm: 'text-[14px]',
+  md: 'text-[15px]',
+  lg: 'text-[16px]',
+  xl: 'text-[18px]',
 } as const
 
 type LeadProps = BaseProps & { size?: keyof typeof LEAD_SIZE; tone?: Tone }
@@ -182,7 +210,7 @@ export const Lead = ({ as: Tag = 'p', size = 'lg', tone = 'inherit', className, 
   <Tag
     className={cn(
       LEAD_SIZE[size],
-      'font-serif leading-[1.05] font-light tracking-[-0.02em] italic',
+      'font-grotesk leading-snug font-[350] tracking-[-0.02em] normal-case opacity-60',
       TONE[tone],
       className,
     )}

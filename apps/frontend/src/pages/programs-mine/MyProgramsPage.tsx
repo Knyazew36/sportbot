@@ -1,9 +1,10 @@
 import { usePrograms } from '@sportbot/api/entities/program'
 import { ROUTES } from '@/shared/config/paths'
 import { pluralize } from '@front-cmdt/utils/pluralize'
+import { PROGRAM_FORMS } from '@/shared/lib/plural-forms'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 import { MyPrograms } from './components/MyPrograms'
 
@@ -14,12 +15,14 @@ const MyProgramsPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={ROUTES.PROGRAMS}
+        <SoftTopBar
+          backTo={ROUTES.PROGRAMS}
           title='Мои программы'
-          subtitle={programs.data ? pluralize(programs.data.length, ['программа', 'программы', 'программ']) : undefined}
+          subtitle={programs.data ? pluralize(programs.data.length, PROGRAM_FORMS) : undefined}
+          sticky
         />
       }
+      className='gap-6 pt-4'
     >
       <QueryScreen
         query={programs}

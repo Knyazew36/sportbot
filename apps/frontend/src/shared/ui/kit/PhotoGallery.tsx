@@ -35,7 +35,7 @@ export const PhotoGallery = ({ photos, index, onOpenChange, alt }: PhotoGalleryP
       open={index != null}
       onOpenChange={onOpenChange}
     >
-      <DialogContent className='inset-x-0 top-(--sb-top-inset) bottom-0 flex max-w-none translate-x-0 translate-y-0 flex-col justify-center gap-4 border-0 p-0 shadow-none sm:max-w-none'>
+      <DialogContent className='inset-x-0 top-(--sb-top-inset) bottom-0 flex max-w-none translate-x-0 translate-y-0 flex-col justify-center gap-4 rounded-none p-0 ring-0 sm:max-w-none'>
         <DialogTitle className='sr-only'>{alt}</DialogTitle>
         <Carousel
           setApi={setApi}

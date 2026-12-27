@@ -4,9 +4,9 @@ import { useState } from 'react'
 
 import { CATALOG_IMAGE_MAX_MB, CATALOG_IMAGE_TYPES, catalogImageFileSchema } from '@sportbot/api/entities/catalog'
 import { toAssetUrl } from '@/shared/api'
-import { CatalogImage } from '@/shared/ui/kit/CatalogImage'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { FileDrop } from '@/shared/ui/kit/FileDrop'
+import { MediaTile } from '@/shared/ui/kit/MediaTile'
+import { SoftFileDrop } from '@/shared/ui/kit/SoftFileDrop'
 
 type UploadedImage = { imagePath: string; imageUrl: string }
 
@@ -27,13 +27,13 @@ export const ImageField = ({ initialUrl, alt, upload, onUploaded }: ImageFieldPr
 
   return (
     <>
-      <CatalogImage
+      <MediaTile
         src={toAssetUrl(url) ?? null}
         alt={alt}
         size='cover'
         emptyLabel='картинки пока нет'
       />
-      <FileDrop
+      <SoftFileDrop
         accept={CATALOG_IMAGE_TYPES.join(',')}
         title={upload.isPending ? 'Загружаю…' : url ? 'Заменить картинку' : 'Загрузить картинку'}
         hint={`JPEG, PNG или WebP, до ${CATALOG_IMAGE_MAX_MB} МБ`}

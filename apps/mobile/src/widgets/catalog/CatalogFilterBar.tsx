@@ -11,7 +11,7 @@ import { Poster } from '@/shared/ui/kit/Typography';
 
 import { musclesLabel } from './catalog-labels';
 import { EquipmentFilterSheet } from './EquipmentFilterSheet';
-import { MuscleFilterSheet } from './MuscleFilterSheet';
+import { MuscleFilterPage } from './MuscleFilterPage';
 import { Pressable } from '@/shared/ui/kit/Pressable';
 
 type CellProps = { label: string; active: boolean; divided?: boolean; onPress: () => void };
@@ -70,7 +70,7 @@ type CatalogFilterBarProps = {
 };
 
 // Поиск и фильтры над справочником одним блоком в общей рамке — порт widgets/catalog/CatalogFilterBar.tsx:
-// сверху название, под ним ячейки фильтров. Каждая открывает свою шторку: мышцы — с картой тела, инвентарь — с подсказками
+// сверху название, под ним ячейки фильтров. Мышцы открываются страницей с объёмной фигурой, инвентарь — шторкой с подсказками
 export const CatalogFilterBar = ({
   query,
   onQueryChange,
@@ -137,7 +137,7 @@ export const CatalogFilterBar = ({
         </View>
       </View>
 
-      <MuscleFilterSheet
+      <MuscleFilterPage
         open={opened === 'muscles'}
         onOpenChange={close}
         muscles={muscles}

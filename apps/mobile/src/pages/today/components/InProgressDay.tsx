@@ -22,7 +22,7 @@ export const InProgressDay = ({ day }: { day: DayToday }) => {
     <>
       <Rise className="px-gutter">
         <Lead>сейчас —</Lead>
-        <Poster size="4xl" tone="primary" numberOfLines={2} adjustsFontSizeToFit className="mt-1">
+        <Poster size="2xl" className="mt-1 leading-[46px]">
           {workout.complexName}
         </Poster>
         <StatGrid

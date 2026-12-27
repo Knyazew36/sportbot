@@ -1,11 +1,9 @@
-import { Link } from 'react-router'
-
 import type { ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/utils'
-import { CatalogImage } from '@/shared/ui/kit/CatalogImage'
-import { ListRow } from '@/shared/ui/kit/ListRow'
-import { Badge } from '@/shared/ui/shadcn/badge'
+import { MediaTile } from '@/shared/ui/kit/MediaTile'
+import { Row } from '@/shared/ui/kit/RowGroup'
+import { Tag } from '@/shared/ui/kit/Tag'
 
 type CatalogRowProps = {
   name: string
@@ -35,50 +33,31 @@ export const CatalogRow = ({
   selected,
   children,
 }: CatalogRowProps) => (
-  <ListRow
+  <Row
     lead={
-      <CatalogImage
+      <MediaTile
         src={imageUrl}
         alt=''
       />
     }
-    title={
-      to ? (
-        <Link
-          to={to}
-          className='underline-offset-4 after:absolute after:inset-0 hover:underline'
-        >
-          {name}
-        </Link>
-      ) : onClick ? (
-        <button
-          type='button'
-          onClick={onClick}
-          className='text-left underline-offset-4 after:absolute after:inset-0 hover:underline'
-        >
-          {name}
-        </button>
-      ) : (
-        name
-      )
-    }
-    meta={meta}
-    // Ссылка растянута на всю строку, поэтому действия справа поднимаем над ней
-    trail={trail && <div className='relative z-10'>{trail}</div>}
+    title={<span className='line-clamp-2'>{name}</span>}
+    // Перечисления в строке идут через запятую, а сервер и вызывающие склеивают их точкой
+    meta={typeof meta === 'string' ? meta.replaceAll(' · ', ', ') : meta}
+    to={to}
+    onClick={onClick}
+    // false от условия «показать кнопку» не должен съедать шеврон
+    trail={trail || undefined}
     className={cn(
-      '-mx-gutter px-gutter relative transition-colors',
-      selected && 'bg-accent',
-      (to || onClick) && 'hover:bg-accent/60',
+      // Строка внутри List (ol), а не RowGroup: без боковых полей плитки, в ширину экрана
+      'before:left-19 [ol>&]:-mx-gutter [ol>&]:px-gutter [ol>&]:before:left-gutter',
+      selected && 'bg-sb-tint',
     )}
   >
-    {draft && (
-      <Badge
-        variant='outline'
-        className='mt-2'
-      >
-        не проверено
-      </Badge>
+    {(draft || children) && (
+      <>
+        {draft && <Tag>не проверено</Tag>}
+        {children}
+      </>
     )}
-    {children}
-  </ListRow>
+  </Row>
 )

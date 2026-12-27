@@ -1,21 +1,21 @@
 import { useCatalog } from '@sportbot/api/entities/program'
-import { LibraryIcon, PlusIcon } from 'lucide-react'
+import { pluralize } from '@front-cmdt/utils/pluralize'
+import { LibraryIcon, ListIcon, PlusIcon } from 'lucide-react'
 
 import { useCreateBlankProgram } from '@/features/create-program/useCreateBlankProgram'
 import { ROUTES } from '@/shared/config/paths'
-import { Rise } from '@/shared/ui/kit/Reveal'
-import { Poster } from '@/shared/ui/kit/Typography'
-
-import { DoorTicket } from './DoorTicket'
+import { PROGRAM_FORMS } from '@/shared/lib/plural-forms'
+import { NavTile } from '@/shared/ui/kit/NavTile'
+import { SectionHead } from '@/shared/ui/kit/SectionHead'
 
 type SwitchProgramProps = {
-  /** Сколько программ, кроме активной; нет других — билет «Мои программы» не нужен */
+  /** Сколько программ, кроме активной; нет других — плитка «Мои программы» не нужна */
   otherCount: number
   hasActive: boolean
 }
 
 // Три пути к другой программе: свои, готовые, с нуля. Списков здесь нет, чтобы главным на экране оставалась
-// активная программа. Заголовок свой: ScreenSection подписи не показывает, а без неё билеты непонятны
+// активная программа
 export const SwitchProgram = ({ otherCount, hasActive }: SwitchProgramProps) => {
   // Те же фильтры, что у каталога без выбора: запросы общие, и каталог откроется сразу
   const catalog = useCatalog({ scope: 'all', tagIds: [], search: '' })
@@ -23,44 +23,36 @@ export const SwitchProgram = ({ otherCount, hasActive }: SwitchProgramProps) => 
   const catalogCount = catalog.data ? catalog.data.templates.length + catalog.data.users.length : null
 
   return (
-    <Rise className='px-gutter mt-12 flex flex-col gap-4'>
-      <Poster
-        as='h2'
-        size='md'
-      >
-        {hasActive ? 'Сменить программу' : 'Выбрать программу'}
-      </Poster>
-      <div className='flex flex-col gap-4'>
+    <section className='flex min-w-0 flex-col gap-3'>
+      <SectionHead title={hasActive ? 'Сменить программу' : 'Выбрать программу'} />
+      <div className='px-gutter grid grid-cols-2 gap-2.5'>
         {otherCount > 0 && (
-          <DoorTicket
+          <NavTile
+            icon={ListIcon}
             to={ROUTES.PROGRAMS_MINE}
-            tone='ink'
-            mark={otherCount}
             title='Мои программы'
-            meta={hasActive ? 'включить другую' : 'включить одну из них'}
+            summary={hasActive ? 'включить другую' : 'включить одну из них'}
+            badge={otherCount}
           />
         )}
-        <DoorTicket
+        <NavTile
+          icon={LibraryIcon}
           to={ROUTES.PROGRAM_TEMPLATES}
-          tone='blue'
-          mark={catalogCount || <LibraryIcon className='size-8' />}
           title='Готовые программы'
-          meta='каталог с поиском и фильтрами'
-        />
-        <DoorTicket
-          tone='draft'
-          mark={
-            <PlusIcon
-              className='size-8'
-              strokeWidth={2.5}
-            />
+          summary={
+            catalogCount ? `${pluralize(catalogCount, PROGRAM_FORMS)}, поиск и фильтры` : 'каталог с поиском и фильтрами'
           }
+        />
+        <NavTile
+          icon={PlusIcon}
+          onClick={() => !blank.isPending && void blank.create()}
           title='Собрать свою'
-          meta='с чистого листа'
-          disabled={blank.isPending}
-          onClick={() => void blank.create()}
+          summary='с чистого листа'
+          // Третья плитка — на всю ширину, чтобы не висела в половине ряда
+          layout={otherCount > 0 ? 'row' : 'tile'}
+          className={otherCount > 0 ? 'col-span-2' : undefined}
         />
       </div>
-    </Rise>
+    </section>
   )
 }

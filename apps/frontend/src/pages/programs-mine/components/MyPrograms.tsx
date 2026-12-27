@@ -12,21 +12,17 @@ import {
 } from '@sportbot/api/entities/program'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { pluralize } from '@front-cmdt/utils/pluralize'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
+import { WORKOUT_FORMS } from '@/shared/lib/plural-forms'
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftButton, SoftLink } from '@/shared/ui/kit/SoftButton'
 import { StatusFromMeta } from '@/shared/ui/kit/StatusBadge'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Badge } from '@/shared/ui/shadcn/badge'
+import { Text } from '@/shared/ui/kit/Typography'
 import { ProgramPreviewSheet } from '@/widgets/program-preview/ProgramPreviewSheet'
 
 import { PUBLICATION_STATUS } from '@/features/publish-program/publication-status'
 import { PublishSheet } from '@/features/publish-program/PublishSheet'
 import { ShowOthers } from '@/features/publish-program/ShowOthers'
-
-const COMPLEX_FORMS: [string, string, string] = ['тренировка', 'тренировки', 'тренировок']
 
 type MyProgramsProps = {
   programs: ProgramListItem[]
@@ -34,8 +30,8 @@ type MyProgramsProps = {
   deletable?: boolean
 }
 
-// Свои программы списком: строка открывает состав в шторке, оттуда — в редактор; неактивную включают одним нажатием, активная
-// отмечена зелёным
+// Свои программы списком: строка открывает состав в шторке, оттуда — в редактор; неактивную включают одним нажатием,
+// активная отмечена подписью
 export const MyPrograms = ({ programs, deletable }: MyProgramsProps) => {
   const activate = useActivateProgram()
   // Строка пропадает из списка на глазах — тост лишний
@@ -50,45 +46,42 @@ export const MyPrograms = ({ programs, deletable }: MyProgramsProps) => {
   if (!programs.length) return null
 
   return (
-    <ScreenSection>
-      <List>
-        {programs.map(p => (
-          // Вся строка открывает шторку: кнопка растянута на строку, «Сделать активной» лежит поверх неё
-          <ListRow
-            key={p.id}
-            className='hover:bg-accent/60 -mx-gutter px-gutter relative transition-colors'
-            title={
-              <button
-                type='button'
-                className='text-left after:absolute after:inset-0'
-                onClick={() => setOpenedId(p.id)}
-              >
-                {p.name}
-              </button>
-            }
-            meta={pluralize(p.complexCount, COMPLEX_FORMS)}
-            trail={
-              <span className='flex items-center gap-2'>
+    <div className='px-gutter'>
+      <RowGroup>
+        {programs.map(p => {
+          const source = p.fromFriend ? `от ${p.fromFriend}` : p.fromTemplate ? 'из каталога' : null
+          return (
+            <Row
+              key={p.id}
+              title={p.name}
+              meta={[pluralize(p.complexCount, WORKOUT_FORMS), source].filter(Boolean).join(', ')}
+              onClick={() => setOpenedId(p.id)}
+            >
+              <div className='flex flex-wrap items-center gap-2'>
                 {p.active ? (
-                  <Eyebrow tone='positive'>активная</Eyebrow>
-                ) : (
-                  <Button
-                    variant='outline'
+                  <Text
+                    as='span'
                     size='xs'
-                    className='relative z-10'
+                    className='text-sb-blue font-semibold'
+                  >
+                    активная
+                  </Text>
+                ) : (
+                  <SoftButton
+                    size='sm'
                     disabled={activate.isPending}
                     onClick={() => activate.mutate(p.id)}
                   >
                     Сделать активной
-                  </Button>
+                  </SoftButton>
                 )}
                 {deletable && (
                   <ConfirmAction
                     trigger={
-                      <Button
-                        variant='outline'
-                        size='icon-xs'
-                        className='text-destructive relative z-10'
+                      <SoftButton
+                        variant='danger'
+                        size='icon-sm'
+                        className='ml-auto'
                         aria-label={`Удалить «${p.name}»`}
                       />
                     }
@@ -97,23 +90,14 @@ export const MyPrograms = ({ programs, deletable }: MyProgramsProps) => {
                     confirmLabel='Удалить'
                     onConfirm={() => remove.mutateAsync(p.id)}
                   >
-                    <Trash2Icon />
+                    <Trash2Icon aria-hidden />
                   </ConfirmAction>
                 )}
-              </span>
-            }
-          >
-            {(p.fromFriend || p.fromTemplate) && (
-              <Badge
-                variant='secondary'
-                className='mt-2'
-              >
-                {p.fromFriend ? `от ${p.fromFriend}` : 'из каталога'}
-              </Badge>
-            )}
-          </ListRow>
-        ))}
-      </List>
+              </div>
+            </Row>
+          )
+        })}
+      </RowGroup>
       <ProgramPreviewSheet
         // Пока состав грузится, шапку берём из строки списка — шторка открывается сразу
         program={openedItem ? (opened.data ?? { name: openedItem.name, complexes: [] }) : null}
@@ -126,7 +110,7 @@ export const MyPrograms = ({ programs, deletable }: MyProgramsProps) => {
               {publishable.rejectReason && (
                 <Text
                   as='span'
-                  tone='danger'
+                  className='text-sb-danger wrap-break-word'
                 >
                   Причина: {publishable.rejectReason}
                 </Text>
@@ -137,14 +121,14 @@ export const MyPrograms = ({ programs, deletable }: MyProgramsProps) => {
         action={
           openedId != null && (
             <div className='flex flex-col gap-2'>
-              <ButtonLink
+              <SoftLink
                 to={buildPath(ROUTES.PROGRAM, { programId: openedId })}
                 size='lg'
                 className='w-full'
               >
                 Редактировать
-                <PencilIcon />
-              </ButtonLink>
+                <PencilIcon aria-hidden />
+              </SoftLink>
               {opened.data && (
                 <ShowOthers
                   program={opened.data}
@@ -166,6 +150,6 @@ export const MyPrograms = ({ programs, deletable }: MyProgramsProps) => {
           onOpenChange={open => !open && setPublishing(null)}
         />
       )}
-    </ScreenSection>
+    </div>
   )
 }

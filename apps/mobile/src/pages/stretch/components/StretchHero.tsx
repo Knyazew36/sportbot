@@ -7,7 +7,7 @@ import { Badge } from '@/shared/ui/kit/Badge';
 import { Button } from '@/shared/ui/kit/Button';
 import { PhotoPair } from '@/shared/ui/kit/CatalogImage';
 import { Rise } from '@/shared/ui/kit/Reveal';
-import { Poster, Text } from '@/shared/ui/kit/Typography';
+import { Text, Title } from '@/shared/ui/kit/Typography';
 import { ImageCredit } from '@/widgets/catalog/ImageCredit';
 import { PublishEntry } from '@/widgets/catalog/PublishEntry';
 import { VideoLink } from '@/widgets/catalog/VideoLink';
@@ -21,7 +21,7 @@ export const StretchHero = ({ stretch: st }: { stretch: CatalogStretch }) => {
     <Rise className="px-gutter gap-4">
       <PhotoPair start={toAssetUrl(st.imageUrl) ?? null} end={toAssetUrl(st.imageEndUrl) ?? null} alt={st.name} />
       <ImageCredit credit={st.imageCredit} />
-      <Poster size="2xl">{st.name}</Poster>
+      <Title size="2xl">{st.name}</Title>
       {st.feel && <Text tone="soft">Тянет: {st.feel}</Text>}
       {st.draft && <Badge variant="outline">не проверено</Badge>}
       {excluded && (

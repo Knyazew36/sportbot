@@ -10,7 +10,7 @@ import { LoadMore } from '@/shared/ui/kit/LoadMore'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Rise } from '@/shared/ui/kit/Reveal'
 import { Segmented } from '@/shared/ui/kit/Segmented'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Eyebrow, Text, Title } from '@/shared/ui/kit/Typography'
 import { Badge } from '@/shared/ui/shadcn/badge'
 
 const FILTERS: { value: ProgramReviewFilter; label: string }[] = [
@@ -76,7 +76,7 @@ export const ProgramReviewsTab = () => {
                       {date && ` · ${formatDate(date, 'd MMM')}`}
                     </Eyebrow>
                   </div>
-                  <Poster>{r.name}</Poster>
+                  <Title>{r.name}</Title>
                   {r.pendingTagCount > 0 && (
                     <Text
                       size='sm'

@@ -34,4 +34,3 @@ export const SPARKS: { name: string; values: number[] }[] = [
   { name: 'ровно', values: [50, 50, 50, 50] },
 ]
 
-export const HEAT = { chest: 3, lats: 2, quads: 2, biceps: 1, triceps: 1, abs: 2, glutes: 1, 'front-delts': 3 } as const

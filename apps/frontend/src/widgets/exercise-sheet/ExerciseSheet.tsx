@@ -2,13 +2,14 @@ import type { ReactNode } from 'react'
 
 import { type CatalogKind, exerciseGuide, stretchGuide, useCatalogExercise, useCatalogStretch } from '@sportbot/api/entities/catalog'
 import { toAssetUrl } from '@/shared/api'
+import { FactList, FactRow } from '@/shared/ui/kit/FactRow'
 import { MistakeList } from '@/shared/ui/kit/MistakeList'
-import { PhotoPair } from '@/shared/ui/kit/PhotoPair'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
 import { StepList } from '@/shared/ui/kit/StepList'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
-import { Badge } from '@/shared/ui/shadcn/badge'
+import { Tile } from '@/shared/ui/kit/Tile'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
+import { CatalogMedia } from '@/widgets/catalog/CatalogMedia'
 import { ImageCredit } from '@/widgets/catalog/ImageCredit'
 
 type ExerciseSheetProps = {
@@ -21,50 +22,66 @@ type ExerciseSheetProps = {
   action?: ReactNode
 }
 
+const names = (muscles: { name: string }[]) => muscles.map(m => m.name).join(', ')
+
+// Шаги и ошибки — по тихой плитке на блок
+const Guide = ({ title, steps, mistakes }: { title: string; steps: string[]; mistakes: string[] }) => (
+  <>
+    {steps.length > 0 && (
+      <SheetSection title={title}>
+        <Tile>
+          <StepList items={steps} />
+        </Tile>
+      </SheetSection>
+    )}
+    {mistakes.length > 0 && (
+      <SheetSection title='Ошибки'>
+        <Tile>
+          <MistakeList items={mistakes} />
+        </Tile>
+      </SheetSection>
+    )}
+  </>
+)
+
 // Карточка упражнения: фото, мышцы, техника
 const ExerciseDetails = ({ id }: { id: number }) => {
   const exercise = useCatalogExercise(id)
   return (
     <QueryScreen
       query={exercise}
-      className=''
+      className='mx-gutter'
     >
       {e => {
         const { steps, mistakes } = exerciseGuide(e)
         return (
-          <div className='flex flex-col gap-4'>
-            <PhotoPair
-              start={toAssetUrl(e.imageUrl) ?? null}
-              end={toAssetUrl(e.imageEndUrl) ?? null}
-              alt={e.name}
+          <>
+            <SheetSection>
+              <CatalogMedia
+                start={toAssetUrl(e.imageUrl) ?? null}
+                end={toAssetUrl(e.imageEndUrl) ?? null}
+                alt={e.name}
+              />
+              <ImageCredit credit={e.imageCredit} />
+              <FactList>
+                <FactRow
+                  label='Основные'
+                  value={names(e.primaryMuscles)}
+                />
+                {e.secondaryMuscles.length > 0 && (
+                  <FactRow
+                    label='Помогают'
+                    value={names(e.secondaryMuscles)}
+                  />
+                )}
+              </FactList>
+            </SheetSection>
+            <Guide
+              title='Техника'
+              steps={steps}
+              mistakes={mistakes}
             />
-            <ImageCredit credit={e.imageCredit} />
-            <div className='flex flex-wrap gap-1.5'>
-              {e.primaryMuscles.map(m => (
-                <Badge key={m.id}>{m.name}</Badge>
-              ))}
-              {e.secondaryMuscles.map(m => (
-                <Badge
-                  key={m.id}
-                  variant='outline'
-                >
-                  {m.name}
-                </Badge>
-              ))}
-            </div>
-            {steps.length > 0 && (
-              <div className='flex flex-col gap-2'>
-                <Eyebrow>Техника</Eyebrow>
-                <StepList items={steps} />
-              </div>
-            )}
-            {mistakes.length > 0 && (
-              <div className='flex flex-col gap-2'>
-                <Eyebrow>Ошибки</Eyebrow>
-                <MistakeList items={mistakes} />
-              </div>
-            )}
-          </div>
+          </>
         )
       }}
     </QueryScreen>
@@ -77,42 +94,36 @@ const StretchDetails = ({ id }: { id: number }) => {
   return (
     <QueryScreen
       query={stretch}
-      className=''
+      className='mx-gutter'
     >
       {s => {
         const guide = stretchGuide(s)
         return (
-        <div className='flex flex-col gap-4'>
-          <PhotoPair
-            start={toAssetUrl(s.imageUrl) ?? null}
-            end={toAssetUrl(s.imageEndUrl) ?? null}
-            alt={s.name}
-          />
-          <ImageCredit credit={s.imageCredit} />
-          <div className='flex flex-wrap gap-1.5'>
-            {s.muscles.map(m => (
-              <Badge key={m.id}>{m.name}</Badge>
-            ))}
-          </div>
-          <div className='flex flex-col gap-2'>
-            <Eyebrow>Удержание</Eyebrow>
-            <Text>
-              {s.holdSeconds} с{s.perSide ? ', на каждую сторону' : ''}
-            </Text>
-          </div>
-          {guide.steps.length > 0 && (
-            <div className='flex flex-col gap-2'>
-              <Eyebrow>Как делать</Eyebrow>
-              <StepList items={guide.steps} />
-            </div>
-          )}
-          {guide.mistakes.length > 0 && (
-            <div className='flex flex-col gap-2'>
-              <Eyebrow>Ошибки</Eyebrow>
-              <MistakeList items={guide.mistakes} />
-            </div>
-          )}
-        </div>
+          <>
+            <SheetSection>
+              <CatalogMedia
+                start={toAssetUrl(s.imageUrl) ?? null}
+                end={toAssetUrl(s.imageEndUrl) ?? null}
+                alt={s.name}
+              />
+              <ImageCredit credit={s.imageCredit} />
+              <FactList>
+                <FactRow
+                  label='Мышцы'
+                  value={names(s.muscles)}
+                />
+                <FactRow
+                  label='Удержание'
+                  value={`${s.holdSeconds} с${s.perSide ? ', на каждую сторону' : ''}`}
+                />
+              </FactList>
+            </SheetSection>
+            <Guide
+              title='Как делать'
+              steps={guide.steps}
+              mistakes={guide.mistakes}
+            />
+          </>
         )
       }}
     </QueryScreen>
@@ -132,7 +143,7 @@ export const ExerciseSheet = ({ exercise, kind = 'exercise', onOpenChange, actio
           {kind === 'exercise' ? 'Карточка упражнения' : 'Карточка растяжки'}
         </SheetDescription>
       </SheetHeader>
-      <div className='px-gutter min-h-0 flex-1 overflow-y-auto pt-4 pb-2'>
+      <div className='min-h-0 flex-1 overflow-y-auto pt-2 pb-2'>
         {exercise && (kind === 'exercise' ? <ExerciseDetails id={exercise.id} /> : <StretchDetails id={exercise.id} />)}
       </div>
       <div className='px-gutter pt-2 pb-6'>{action}</div>

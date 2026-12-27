@@ -4,17 +4,15 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { type StretchFormInput, useMuscles } from '@sportbot/api/entities/catalog'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { Rise } from '@/shared/ui/kit/Reveal'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { SettingRow } from '@/shared/ui/kit/SettingRow'
-import { TextField } from '@/shared/ui/kit/TextField'
+import { MultiChoice } from '@/shared/ui/kit/MultiChoice'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftFieldBox, SoftInput, SoftTextarea } from '@/shared/ui/kit/SoftField'
+import { SoftSwitch } from '@/shared/ui/kit/SoftSwitch'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Switch } from '@/shared/ui/shadcn/animate-ui/components/radix/switch'
-import { Label } from '@/shared/ui/shadcn/label'
-import { Textarea } from '@/shared/ui/shadcn/textarea'
-import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/shadcn/toggle-group'
 
+import { FieldSection } from './FieldSection'
 import { ImageField } from './ImageField'
 import { TextListField } from './TextListField'
 
@@ -43,28 +41,29 @@ export const StretchFields = ({ initialImageUrl, upload, showKind, afterName, en
 
   return (
     <>
-      <Rise className='px-gutter'>
-        <TextField
+      <SheetSection>
+        <SoftFieldBox
           label='Название'
-          error={errors.name}
-          {...register('name')}
-        />
-      </Rise>
+          error={errors.name?.message}
+        >
+          <SoftInput {...register('name')} />
+        </SoftFieldBox>
+      </SheetSection>
       {afterName?.(name)}
 
-      <ScreenSection title='Картинка'>
+      <FieldSection title='Картинка'>
         <ImageField
           initialUrl={initialImageUrl}
           alt={name}
           upload={upload}
           onUploaded={path => setValue('imagePath', path, { shouldDirty: true })}
         />
-      </ScreenSection>
+      </FieldSection>
 
       {endImage && (
-        <ScreenSection
+        <FieldSection
           title='Фото финиша'
-          aside='можно пропустить'
+          hint='можно пропустить'
         >
           <ImageField
             initialUrl={endImage.initialUrl}
@@ -72,78 +71,74 @@ export const StretchFields = ({ initialImageUrl, upload, showKind, afterName, en
             upload={upload}
             onUploaded={path => setValue('imageEndPath', path, { shouldDirty: true })}
           />
-        </ScreenSection>
+        </FieldSection>
       )}
 
-      <ScreenSection
+      <FieldSection
         title='Какие мышцы тянет'
-        aside='хотя бы одна'
+        hint='Хотя бы одна. По ним бот подбирает растяжку в заминку после тренировки.'
       >
-        <Text
-          size='sm'
-          tone='muted'
-        >
-          По ним бот подбирает растяжку в заминку после тренировки.
-        </Text>
         <Controller
           control={control}
           name='muscles'
           render={({ field }) => (
-            <ToggleGroup
-              multiple
-              value={field.value.map(String)}
-              onValueChange={v => field.onChange(v.map(Number))}
-              className='grid w-full grid-cols-2 gap-2'
-            >
-              {(muscles.data ?? []).map(m => (
-                <ToggleGroupItem
-                  key={m.id}
-                  value={String(m.id)}
-                  className='h-11 justify-start px-3'
-                >
-                  {m.name}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+            <MultiChoice
+              aria-label='Какие мышцы тянет'
+              columns={2}
+              options={(muscles.data ?? []).map(m => ({ value: m.id, label: m.name }))}
+              value={field.value}
+              onChange={field.onChange}
+            />
           )}
         />
         <ErrorText errors={errors.muscles} />
-      </ScreenSection>
+      </FieldSection>
 
-      <ScreenSection title='Удержание'>
-        <TextField
+      <FieldSection title='Удержание'>
+        <SoftFieldBox
           label='Время, секунд'
-          inputMode='numeric'
-          description='От 5 до 300 секунд.'
-          error={errors.holdSeconds}
-          {...register('holdSeconds')}
-        />
-        <SettingRow
-          title='На каждую сторону'
-          hint='Время удваивается'
-          htmlFor='stretch-per-side'
-          className='border-t-[1.5px]'
+          hint='От 5 до 300 секунд.'
+          error={errors.holdSeconds?.message}
         >
-          <Controller
-            control={control}
-            name='perSide'
-            render={({ field }) => (
-              <Switch
-                id='stretch-per-side'
-                checked={field.value}
-                onCheckedChange={field.onChange}
-              />
-            )}
+          <SoftInput
+            inputMode='numeric'
+            {...register('holdSeconds')}
           />
-        </SettingRow>
+        </SoftFieldBox>
+        <RowGroup>
+          <Row
+            title='На каждую сторону'
+            meta='Время удваивается'
+            htmlFor='stretch-per-side'
+            trail={
+              <Controller
+                control={control}
+                name='perSide'
+                render={({ field }) => (
+                  <SoftSwitch
+                    id='stretch-per-side'
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                )}
+              />
+            }
+          />
+        </RowGroup>
         {showKind && (
           <div className='flex flex-col gap-2'>
-            <Label>Тип движения</Label>
+            <Text
+              size='sm'
+              className='px-1 font-medium'
+            >
+              Тип движения
+            </Text>
             <Controller
               control={control}
               name='kind'
               render={({ field }) => (
-                <Segmented
+                <SoftTabs
+                  ariaLabel='Тип движения'
                   options={[
                     { value: 'COOLDOWN', label: 'Заминка' },
                     { value: 'WARMUP', label: 'Разминка' },
@@ -156,19 +151,18 @@ export const StretchFields = ({ initialImageUrl, upload, showKind, afterName, en
             />
           </div>
         )}
-      </ScreenSection>
+      </FieldSection>
 
-      <ScreenSection title='Как делать'>
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='stretch-howto'>Описание</Label>
-          <Textarea
-            id='stretch-howto'
+      <FieldSection title='Как делать'>
+        <SoftFieldBox
+          label='Описание'
+          error={errors.howTo?.message}
+        >
+          <SoftTextarea
             placeholder='Исходное положение и что должно тянуть'
-            aria-invalid={!!errors.howTo}
             {...register('howTo')}
           />
-          <ErrorText errors={errors.howTo} />
-        </div>
+        </SoftFieldBox>
         <TextListField
           name='steps'
           label='Шаги'
@@ -181,7 +175,7 @@ export const StretchFields = ({ initialImageUrl, upload, showKind, afterName, en
           placeholder='Ошибка — как исправить'
           addLabel='Добавить ошибку'
         />
-      </ScreenSection>
+      </FieldSection>
     </>
   )
 }

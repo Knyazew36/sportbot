@@ -12,7 +12,8 @@ import { cn } from '@/shared/lib/utils';
 
 // Типографика Спортбота — порт shared/ui/kit/Typography.tsx. Четыре голоса:
 //   Poster  — плакатный кондензированный: заголовки и цифры
-//   Lead    — волосяная антиква-курсив: вводная строка перед плакатом
+//   Title   — названия из данных: тренировка, упражнение, программа, имя
+//   Lead    — приглушённая вводная строка перед заголовком
 //   Eyebrow — метка капсом с разрядкой: заголовок секции, подпись над значением
 //   Text    — основной гротеск: абзацы, строки списков, пояснения
 // На страницах выбирают size и tone, а не подбирают классы; className — для раскладки.
@@ -245,20 +246,38 @@ export const Suffix = ({ className, ...props }: RNTextProps & { className?: stri
   <RNText {...props} className={cn('text-[10px]', className)} />
 );
 
+// ── Title ───────────────────────────────────────────────────────────────────
+
+const TITLE_SIZE = {
+  sm: 'text-[16px] leading-[19px] tracking-[-0.32px]',
+  md: 'text-[18px] leading-[21px] tracking-[-0.36px]',
+  lg: 'text-[20px] leading-[23px] tracking-[-0.4px]',
+  xl: 'text-[24px] leading-[28px] tracking-[-0.48px]',
+  '2xl': 'text-[28px] leading-[32px] tracking-[-0.56px]',
+  '3xl': 'text-[32px] leading-[37px] tracking-[-0.64px]',
+} as const;
+
+type TitleProps = BaseProps & { size?: keyof typeof TITLE_SIZE };
+
+// Названия из данных (тренировка, упражнение, программа, имя): обычный регистр и перенос по словам
+export const Title = ({ size = 'md', tone = 'inherit', className, ...props }: TitleProps) => (
+  <RNText {...props} className={cn('font-sans-bold', TITLE_SIZE[size], useToneClass(tone), className)} />
+);
+
 // ── Lead ────────────────────────────────────────────────────────────────────
 
 const LEAD_SIZE = {
-  sm: 'text-[22px] leading-[23.1px] tracking-[-0.44px]',
-  md: 'text-[26px] leading-[27.3px] tracking-[-0.52px]',
-  lg: 'text-[34px] leading-[35.7px] tracking-[-0.68px]',
-  xl: 'text-[40px] leading-[42px] tracking-[-0.8px]',
+  sm: 'text-[14px] leading-[18.2px] tracking-[-0.28px]',
+  md: 'text-[15px] leading-[18.75px] tracking-[-0.3px]',
+  lg: 'text-[16px] leading-[20px] tracking-[-0.32px]',
+  xl: 'text-[18px] leading-[22px] tracking-[-0.36px]',
 } as const;
 
 type LeadProps = BaseProps & { size?: keyof typeof LEAD_SIZE };
 
 // Вводная строка перед плакатным заголовком: «сегодня на очереди —»
 export const Lead = ({ size = 'lg', tone = 'inherit', className, ...props }: LeadProps) => (
-  <RNText {...props} className={cn('font-serif', LEAD_SIZE[size], useToneClass(tone), className)} />
+  <RNText {...props} className={cn('font-sans opacity-60', LEAD_SIZE[size], useToneClass(tone), className)} />
 );
 
 // ── Eyebrow ─────────────────────────────────────────────────────────────────
@@ -287,7 +306,7 @@ const TEXT_SIZE = {
 
 type TextProps = BaseProps & {
   size?: keyof typeof TEXT_SIZE;
-  /** Полужирное начертание Onest 500 — у загруженного шрифта веса через font-weight в RN нет */
+  /** Полужирное начертание Golos Text 500 — у загруженного шрифта веса через font-weight в RN нет */
   medium?: boolean;
 };
 

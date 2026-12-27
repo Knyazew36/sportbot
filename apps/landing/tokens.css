@@ -19,7 +19,7 @@
   /* Розовая тёмная — акцент светлее, им красим плашки в видео */
   --brand-rose-dark-blue: #ff6fa8;
 
-  --brand-font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+  --brand-font-sans: 'Golos Text Variable', ui-sans-serif, system-ui, sans-serif;
   --brand-font-display: 'Oswald Variable', 'Arial Narrow', sans-serif;
   --brand-font-serif: 'Cormorant Variable', 'Times New Roman', serif;
   --brand-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;

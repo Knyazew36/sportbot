@@ -35,12 +35,12 @@
 - Фон `--brand-paper` #fff8f1, карточки `--brand-sheet` #fffdf9, текст и обводки `--brand-ink` #0a0a0a, линии `--brand-rule` #e2e8f0.
 - Акцент один: `--brand-blue` #006eff. Не более одного синего «голоса» на экран (кусок заголовка или главная кнопка). Розовую палитру не использовать.
 - Состояния: `--brand-mint` #d1ffca (работа, плитка-знак), `--brand-rest` #ffdcae (отдых); текст на них только чёрный. `--brand-voltage` #fff100 — редкий сигнал, не фон; на лендинге обычно не нужен.
-- Шрифты: Oswald (`--brand-font-display`) — заголовки, крупные цифры, капс; Onest (`--brand-font-sans`) — весь остальной текст. Cormorant курсивом — максимум одна подпись на страницу (как «напарник, который помнит план за тебя» в promo-1).
+- Шрифты: Oswald (`--brand-font-display`) — заголовки, крупные цифры, капс; Golos Text (`--brand-font-sans`) — весь остальной текст. Cormorant курсивом — максимум одна подпись на страницу (как «напарник, который помнит план за тебя» в promo-1).
 - Углы квадратные (`--brand-radius: 0`). Скругление `--brand-radius-pill` только у пилюль-тегов, не у кнопок и карточек.
 - Жёсткая тень: смещение вправо-вниз, без размытия, цвет ink (например `box-shadow: 6px 6px 0 var(--brand-ink)`), рамка 2px ink. Кнопка «нажимается»: уходит в свою тень (translate на величину смещения, тень 0), ease `--brand-ease-punch`, 150–300 мс. Появление `--brand-ease-enter`, уход `--brand-ease-exit`. Учесть `prefers-reduced-motion`.
 - Никаких градиентов, размытых теней, стекла, скруглённых карточек.
 - Светлая тема по умолчанию. Тёмная через `@media (prefers-color-scheme: dark)` значениями `tokens.json` → `color.dark`: paper #070d1a, sheet #0c1527, ink #fff8f1, blue #4c97ff, rule #1b2740. Тень в тёмной теме проверить на контраст (кремовая ink или убрать). Mint/rest остаются, текст на них чёрный. Знак в тёмной теме: треугольник `mark.svg` кремовый (как favicon).
-- Ширина от 375px (меньше не проверять). Крупная цифра или короткая фраза Oswald + одна строка пояснения Onest.
+- Ширина от 375px (меньше не проверять). Крупная цифра или короткая фраза Oswald + одна строка пояснения Golos Text.
 - Кнопки: прямоугольные с жёсткой тенью, не пилюли.
 
 ## 5. Структура секций
@@ -58,7 +58,7 @@
 - Фавикон: `export/favicon-32.png`, `favicon-16.png`, `apple-touch-icon-180.png`; SVG-фавикон по образцу `apps/frontend/public/favicon.svg`.
 - OG-превью: `export/telegram/welcome-1280x720.png`. Запасной: `description-640x360.png`.
 - Промо (1080×1920, вертикальные): `promo-2-today`, `promo-3-set`, `promo-4-rest`, `promo-5-chat`, `promo-6-progress`, `promo-7-finish`, `promo-8-attendance`. `promo-1-hero` — текстовый плакат (заголовок и три шага), в секциях 1–2 пересобрать в HTML, а не вставлять картинкой. `miniapp-cover-640x360` не использовать. Картинки с `width`/`height`, `loading="lazy"`, сжать (webp/avif).
-- Шрифты: Oswald, Onest, Cormorant (имена `Variable` в `tokens.css`).
+- Шрифты: Oswald, Golos Text, Cormorant (имена `Variable` в `tokens.css`).
 - Видео (`lower-third-4.mp4`) не нужно.
 - Исходники промо: `packages/brand/telegram/*.html`, сборка `packages/brand/scripts/telegram.mjs`.
 

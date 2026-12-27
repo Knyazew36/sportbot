@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { Text } from '@/shared/ui/kit/Typography'
 
 type Props<Id extends CompositionId> = {
   compositionId: Id
@@ -131,9 +132,9 @@ export const VideoPreview = <Id extends CompositionId>({ compositionId, props, c
             style={{ scaleX: progress }}
           />
         </div>
-        <span className='text-muted-foreground shrink-0 text-xs tabular-nums'>
+        <Text as='span' size='2xs' className='text-muted-foreground shrink-0 tabular-nums'>
           <motion.span>{counter}</motion.span> / {timecode(seconds)}
-        </span>
+        </Text>
       </div>
     </div>
   )

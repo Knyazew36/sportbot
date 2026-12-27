@@ -14,9 +14,6 @@ type MuscleCount = { name: string; count: number };
 /** Больше строк экран-предложение не вмещает: кнопки в футере должны остаться видны без прокрутки */
 const VISIBLE = 6;
 
-// Моно-метка для нумерации — mono-label фронта
-const MONO = 'font-mono text-[12px] leading-[15.6px] tracking-[-0.36px]';
-
 // Мышцы основного блока с числом растяжек на каждую: у растяжки они перечислены через запятую.
 // Сначала самые проработанные — на них заминка и рассчитана
 const countMuscles = (stretches: CooldownStretch[]): MuscleCount[] => {
@@ -65,12 +62,12 @@ export const StretchMuscles = ({ stretches }: { stretches: CooldownStretch[] }) 
     <View className="border-foreground mt-6 border-t-[3px]">
       <View className="flex-row items-baseline justify-between gap-3 py-2">
         <Eyebrow>Растянем то, что работало</Eyebrow>
-        <Text className={`${MONO} text-foreground/50 shrink-0`}>{pluralize(muscles.length, [...MUSCLE_FORMS])}</Text>
+        <Text size="2xs" className="text-foreground/50 shrink-0">{pluralize(muscles.length, [...MUSCLE_FORMS])}</Text>
       </View>
 
       {shown.map((m, i) => (
         <View key={m.name} className="border-foreground/15 flex-row items-center gap-2 border-t py-2">
-          <Text className={`${MONO} text-foreground/40 w-7 shrink-0`}>{String(i + 1).padStart(2, '0')}</Text>
+          <Text size="2xs" className="text-foreground/40 w-7 shrink-0">{String(i + 1).padStart(2, '0')}</Text>
           <Text className="min-w-0 flex-1" numberOfLines={1}>
             {capitalize(m.name)}
           </Text>

@@ -1,6 +1,6 @@
+import type { BodyLevel } from '@sportbot/api/lib/muscle-body'
 import { volumeZone } from '@sportbot/api/lib/strength'
 
-import type { HeatLevel } from '@/shared/ui/kit/BodyMap'
 
 export type MuscleZone = 'forgotten' | 'low' | 'ok' | 'high'
 
@@ -12,7 +12,7 @@ export const zoneOf = (item: Load): MuscleZone => (item.forgotten || !item.sets 
 export const ZONE_LABEL: Record<MuscleZone, string> = { forgotten: 'забыто', low: 'мало', ok: 'норма', high: 'много' }
 
 /** Ступень заливки на карте тела; забытая мышца остаётся цвета тела */
-export const ZONE_HEAT: Record<MuscleZone, HeatLevel | null> = { forgotten: null, low: 1, ok: 2, high: 3 }
+export const ZONE_HEAT: Record<MuscleZone, BodyLevel | null> = { forgotten: null, low: 1, ok: 2, high: 3 }
 
 const names = (items: Load[], zone: MuscleZone) =>
   items

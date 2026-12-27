@@ -1,34 +1,34 @@
 import { usePrograms } from '@sportbot/api/entities/program'
 import { BlankProgramButton } from '@/features/create-program/BlankProgramButton'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { Lead } from '@/shared/ui/kit/Typography'
+import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle'
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty'
 
 import { ActiveProgram } from './components/ActiveProgram'
 import { CatalogPicks } from './components/CatalogPicks'
 import { SourceUpdate } from './components/SourceUpdate'
 import { SwitchProgram } from './components/SwitchProgram'
 
-// Программы пользователя (frontend-tz, 10.1): плакат активной, под ним три пути к другой программе.
-// Своих программ нет — главное на экране лента каталога и сборка с нуля
+// Программы пользователя (frontend-tz, 10.1): карточка активной с очередью, под ней три пути к другой программе.
+// Своих программ нет — главное на экране сборка с нуля и лента каталога
 const ProgramsPage = () => {
   const programs = usePrograms()
 
   return (
-    <Screen>
+    <Screen className='gap-6 pt-4'>
+      <ScreenTitle title='Программы' />
       <QueryScreen query={programs}>
         {list => {
           if (!list.length)
             return (
               <>
-                <Rise className='px-gutter'>
-                  <Lead>Программ пока нет. Подбери готовую под себя или собери свою с нуля.</Lead>
-                </Rise>
+                <SoftEmpty
+                  title='Программ пока нет'
+                  description='Подбери готовую под себя или собери свою с нуля.'
+                  action={<BlankProgramButton />}
+                />
                 <CatalogPicks title='Подобрать программу' />
-                <Rise className='px-gutter flex flex-col'>
-                  <BlankProgramButton />
-                </Rise>
               </>
             )
           const active = list.find(p => p.active)

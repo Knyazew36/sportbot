@@ -9,7 +9,7 @@ import { cn } from '@/shared/lib/utils';
 import { Icon } from '@/shared/ui/kit/Icon';
 import { InkPanel } from '@/shared/ui/kit/InkPanel';
 import { Rise } from '@/shared/ui/kit/Reveal';
-import { Eyebrow, Poster } from '@/shared/ui/kit/Typography';
+import { Eyebrow, Poster, Title } from '@/shared/ui/kit/Typography';
 import { catalogItemPath } from '@/widgets/program-templates/catalog-item-path';
 import { Pressable } from '@/shared/ui/kit/Pressable';
 
@@ -43,9 +43,9 @@ export const PopularChart = ({ list, onShowAll }: PopularChartProps) => (
             {String(i + 1)}
           </Poster>
           <View className="min-w-0 flex-1 gap-0.5">
-            <Poster size="sm" tone="inverse" numberOfLines={1}>
+            <Title size="sm" tone="inverse" numberOfLines={1}>
               {t.name}
-            </Poster>
+            </Title>
             <Eyebrow tone="inverseMuted" numberOfLines={1}>
               {addedText(t.addedCount)}
               {t.author && ` · ${t.author.name}`}

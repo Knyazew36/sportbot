@@ -5,8 +5,8 @@ import { getApiErrorStatus } from '@/shared/api'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { ScreenState } from '@/shared/ui/kit/ScreenState'
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 import { ProgramDetails } from '@/widgets/program-details/ProgramDetails'
 import { TakeFooter } from '@/widgets/program-details/TakeFooter'
@@ -20,21 +20,20 @@ const SharedProgramPage = () => {
 
   if (getApiErrorStatus(program.error) === 404)
     return (
-      <ScreenState
-        state='empty'
+      <SoftEmpty
         title='Ссылка устарела'
         description='Эту программу удалили.'
-        className='mx-gutter mt-10'
+        className='mt-10'
       />
     )
 
   return (
     <Screen
       header={
-        <TopBar
-          back={ROUTES.PROGRAMS}
-          title={program.data?.name ?? 'Программа'}
-          subtitle='поделились программой'
+        <SoftTopBar
+          backTo={ROUTES.PROGRAMS}
+          title='Поделились программой'
+          sticky
         />
       }
       footer={
@@ -50,6 +49,7 @@ const SharedProgramPage = () => {
           />
         )
       }
+      className='gap-6 pt-4'
     >
       <QueryScreen query={program}>
         {p => (

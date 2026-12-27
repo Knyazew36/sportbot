@@ -15,7 +15,7 @@ import {
 } from '@sportbot/api/entities/program'
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value'
 
-import { byPopularity } from '../components/CatalogShowcase'
+import { byPopularity } from './by-popularity'
 
 export type CatalogSort = 'default' | 'popular'
 

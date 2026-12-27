@@ -1,13 +1,13 @@
 import { PlusIcon } from 'lucide-react'
-import { Reorder } from 'motion/react'
 import { useNavigate } from 'react-router'
 
 import { useState } from 'react'
 
 import { complexLetter, type ProgramComplex } from '@sportbot/api/entities/program'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { SectionHead } from '@/shared/ui/kit/SectionHead'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SortableGroup } from '@/shared/ui/kit/SortableList'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 import { arrangeBy } from './arrange'
 import { ProgramComplexRow } from './ProgramComplexRow'
@@ -26,13 +26,13 @@ type ProgramComplexListProps = {
   complexTo: (complexId: number) => string
   /** Пока сохраняется добавление — кнопка неактивна */
   adding?: boolean
-  /** Номер блока на экране редактора */
+  /** Номер блока старого редактора: передаёт админка, здесь не показывается */
   index?: number
 }
 
 // Тренировки программы (комплексы в коде) в порядке очереди: перетаскивание за ручку и добавление.
 // Состав комплекса правится на его странице — здесь только очередь, чтобы экран не был перегружен
-export const ProgramComplexList = ({ complexes, actions, complexTo, adding, index }: ProgramComplexListProps) => {
+export const ProgramComplexList = ({ complexes, actions, complexTo, adding }: ProgramComplexListProps) => {
   const navigate = useNavigate()
   // Порядок под пальцем: на сервер уходит один раз, когда строку отпустили
   const [dragOrder, setDragOrder] = useState<number[] | null>(null)
@@ -56,47 +56,53 @@ export const ProgramComplexList = ({ complexes, actions, complexTo, adding, inde
       .catch(() => undefined)
 
   return (
-    <ScreenSection
-      variant='block'
-      index={index}
-      title='Тренировки'
-      aside={complexes.length > 1 ? 'идут по очереди · тяни за ручку' : undefined}
-    >
-      {shown.length === 0 && (
-        <Text
-          size='sm'
-          tone='muted'
+    <section className='flex min-w-0 flex-col gap-3'>
+      <div className='flex flex-col gap-0.5'>
+        <SectionHead title='Тренировки' />
+        {complexes.length > 1 && (
+          <Text
+            size='xs'
+            className='text-sb-ink/55 px-5'
+          >
+            идут по очереди, тяни за ручку
+          </Text>
+        )}
+      </div>
+      <div className='px-gutter flex flex-col gap-2.5'>
+        {shown.length === 0 && (
+          <Text
+            size='sm'
+            className='text-sb-ink/55 px-2'
+          >
+            Тренировка — набор упражнений на один день. Бот выдаёт их по очереди: A, B, C — и снова A
+          </Text>
+        )}
+        {shown.length > 0 && (
+          <SortableGroup
+            values={shown.map(c => c.id)}
+            onReorder={setDragOrder}
+          >
+            {shown.map((c, i) => (
+              <ProgramComplexRow
+                key={c.id}
+                complex={c}
+                index={i}
+                to={complexTo(c.id)}
+                onDrop={drop}
+              />
+            ))}
+          </SortableGroup>
+        )}
+        <SoftButton
+          variant={shown.length ? 'tonal' : 'primary'}
+          className='w-full'
+          disabled={adding}
+          onClick={() => void addComplex()}
         >
-          Тренировка — набор упражнений на один день. Бот выдаёт их по очереди: A, B, C — и снова A
-        </Text>
-      )}
-      {shown.length > 0 && (
-        <Reorder.Group
-          axis='y'
-          values={shown.map(c => c.id)}
-          onReorder={setDragOrder}
-          className='flex flex-col gap-2'
-        >
-          {shown.map((c, i) => (
-            <ProgramComplexRow
-              key={c.id}
-              complex={c}
-              index={i}
-              to={complexTo(c.id)}
-              onDrop={drop}
-            />
-          ))}
-        </Reorder.Group>
-      )}
-      <Button
-        variant={shown.length ? 'outline' : 'default'}
-        className='w-full'
-        disabled={adding}
-        onClick={() => void addComplex()}
-      >
-        <PlusIcon strokeWidth={2.5} />
-        {shown.length ? 'Добавить тренировку' : 'Добавить первую тренировку'}
-      </Button>
-    </ScreenSection>
+          <PlusIcon aria-hidden />
+          {shown.length ? 'Добавить тренировку' : 'Добавить первую тренировку'}
+        </SoftButton>
+      </div>
+    </section>
   )
 }

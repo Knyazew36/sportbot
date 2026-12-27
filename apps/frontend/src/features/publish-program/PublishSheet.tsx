@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Share2Icon } from 'lucide-react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 
 import {
@@ -13,11 +14,11 @@ import {
 import { applyFieldErrors } from '@/shared/lib/form'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
 import { QueryState } from '@/shared/ui/kit/QueryState'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftFieldBox, SoftLabel, SoftTextarea } from '@/shared/ui/kit/SoftField'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Label } from '@/shared/ui/shadcn/label'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
-import { Textarea } from '@/shared/ui/shadcn/textarea'
 
 import { TagChipsField } from './TagChipsField'
 
@@ -66,18 +67,17 @@ const PublishForm = ({ program, groups, onDone }: PublishFormProps) => {
           .catch(error => applyFieldErrors(error, setError)),
       )}
     >
-      <div className='px-gutter flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-2'>
-      <div className='flex flex-col gap-2'>
-        <Label htmlFor='publish-description'>Описание</Label>
-        <Textarea
-          id='publish-description'
+      <SheetSection className='min-h-0 flex-1 gap-5 overflow-y-auto'>
+      <SoftFieldBox
+        label='Описание'
+        error={errors.description?.message}
+      >
+        <SoftTextarea
           placeholder='Для кого программа, сколько раз в неделю и что нужно из инвентаря'
           maxLength={1000}
-          aria-invalid={!!errors.description}
           {...register('description')}
         />
-        <ErrorText errors={errors.description} />
-      </div>
+      </SoftFieldBox>
 
       {rows.map(g => {
         const own = new Set(g.tags.map(t => t.id))
@@ -86,7 +86,7 @@ const PublishForm = ({ program, groups, onDone }: PublishFormProps) => {
             key={g.id}
             className='flex flex-col gap-2'
           >
-            <Label>{g.name}</Label>
+            <SoftLabel>{g.name}</SoftLabel>
             <Controller
               control={control}
               name='tagIds'
@@ -118,22 +118,24 @@ const PublishForm = ({ program, groups, onDone }: PublishFormProps) => {
       <ErrorText errors={[errors.tagIds, errors.newTags]} />
       <Text
         size='sm'
-        tone='muted'
+        className='text-sb-ink/55'
       >
         Нет нужного тега — впиши свой и нажми Enter или запятую. Своих тегов — до {OWN_TAGS_MAX}, они с пунктиром: их
         проверит администратор и может заменить на похожий из списка.
       </Text>
-      </div>
+      </SheetSection>
 
       <div className='px-gutter pt-2 pb-6'>
-      <Button
-        type='submit'
-        variant='share'
-        className='w-full'
-        disabled={publish.isPending}
-      >
-        {program.publication === 'PUBLISHED' ? 'Сохранить' : 'Отправить на проверку'}
-      </Button>
+        <SoftButton
+          type='submit'
+          variant='primary'
+          size='lg'
+          className='w-full'
+          disabled={publish.isPending}
+        >
+          <Share2Icon aria-hidden />
+          {program.publication === 'PUBLISHED' ? 'Сохранить' : 'Отправить на проверку'}
+        </SoftButton>
       </div>
     </form>
   )

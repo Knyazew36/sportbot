@@ -1,11 +1,11 @@
 import { type CatalogKind, useSimilar } from '@sportbot/api/entities/catalog'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value'
-import { List } from '@/shared/ui/kit/ListRow'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { RowGroup } from '@/shared/ui/kit/RowGroup'
 import { Text } from '@/shared/ui/kit/Typography'
 
 import { CatalogRow } from './CatalogRow'
+import { FieldSection } from './FieldSection'
 
 // «Возможно, ты искал…»: похожие записи справочника, чтобы не плодить дубли (business-tz, 5.5)
 // onPick — мастер открыт из замены: похожее из справочника сразу ставим на замену, а не открываем карточку
@@ -24,11 +24,11 @@ export const SimilarEntries = ({
   const similar = useSimilar(kind, useDebouncedValue(name.trim(), 400))
   if (!similar.data?.length) return null
   return (
-    <ScreenSection
+    <FieldSection
       title='Возможно, ты искал…'
-      aside='уже есть в справочнике'
+      hint='уже есть в справочнике'
     >
-      <List>
+      <RowGroup>
         {similar.data.map(m => (
           <CatalogRow
             key={m.id}
@@ -45,13 +45,13 @@ export const SimilarEntries = ({
             }
           />
         ))}
-      </List>
+      </RowGroup>
       <Text
         size='xs'
-        tone='muted'
+        className='text-sb-ink/55 px-1'
       >
         {hint}
       </Text>
-    </ScreenSection>
+    </FieldSection>
   )
 }

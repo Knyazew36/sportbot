@@ -1,9 +1,10 @@
-import { BanIcon, CheckIcon, PencilLineIcon, PlayIcon, RotateCcwIcon, SkipForwardIcon } from 'lucide-react'
+import { BanIcon, CheckIcon, PencilLineIcon, RotateCcwIcon, SkipForwardIcon } from 'lucide-react'
 
 import type { CatalogStretch } from '@sportbot/api/entities/catalog'
 import { useCreateStretchExclusion, useIsStretchExcluded } from '@sportbot/api/entities/stretch-exclusion'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { StickyFooter } from '@/shared/ui/kit/Screen'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { HoldControls } from '@/widgets/catalog/HoldControls'
 
 type StretchFooterProps = {
@@ -36,36 +37,33 @@ export const StretchFooter = ({ stretch: s, side, onSide, onEdit }: StretchFoote
     )
 
   return (
-    <StickyFooter>
-      <Button
-        variant='outline'
-        size='icon-lg'
-        className='size-[60px]'
+    <StickyFooter className='flex-nowrap items-start'>
+      <SoftButton
+        size='icon'
+        className='size-14'
         onClick={onEdit}
         aria-label='Предложить правку'
       >
-        <PencilLineIcon className='size-6' />
-      </Button>
-      {/* Исключённую возвращают из строки под названием — тут кнопка только «убрать» */}
+        <PencilLineIcon aria-hidden />
+      </SoftButton>
+      {/* Исключённую возвращают из плашки под названием — тут кнопка только «убрать» */}
       {!excluded && (
-        <Button
-          variant='outline'
-          size='icon-lg'
-          className='size-[60px]'
+        <SoftButton
+          size='icon'
+          className='size-14'
           disabled={exclude.isPending}
           onClick={() => exclude.mutate(s.id)}
           aria-label='Не предлагать в заминке'
         >
-          <BanIcon className='size-6' />
-        </Button>
+          <BanIcon aria-hidden />
+        </SoftButton>
       )}
-      <Button
-        size='lg'
+      <KeyButton
+        className='min-w-0 flex-1'
         onClick={() => onSide(1)}
       >
-        <PlayIcon className='size-6' />
         Попробовать
-      </Button>
+      </KeyButton>
     </StickyFooter>
   )
 }

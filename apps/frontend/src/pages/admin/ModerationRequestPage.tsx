@@ -30,7 +30,7 @@ import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
 import { Segmented } from '@/shared/ui/kit/Segmented'
 import { StepList } from '@/shared/ui/kit/StepList'
 import { TextField } from '@/shared/ui/kit/TextField'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Eyebrow, Text, Title } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { Badge } from '@/shared/ui/shadcn/badge'
 import { Label } from '@/shared/ui/shadcn/label'
@@ -123,13 +123,13 @@ const RequestForm = ({ request }: { request: AdminRequest }) => {
     <>
       <Rise className='px-gutter'>
         <Badge variant='secondary'>{request.kind === 'exercise' ? 'упражнение' : 'растяжка'}</Badge>
-        <Poster
+        <Title
           as='h1'
           size='2xl'
           className='mt-3 hyphens-auto'
         >
           {entry?.name ?? 'Запись удалена'}
-        </Poster>
+        </Title>
         {entry && (
           <dl className='mt-4 grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-3'>
             <Eyebrow as='dt'>Мышцы</Eyebrow>

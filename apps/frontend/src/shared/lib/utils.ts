@@ -18,7 +18,9 @@ const twMerge = extendTailwindMerge({
         'display',
         'display-xl',
       ],
-      radius: ['card', 'pill', 'arc'],
+      radius: ['card', 'pill', 'arc', 'tile', 'hero', 'key', 'key-cap', 'inner', 'field', 'sheet'],
+      shadow: ['key', 'key-soft'],
+      spacing: ['inset'],
     },
   },
 })

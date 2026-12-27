@@ -1,6 +1,6 @@
 import type { ProgramImportReport } from '@sportbot/api/entities/program'
 import { cn } from '@/shared/lib/utils'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Eyebrow, Poster, Text, Title } from '@/shared/ui/kit/Typography'
 
 import { COMPLEX_STATUS_LABEL, EXERCISE_STATUS_LABEL, summaryText } from '../lib/import-labels'
 
@@ -65,12 +65,12 @@ export const PlanImportDiff = ({ report }: { report: ProgramImportReport }) => {
               >
                 {COMPLEX_STATUS_LABEL[complex.status]}
               </Eyebrow>
-              <Poster
+              <Title
                 as='h3'
                 size='sm'
               >
                 {complex.name}
-              </Poster>
+              </Title>
             </div>
             {complex.changes.map(change => (
               <Text

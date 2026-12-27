@@ -2,7 +2,6 @@ import { type Equipment, EQUIPMENT_LABEL } from '@sportbot/api/entities/catalog'
 
 import { useState } from 'react'
 
-import { BodyMap } from '@/shared/ui/kit/BodyMap'
 import { CountBadge } from '@/shared/ui/kit/CountBadge'
 import { List, ListRow } from '@/shared/ui/kit/ListRow'
 import { PosterTabs } from '@/shared/ui/kit/PosterTabs'
@@ -128,28 +127,3 @@ export const LibraryFiltersDemo = () => {
     </div>
   )
 }
-
-// Та же карта в карточке упражнения: основные мышцы залиты, помогающие — наполовину
-export const BodyMapCardDemo = () => (
-  <div className='grid grid-cols-2 gap-4'>
-    {(['front', 'back'] as const).map(side => (
-      <div
-        key={side}
-        className='flex flex-col items-center gap-1'
-      >
-        <BodyMap
-          side={side}
-          selected={['chest']}
-          secondary={['triceps', 'front-delts']}
-          className='max-w-[150px]'
-        />
-        <Text
-          size='xs'
-          tone='muted'
-        >
-          {side === 'front' ? 'спереди' : 'сзади'}
-        </Text>
-      </div>
-    ))}
-  </div>
-)

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cn } from '@/shared/lib/utils';
 import { Lanes } from '@/shared/ui/kit/Lanes';
-import { Eyebrow, Poster } from '@/shared/ui/kit/Typography';
+import { Eyebrow, Title } from '@/shared/ui/kit/Typography';
 
 import { FocusScoreboard, type FocusSets } from './FocusScoreboard';
 
@@ -72,9 +72,9 @@ export const FocusShell = ({
               </Eyebrow>
             )}
             {title && (
-              <Poster size="md" numberOfLines={2}>
+              <Title size="md" numberOfLines={2}>
                 {title}
-              </Poster>
+              </Title>
             )}
             {subtitle}
           </View>

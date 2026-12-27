@@ -1,7 +1,5 @@
 import type { CatalogRef } from '@sportbot/api/entities/catalog'
-import { cn } from '@/shared/lib/utils'
-import { Eyebrow } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { CycleTile } from '@/shared/ui/kit/CycleTile'
 
 type MuscleRolesProps = {
   muscles: CatalogRef[]
@@ -24,29 +22,15 @@ export const MuscleRoles = ({ muscles, primary, secondary, onChange }: MuscleRol
       {muscles.map(m => {
         const role = primary.includes(m.id) ? 'PRIMARY' : secondary.includes(m.id) ? 'SECONDARY' : null
         return (
-          <Button
+          <CycleTile
             key={m.id}
-            type='button'
-            variant={role === 'PRIMARY' ? 'default' : role === 'SECONDARY' ? 'alert' : 'outline'}
-            size='sm'
+            label={m.name}
+            // Роль — второй строкой: в одну строку с ней длинное название мышцы обрезалось
+            caption={role === 'PRIMARY' ? 'основная' : role === 'SECONDARY' ? 'помогает' : undefined}
+            state={role === 'PRIMARY' ? 'on' : role === 'SECONDARY' ? 'half' : 'off'}
             onClick={() => cycle(m.id)}
             aria-label={`${m.name}: ${role === 'PRIMARY' ? 'основная' : role === 'SECONDARY' ? 'помогает' : 'не участвует'}`}
-            // Роль — второй строкой: в одну строку с ней длинное название мышцы обрезалось
-            className={cn(
-              'h-auto min-h-11 flex-col items-start justify-center gap-0 px-3 py-1.5',
-              !role && 'text-foreground/60',
-            )}
-          >
-            <span className='max-w-full truncate'>{m.name}</span>
-            {role && (
-              <Eyebrow
-                size='sm'
-                tone='inherit'
-              >
-                {role === 'PRIMARY' ? 'основная' : 'помогает'}
-              </Eyebrow>
-            )}
-          </Button>
+          />
         )
       })}
     </div>

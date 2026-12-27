@@ -31,9 +31,10 @@ export const MiniAppShell = ({ nav, badges, liveBar, className }: MiniAppShellPr
   const sectionRoot = isSectionRoot(nav, pathname)
   const backTo = backTarget(nav, pathname)
 
-  // Системная «Назад» мессенджера — шаг назад внутри приложения (frontend-tz, раздел 6). На корне раздела её нет
+  // Системная «Назад» мессенджера — шаг назад внутри приложения (frontend-tz, раздел 6). На корне раздела её нет,
+  // пока поверх него не открыта подстраница со своим onBack
   useEffect(() => {
-    if (sectionRoot) return
+    if (sectionRoot && !onBack) return
     const hide = showBackButton(() => {
       if (onBack) onBack()
       else if (backTo) navigate(backTo, { replace: true })

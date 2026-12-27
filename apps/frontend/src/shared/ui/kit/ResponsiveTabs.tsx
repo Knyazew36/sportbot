@@ -2,6 +2,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router'
 
 import { cn } from '@/shared/lib/utils'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/shadcn/select'
+import { Text } from '@/shared/ui/kit/Typography'
 
 export type TabDef = { value: string; label: string; to: string; count?: number; attention?: boolean }
 
@@ -45,7 +46,7 @@ export const ResponsiveTabs = ({ tabs, value, label, className }: ResponsiveTabs
                 {tab.count != null && (
                   <span
                     className={cn(
-                      'mono-label rounded-full px-1.5 py-0.5',
+                      'rounded-full text-xs px-1.5 py-0.5',
                       tab.attention ? 'bg-attention text-black' : tab.value === value ? 'bg-background/15' : 'bg-mist',
                     )}
                   >
@@ -68,9 +69,9 @@ export const ResponsiveTabs = ({ tabs, value, label, className }: ResponsiveTabs
         >
           <SelectTrigger
             aria-label={label}
-            className='bg-card w-full'
+            className='w-full'
           >
-            <span className='mono-label text-smoke'>{label}</span>
+            <Text as='span' size='2xs' className='text-smoke'>{label}</Text>
             <SelectValue className='font-medium' />
           </SelectTrigger>
           <SelectContent>

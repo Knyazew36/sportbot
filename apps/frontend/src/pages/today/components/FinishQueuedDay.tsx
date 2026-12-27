@@ -20,10 +20,8 @@ export const FinishQueuedDay = ({ day }: { day: DayToday }) => (
       <Lead className='mt-4'>засчитаем —</Lead>
       <Poster
         as='h1'
-        size='4xl'
-        tone='primary'
-        fit
-        className='mt-1'
+        size='2xl'
+        className='mt-1 leading-[1.05] text-balance'
       >
         {day.workout!.complexName}
       </Poster>

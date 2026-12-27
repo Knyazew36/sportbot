@@ -17,7 +17,7 @@ import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Rise } from '@/shared/ui/kit/Reveal';
 import { StatGrid } from '@/shared/ui/kit/StatGrid';
 import { StatusFromMeta } from '@/shared/ui/kit/StatusBadge';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Eyebrow, Text, Title } from '@/shared/ui/kit/Typography';
 import { ComplexQueue } from '@/widgets/complex-queue/ComplexQueue';
 
 import { AddComplexTicket } from './AddComplexTicket';
@@ -39,9 +39,9 @@ export const ActiveProgram = ({ programId }: { programId: number }) => {
           <>
             <Rise className="px-gutter">
               <Eyebrow tone="positive">Активная программа</Eyebrow>
-              <Poster size="3xl" tone="positive" className="mt-3">
+              <Title size="3xl" tone="positive" className="mt-3">
                 {p.name}
-              </Poster>
+              </Title>
               {publishable && p.publication !== 'DRAFT' && (
                 <View className="mt-3">
                   <StatusFromMeta meta={PUBLICATION_STATUS[p.publication]} />

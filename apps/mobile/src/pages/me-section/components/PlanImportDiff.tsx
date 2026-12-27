@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import type { ProgramImportReport } from '@sportbot/api/entities/program';
 
 import { cn } from '@/shared/lib/utils';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Eyebrow, Poster, Text, Title } from '@/shared/ui/kit/Typography';
 
 import { COMPLEX_STATUS_LABEL, EXERCISE_STATUS_LABEL, summaryText } from '../lib/import-labels';
 
@@ -40,7 +40,7 @@ export const PlanImportDiff = ({ report }: { report: ProgramImportReport }) => {
           <View key={`${complex.name}-${i}`} className="border-foreground gap-3 border-[1.5px] p-4">
             <View className="gap-1">
               <Eyebrow tone={complex.status === 'removed' ? 'danger' : 'primary'}>{COMPLEX_STATUS_LABEL[complex.status]}</Eyebrow>
-              <Poster size="sm">{complex.name}</Poster>
+              <Title size="sm">{complex.name}</Title>
             </View>
             {complex.changes.map((change) => (
               <Text key={change} size="xs" tone="soft">

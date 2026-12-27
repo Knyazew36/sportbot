@@ -3,6 +3,7 @@ import { ChevronLeftIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/utils'
+import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 import { ButtonLink } from './ButtonLink'
 import { Eyebrow, Poster } from './Typography'
@@ -25,7 +26,7 @@ export const ScreenHeader = ({ title, aside, action }: ScreenHeaderProps) => (
 
 type TopBarProps = {
   /** Куда ведёт «Назад»; null — кнопки нет, экран сам решает, как с него уйти */
-  back: string | null
+  back: string | (() => void) | null
   /** Что сделать при уходе назад, переход остаётся за ссылкой */
   onBack?: () => void
   title: ReactNode
@@ -42,7 +43,17 @@ export const TopBar = ({ back, onBack, title, subtitle, action }: TopBarProps) =
       back === null ? 'grid-cols-[1fr_auto]' : 'grid-cols-[40px_1fr_auto]',
     )}
   >
-    {back !== null && (
+    {typeof back === 'function' && (
+      <Button
+        onClick={back}
+        variant='outline'
+        size='icon'
+        aria-label='Назад'
+      >
+        <ChevronLeftIcon className='size-5' />
+      </Button>
+    )}
+    {typeof back === 'string' && (
       <ButtonLink
         to={back}
         onClick={onBack}

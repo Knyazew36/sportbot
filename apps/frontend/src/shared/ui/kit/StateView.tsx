@@ -2,6 +2,7 @@ import { CircleSlashIcon, CloudOffIcon, LockIcon, type LucideIcon } from 'lucide
 
 import { cn } from '@/shared/lib/utils'
 import { Skeleton } from '@/shared/ui/shadcn/skeleton'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 import { EmptyState } from './EmptyState'
 
@@ -154,22 +155,27 @@ export const StateView = ({ state, empty, error, denied, skeleton = 'list', clas
         />
       </div>
       <div className='flex min-w-0 flex-1 flex-col gap-2'>
-        <span className='mono-label text-smoke'>
+        <Text as='span' size='2xs' className='text-smoke'>
           {state === 'error' && 'Состояние · ошибка получения'}
           {state === 'denied' && 'Состояние · нет права'}
-        </span>
-        <h2 className='section-heading text-subheading-lg md:text-heading-sm'>{copy.title}</h2>
+        </Text>
+        <Title
+          as='h2'
+          size='xl'
+        >
+          {copy.title}
+        </Title>
         <p className={cn('text-body-sm max-w-xl', state === 'denied' ? 'text-smoke' : 'text-slate')}>
           {copy.description}
         </p>
         {lastSuccess && (
-          <span className='mono-label text-slate mt-1 inline-flex items-center gap-1.5'>
+          <Text as='span' size='2xs' className='text-slate mt-1 inline-flex items-center gap-1.5'>
             <CircleSlashIcon
               className='size-3'
               aria-hidden
             />
             Последние данные: {lastSuccess}
-          </span>
+          </Text>
         )}
       </div>
       {copy.action && <div className='flex shrink-0 flex-wrap gap-2'>{copy.action}</div>}

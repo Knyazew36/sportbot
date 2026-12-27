@@ -3,12 +3,12 @@ import { Share2Icon } from 'lucide-react'
 import { useShareProgram } from '@sportbot/api/entities/program'
 import { notifySuccess } from '@/shared/lib/notify'
 import { shareLink } from '@/shared/miniapp'
-import { Button, type ButtonProps } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 
 type ShareProgramButtonProps = {
   programId: number
-  size?: ButtonProps['size']
-  variant?: ButtonProps['variant']
+  size?: 'md' | 'lg'
+  variant?: 'primary' | 'outline'
   /** Короткая подпись, где рядом уже сказано, что делимся программой */
   label?: string
   className?: string
@@ -20,13 +20,13 @@ const LABEL = 'Поделиться с другом'
 export const ShareProgramButton = ({
   programId,
   size,
-  variant = 'share',
+  variant = 'primary',
   label = LABEL,
   className,
 }: ShareProgramButtonProps) => {
   const share = useShareProgram()
   return (
-    <Button
+    <SoftButton
       variant={variant}
       size={size}
       className={className}
@@ -40,11 +40,8 @@ export const ShareProgramButton = ({
         })
       }
     >
-      <Share2Icon
-        className='size-4'
-        strokeWidth={2.5}
-      />
+      <Share2Icon aria-hidden />
       {label}
-    </Button>
+    </SoftButton>
   )
 }

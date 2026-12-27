@@ -1,9 +1,7 @@
-import { ArrowRightIcon } from 'lucide-react'
-
 import { useTemplates } from '@sportbot/api/entities/program'
 import { ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { Rail } from '@/shared/ui/kit/Rail'
+import { SectionHead } from '@/shared/ui/kit/SectionHead'
 
 import { TemplateTile } from '@/widgets/program-templates/TemplateTile'
 
@@ -19,29 +17,19 @@ export const CatalogPicks = ({ title }: { title: string }) => {
   if (!picks.length) return null
 
   return (
-    <ScreenSection
-      title={title}
-      bleed
-      action={
-        <ButtonLink
-          to={ROUTES.PROGRAM_TEMPLATES}
-          variant='link'
-          size='sm'
-          className='h-auto p-0'
-        >
-          Весь каталог
-          <ArrowRightIcon />
-        </ButtonLink>
-      }
-    >
-      <ul className='no-scrollbar px-gutter flex gap-2 overflow-x-auto pb-1'>
+    <section className='flex min-w-0 flex-col gap-3'>
+      <SectionHead
+        title={title}
+        action={{ label: 'Весь каталог', to: ROUTES.PROGRAM_TEMPLATES }}
+      />
+      <Rail>
         {picks.map(t => (
           <TemplateTile
             key={t.id}
             template={t}
           />
         ))}
-      </ul>
-    </ScreenSection>
+      </Rail>
+    </section>
   )
 }

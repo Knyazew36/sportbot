@@ -15,8 +15,8 @@ import {
 } from '@sportbot/api/entities/catalog'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { applyFieldErrors } from '@/shared/lib/form'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 import { ExerciseFields } from './ExerciseFields'
@@ -87,7 +87,7 @@ const CreateForm = ({
     <FormProvider {...form}>
       <form
         id={FORM_ID}
-        className='flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain pt-1 pb-4'
+        className='flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pt-1 pb-4'
         onSubmit={form.handleSubmit(values =>
           save(values)
             .then(created => onCreated(created))
@@ -108,17 +108,15 @@ const CreateForm = ({
           )}
         />
       </form>
-      <SheetFooter className='border-foreground/15 border-t-[1.5px]'>
-        <Button
+      <SheetFooter>
+        <KeyButton
           type='submit'
           form={FORM_ID}
-          size='lg'
-          className='w-full'
+          icon={PlusIcon}
           disabled={pending}
         >
-          <PlusIcon strokeWidth={2.5} />
           {direct ? 'Добавить в справочник' : 'Сохранить'}
-        </Button>
+        </KeyButton>
       </SheetFooter>
     </FormProvider>
   )
@@ -166,20 +164,18 @@ export const ExerciseCreateSheet = ({ open, onOpenChange, onCreated, direct = fa
         </SheetHeader>
         {created ? (
           <div className='px-gutter flex flex-col gap-3 pb-6'>
-            <ButtonLink
+            <SoftLink
               to={buildPath(ROUTES.EXERCISE, { exerciseId: created.id })}
-              variant='outline'
-              className='w-full'
+              size='lg'
             >
               Открыть карточку
-            </ButtonLink>
-            <Button
-              className='w-full'
+            </SoftLink>
+            <KeyButton
+              icon={CheckIcon}
               onClick={() => close(false)}
             >
-              <CheckIcon strokeWidth={3} />
               Готово
-            </Button>
+            </KeyButton>
           </div>
         ) : (
           open && (

@@ -3,10 +3,9 @@ import { useFieldArray, useFormContext } from 'react-hook-form'
 
 import { TEXT_LIST_MAX, type TextListInput } from '@sportbot/api/entities/catalog'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { Poster } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Label } from '@/shared/ui/shadcn/label'
-import { Textarea } from '@/shared/ui/shadcn/textarea'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftTextarea } from '@/shared/ui/kit/SoftField'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
 
 type ListForm = { steps: TextListInput; mistakes: TextListInput }
 
@@ -30,59 +29,61 @@ export const TextListField = ({ name, label, placeholder, addLabel }: TextListFi
 
   return (
     <div className='flex flex-col gap-2'>
-      <Label>{label}</Label>
+      <Text
+        size='sm'
+        className='px-1 font-medium'
+      >
+        {label}
+      </Text>
       {fields.length > 0 && (
         <ol className='flex flex-col gap-2'>
           {fields.map((field, i) => (
             <li
               key={field.id}
-              className='grid grid-cols-[24px_1fr_auto] items-start gap-2'
+              className='grid grid-cols-[20px_1fr_auto] items-start gap-2'
             >
               <Poster
                 as='span'
                 size='sm'
-                tone='primary'
                 numeric
-                className='pt-3'
+                className='text-sb-blue pt-4'
               >
                 {i + 1}
               </Poster>
-              <div className='flex flex-col gap-1'>
-                <Textarea
+              <div className='flex min-w-0 flex-col gap-1'>
+                <SoftTextarea
                   placeholder={placeholder}
                   aria-label={`${label}: пункт ${i + 1}`}
                   aria-invalid={!!listErrors?.[i]?.value}
-                  className='min-h-12'
+                  className='[&_textarea]:min-h-13'
                   {...register(`${name}.${i}.value`)}
                 />
                 <ErrorText errors={listErrors?.[i]?.value} />
               </div>
-              <Button
-                type='button'
-                variant='outline'
+              <SoftButton
+                variant='tonal'
                 size='icon-sm'
-                className='mt-1.5'
+                className='mt-2'
                 aria-label={`Убрать пункт ${i + 1}`}
                 onClick={() => remove(i)}
               >
-                <XIcon strokeWidth={2.5} />
-              </Button>
+                <XIcon aria-hidden />
+              </SoftButton>
             </li>
           ))}
         </ol>
       )}
       <ErrorText errors={listErrors?.root ?? listErrors} />
-      <Button
-        type='button'
-        variant='outline'
+      <SoftButton
+        variant='tonal'
         size='sm'
         className='self-start'
         disabled={fields.length >= TEXT_LIST_MAX}
         onClick={() => append({ value: '' })}
       >
-        <PlusIcon strokeWidth={2.5} />
+        <PlusIcon aria-hidden />
         {addLabel}
-      </Button>
+      </SoftButton>
     </div>
   )
 }

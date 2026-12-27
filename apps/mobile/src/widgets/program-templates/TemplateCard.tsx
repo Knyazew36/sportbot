@@ -15,7 +15,7 @@ import { Button } from '@/shared/ui/kit/Button';
 import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
 import { PersonAvatar } from '@/shared/ui/kit/PersonAvatar';
 import { Rise } from '@/shared/ui/kit/Reveal';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Eyebrow, Poster, Text, Title } from '@/shared/ui/kit/Typography';
 
 import { catalogItemPath } from './catalog-item-path';
 import { Pressable } from '@/shared/ui/kit/Pressable';
@@ -62,9 +62,9 @@ export const TemplateCard = ({ template: t }: { template: Program }) => {
         <Notch className="-bottom-[7px]" />
 
         <View className="min-w-0 flex-1 gap-2 p-3">
-          <Poster size="md" numberOfLines={2}>
+          <Title size="md" numberOfLines={2}>
             {t.name}
-          </Poster>
+          </Title>
           {t.author && (
             <View className="flex-row items-center gap-2">
               <PersonAvatar name={t.author.name} src={toAssetUrl(t.author.avatarUrl)} size="xs" />

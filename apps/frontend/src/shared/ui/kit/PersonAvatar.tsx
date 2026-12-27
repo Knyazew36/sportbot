@@ -1,5 +1,6 @@
 import { cn } from '@/shared/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/shadcn/avatar'
+import { Text } from '@/shared/ui/kit/Typography'
 
 type PersonAvatarProps = {
   name: string
@@ -66,7 +67,7 @@ export const PersonLine = ({
     />
     <span className='flex min-w-0 flex-col'>
       <span className='text-body-sm truncate font-medium'>{name}</span>
-      {caption && <span className='mono-label text-smoke truncate'>{caption}</span>}
+      {caption && <Text as='span' size='2xs' className='text-smoke truncate'>{caption}</Text>}
     </span>
   </span>
 )

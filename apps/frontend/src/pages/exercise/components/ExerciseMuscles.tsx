@@ -2,9 +2,13 @@ import { TriangleAlertIcon } from 'lucide-react'
 
 import type { CatalogExercise } from '@sportbot/api/entities/catalog'
 import { useLimitations } from '@sportbot/api/entities/limitation'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
-import { Badge } from '@/shared/ui/shadcn/badge'
+import { Banner } from '@/shared/ui/kit/Banner'
+import { FactList, FactRow } from '@/shared/ui/kit/FactRow'
+import { SectionHead } from '@/shared/ui/kit/SectionHead'
+import { Tag } from '@/shared/ui/kit/Tag'
+import { Tile } from '@/shared/ui/kit/Tile'
+
+const names = (muscles: { name: string }[]) => muscles.map(m => m.name).join(', ')
 
 // Мышцы и суставы. Суставы, на которые у пользователя действует ограничение, подсвечены
 export const ExerciseMuscles = ({ exercise: e }: { exercise: CatalogExercise }) => {
@@ -12,54 +16,50 @@ export const ExerciseMuscles = ({ exercise: e }: { exercise: CatalogExercise }) 
   const limited = new Set(limitations.data?.map(l => l.jointId))
 
   return (
-    <ScreenSection title='Мышцы'>
-      <dl className='grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-3'>
-        <Eyebrow as='dt'>Основные</Eyebrow>
-        <dd className='flex flex-wrap gap-1.5'>
-          {e.primaryMuscles.map(m => (
-            <Badge key={m.id}>{m.name}</Badge>
-          ))}
-        </dd>
-        {e.secondaryMuscles.length > 0 && (
-          <>
-            <Eyebrow as='dt'>Помогают</Eyebrow>
-            <dd className='flex flex-wrap gap-1.5'>
-              {e.secondaryMuscles.map(m => (
-                <Badge
-                  key={m.id}
-                  variant='outline'
-                >
-                  {m.name}
-                </Badge>
-              ))}
-            </dd>
-          </>
+    <section className='flex flex-col gap-3'>
+      <SectionHead title='Мышцы' />
+      <div className='px-gutter flex flex-col gap-2'>
+        <Tile className='py-1'>
+          <FactList>
+            <FactRow
+              label='Основные'
+              value={names(e.primaryMuscles)}
+            />
+            {e.secondaryMuscles.length > 0 && (
+              <FactRow
+                label='Помогают'
+                value={names(e.secondaryMuscles)}
+              />
+            )}
+            {e.joints.length > 0 && (
+              <FactRow
+                label='Суставы под нагрузкой'
+                value={
+                  <span className='flex flex-wrap justify-end gap-1.5'>
+                    {e.joints.map(j => (
+                      <Tag
+                        key={j.id}
+                        tone={limited.has(j.id) ? 'danger' : 'neutral'}
+                        icon={limited.has(j.id) ? TriangleAlertIcon : undefined}
+                      >
+                        {j.name}
+                      </Tag>
+                    ))}
+                  </span>
+                }
+              />
+            )}
+          </FactList>
+        </Tile>
+        {e.joints.some(j => limited.has(j.id)) && (
+          <Banner
+            tone='danger'
+            icon={TriangleAlertIcon}
+          >
+            Нагружает сустав, на котором у тебя ограничение.
+          </Banner>
         )}
-        {e.joints.length > 0 && (
-          <>
-            <Eyebrow as='dt'>Суставы под нагрузкой</Eyebrow>
-            <dd className='flex flex-wrap gap-1.5'>
-              {e.joints.map(j => (
-                <Badge
-                  key={j.id}
-                  variant={limited.has(j.id) ? 'destructive' : 'outline'}
-                >
-                  {limited.has(j.id) && <TriangleAlertIcon />}
-                  {j.name}
-                </Badge>
-              ))}
-            </dd>
-          </>
-        )}
-      </dl>
-      {e.joints.some(j => limited.has(j.id)) && (
-        <Text
-          size='sm'
-          tone='danger'
-        >
-          Нагружает сустав, на котором у тебя ограничение.
-        </Text>
-      )}
-    </ScreenSection>
+      </div>
+    </section>
   )
 }

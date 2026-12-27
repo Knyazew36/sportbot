@@ -43,13 +43,12 @@ export const OverlaySheet = ({ open, onOpenChange, exercise, program }: OverlayS
         )}
         <Text
           size='sm'
-          tone='muted'
-          className='mt-4'
+          className='text-sb-ink/55 mt-4'
         >
           Файл можно не ждать: закрой шторку — он доделается и пролежит сутки в{' '}
           <Link
             to={ROUTES.ME_EDITOR_FILES}
-            className='text-foreground underline underline-offset-4'
+            className='text-sb-blue underline underline-offset-4'
           >
             Профиль → Редактор → Мои файлы
           </Link>

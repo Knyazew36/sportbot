@@ -12,8 +12,8 @@ const M = 32;
 const FONT_DIR = path.resolve(process.cwd(), 'assets/fonts');
 const FONT_FILES = [
   'Oswald-Bold.ttf',
-  'Onest-Regular.ttf',
-  'Onest-SemiBold.ttf',
+  'GolosText-Regular.ttf',
+  'GolosText-SemiBold.ttf',
   'Cormorant-Italic.ttf',
   'JetBrainsMono-Regular.ttf',
 ].map((file) => path.join(FONT_DIR, file));
@@ -101,7 +101,7 @@ const flame = (x: number, y: number, size: number): string =>
 const RESVG_FONTS = {
   fontFiles: FONT_FILES,
   loadSystemFonts: false,
-  defaultFontFamily: 'Onest',
+  defaultFontFamily: 'Golos Text',
 };
 
 /** Верх — две колонки: короткий вердикт слева, табло цифр справа; низ — плашка упражнений на всю ширину. */
@@ -143,7 +143,7 @@ export function renderShareCard(card: ShareCardImage): Buffer {
       return [
         `<rect x="${x + SHADOW}" y="${y + SHADOW}" width="${tileW}" height="${tileH}" fill="${c.ink}"/>`,
         `<rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" fill="${hero ? c.accent : c.paper}" stroke="${c.ink}" stroke-width="3"/>`,
-        `<text x="${x + 26}" y="${y + 46}" font-family="Onest" font-weight="600" font-size="28" letter-spacing="3" fill="${fg}" fill-opacity="${hero ? 0.85 : 0.6}">${esc(s.label.toUpperCase())}</text>`,
+        `<text x="${x + 26}" y="${y + 46}" font-family="Golos Text" font-weight="600" font-size="28" letter-spacing="3" fill="${fg}" fill-opacity="${hero ? 0.85 : 0.6}">${esc(s.label.toUpperCase())}</text>`,
         `<text x="${x + tileW - 24}" y="${y + tileH - 16}" text-anchor="end" font-family="Oswald" font-weight="700" font-size="${size}" fill="${fg}">${esc(s.value)}</text>`,
       ].join('');
     })
@@ -172,7 +172,7 @@ export function renderShareCard(card: ShareCardImage): Buffer {
     const nameMax = Math.floor((right - x - bestW) / 21);
     parts.push(
       `<rect x="${lineX}" y="${top}" width="${right - lineX}" height="1.5" fill="${c.paper}" fill-opacity="0.18"/>`,
-      `<text x="${x}" y="${top + 48}" font-family="Onest" font-weight="400" font-size="40" fill="${c.paper}">${esc(cut(e.name, nameMax))}</text>`,
+      `<text x="${x}" y="${top + 48}" font-family="Golos Text" font-weight="400" font-size="40" fill="${c.paper}">${esc(cut(e.name, nameMax))}</text>`,
       `<text x="${x}" y="${top + 78}" font-family="JetBrains Mono" font-size="22" fill="${c.paper}" fill-opacity="0.5">${esc(meta.toUpperCase())}</text>`,
       e.best
         ? `<text x="${right}" y="${top + 64}" text-anchor="end" font-family="Oswald" font-weight="700" font-size="64" fill="${c.paper}">${esc(e.best)}</text>`
@@ -228,7 +228,7 @@ export function renderShareCard(card: ShareCardImage): Buffer {
 
 <text x="${M}" y="150" font-family="Cormorant" font-style="italic" font-size="92" fill="${c.ink}">результат —</text>
 <text x="${M - 8}" y="458" font-family="Oswald" font-weight="700" font-size="296" fill="${c.accent}">ЕСТЬ</text>
-<text x="${M}" y="524" font-family="Onest" font-weight="600" font-size="48" fill="${c.ink}">${esc(cut(card.complexName, 24))}</text>
+<text x="${M}" y="524" font-family="Golos Text" font-weight="600" font-size="48" fill="${c.ink}">${esc(cut(card.complexName, 24))}</text>
 
 ${statCells}
 

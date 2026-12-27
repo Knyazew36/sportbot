@@ -120,7 +120,7 @@ export const TagChipsField = ({ group, tagIds, newNames, ownLeft, invalid, onCha
               key={o.key}
               value={o}
             >
-              {o.create ? `Создать «${o.name}» — на проверку` : o.pending ? `${o.name} · на проверке` : o.name}
+              {o.create ? `Создать «${o.name}», на проверку` : o.pending ? `${o.name}, на проверке` : o.name}
             </ComboboxItem>
           )}
         </ComboboxList>

@@ -52,7 +52,7 @@ export function renderCustomEmail({
   return `<!doctype html>
 <html>
   <head><meta charset="utf-8" /><title>${escapeHtml(heading)}</title></head>
-  <body style="background-color:#f4f5f7;font-family:'Onest','Golos Text',Arial,sans-serif;padding:24px 0;margin:0">
+  <body style="background-color:#f4f5f7;font-family:'Golos Text',Arial,sans-serif;padding:24px 0;margin:0">
     <span style="display:none;max-height:0;overflow:hidden">${preview}</span>
     <div style="background-color:#ffffff;border-radius:12px;margin:0 auto;padding:32px;max-width:480px">
       <p style="color:${BRAND_COLOR};font-size:14px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin:0 0 16px">${brand()}</p>

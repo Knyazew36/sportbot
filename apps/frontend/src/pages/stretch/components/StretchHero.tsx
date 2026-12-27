@@ -1,11 +1,12 @@
 import type { CatalogStretch } from '@sportbot/api/entities/catalog'
 import { useDeleteStretchExclusion, useIsStretchExcluded } from '@sportbot/api/entities/stretch-exclusion'
+import { BanIcon } from 'lucide-react'
+
 import { toAssetUrl } from '@/shared/api'
-import { PhotoPair } from '@/shared/ui/kit/PhotoPair'
-import { Rise } from '@/shared/ui/kit/Reveal'
-import { Poster, Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Badge } from '@/shared/ui/shadcn/badge'
+import { Banner } from '@/shared/ui/kit/Banner'
+import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle'
+import { Tag } from '@/shared/ui/kit/Tag'
+import { CatalogMedia } from '@/widgets/catalog/CatalogMedia'
 import { ImageCredit } from '@/widgets/catalog/ImageCredit'
 import { PublishEntry } from '@/widgets/catalog/PublishEntry'
 import { VideoLink } from '@/widgets/catalog/VideoLink'
@@ -16,50 +17,44 @@ export const StretchHero = ({ stretch: st }: { stretch: CatalogStretch }) => {
   const restore = useDeleteStretchExclusion()
 
   return (
-    <Rise className='px-gutter flex flex-col gap-4'>
-      <PhotoPair
-        start={toAssetUrl(st.imageUrl) ?? null}
-        end={toAssetUrl(st.imageEndUrl) ?? null}
-        alt={st.name}
-      />
-      <ImageCredit credit={st.imageCredit} />
-      <Poster
-        as='h1'
-        size='2xl'
+    <div className='flex flex-col gap-4'>
+      <div className='px-gutter flex flex-col gap-2'>
+        <CatalogMedia
+          start={toAssetUrl(st.imageUrl) ?? null}
+          end={toAssetUrl(st.imageEndUrl) ?? null}
+          alt={st.name}
+        />
+        <ImageCredit credit={st.imageCredit} />
+      </div>
+      <ScreenTitle
+        title={st.name}
+        lead={st.muscles.map(m => m.name).join(', ')}
+        description={st.feel && `Тянет: ${st.feel}`}
         className='hyphens-auto'
-      >
-        {st.name}
-      </Poster>
-      {st.feel && <Text tone='soft'>Тянет: {st.feel}</Text>}
-      {st.draft && (
-        <Badge
-          variant='outline'
-          className='self-start'
-        >
-          не проверено
-        </Badge>
-      )}
+      />
+      <div className='px-inset flex flex-col items-start gap-3'>
+        {st.draft && <Tag>не проверено</Tag>}
+        <VideoLink
+          name={st.name}
+          videoUrl={st.videoUrl}
+        />
+      </div>
       {excluded && (
-        <div className='flex items-center justify-between gap-3'>
-          <Text tone='muted'>Не предлагается в заминке</Text>
-          <Button
-            variant='outline'
-            size='xs'
-            disabled={restore.isPending}
-            onClick={() => restore.mutate(st.id)}
+        <div className='px-gutter'>
+          <Banner
+            icon={BanIcon}
+            action={{ label: 'Вернуть', disabled: restore.isPending, onClick: () => restore.mutate(st.id) }}
           >
-            Вернуть
-          </Button>
+            Не предлагается в заминке
+          </Banner>
         </div>
       )}
-      <VideoLink
-        name={st.name}
-        videoUrl={st.videoUrl}
-      />
-      <PublishEntry
-        kind='stretch'
-        entry={st}
-      />
-    </Rise>
+      <div className='px-gutter'>
+        <PublishEntry
+          kind='stretch'
+          entry={st}
+        />
+      </div>
+    </div>
   )
 }

@@ -1,18 +1,19 @@
 import { ArrowRightIcon } from 'lucide-react'
 
 import { useCreateBlankProgram } from '@/features/create-program/useCreateBlankProgram'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 
 // Ничего не подошло — собрать программу с нуля
 export const BlankProgramButton = () => {
   const blank = useCreateBlankProgram()
   return (
-    <Button
+    <SoftButton
+      variant='primary'
       disabled={blank.isPending}
       onClick={() => void blank.create()}
     >
       Собрать свою
-      <ArrowRightIcon />
-    </Button>
+      <ArrowRightIcon aria-hidden />
+    </SoftButton>
   )
 }

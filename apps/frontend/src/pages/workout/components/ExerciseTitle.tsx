@@ -4,7 +4,7 @@ import type { WorkoutItem } from '@sportbot/api/entities/workout'
 import { toAssetUrl } from '@/shared/api'
 import { CatalogImage } from '@/shared/ui/kit/CatalogImage'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Eyebrow, Text, Title } from '@/shared/ui/kit/Typography'
 
 import type { ExerciseView } from '../model/use-exercise-view'
 
@@ -42,13 +42,13 @@ export const ExerciseTitle = ({ item, view, label, as = 'h1', onTechnique }: Exe
             {item.muscles && <Eyebrow>{item.muscles}</Eyebrow>}
           </p>
         )}
-        <Poster
+        <Title
           as={as}
           size='lg'
           className='hyphens-auto'
         >
           {item.name}
-        </Poster>
+        </Title>
         {item.limitedZones.length > 0 && (
           <Text
             size='xs'

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Виджеты Спортбота — 5 вариантов</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Golos Text:wght@400;500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
   /* Токены — packages/brand/tokens.json */
   :root {
@@ -21,11 +21,11 @@
   [data-palette="rose"][data-scheme="dark"] { --paper:#1a0b14; --sheet:#241020; --ink:#fff5f8; --blue:#ff6fa8; --rule:#3a1e2f; --muted:#fff5f899; --wall:#0e0509; }
 
   * { box-sizing:border-box; margin:0; }
-  body { font-family:Onest,sans-serif; background:var(--wall); color:var(--ink); padding:28px 20px 60px; transition:background .2s; }
+  body { font-family:Golos Text,sans-serif; background:var(--wall); color:var(--ink); padding:28px 20px 60px; transition:background .2s; }
   h1 { font:700 28px Oswald; text-transform:uppercase; letter-spacing:.02em; }
   .lead { color:var(--muted); margin:6px 0 18px; max-width:640px; font-size:14px; }
   .bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px; }
-  .bar button { font:500 13px Onest; border:2px solid var(--ink); background:var(--sheet); color:var(--ink); padding:7px 14px; cursor:pointer; box-shadow:3px 3px 0 var(--ink); }
+  .bar button { font:500 13px Golos Text; border:2px solid var(--ink); background:var(--sheet); color:var(--ink); padding:7px 14px; cursor:pointer; box-shadow:3px 3px 0 var(--ink); }
   .bar button:active { transform:translate(3px,3px); box-shadow:none; }
 
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:36px 28px; max-width:1200px; }
@@ -35,14 +35,14 @@
   .stage { padding:18px 18px 22px; border:1px dashed var(--muted); display:flex; align-items:center; justify-content:center; min-height:100px; }
   .notes { font-size:13px; line-height:1.5; margin-top:10px; }
   .notes li { margin-left:16px; }
-  .tag { display:inline-block; font:500 11px Onest; border:1.5px solid var(--ink); padding:1px 8px; border-radius:60px; margin-right:4px; }
+  .tag { display:inline-block; font:500 11px Golos Text; border:1.5px solid var(--ink); padding:1px 8px; border-radius:60px; margin-right:4px; }
 
   /* ── Общий каркас виджета: обводка, жёсткая тень внутри границ (RemoteViews не рисует за краем) ── */
   .w { position:relative; border:2px solid var(--ink); background:var(--sheet); color:var(--ink); overflow:hidden; }
   .shadow { box-shadow:4px 4px 0 var(--ink); }
   .oswald { font-family:Oswald; font-weight:700; text-transform:uppercase; line-height:1; }
-  .eyebrow { font:500 10px Onest; letter-spacing:.14em; text-transform:uppercase; opacity:.65; }
-  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; font:700 13px Onest; border:2px solid var(--ink); background:var(--blue); color:#fff; padding:8px 14px; box-shadow:3px 3px 0 var(--ink); }
+  .eyebrow { font:500 10px Golos Text; letter-spacing:.14em; text-transform:uppercase; opacity:.65; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; font:700 13px Golos Text; border:2px solid var(--ink); background:var(--blue); color:#fff; padding:8px 14px; box-shadow:3px 3px 0 var(--ink); }
   [data-scheme="dark"] .btn { color:#070d1a; }
   .btn.mint { background:var(--mint); color:#0a0a0a; }
   .btn.ghost { background:var(--sheet); color:var(--ink); }
@@ -53,21 +53,21 @@
   .w1 .play { align-self:flex-end; width:46px; height:46px; background:#0a0a0a; display:flex; align-items:center; justify-content:center; color:var(--mint); }
   .w1 .play .tri { border-left-width:16px; border-top-width:10px; border-bottom-width:10px; margin-left:4px; }
   .w1 .t { font-size:24px; }
-  .w1 .s { font:500 11px Onest; margin-top:3px; opacity:.75; }
+  .w1 .s { font:500 11px Golos Text; margin-top:3px; opacity:.75; }
 
   /* 2 — Серия + неделя 4×2 */
   .w2 { width:320px; height:140px; padding:12px 14px; display:grid; grid-template-columns:auto 1fr; gap:4px 16px; align-content:space-between; }
   .w2 .num { font-size:64px; color:var(--blue); line-height:.9; }
-  .w2 .num small { display:block; font:500 11px Onest; color:var(--ink); text-transform:none; letter-spacing:0; margin-top:6px; opacity:.7; }
+  .w2 .num small { display:block; font:500 11px Golos Text; color:var(--ink); text-transform:none; letter-spacing:0; margin-top:6px; opacity:.7; }
   .w2 .right { display:flex; flex-direction:column; justify-content:space-between; }
   .w2 .week { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
-  .w2 .d { text-align:center; font:500 9px Onest; }
+  .w2 .d { text-align:center; font:500 9px Golos Text; }
   .w2 .d i { display:block; height:22px; border:2px solid var(--ink); margin-top:3px; }
   .w2 .d.done i { background:var(--mint); }
   .w2 .d.miss i { background:repeating-linear-gradient(135deg,transparent 0 3px,var(--rule) 3px 5px); border-style:dashed; }
   .w2 .d.today i { background:var(--blue); }
   .w2 .d.plan i { border-style:dashed; }
-  .w2 .cta { grid-column:1/3; display:flex; align-items:center; justify-content:space-between; font:500 12px Onest; }
+  .w2 .cta { grid-column:1/3; display:flex; align-items:center; justify-content:space-between; font:500 12px Golos Text; }
   .w2 .cta .btn { padding:5px 12px; font-size:12px; box-shadow:2px 2px 0 var(--ink); }
 
   /* 3 — Живая тренировка 4×2 */
@@ -76,7 +76,7 @@
   .w3.rest { background:var(--rest); color:#0a0a0a; border-color:#0a0a0a; box-shadow:4px 4px 0 #0a0a0a; }
   .w3 .top { display:flex; justify-content:space-between; align-items:flex-start; }
   .w3 .timer { font-size:56px; letter-spacing:.01em; }
-  .w3 .ex { font:700 13px Onest; text-align:right; max-width:130px; }
+  .w3 .ex { font:700 13px Golos Text; text-align:right; max-width:130px; }
   .w3 .ex span { display:block; font-weight:400; opacity:.7; font-size:11px; margin-top:2px; }
   .w3 .seg { display:flex; gap:3px; }
   .w3 .seg i { flex:1; height:7px; border:1.5px solid #0a0a0a; }
@@ -108,8 +108,8 @@
   .w5 .st { width:10px; background:var(--mint); border-right:2px solid var(--ink); }
   .w5.live .st { background:var(--rest); }
   .w5 .tx { flex:1; padding:8px 12px; display:flex; flex-direction:column; justify-content:center; gap:2px; min-width:0; }
-  .w5 .tx b { font:700 15px Onest; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .w5 .tx small { font:400 11px Onest; opacity:.65; }
+  .w5 .tx b { font:700 15px Golos Text; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .w5 .tx small { font:400 11px Golos Text; opacity:.65; }
   .w5 .big { font:700 28px Oswald; padding:0 10px; display:flex; align-items:center; }
   .w5 .go { width:60px; background:var(--blue); border-left:2px solid var(--ink); display:flex; align-items:center; justify-content:center; color:#fff; }
   [data-scheme="dark"] .w5 .go { color:#070d1a; }

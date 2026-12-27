@@ -303,10 +303,10 @@ Sitemap: https://example.com/sitemap.xml
 
 Цель: LCP < 2.5 с, INP < 200 мс, CLS < 0.1 на мобильном (4G, от 375px). Лендинг статичный, так что цели достижимы без хитростей.
 
-### Шрифты (Oswald, Onest; Cormorant)
+### Шрифты (Oswald, Golos Text; Cormorant)
 
 - Хостить самим, не с Google Fonts: меньше запросов и без зависимости от внешнего домена (в РФ внешние шрифтовые CDN бывают нестабильны). Проверить, что в `tokens.css` нет `@import` на внешние шрифты; если есть, заменить на локальные `@font-face`.
-- Формат только `woff2`. Подмножества: кириллица + латиница. Для Oswald и Onest — variable-файлы, оставить только оси и диапазон веса, которые реально используются в вёрстке (какие — определить по CSS, не брать «на всякий случай»).
+- Формат только `woff2`. Подмножества: кириллица + латиница. Для Oswald и Golos Text — variable-файлы, оставить только оси и диапазон веса, которые реально используются в вёрстке (какие — определить по CSS, не брать «на всякий случай»).
 - Пример подсета (fonttools):
 
 ```
@@ -314,7 +314,7 @@ pyftsubset Oswald-Variable.ttf --flavor=woff2 --layout-features='*' ^
   --unicodes="U+0020-007E,U+00A0-00FF,U+0400-04FF,U+2010-2015,U+2018-201E,U+2022,U+2026,U+2116,U+00AB,U+00BB" ^
   --output-file=oswald-cyr-lat.woff2
 ```
-  Тот же набор для Onest. Знаки ««», «№», «—» и «×» оставить, они используются в текстах.
+  Тот же набор для Golos Text. Знаки ««», «№», «—» и «×» оставить, они используются в текстах.
 - `@font-face` с `font-display: swap` и `unicode-range` (если разбиваете кириллицу и латиницу на два файла, браузер скачает только нужные):
 
 ```css
@@ -327,14 +327,14 @@ pyftsubset Oswald-Variable.ttf --flavor=woff2 --layout-features='*' ^
 }
 ```
   Имена семейств и диапазон веса сверить с `tokens.css` (там имена с суффиксом `Variable`).
-- Preload только двух файлов, которые нужны для первого экрана: Oswald (H1, hero) и Onest (Lead, кнопки). Preload обязательно с `crossorigin`, даже для своего домена:
+- Preload только двух файлов, которые нужны для первого экрана: Oswald (H1, hero) и Golos Text (Lead, кнопки). Preload обязательно с `crossorigin`, даже для своего домена:
 
 ```html
 <link rel="preload" href="/assets/fonts/oswald-cyr-lat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/onest-cyr-lat.woff2" as="font" type="font/woff2" crossorigin>
 ```
 - Cormorant курсивом — одна подпись на страницу: не preload. Либо подсет только под символы этой подписи, либо системный serif-запасной. Загружается лениво по факту использования.
-- Против сдвига при подмене шрифта: у fallback-шрифта подобрать `size-adjust`, `ascent-override` и `descent-override` под Oswald и Onest (`@font-face` с `src: local("Arial")`), чтобы заголовок не прыгал.
+- Против сдвига при подмене шрифта: у fallback-шрифта подобрать `size-adjust`, `ascent-override` и `descent-override` под Oswald и Golos Text (`@font-face` с `src: local("Arial")`), чтобы заголовок не прыгал.
 
 ### Картинки
 

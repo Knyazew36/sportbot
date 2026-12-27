@@ -10,7 +10,16 @@ import { type BodyScene, createBodyScene } from './scene'
 export type Side = 'front' | 'back'
 
 // Состояние карты тела: выбранная мышца, сторона, фигура и живая сцена в контейнере hostRef
-export const useMuscleBody = (levels: Readonly<Record<string, number>>, reveal = false) => {
+type Options = {
+  reveal?: boolean
+  /** Режим выбора: тап отдаётся наружу, своя выбранная мышца и наезд камеры не включаются */
+  onToggle?: (code: string) => void
+}
+
+export const useMuscleBody = (levels: Readonly<Record<string, number>>, { reveal = false, onToggle }: Options = {}) => {
+  // Сцена создаётся один раз, а обработчик выбора меняется с каждым рендером
+  const toggleRef = useRef(onToggle)
+  useEffect(() => void (toggleRef.current = onToggle))
   const hostRef = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<BodyScene | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
@@ -27,6 +36,10 @@ export const useMuscleBody = (levels: Readonly<Record<string, number>>, reveal =
       sceneRef.current = createBodyScene(hostRef.current, {
         onPick: code => {
           if (code) haptic.select()
+          if (toggleRef.current) {
+            if (code) toggleRef.current(code)
+            return
+          }
           setSelected(current => (code === current ? null : code))
         },
         onSide: back => setSide(back ? 'back' : 'front'),

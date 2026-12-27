@@ -1,5 +1,6 @@
 import { type Equipment, EQUIPMENT_LABEL } from '@sportbot/api/entities/catalog'
-import { OptionButton } from '@/shared/ui/kit/OptionButton'
+import { ChoiceGroup, ChoiceTile } from '@/shared/ui/kit/ChoiceTile'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 /** Инвентарь простыми словами: где и с чем делать */
@@ -36,20 +37,22 @@ export const EquipmentFilterSheet = ({ open, onOpenChange, value, onValueChange 
       <SheetHeader>
         <SheetTitle>С чем занимаешься?</SheetTitle>
       </SheetHeader>
-      <div className='px-gutter flex flex-col gap-2 pt-1 pb-6'>
-        {OPTIONS.map(o => (
-          <OptionButton
-            key={o.value}
-            title={o.title}
-            meta={o.meta}
-            selected={value === o.value}
-            onClick={() => {
-              onValueChange(o.value)
-              onOpenChange(false)
-            }}
-          />
-        ))}
-      </div>
+      <SheetSection className='min-h-0 overflow-y-auto pb-6'>
+        <ChoiceGroup aria-label='Инвентарь'>
+          {OPTIONS.map(o => (
+            <ChoiceTile
+              key={o.value}
+              title={o.title}
+              description={o.meta}
+              selected={value === o.value}
+              onSelect={() => {
+                onValueChange(o.value)
+                onOpenChange(false)
+              }}
+            />
+          ))}
+        </ChoiceGroup>
+      </SheetSection>
     </SheetContent>
   </Sheet>
 )

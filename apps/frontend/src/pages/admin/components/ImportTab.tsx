@@ -39,7 +39,7 @@ const Report = ({ title, report }: { title: string; report: ImportReport }) => (
           {report.errors.map(e => (
             <ListRow
               key={e}
-              title={<span className='text-destructive text-[14px]'>{e}</span>}
+              title={<Text as='span' size='sm' tone='danger'>{e}</Text>}
             />
           ))}
         </List>

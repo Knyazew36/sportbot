@@ -2,6 +2,7 @@ import { ArrowLeftIcon } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { cn } from '@/shared/lib/utils'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 type RecordHeaderProps = {
   back?: { to: string; label: string }
@@ -33,7 +34,7 @@ export const RecordHeader = ({
           {back && (
             <Link
               to={back.to}
-              className='mono-label bg-mist text-slate hover:text-foreground inline-flex items-center gap-1 rounded-full px-2.5 py-1'
+              className='text-xs bg-mist text-slate hover:text-foreground inline-flex items-center gap-1 rounded-full px-2.5 py-1'
             >
               <ArrowLeftIcon
                 className='size-3'
@@ -42,9 +43,14 @@ export const RecordHeader = ({
               {back.label}
             </Link>
           )}
-          <span className='mono-label text-smoke'>{eyebrow}</span>
+          <Text as='span' size='2xs' className='text-smoke'>{eyebrow}</Text>
         </div>
-        <h1 className='section-heading text-heading-sm md:display-heading md:text-heading-lg'>{title}</h1>
+        <Title
+          as='h1'
+          size='2xl'
+        >
+          {title}
+        </Title>
         {status && <div className='flex flex-wrap items-center gap-2'>{status}</div>}
       </div>
       {(primaryAction || secondaryActions) && (
@@ -61,7 +67,7 @@ export const RecordHeader = ({
             key={fact.label}
             className='flex min-w-0 flex-col gap-1'
           >
-            <dt className='mono-label text-smoke'>{fact.label}</dt>
+            <Text as='dt' size='2xs' className='text-smoke'>{fact.label}</Text>
             <dd className='text-body-sm truncate font-medium'>{fact.value}</dd>
           </div>
         ))}

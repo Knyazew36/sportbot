@@ -36,9 +36,9 @@ export const StretchMuscles = ({ stretches }: { stretches: CooldownStretch[] }) 
     <section className='border-foreground mt-6 border-t-[3px]'>
       <div className='flex items-baseline justify-between gap-3 py-2'>
         <Eyebrow as='h2'>Растянем то, что работало</Eyebrow>
-        <span className='mono-label text-foreground/50 shrink-0'>
+        <Text as='span' size='2xs' className='text-foreground/50 shrink-0'>
           {pluralize(muscles.length, ['мышца', 'мышцы', 'мышц'])}
-        </span>
+        </Text>
       </div>
 
       <ol>
@@ -47,7 +47,7 @@ export const StretchMuscles = ({ stretches }: { stretches: CooldownStretch[] }) 
             key={m.name}
             className='border-foreground/15 grid grid-cols-[1.75rem_minmax(0,1fr)_5.5rem_1.5rem] items-center gap-2 border-t py-2'
           >
-            <span className='mono-label text-foreground/40'>{String(i + 1).padStart(2, '0')}</span>
+            <Text as='span' size='2xs' className='text-foreground/40'>{String(i + 1).padStart(2, '0')}</Text>
             <Text className='truncate first-letter:uppercase'>{m.name}</Text>
 
             {/* Дорожка: разметка под полосой — сколько растяжек могло бы быть у самой проработанной мышцы */}

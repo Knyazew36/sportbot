@@ -2,13 +2,12 @@ import { useParams } from 'react-router'
 
 import { useState } from 'react'
 
-import { muscleNames, stretchGuide, useCatalogStretch } from '@sportbot/api/entities/catalog'
+import { stretchGuide, useCatalogStretch } from '@sportbot/api/entities/catalog'
 import { ROUTES } from '@/shared/config/paths'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { StatGrid } from '@/shared/ui/kit/StatGrid'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
+import { StatTiles } from '@/shared/ui/kit/StatTiles'
 import { Text } from '@/shared/ui/kit/Typography'
 import { StretchEditSheet } from '@/widgets/catalog/StretchEditSheet'
 import { CatalogGuide } from '@/widgets/catalog-guide/CatalogGuide'
@@ -30,10 +29,9 @@ const StretchPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={BACK}
-          title={s?.name ?? 'Растяжка'}
-          subtitle={s ? muscleNames(s.muscles) : undefined}
+        <SoftTopBar
+          backTo={BACK}
+          sticky
         />
       }
       footer={
@@ -46,21 +44,20 @@ const StretchPage = () => {
           />
         )
       }
-      className='gap-7'
+      className='gap-6 pt-2'
     >
       <QueryScreen query={stretch}>
         {st => (
           <>
             <StretchHero stretch={st} />
-            <Rise className='px-gutter'>
-              <StatGrid
-                items={[
-                  { label: 'удержание, с', value: st.holdSeconds },
-                  { label: 'стороны', value: st.perSide ? '× 2' : '—' },
-                  { label: 'всего, с', value: st.holdSeconds * (st.perSide ? 2 : 1) },
-                ]}
-              />
-            </Rise>
+            <StatTiles
+              className='px-gutter'
+              items={[
+                { label: 'удержание', value: st.holdSeconds, unit: 'с' },
+                { label: 'стороны', value: st.perSide ? '× 2' : '—' },
+                { label: 'всего', value: st.holdSeconds * (st.perSide ? 2 : 1), unit: 'с' },
+              ]}
+            />
             <CatalogGuide
               guide={stretchGuide(st)}
               title='Как делать'
@@ -68,7 +65,7 @@ const StretchPage = () => {
                 st.perSide && (
                   <Text
                     size='sm'
-                    tone='muted'
+                    className='text-sb-ink/55'
                   >
                     На каждую сторону — время удваивается.
                   </Text>

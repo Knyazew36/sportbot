@@ -1,12 +1,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/inter';
 @import '@fontsource-variable/oswald';
-@import '@fontsource-variable/jetbrains-mono';
-@import '@fontsource-variable/cormorant';
-@import '@fontsource-variable/cormorant/wght-italic.css';
-@import '@fontsource-variable/onest';
+@import '@fontsource-variable/golos-text';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -19,11 +15,10 @@
 }
 
 @theme inline {
-  /* Спортбот: Onest — основной гротеск, Oswald — плакатные цифры и заголовки (у Anton нет кириллицы) */
-  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Спортбот: Golos Text — основной гротеск, Oswald — плакатные цифры и заголовки (у Anton нет кириллицы) */
+  --font-sans: 'Golos Text Variable', ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
   --font-display: 'Oswald Variable', 'Arial Narrow', sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --color-canvas: var(--canvas);
   --color-paper: var(--paper);
   --color-carbon: var(--carbon);
@@ -80,8 +75,7 @@
   --color-sb-danger: var(--sb-danger);
   --color-sb-gold: var(--sb-gold);
   --color-sb-gold-tint: var(--sb-gold-tint);
-  --font-serif: 'Cormorant Variable', 'Times New Roman', serif;
-  --font-grotesk: 'Onest Variable', ui-sans-serif, sans-serif;
+  --font-grotesk: 'Golos Text Variable', ui-sans-serif, sans-serif;
   /* Плакатная система квадратная: скругления только у пилюль-чипов и круглых аватаров */
   --radius-sm: 0px;
   --radius-md: 0px;
@@ -93,6 +87,19 @@
   --radius-card: 0px;
   --radius-pill: 60px;
   --radius-arc: 0px;
+  /* Мягкая система редизайна: старые экраны остаются квадратными, пока не переедут */
+  --radius-tile: 22px; /* плитки и карточки ленты */
+  --radius-hero: 32px; /* карточка дня */
+  --radius-key: 22px; /* главная клавиша и крупные кнопки */
+  --radius-key-cap: 16px; /* плитка-иконка внутри клавиши */
+  --radius-inner: 18px; /* плитка внутри карточки */
+  --radius-field: 16px; /* поля ввода */
+  --radius-sheet: 32px; /* верх шторки, диалог */
+  /* Поле текста от края экрана в мягкой системе: шапки секций и ленты */
+  --spacing-inset: 1.25rem;
+  /* Жёсткая грань главной клавиши — единственная тень системы */
+  --shadow-key: 0 6px 0 #0a0a0a;
+  --shadow-key-soft: 0 6px 0 rgb(10 10 10 / 0.35);
   --text-caption: 12px;
   --text-caption--line-height: 1.6;
   --text-caption--letter-spacing: -0.03em;
@@ -129,6 +136,8 @@
   --sb-sheet: #fffdf9;
   --sb-ink: #0a0a0a;
   --sb-blue: #006eff;
+  /* Цвет обводки фокуса мягких компонентов. Цветные карточки переопределяют его у себя: синее на синем не видно */
+  --sb-focus: var(--sb-blue);
   --sb-rule: #e2e8f0;
   --sb-tint: color-mix(in oklab, #006eff 9%, transparent);
   --sb-danger: #d92d20;
@@ -137,7 +146,6 @@
   --sb-gold-tint: color-mix(in oklab, var(--sb-gold) 12%, transparent);
   /* Золото на чернильной плашке: светлая тема — плашка чёрная, золото яркое; тёмная — плашка светлая, золото глубокое */
   --sb-gold-on-ink: #f2c14e;
-  /* Высота нижнего меню: h-16 + рамка + отступ под системную полоску. По ней прилипают главные кнопки */
   /* Верх под кнопками Telegram в полноэкранном режиме: вырез телефона + «Закрыть» и меню мессенджера.
      Переменные --tg-* ставит SDK Telegram; вне fullscreen и вне Telegram они 0.
      Потолок — на случай кривых отступов от клиента: полоса цвета фона под ними не должна закрыть весь экран */
@@ -151,7 +159,8 @@
     env(safe-area-inset-bottom),
     min(120px, calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px)))
   );
-  --sb-nav-h: calc(65.5px + max(0.5rem, var(--sb-bottom-inset)));
+  /* Высота нижнего меню-острова: пункт 48px + поля 2×6px + рамка, плюс отступ снизу. По ней прилипают главные кнопки */
+  --sb-nav-h: calc(62px + max(0.75rem, var(--sb-bottom-inset)));
 
   --canvas: color-mix(in oklab, var(--sb-paper), var(--sb-ink) 4%);
   --paper: var(--sb-sheet);
@@ -289,32 +298,6 @@
   }
 }
 
-/* Дисплейный заголовок: condensed, uppercase, межстрочный 0.9 — не использовать мельче 48px */
-@utility display-heading {
-  font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-}
-
-/* Вторичный заголовок: гротеск 450, uppercase */
-@utility section-heading {
-  font-family: var(--font-sans);
-  font-weight: 450;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-}
-
-/* Моно-метка для метаданных и нумерации */
-@utility mono-label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.3;
-  letter-spacing: -0.03em;
-}
-
 /* Штриховка для удержаний и блокировок в календаре: паттерн-разметка, а не декоративный градиент */
 @utility hatch {
   background-image: repeating-linear-gradient(-45deg, var(--hatch) 0 1.5px, transparent 1.5px 7px);
@@ -343,14 +326,6 @@
   line-height: 0.86;
   letter-spacing: -0.02em;
   text-transform: uppercase;
-}
-
-/* Волосяная антиква — только крупные вводные строки */
-@utility sb-serif {
-  font-family: var(--font-serif);
-  font-weight: 300;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
 }
 
 /* Метка над значением: uppercase, разрядка вместо жирности */

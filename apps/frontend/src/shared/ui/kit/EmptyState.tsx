@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react'
 
-import { cn } from '@/shared/lib/utils'
-
-import { Eyebrow, Poster, Text } from './Typography'
+import { SoftEmpty } from './SoftEmpty'
 
 type EmptyStateProps = {
-  /** Надпись над заголовком: «пусто», «пусто · поиск» */
+  /** Не показывается: капс-надписей в мягкой системе нет. Оставлен ради вызывающих */
   eyebrow?: string
   title: string
   description?: ReactNode
@@ -14,29 +12,12 @@ type EmptyStateProps = {
   className?: string
 }
 
-// Единый вид пустоты: плакатом слева, без рамки и иконки. Кнопки столбиком во всю ширину —
-// кнопки разного размера и ширины рядом и давали «съехавший» вид
-export const EmptyState = ({ eyebrow = 'пусто', title, description, action, className }: EmptyStateProps) => (
-  <div className={cn('flex flex-col items-start gap-5 py-4', className)}>
-    <div className='flex flex-col gap-2'>
-      <Eyebrow as='p'>{eyebrow}</Eyebrow>
-      <Poster
-        as='h2'
-        size='xl'
-        className='text-balance'
-      >
-        {title}
-      </Poster>
-      {description && (
-        <Text
-          as='div'
-          tone='soft'
-          className='max-w-md'
-        >
-          {description}
-        </Text>
-      )}
-    </div>
-    {action && <div className='flex w-full max-w-md flex-col gap-2 *:w-full'>{action}</div>}
-  </div>
+// Единый вид пустоты — тот же, что у SoftEmpty
+export const EmptyState = ({ title, description, action, className }: EmptyStateProps) => (
+  <SoftEmpty
+    title={title}
+    description={description}
+    action={action}
+    className={className}
+  />
 )

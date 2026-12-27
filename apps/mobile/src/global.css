@@ -15,13 +15,11 @@
   --spacing-gutter: 12px;
 
   /* Начертания из shared/theme/fonts.ts — имена, под которыми их загружает expo-font */
-  --font-sans: 'Onest_400Regular';
-  --font-sans-medium: 'Onest_500Medium';
+  --font-sans: 'GolosText_400Regular';
+  --font-sans-medium: 'GolosText_500Medium';
+  --font-sans-bold: 'GolosText_700Bold';
   --font-display: 'Oswald_700Bold';
   --font-display-medium: 'Oswald_500Medium';
-  --font-mono: 'JetBrainsMono_400Regular';
-  --font-serif: 'Cormorant_300Light_Italic';
-  --font-serif-regular: 'Cormorant_400Regular_Italic';
 
   /* Углов нет нигде, как во фронте: --radius 0 */
   --radius-sm: 0px;

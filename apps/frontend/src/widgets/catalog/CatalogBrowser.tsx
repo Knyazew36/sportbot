@@ -13,12 +13,13 @@ import {
 } from '@sportbot/api/entities/catalog'
 import { toAssetUrl } from '@/shared/api'
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value'
-import { List } from '@/shared/ui/kit/ListRow'
 import { LoadMore } from '@/shared/ui/kit/LoadMore'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { Eyebrow } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty'
+import { Text } from '@/shared/ui/kit/Typography'
 
 import { CatalogFilterBar } from './CatalogFilterBar'
 import { CatalogRow } from './CatalogRow'
@@ -51,7 +52,7 @@ type CatalogBrowserProps = {
   emptyAction?: ReactNode
 }
 
-// Справочник как блок: поиск, чипы мышц и инвентаря со шторками, выдача страницами (frontend-tz, 11.1).
+// Справочник как блок: поиск, чипы мышц и инвентаря, выдача страницами (frontend-tz, 11.1).
 // Один и тот же в /library и в подборе упражнений — отличаются только строкой и тем, где живут фильтры
 export const CatalogBrowser = ({
   kind,
@@ -81,12 +82,7 @@ export const CatalogBrowser = ({
 
   const empty = (
     <>
-      <Button
-        variant='outline'
-        onClick={() => onFilterChange(EMPTY_CATALOG_FILTER)}
-      >
-        Сбросить фильтры
-      </Button>
+      <SoftButton onClick={() => onFilterChange(EMPTY_CATALOG_FILTER)}>Сбросить фильтры</SoftButton>
       {emptyAction}
     </>
   )
@@ -169,19 +165,26 @@ const Results = ({
   <QueryScreen
     query={query}
     className=''
-    isEmpty={data => !data.pages[0]?.items?.length}
-    empty={{
-      title: 'Ничего не нашлось',
-      description: 'Попробуй другое название или сними фильтры. Нет нужного — добавь своё.',
-      action: emptyAction,
-    }}
   >
-    {data => (
-      <div className='flex flex-col gap-3'>
-        <Eyebrow as='p'>найдено: {data.pages[0]?.meta?.total ?? 0}</Eyebrow>
-        <List>{data.pages.flatMap(page => page.items ?? []).map(renderItem)}</List>
-        <LoadMore query={query} />
-      </div>
-    )}
+    {data =>
+      data.pages[0]?.items?.length ? (
+        <div className='flex flex-col gap-3'>
+          <Text
+            size='sm'
+            className='text-sb-ink/55 px-2'
+          >
+            Найдено: {data.pages[0]?.meta?.total ?? 0}
+          </Text>
+          <RowGroup>{data.pages.flatMap(page => page.items ?? []).map(renderItem)}</RowGroup>
+          <LoadMore query={query} />
+        </div>
+      ) : (
+        <SoftEmpty
+          title='Ничего не нашлось'
+          description='Попробуй другое название или сними фильтры. Нет нужного — добавь своё.'
+          action={emptyAction}
+        />
+      )
+    }
   </QueryScreen>
 )

@@ -1,10 +1,10 @@
-import { PlusIcon } from 'lucide-react'
+import { ArrowRightIcon, PlusIcon } from 'lucide-react'
 
 import type { Program } from '@sportbot/api/entities/program'
 import { buildPath, ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
+import { KeyButton, KeyLink } from '@/shared/ui/kit/KeyButton'
 import { StickyFooter } from '@/shared/ui/kit/Screen'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 
 type TakeFooterProps = {
   program: Program
@@ -12,48 +12,53 @@ type TakeFooterProps = {
   pending: boolean
 }
 
-// «Взять себе» под чужой программой: из каталога и по ссылке «Поделиться»
+// «Взять программу» под чужой программой: из каталога и по ссылке «Поделиться»
 export const TakeFooter = ({ program, onTake, pending }: TakeFooterProps) => {
   if (program.mine)
     return (
       // Своя программа: брать копию у себя незачем — открываем её редактор
       <StickyFooter>
-        <ButtonLink
+        <KeyLink
           to={buildPath(ROUTES.PROGRAM, { programId: program.id })}
-          size='lg'
-          className='w-full'
+          icon={ArrowRightIcon}
         >
           Открыть мою
-        </ButtonLink>
+        </KeyLink>
       </StickyFooter>
     )
 
-  const taken = program.takenProgramId != null
-  return (
-    // Две кнопки держим в одну строку: обе lg и короткие подписи, чтобы влезали от 375px
-    <StickyFooter className='flex-nowrap'>
-      {/* Уже взята — главное «Открыть»; второй экземпляр берут осознанно */}
-      {taken && (
-        <ButtonLink
-          to={buildPath(ROUTES.PROGRAM, { programId: program.takenProgramId! })}
-          size='lg'
-          className='flex-1'
+  if (program.takenProgramId == null)
+    return (
+      <StickyFooter>
+        <KeyButton
+          icon={PlusIcon}
+          disabled={pending}
+          onClick={onTake}
         >
-          Открыть мою
-        </ButtonLink>
-      )}
-      <Button
+          Взять программу
+        </KeyButton>
+      </StickyFooter>
+    )
+
+  return (
+    // Уже взята — главное «Открыть»; второй экземпляр берут осознанно. Обе в одну строку от 375px
+    <StickyFooter className='flex-nowrap'>
+      <KeyLink
+        to={buildPath(ROUTES.PROGRAM, { programId: program.takenProgramId })}
+        icon={ArrowRightIcon}
+        className='min-w-0 flex-1 pr-3'
+      >
+        Открыть мою
+      </KeyLink>
+      <SoftButton
         size='lg'
-        variant={taken ? 'outline' : 'default'}
+        className='mb-1.5 h-16 shrink-0 px-4'
         disabled={pending}
         onClick={onTake}
       >
-        {taken ? 'Ещё раз' : 'Взять себе'}
-        <PlusIcon
-          className={taken ? 'size-5' : 'size-7'}
-          strokeWidth={2.5}
-        />
-      </Button>
+        <PlusIcon />
+        Ещё раз
+      </SoftButton>
     </StickyFooter>
   )
 }

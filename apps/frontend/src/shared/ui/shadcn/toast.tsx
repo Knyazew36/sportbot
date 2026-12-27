@@ -2,7 +2,7 @@ import * as React from "react"
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
 import { cn } from "@/shared/lib/utils"
 
-import { Button } from "@/shared/ui/shadcn/animate-ui/components/buttons/button"
+import { SoftButton } from "@/shared/ui/kit/SoftButton"
 import { XIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
 const toast = ToastPrimitive.createToastManager()
@@ -30,7 +30,7 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
   )
 }
 
-// Карточка в стиле кнопок проекта: рамка и жёсткая тень, у ошибки — красные. Стопка растёт вниз от верха экрана.
+// Чернильная плитка, у успеха и ошибки — сплошная заливка своего цвета. Стопка растёт вниз от верха экрана.
 // Уходит на свою высоту плюс отступ вьюпорта (--exit-y): фиксированные -150% в полноэкранном Telegram
 // не дотягивали до края, и тост застывал у верха экрана
 function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
@@ -39,8 +39,9 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
       data-slot="toast"
       swipeDirection={["up", "right"]}
       className={cn(
-        "group/toast pointer-events-auto absolute top-0 right-0 z-[calc(1000-var(--toast-index))] w-full origin-top border-[1.5px] border-foreground bg-background text-foreground shadow-[4px_4px_0_var(--sb-ink)] will-change-transform outline-none select-none focus-visible:ring-4 focus-visible:ring-ring/25",
-        "data-[type=error]:border-destructive data-[type=error]:shadow-[4px_4px_0_var(--sb-danger)]",
+        "group/toast pointer-events-auto absolute top-0 right-0 z-[calc(1000-var(--toast-index))] w-full origin-top rounded-tile bg-sb-ink text-sb-paper will-change-transform outline-none select-none focus-visible:ring-4 focus-visible:ring-ring/25",
+        // Текст цветом бумаги читается на красном в обеих темах: в тёмной красный светлый, а бумага тёмная
+        "data-[type=error]:bg-sb-danger",
         // Успех — мятная заливка, как у кнопки success; текст чёрный и в тёмной теме
         "data-[type=success]:bg-success data-[type=success]:text-black",
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)+calc(var(--toast-index)*var(--gap))+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--exit-y:calc(-100%-var(--toast-top)-8px)] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
@@ -90,7 +91,7 @@ function ToastDescription({
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("font-grotesk text-[14px] leading-snug tracking-[-0.02em] text-muted-foreground group-data-[type=success]/toast:text-black/70", className)}
+      className={cn("font-grotesk text-[14px] leading-snug tracking-[-0.02em] text-sb-paper/70 group-data-[type=error]/toast:text-sb-paper/90 group-data-[type=success]/toast:text-black/70", className)}
       {...props}
     />
   )
@@ -98,7 +99,7 @@ function ToastDescription({
 
 function ToastAction({
   className,
-  render = <Button variant="outline" size="sm" />,
+  render = <SoftButton variant="paper" size="sm" />,
   ...props
 }: ToastPrimitive.Action.Props) {
   return (
@@ -114,7 +115,7 @@ function ToastAction({
 function ToastClose({
   className,
   children,
-  render = <Button variant="ghost" size="icon-sm" />,
+  render = <SoftButton variant="ghost" size="icon-sm" />,
   ...props
 }: ToastPrimitive.Close.Props) {
   return (
@@ -123,7 +124,7 @@ function ToastClose({
       aria-label="Закрыть"
       render={render}
       className={cn(
-        "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground group-data-[type=success]/toast:text-black/60 group-data-[type=success]/toast:hover:bg-black/10 group-data-[type=success]/toast:hover:text-black",
+        "relative shrink-0 text-current opacity-70 after:absolute after:-inset-2 after:content-['']",
         className
       )}
       {...props}
@@ -158,7 +159,7 @@ function ToastIcon({ type }: { type: string | undefined }) {
 
   if (type === "error") {
     icon = (
-      <OctagonXIcon className="text-destructive" aria-hidden="true" />
+      <OctagonXIcon aria-hidden="true" />
     )
   }
 

@@ -3,30 +3,34 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms'
 import { pluralize } from '@front-cmdt/utils/pluralize'
 import { complexLetter, type ProgramComplex } from '@sportbot/api/entities/program'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Ticket } from '@/shared/ui/kit/Ticket'
-import { Eyebrow } from '@/shared/ui/kit/Typography'
+import { Rail, RailItem } from '@/shared/ui/kit/Rail'
+import { SectionHead } from '@/shared/ui/kit/SectionHead'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 import { ComplexSheet } from './ComplexSheet'
 
 type ComplexQueueProps = {
   complexes: ProgramComplex[]
-  /** Какой билет подсвечен: следующий по очереди или выбранный на сегодня */
+  /** Какая плитка подсвечена: следующая по очереди или выбранная на сегодня */
   activeId: number | undefined
+  /** Подпись подсвеченной плитки: «следующая» */
+  activeLabel?: string
   aside?: string
   /** Выбор комплекса из шторки; без него шторка только показывает состав */
   onPick?: (id: number) => void
   pickLabel?: string
   /** Своё действие в шторке комплекса вместо выбора */
   action?: (complex: ProgramComplex, close: () => void) => ReactNode
-  /** Последний билет ленты, например «Добавить тренировку» */
+  /** Последняя плитка ленты, например «Добавить тренировку» */
   trailing?: ReactNode
 }
 
-// Очередь комплексов программы билетами. Билет открывает состав комплекса в шторке
+// Очередь комплексов программы лентой плиток. Плитка открывает состав комплекса в шторке
 export const ComplexQueue = ({
   complexes,
   activeId,
+  activeLabel,
   aside,
   onPick,
   pickLabel,
@@ -36,7 +40,7 @@ export const ComplexQueue = ({
   const [opened, setOpened] = useState<{ complex: ProgramComplex; index: number } | null>(null)
   const listRef = useRef<HTMLOListElement>(null)
 
-  // Активный билет может уехать за край ленты — прокручиваем к нему только ленту, страницу не трогаем
+  // Активная плитка может уехать за край ленты — прокручиваем к ней только ленту, страницу не трогаем
   useEffect(() => {
     const list = listRef.current
     const item = list?.querySelector<HTMLElement>(`[data-complex-id="${activeId}"]`)
@@ -47,33 +51,69 @@ export const ComplexQueue = ({
   }, [activeId, complexes.length])
 
   return (
-    <ScreenSection
-      title='Очередь тренировок'
-      aside={aside}
-      bleed
-    >
-      <ol
-        ref={listRef}
-        className='no-scrollbar flex gap-2 overflow-x-auto px-gutter'
-      >
+    <section className='flex min-w-0 flex-col gap-3'>
+      <div className='flex flex-col gap-0.5'>
+        <SectionHead title='Очередь тренировок' />
+        {aside && (
+          <Text
+            size='xs'
+            className='text-sb-ink/55 px-5'
+          >
+            {aside}
+          </Text>
+        )}
+      </div>
+      <Rail ref={listRef}>
         {complexes.map((c, i) => (
-          <li
+          <RailItem
             key={c.id}
             data-complex-id={c.id}
+            className='w-[150px]'
           >
-            <Ticket
-              kicker='Тренировка'
-              mark={complexLetter(i)}
-              title={c.name}
-              active={c.id === activeId}
+            <Tile
+              tone={c.id === activeId ? 'accent' : 'sheet'}
+              className='flex min-h-[148px] flex-col justify-between gap-3'
               onClick={() => setOpened({ complex: c, index: i })}
             >
-              <Eyebrow>{pluralize(c.exercises.length, EXERCISE_FORMS)}</Eyebrow>
-            </Ticket>
-          </li>
+              <span className='flex items-center justify-between gap-2'>
+                <Title
+                  as='span'
+                  size='xl'
+                  tone='primary'
+                >
+                  {complexLetter(i)}
+                </Title>
+                {c.id === activeId && activeLabel && (
+                  <Text
+                    as='span'
+                    size='2xs'
+                    className='text-sb-blue font-semibold'
+                  >
+                    {activeLabel}
+                  </Text>
+                )}
+              </span>
+              <span className='flex min-w-0 flex-col gap-1'>
+                <Title
+                  as='span'
+                  size='sm'
+                  className='line-clamp-3'
+                >
+                  {c.name}
+                </Title>
+                <Text
+                  as='span'
+                  size='2xs'
+                  className='text-sb-ink/55'
+                >
+                  {pluralize(c.exercises.length, EXERCISE_FORMS)}
+                </Text>
+              </span>
+            </Tile>
+          </RailItem>
         ))}
-        {trailing && <li>{trailing}</li>}
-      </ol>
+        {trailing && <RailItem className='w-[150px]'>{trailing}</RailItem>}
+      </Rail>
       <ComplexSheet
         complex={opened}
         onClose={() => setOpened(null)}
@@ -82,6 +122,6 @@ export const ComplexQueue = ({
         pickLabel={pickLabel}
         action={action}
       />
-    </ScreenSection>
+    </section>
   )
 }

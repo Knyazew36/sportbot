@@ -139,9 +139,9 @@ export const WeekStrip = ({ week, onOpenDay }: WeekStripProps) => {
             )
             const content = (
               <>
-                <span className='text-[10px] leading-none font-medium tracking-[0.08em] uppercase opacity-75'>
+                <Eyebrow size='sm' tone='inherit' className='leading-none opacity-75'>
                   {weekdayShort(c.weekday)}
-                </span>
+                </Eyebrow>
                 <Poster
                   as='span'
                   size='md'

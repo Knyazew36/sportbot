@@ -3,9 +3,8 @@ import { RefreshCwIcon } from 'lucide-react'
 
 import type { ReactNode } from 'react'
 
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-
 import { ScreenState } from './ScreenState'
+import { SoftButton } from './SoftButton'
 
 type QueryScreenProps<T> = {
   // refetch — любой: экран из нескольких запросов повторяет их все разом
@@ -38,14 +37,14 @@ export const QueryScreen = <T,>({ query, isEmpty, empty, rows, className = 'mx-g
         state='error'
         className={className}
         action={
-          <Button
-            variant='outline'
+          <SoftButton
+            variant='tonal'
             onClick={() => void query.refetch()}
             disabled={query.isRefetching}
           >
-            <RefreshCwIcon className='size-4' />
+            <RefreshCwIcon aria-hidden />
             Повторить
-          </Button>
+          </SoftButton>
         }
       />
     )

@@ -1,6 +1,6 @@
 import { CirclePlayIcon, SearchIcon } from 'lucide-react'
 
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
+import { SoftExternalLink } from '@/shared/ui/kit/SoftExternalLink'
 
 type VideoLinkProps = {
   name: string
@@ -14,14 +14,17 @@ const searchUrl = (name: string) =>
   `https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} техника выполнения`)}`
 
 // Видео техники: свой ролик или поиск по названию на YouTube
-export const VideoLink = ({ name, videoUrl }: VideoLinkProps) => (
-  <ButtonLink
-    to={videoUrl || searchUrl(name)}
-    variant='outline'
-    size='sm'
-    className='self-start'
-  >
-    {videoUrl ? <CirclePlayIcon /> : <SearchIcon />}
-    {videoUrl ? 'Видео техники' : 'Найти видео на YouTube'}
-  </ButtonLink>
-)
+export const VideoLink = ({ name, videoUrl }: VideoLinkProps) => {
+  const Icon = videoUrl ? CirclePlayIcon : SearchIcon
+  return (
+    <SoftExternalLink
+      href={videoUrl || searchUrl(name)}
+      variant='tonal'
+      size='sm'
+      className='self-start'
+    >
+      <Icon aria-hidden />
+      {videoUrl ? 'Видео техники' : 'Найти видео на YouTube'}
+    </SoftExternalLink>
+  )
+}

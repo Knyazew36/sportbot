@@ -2,7 +2,7 @@ import type { SharedWorkout } from '@sportbot/api/entities/workout'
 import { formatDate } from '@/shared/lib/format'
 import { MedalArt } from '@/shared/ui/kit/Art'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { Eyebrow, Lead, Poster } from '@/shared/ui/kit/Typography'
+import { Eyebrow, Lead, Poster, Title } from '@/shared/ui/kit/Typography'
 
 const duration = (minutes: number) =>
   minutes >= 60 ? `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}` : `${minutes} мин`
@@ -12,15 +12,13 @@ export const ResultHero = ({ workout }: { workout: SharedWorkout }) => (
   <Rise className='relative overflow-hidden px-gutter'>
     <div className='sb-halftone absolute -top-10 -left-16 size-64 rounded-full opacity-20' />
     <Lead className='relative'>{workout.isOwn ? 'твоя тренировка' : workout.authorName}</Lead>
-    <Poster
+    <Title
       as='h1'
-      size='display'
-      tone='primary'
-      fit
+      size='3xl'
       className='relative'
     >
       {workout.complexName}
-    </Poster>
+    </Title>
     <Eyebrow
       as='p'
       className='relative mt-1'

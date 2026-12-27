@@ -58,7 +58,7 @@ export const MuscleLoad = ({
         className={cn(rowClass, !items.length && 'hidden')}
       >
         <span />
-        <span className='text-foreground/70 relative h-4 text-[11px]'>
+        <Text as='span' size='2xs' className='text-foreground/70 relative h-4'>
           <span className='absolute left-0'>0</span>
           <span
             className='absolute -translate-x-1/2'
@@ -72,7 +72,7 @@ export const MuscleLoad = ({
           >
             {WEEKLY_SETS_MAX}
           </span>
-        </span>
+        </Text>
       </div>
       <ul className='flex flex-col gap-2'>
         {items.map((m, i) => (

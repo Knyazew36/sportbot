@@ -9,7 +9,7 @@ import { Rise } from '@/shared/ui/kit/Reveal';
 import { Screen } from '@/shared/ui/kit/Screen';
 import { TopBar } from '@/shared/ui/kit/ScreenHeader';
 import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { Lead, Poster } from '@/shared/ui/kit/Typography';
+import { Lead, Title } from '@/shared/ui/kit/Typography';
 import { WorkoutRecords } from '@/widgets/workout-records/WorkoutRecords';
 import { SummaryHealth } from '@/widgets/workout-summary/SummaryHealth';
 import { SummaryTiming } from '@/widgets/workout-summary/SummaryTiming';
@@ -47,9 +47,9 @@ const StatsWorkoutPage = () => {
           <>
             <Rise className="px-gutter">
               <Lead>тренировка</Lead>
-              <Poster size="3xl" tone="primary" fit>
+              <Title size="3xl">
                 {workout.data ? formatDate(workout.data.date, 'd MMMM') : data.complexName}
-              </Poster>
+              </Title>
             </Rise>
             <WorkoutFacts
               summary={data}

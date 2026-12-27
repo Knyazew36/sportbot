@@ -1,16 +1,14 @@
-import { Canvas, Picture } from '@shopify/react-native-skia'
 import type { BodyLevel } from '@sportbot/api/lib/muscle-body'
 import { type Href, router } from 'expo-router'
 import { useWindowDimensions, View } from 'react-native'
-import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 
 import { useMemo } from 'react'
 
 import { Pressable } from '@/shared/ui/kit/Pressable'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { Poster, Text } from '@/shared/ui/kit/Typography'
+import { Poster, Text, Title } from '@/shared/ui/kit/Typography'
 
 import { BodyLegend } from './BodyLegend'
+import { BodyStage } from './BodyStage'
 import { useMuscleBody } from './use-muscle-body'
 
 export type BodyItem = {
@@ -35,11 +33,6 @@ type MuscleMap3DProps = {
   reveal?: boolean
 }
 
-const SIDES = [
-  { value: 'front', label: 'Спереди' },
-  { value: 'back', label: 'Сзади' },
-] as const
-
 // Объёмная карта нагрузки — порт widgets/muscle-body/MuscleMap3D.tsx на Skia: фигуру крутят пальцем,
 // тап по мышце приближает её и показывает подходы
 export const MuscleMap3D = ({ items, legend, label, linkTo, reveal }: MuscleMap3DProps) => {
@@ -50,58 +43,21 @@ export const MuscleMap3D = ({ items, legend, label, linkTo, reveal }: MuscleMap3
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key],
   )
-  const { scene, picture, selected, side, turn } = useMuscleBody(levels, reveal)
+  const { scene, picture, selected, side, turn } = useMuscleBody(levels, { reveal })
   const stage = Math.min(440, useWindowDimensions().height * 0.64)
   const current = items.find(item => item.code === selected)
   const link = current && linkTo?.(current.code)
 
-  // Горизонтальный свайп крутит фигуру, вертикальный остаётся прокрутке экрана
-  const gesture = useMemo(
-    () =>
-      Gesture.Exclusive(
-        Gesture.Pan()
-          .runOnJS(true)
-          .activeOffsetX([-8, 8])
-          .failOffsetY([-10, 10])
-          .onStart(() => scene.dragStart())
-          .onChange(e => scene.drag(e.changeX))
-          .onFinalize(() => scene.dragEnd()),
-        Gesture.Tap()
-          .runOnJS(true)
-          .onEnd(e => scene.tap(e.x, e.y)),
-      ),
-    [scene],
-  )
-
   return (
     <View className='gap-3'>
-      <View
-        className='border-foreground bg-card border-[1.5px]'
-        style={{ height: stage }}
+      <BodyStage
+        scene={scene}
+        picture={picture}
+        side={side}
+        onTurn={turn}
+        label={label}
+        height={stage}
       >
-        <GestureDetector gesture={gesture}>
-          <View
-            accessible
-            accessibilityRole='image'
-            accessibilityLabel={label}
-            className='flex-1'
-            onLayout={e => scene.setSize(e.nativeEvent.layout.width, e.nativeEvent.layout.height)}
-          >
-            <Canvas style={{ flex: 1 }}>
-              <Picture picture={picture} />
-            </Canvas>
-          </View>
-        </GestureDetector>
-        <View
-          pointerEvents='box-none'
-          className='absolute inset-x-0 bottom-2 items-center'
-        >
-          <Segmented
-            options={SIDES}
-            value={side}
-            onValueChange={turn}
-          />
-        </View>
         {current && (
           <View
             pointerEvents='box-none'
@@ -114,12 +70,12 @@ export const MuscleMap3D = ({ items, legend, label, linkTo, reveal }: MuscleMap3
             >
               {current.value}
             </Poster>
-            <Poster
-              size='xs'
+            <Title
+              size='sm'
               className='mt-1'
             >
               {current.name}
-            </Poster>
+            </Title>
             <Text
               size='xs'
               tone='muted'
@@ -142,7 +98,7 @@ export const MuscleMap3D = ({ items, legend, label, linkTo, reveal }: MuscleMap3
             )}
           </View>
         )}
-      </View>
+      </BodyStage>
       <BodyLegend labels={legend} />
     </View>
   )

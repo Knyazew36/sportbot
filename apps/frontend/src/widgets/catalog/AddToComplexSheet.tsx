@@ -1,7 +1,9 @@
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms'
 import { pluralize } from '@front-cmdt/utils/pluralize'
 
-import { OptionButton } from '@/shared/ui/kit/OptionButton'
+import { LetterMark } from '@/shared/ui/kit/LetterMark'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 type ComplexOption = { id: number; letter: string; title: string; count: number }
@@ -27,22 +29,24 @@ export const AddToComplexSheet = ({ open, onOpenChange, program, complexes, onPi
         <SheetTitle>В какую тренировку?</SheetTitle>
         <SheetDescription>{program}</SheetDescription>
       </SheetHeader>
-      <div className='px-gutter flex flex-col gap-2 pb-6'>
-        {complexes.map(c => (
-          <OptionButton
-            key={c.id}
-            mark={c.letter}
-            title={c.title}
-            meta={`${pluralize(c.count, EXERCISE_FORMS)}`}
-            onClick={() =>
-              Promise.resolve(onPick(c.id))
-                .then(() => onOpenChange(false))
-                // Ошибку уже показал общий тост — шторка остаётся на выборе
-                .catch(() => undefined)
-            }
-          />
-        ))}
-      </div>
+      <SheetSection className='min-h-0 overflow-y-auto pb-6'>
+        <RowGroup>
+          {complexes.map(c => (
+            <Row
+              key={c.id}
+              lead={<LetterMark>{c.letter}</LetterMark>}
+              title={c.title}
+              meta={pluralize(c.count, EXERCISE_FORMS)}
+              onClick={() =>
+                Promise.resolve(onPick(c.id))
+                  .then(() => onOpenChange(false))
+                  // Ошибку уже показал общий тост — шторка остаётся на выборе
+                  .catch(() => undefined)
+              }
+            />
+          ))}
+        </RowGroup>
+      </SheetSection>
     </SheetContent>
   </Sheet>
 )

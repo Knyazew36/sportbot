@@ -19,7 +19,7 @@ import { PersonAvatar } from '@/shared/ui/kit/PersonAvatar';
 import { Rise } from '@/shared/ui/kit/Reveal';
 import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
 import { StatGrid } from '@/shared/ui/kit/StatGrid';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Eyebrow, Poster, Text, Title } from '@/shared/ui/kit/Typography';
 import { ComplexQueue } from '@/widgets/complex-queue/ComplexQueue';
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet';
 
@@ -39,9 +39,9 @@ export const ProgramDetails = ({ program, shareToken }: ProgramDetailsProps) => 
   return (
     <>
       <Rise className="px-gutter">
-        <Poster size="3xl" tone="primary">
+        <Title size="3xl">
           {program.name}
-        </Poster>
+        </Title>
         {program.author && (
           <View className="mt-3 flex-row items-center gap-2">
             <PersonAvatar name={program.author.name} src={toAssetUrl(program.author.avatarUrl)} size="sm" />

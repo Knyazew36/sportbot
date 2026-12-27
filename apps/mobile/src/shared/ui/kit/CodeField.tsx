@@ -47,7 +47,7 @@ export const CodeField = <T extends FieldValues, TOutput = T>({
                     error ? 'border-destructive' : slot.isActive || slot.char ? 'border-primary' : 'border-input',
                   )}
                 >
-                  <Text className="font-mono text-[20px] leading-[24px]">{slot.char ?? ''}</Text>
+                  <Text className="font-sans text-[20px] leading-[24px]">{slot.char ?? ''}</Text>
                 </View>
               ))}
             </View>

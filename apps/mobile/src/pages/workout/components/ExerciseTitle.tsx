@@ -8,7 +8,7 @@ import { CatalogImage } from '@/shared/ui/kit/CatalogImage';
 import { Icon } from '@/shared/ui/kit/Icon';
 import { Pressable } from '@/shared/ui/kit/Pressable';
 import { Rise } from '@/shared/ui/kit/Reveal';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Eyebrow, Text, Title } from '@/shared/ui/kit/Typography';
 
 import type { ExerciseView } from '../model/use-exercise-view';
 
@@ -45,7 +45,7 @@ export const ExerciseTitle = ({ item, view, label, onTechnique }: ExerciseTitleP
               {item.muscles ? <Eyebrow>{item.muscles}</Eyebrow> : null}
             </View>
           ) : null}
-          <Poster size="lg">{item.name}</Poster>
+          <Title size="lg">{item.name}</Title>
           {item.limitedZones.length > 0 && (
             <View className="flex-row items-center gap-1.5">
               <Icon as={TriangleAlert} className="size-3.5" />

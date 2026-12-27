@@ -1,6 +1,6 @@
 import type { CatalogScope } from '@sportbot/api/entities/program'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { Eyebrow } from '@/shared/ui/kit/Typography'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 
 import type { CatalogFilter, CatalogSort } from '../model/use-catalog-filter'
 
@@ -18,23 +18,23 @@ const SORT_OPTIONS: { value: CatalogSort; label: string }[] = [
 // «Ещё» в фильтре каталога: чьи программы и порядок
 export const CatalogMoreFilters = ({ filter }: { filter: CatalogFilter }) => (
   <>
-    <div className='flex flex-col gap-1.5'>
-      <Eyebrow as='p'>Чьи</Eyebrow>
-      <Segmented
+    <SheetSection title='Чьи'>
+      <SoftTabs
+        ariaLabel='Чьи'
         options={SCOPE_OPTIONS}
         value={filter.scope}
         onValueChange={filter.setScope}
         stretch
       />
-    </div>
-    <div className='flex flex-col gap-1.5'>
-      <Eyebrow as='p'>Сначала</Eyebrow>
-      <Segmented
+    </SheetSection>
+    <SheetSection title='Сначала'>
+      <SoftTabs
+        ariaLabel='Сначала'
         options={SORT_OPTIONS}
         value={filter.sort}
         onValueChange={filter.setSort}
         stretch
       />
-    </div>
+    </SheetSection>
   </>
 )

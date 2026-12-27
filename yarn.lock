@@ -1625,25 +1625,15 @@
     "@eslint/core" "^0.17.0"
     levn "^0.4.1"
 
-"@expo-google-fonts/cormorant@^0.4.2":
+"@expo-google-fonts/golos-text@^0.4.2":
   version "0.4.2"
-  resolved "https://registry.yarnpkg.com/@expo-google-fonts/cormorant/-/cormorant-0.4.2.tgz#09b5d5805bd0851aa4ebcd4efab5f8fca84a9b91"
-  integrity sha512-m4DjRXRcOav1z+89fTG6bgpuxA5fO0oN/luqgp4StmNmyyv5wQuvY0+XnFAb3dFyZeIL8ThyDUI9CmAZelWaFQ==
-
-"@expo-google-fonts/jetbrains-mono@^0.4.1":
-  version "0.4.1"
-  resolved "https://registry.yarnpkg.com/@expo-google-fonts/jetbrains-mono/-/jetbrains-mono-0.4.1.tgz#39d1390c386a7dd5ed5171e8acbbf41b86afd099"
-  integrity sha512-CslACrtMOcRwoWXCO7OMEI+9w3fukWSoBtvNz46OqPoogEuuoY0tkDY1O8sFumk8t0pC6Cx0Xr95O0TOQhpkug==
+  resolved "https://registry.yarnpkg.com/@expo-google-fonts/golos-text/-/golos-text-0.4.2.tgz#d0305af1470ef80a2e76b49ab74b136e2ee3b44a"
+  integrity sha512-BBGCN2hd8Wof4USWcV3SmUvC2Me5GozHMDEoKPqZeAA4RutKQf+9asG/iSTVsHGXsD6z7RytQgq/VcFqZcXq3Q==
 
 "@expo-google-fonts/material-symbols@^0.4.1":
   version "0.4.51"
   resolved "https://registry.npmjs.org/@expo-google-fonts/material-symbols/-/material-symbols-0.4.51.tgz"
   integrity sha512-QkNQK848WG/vHFqfBqYcX/vM8dweAR/ORRK1r6qii5V/hdaqn4eYKxmKGj6mg61ty70SPgG1R5uP9XX9jJ3ehQ==
-
-"@expo-google-fonts/onest@^0.4.2":
-  version "0.4.2"
-  resolved "https://registry.yarnpkg.com/@expo-google-fonts/onest/-/onest-0.4.2.tgz#b63dbe49ecc736c9fd56ef7537df9fbe0dbe9538"
-  integrity sha512-BJELCJFIZWmztzxvvzcQ5H6WXXnsdBgN/jhOQZkG4LQ+tYMqAZ6Z3Z7xe9yzbToe+Ul0RJ+hqPzAjkVJqvWVLg==
 
 "@expo-google-fonts/oswald@^0.4.2":
   version "0.4.2"
@@ -2110,20 +2100,10 @@
   resolved "https://registry.npmjs.org/@floating-ui/utils/-/utils-0.2.12.tgz"
   integrity sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==
 
-"@fontsource-variable/cormorant@^5.3.0":
-  version "5.3.0"
-  resolved "https://registry.npmjs.org/@fontsource-variable/cormorant/-/cormorant-5.3.0.tgz"
-  integrity sha512-S3/jFZ2+Erx8ML5+lo71rYKqVpJF13CZ3yWX7xfjQk1wFcPhT9Gp+l2tnNSLOx5Mzjn3mQmVPutpvx91O2VqpQ==
-
-"@fontsource-variable/inter@^5.3.0":
-  version "5.3.0"
-  resolved "https://registry.npmjs.org/@fontsource-variable/inter/-/inter-5.3.0.tgz"
-  integrity sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==
-
-"@fontsource-variable/jetbrains-mono@^5.3.0":
-  version "5.3.0"
-  resolved "https://registry.npmjs.org/@fontsource-variable/jetbrains-mono/-/jetbrains-mono-5.3.0.tgz"
-  integrity sha512-F32xpS2NsGYoQi2ADSkKTgpJj7ozajsGgDJ8woTnqjmIB+dxDIqImjl4pXZVEExu8UFZ2ndhmX18EBS/hdz3Lw==
+"@fontsource-variable/golos-text@^5.3.1":
+  version "5.3.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/golos-text/-/golos-text-5.3.1.tgz#241d8309b747355ab0e85ab66ff01041f806196e"
+  integrity sha512-ECpitUEGUqJyKxKO3J3ZAMLcJ4oQmhDBamWTQ4bXgjiuKDJ8+8QsX97CdvDa8SoTGYMAz6YxSRweCnoh8xfgrA==
 
 "@fontsource-variable/onest@^5.3.1":
   version "5.3.1"
@@ -14522,11 +14502,6 @@ rc9@^3.0.1:
   dependencies:
     defu "^6.1.7"
     destr "^2.0.5"
-
-react-body-highlighter@2.0.5:
-  version "2.0.5"
-  resolved "https://registry.npmjs.org/react-body-highlighter/-/react-body-highlighter-2.0.5.tgz"
-  integrity sha512-yt37177vKIc+8TGxQw//G/3ah2aw/3E0g1oDt4N+46fMLVZ9BSelhc9S7kiwEkJRvYc3RyUSr9453uMJnvtxRg==
 
 react-day-picker@^10.0.2:
   version "10.0.2"

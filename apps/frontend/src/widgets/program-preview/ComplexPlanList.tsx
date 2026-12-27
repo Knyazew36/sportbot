@@ -1,73 +1,67 @@
 import { planText, type ProgramComplex } from '@sportbot/api/entities/program'
-import { cn } from '@/shared/lib/utils'
-import { ExerciseBlocks } from '@/shared/ui/kit/ExerciseBlocks'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { Poster } from '@/shared/ui/kit/Typography'
+import { ExerciseClusters } from '@/shared/ui/kit/ExerciseClusters'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
-// План тренировки в шторках: упражнения с подходами, суперсеты в рамке, кардио в конце
+// План тренировки: упражнения с подходами, суперсеты своей группой, кардио в конце
 type ComplexPlanListProps = {
   complex: ProgramComplex
   /** Номера строк слева: «01», «A1» у суперсета */
   numbered?: boolean
   /** Есть — строка упражнения открывает его карточку */
   onSelect?: (exercise: { id: number; name: string }) => void
+  /** Разминка перед первым упражнением, минут */
+  warmup?: number | null
 }
 
-export const ComplexPlanList = ({ complex, numbered, onSelect }: ComplexPlanListProps) => (
-  <List>
-    <ExerciseBlocks items={complex.exercises}>
+const Value = ({ children }: { children: string }) => (
+  <Text
+    as='span'
+    size='sm'
+    className='text-sb-ink font-semibold whitespace-nowrap'
+  >
+    {children}
+  </Text>
+)
+
+const Mark = ({ children }: { children: string }) => (
+  <Title
+    as='span'
+    size='sm'
+    tone='primary'
+  >
+    {children}
+  </Title>
+)
+
+export const ComplexPlanList = ({ complex, numbered, onSelect, warmup }: ComplexPlanListProps) => (
+  <RowGroup>
+    {warmup ? (
+      <Row
+        lead={numbered ? <Mark>00</Mark> : undefined}
+        title='Разминка'
+        trail={<Value>{`${warmup} мин`}</Value>}
+      />
+    ) : null}
+    <ExerciseClusters items={complex.exercises}>
       {(e, i, label) => (
-        <ListRow
+        <Row
           key={e.id}
-          lead={numbered ? (label ?? String(i + 1).padStart(2, '0')) : undefined}
-          // В суперсете строка внутри рамки: на всю ширину экрана подсветка её перекрыла бы
-          className={
-            onSelect && cn('hover:bg-accent/60 relative transition-colors', !label && '-mx-gutter px-gutter')
-          }
-          title={
-            onSelect ? (
-              // Вся строка открывает карточку: кнопка растянута на строку
-              <button
-                type='button'
-                className='text-left after:absolute after:inset-0'
-                onClick={() => onSelect({ id: e.exerciseId, name: e.name })}
-              >
-                {e.name}
-              </button>
-            ) : (
-              e.name
-            )
-          }
-          meta={e.muscles}
-          trail={
-            <Poster
-              as='span'
-              size={numbered ? 'md' : 'xs'}
-              className='whitespace-nowrap'
-            >
-              {planText(e.sets, e.repsMin, e.repsMax, e.measure)}
-            </Poster>
-          }
+          lead={numbered ? <Mark>{label ?? `${i + 1}`.padStart(2, '0')}</Mark> : undefined}
+          title={e.name}
+          meta={e.muscles || undefined}
+          onClick={onSelect && (() => onSelect({ id: e.exerciseId, name: e.name }))}
+          trail={<Value>{planText(e.sets, e.repsMin, e.repsMax, e.measure)}</Value>}
         />
       )}
-    </ExerciseBlocks>
+    </ExerciseClusters>
     {complex.cardioName && (
-      <ListRow
-        lead={numbered ? '+' : undefined}
+      <Row
+        lead={numbered ? <Mark>+</Mark> : undefined}
         title={complex.cardioName}
         meta='кардио'
-        trail={
-          complex.cardioMinutes ? (
-            <Poster
-              as='span'
-              size={numbered ? 'md' : 'xs'}
-              className='whitespace-nowrap'
-            >
-              {complex.cardioMinutes} мин
-            </Poster>
-          ) : undefined
-        }
+        trail={complex.cardioMinutes ? <Value>{`${complex.cardioMinutes} мин`}</Value> : undefined}
       />
     )}
-  </List>
+  </RowGroup>
 )

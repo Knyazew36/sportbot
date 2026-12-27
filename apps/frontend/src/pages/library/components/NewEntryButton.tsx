@@ -1,9 +1,10 @@
-import { PlusIcon } from 'lucide-react'
+import { PlusIcon, StretchHorizontalIcon, DumbbellIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import type { CatalogKind } from '@sportbot/api/entities/catalog'
-import { OptionButton } from '@/shared/ui/kit/OptionButton'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 type NewEntryButtonProps = {
@@ -21,15 +22,15 @@ export const NewEntryButton = ({ onCreate }: NewEntryButtonProps) => {
 
   return (
     <>
-      <Button
-        variant='outline'
+      <SoftButton
+        variant='tonal'
         size='lg'
         className='w-full'
         onClick={() => setChoosing(true)}
       >
-        <PlusIcon strokeWidth={2.5} />
+        <PlusIcon aria-hidden />
         Добавить
-      </Button>
+      </SoftButton>
       <Sheet
         open={choosing}
         onOpenChange={setChoosing}
@@ -38,16 +39,20 @@ export const NewEntryButton = ({ onCreate }: NewEntryButtonProps) => {
           <SheetHeader>
             <SheetTitle>Что добавить?</SheetTitle>
           </SheetHeader>
-          <div className='flex flex-col gap-2'>
-            <OptionButton
-              title='Упражнение'
-              onClick={() => pick('exercise')}
-            />
-            <OptionButton
-              title='Растяжку'
-              onClick={() => pick('stretch')}
-            />
-          </div>
+          <SheetSection className='pb-6'>
+            <RowGroup>
+              <Row
+                icon={DumbbellIcon}
+                title='Упражнение'
+                onClick={() => pick('exercise')}
+              />
+              <Row
+                icon={StretchHorizontalIcon}
+                title='Растяжку'
+                onClick={() => pick('stretch')}
+              />
+            </RowGroup>
+          </SheetSection>
         </SheetContent>
       </Sheet>
     </>

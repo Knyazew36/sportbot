@@ -11,7 +11,7 @@ import { Icon } from '@/shared/ui/kit/Icon';
 import { InkPanel } from '@/shared/ui/kit/InkPanel';
 import { PersonAvatar } from '@/shared/ui/kit/PersonAvatar';
 import { Rise } from '@/shared/ui/kit/Reveal';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Eyebrow, Poster, Text, Title } from '@/shared/ui/kit/Typography';
 
 import { usePickAvatar } from '../model/use-pick-avatar';
 
@@ -81,9 +81,9 @@ export const AccountCard = ({ profile }: { profile: Profile }) => {
                 {ROLE[profile.gender]}
               </Eyebrow>
             ) : null}
-            <Poster size="3xl" tone="inverse" fit>
+            <Title size="3xl" tone="inverse">
               {profile.displayName}
-            </Poster>
+            </Title>
           </View>
         </View>
 

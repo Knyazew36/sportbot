@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { Text } from '@/shared/ui/kit/Typography'
 
 export type UploadFile = {
   id: string
@@ -46,10 +47,10 @@ export const FileUploader = ({ files: initial, required, hint, readOnly, classNa
             />
           </span>
           <span className='text-body-sm font-medium'>Добавить фото</span>
-          <span className='mono-label text-smoke'>
+          <Text as='span' size='2xs' className='text-smoke'>
             {hint ?? 'JPG, PNG, HEIC'}
             {required && ' · фото обязательно для сдачи'}
-          </span>
+          </Text>
         </label>
       )}
       {files.length > 0 && (
@@ -78,9 +79,9 @@ export const FileUploader = ({ files: initial, required, hint, readOnly, classNa
                     />
                   </div>
                 ) : (
-                  <span className={cn('mono-label', file.state === 'failed' ? 'text-destructive' : 'text-smoke')}>
+                  <Text as='span' size='2xs' className={cn(file.state === 'failed' ? 'text-destructive' : 'text-smoke')}>
                     {file.state === 'failed' ? 'Не загружено · нет сети' : file.size}
-                  </span>
+                  </Text>
                 )}
               </div>
               {file.state === 'uploaded' && (

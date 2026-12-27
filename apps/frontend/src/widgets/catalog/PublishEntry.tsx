@@ -1,8 +1,9 @@
 import { SendIcon } from 'lucide-react'
 
 import { type CatalogKind, usePublishEntry } from '@sportbot/api/entities/catalog'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { Tile } from '@/shared/ui/kit/Tile'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 type PublishEntryProps = {
   kind: CatalogKind
@@ -18,28 +19,27 @@ export const PublishEntry = ({ kind, entry }: PublishEntryProps) => {
     return (
       <Text
         size='sm'
-        tone='muted'
+        className='text-sb-ink/55 px-1'
       >
         На проверке у администратора — бот напишет исход.
       </Text>
     )
   if (!entry.canPublish) return null
   return (
-    <div className='flex flex-col gap-2'>
-      <Text
+    <Tile
+      tone='accent'
+      className='flex flex-col items-start gap-3'
+    >
+      <Text size='sm'>Видна только тебе. Опубликуй — после проверки появится в общем справочнике.</Text>
+      <SoftButton
+        variant='primary'
         size='sm'
-        tone='muted'
-      >
-        Видна только тебе. Опубликуй — после проверки появится в общем справочнике.
-      </Text>
-      <Button
-        variant='share'
         disabled={publish.isPending}
         onClick={() => publish.mutate({ kind, id: entry.id })}
       >
-        <SendIcon />
+        <SendIcon aria-hidden />
         Опубликовать
-      </Button>
-    </div>
+      </SoftButton>
+    </Tile>
   )
 }

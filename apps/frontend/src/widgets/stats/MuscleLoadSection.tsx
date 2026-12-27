@@ -1,21 +1,19 @@
 import { useMuscleLoad } from '@sportbot/api/entities/stats'
-import { useNavigate } from 'react-router'
 
-import { lazy, type ReactNode, Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 
 import { ROUTES } from '@/shared/config/paths'
 
 import { statsLink } from './links'
 import { balanceText, loadDescription, ZONE_HEAT, ZONE_LABEL, zoneOf } from './muscle-zones'
-import { MuscleBodyMap } from './MuscleBodyMap'
 import { MuscleLoad } from './MuscleLoad'
 import { type Period, PERIOD_TEXT, PERIOD_WEEKS } from './periods'
 
-// three.js и фигура грузятся только там, где открыт баланс мышц. Чанк не скачался — плоская карта
+// three.js и фигура грузятся только там, где открыт баланс мышц. Чанк не скачался — остаются полосы
 const MuscleMap3D = lazy(() =>
   import('@/widgets/muscle-body/MuscleMap3D').then(
     module => ({ default: module.MuscleMap3D }),
-    () => ({ default: ({ fallback }: { fallback: ReactNode }) => fallback }),
+    () => ({ default: () => null }),
   ),
 )
 
@@ -23,7 +21,6 @@ const MuscleMap3D = lazy(() =>
 // где не хватает нагрузки, видно без знания названий. Тап по мышце — она крупнее и ссылка на упражнения, где она основная. userId — статистика друга
 export const MuscleLoadSection = ({ period, userId }: { period: Period; userId?: number }) => {
   const load = useMuscleLoad(PERIOD_WEEKS[period], userId)
-  const navigate = useNavigate()
 
   if (!load.data?.length) return null
 
@@ -33,10 +30,6 @@ export const MuscleLoadSection = ({ period, userId }: { period: Period; userId?:
   const linkByCode = (code: string) => {
     const muscle = items.find(m => m.code === code)
     return muscle && linkOf(muscle.muscleId)
-  }
-  const pick = (code: string) => {
-    const link = linkByCode(code)
-    if (link) navigate(link)
   }
 
   return (
@@ -60,12 +53,6 @@ export const MuscleLoadSection = ({ period, userId }: { period: Period; userId?:
               legend={Object.values(ZONE_LABEL)}
               label={`Нагрузка по мышцам${loadDescription(items)}`}
               linkTo={linkByCode}
-              fallback={
-                <MuscleBodyMap
-                  items={items}
-                  onPick={pick}
-                />
-              }
             />
           </Suspense>
         )

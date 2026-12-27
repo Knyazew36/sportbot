@@ -13,7 +13,7 @@ import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
 import { TopBar } from '@/shared/ui/kit/ScreenHeader'
 import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
 import { StatusFromMeta } from '@/shared/ui/kit/StatusBadge'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Eyebrow, Poster, Text, Title } from '@/shared/ui/kit/Typography'
 import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { Badge } from '@/shared/ui/shadcn/badge'
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet'
@@ -48,13 +48,13 @@ const ReviewBody = ({ review: r, onRemove }: { review: ProgramReview; onRemove: 
     <>
       <Rise className='px-gutter flex flex-col gap-3'>
         <StatusFromMeta meta={PUBLICATION_STATUS[r.publication]} />
-        <Poster
+        <Title
           as='h1'
           size='2xl'
           className='hyphens-auto'
         >
           {r.name}
-        </Poster>
+        </Title>
         <Eyebrow as='p'>{r.author ?? 'удалённый пользователь'}</Eyebrow>
         {editing ? (
           <>

@@ -1,4 +1,4 @@
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from './SoftButton'
 
 type LoadMoreProps = {
   query: { hasNextPage: boolean; isFetchingNextPage: boolean; fetchNextPage: () => Promise<unknown> }
@@ -7,12 +7,12 @@ type LoadMoreProps = {
 // Следующая страница списка: длинные выдачи грузятся порциями по мере надобности
 export const LoadMore = ({ query }: LoadMoreProps) =>
   query.hasNextPage ? (
-    <Button
-      variant='outline'
+    <SoftButton
+      variant='tonal'
       className='w-full'
       disabled={query.isFetchingNextPage}
       onClick={() => void query.fetchNextPage()}
     >
       Показать ещё
-    </Button>
+    </SoftButton>
   ) : null

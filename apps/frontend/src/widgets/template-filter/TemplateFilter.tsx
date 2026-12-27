@@ -3,12 +3,12 @@ import { SlidersHorizontalIcon } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 
 import type { ProgramTagGroup, TagSelection } from '@sportbot/api/entities/program'
-import { CHIP_ALL, ChipFilter } from '@/shared/ui/kit/ChipFilter'
-import { CountBadge } from '@/shared/ui/kit/CountBadge'
+import { Chip, ChipRow } from '@/shared/ui/kit/Chip'
+import { CountDot } from '@/shared/ui/kit/CountDot'
 import { SearchField } from '@/shared/ui/kit/SearchField'
-import { Eyebrow } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 type TemplateFilterProps = {
   groups: ProgramTagGroup[]
@@ -22,13 +22,13 @@ type TemplateFilterProps = {
   moreActive?: number
   /** Сброс всего: без него в шторке нет «Сбросить» */
   onReset?: () => void
-  /** Подпись главной кнопки шторки: «Показать 12 программ» */
+  /** Подпись главной кнопки шторки: «Показать (12)» */
   showLabel?: string
 }
 
 // Подбор программы: поиск и один ряд быстрых чипов первой группы — список сразу под ними, а не под стеной фильтров.
 // Остальные группы и доп. фильтры — в шторке, счётчик на кнопке говорит, что там что-то включено.
-// Внутри группы — один чип, между группами — все сразу. Общий для каталога и шага программы онбординга
+// Внутри группы — один чип, между группами — все сразу. Поля по краям задаёт сам виджет
 export const TemplateFilter = ({
   groups,
   selection,
@@ -45,22 +45,34 @@ export const TemplateFilter = ({
   const hidden = rest.filter(g => selection[g.code]).length + moreActive
   const withSheet = rest.length > 0 || more != null
 
-  const pick = (groupCode: string, tagCode: string) => {
+  const pick = (groupCode: string, tagCode: string | null) => {
     const { [groupCode]: _, ...others } = selection
-    onSelectionChange(tagCode === CHIP_ALL ? others : { ...others, [groupCode]: tagCode })
+    onSelectionChange(tagCode === null ? others : { ...others, [groupCode]: tagCode })
   }
 
   const chips = (g: ProgramTagGroup) => (
-    <ChipFilter
-      options={g.tags.map(t => ({ value: t.code, label: t.name }))}
-      value={selection[g.code] ?? CHIP_ALL}
-      onValueChange={next => pick(g.code, next)}
-    />
+    <>
+      <Chip
+        selected={!selection[g.code]}
+        onClick={() => pick(g.code, null)}
+      >
+        Все
+      </Chip>
+      {g.tags.map(t => (
+        <Chip
+          key={t.code}
+          selected={selection[g.code] === t.code}
+          onClick={() => pick(g.code, t.code)}
+        >
+          {t.name}
+        </Chip>
+      ))}
+    </>
   )
 
   return (
-    <div className='flex flex-col gap-2.5'>
-      <div className='flex gap-2'>
+    <div className='flex min-w-0 flex-col gap-2.5'>
+      <div className='px-gutter flex gap-2'>
         <SearchField
           value={search}
           onValueChange={onSearchChange}
@@ -68,21 +80,23 @@ export const TemplateFilter = ({
           className='min-w-0 flex-1'
         />
         {withSheet && (
-          <Button
-            type='button'
-            variant={hidden ? 'default' : 'outline'}
+          <SoftButton
+            variant={hidden ? 'primary' : 'tonal'}
             size='icon'
             // Высота поля поиска — кнопка стоит с ним в одну строку
-            className='relative size-12 shrink-0'
+            className='relative size-12'
             onClick={() => setOpen(true)}
             aria-label={hidden ? `Фильтры, включено ${hidden}` : 'Фильтры'}
           >
-            <SlidersHorizontalIcon className='size-5' />
-            <CountBadge count={hidden} />
-          </Button>
+            <SlidersHorizontalIcon aria-hidden />
+            <CountDot
+              count={hidden}
+              className='absolute -top-1 -right-1'
+            />
+          </SoftButton>
         )}
       </div>
-      {quick && chips(quick)}
+      {quick && quick.tags.length > 0 && <ChipRow className='px-gutter'>{chips(quick)}</ChipRow>}
 
       {withSheet && (
         <Sheet
@@ -93,23 +107,21 @@ export const TemplateFilter = ({
             <SheetHeader>
               <SheetTitle>Фильтры</SheetTitle>
             </SheetHeader>
-            <div className='px-gutter flex flex-col gap-5 pt-2'>
+            <div className='min-h-0 overflow-y-auto'>
               {more}
               {groups.map(g => (
-                <div
+                <SheetSection
                   key={g.id}
-                  className='flex flex-col gap-1.5'
+                  title={g.name}
                 >
-                  <Eyebrow as='p'>{g.name}</Eyebrow>
-                  {chips(g)}
-                </div>
+                  <div className='flex flex-wrap gap-2'>{chips(g)}</div>
+                </SheetSection>
               ))}
             </div>
-            <div className='px-gutter flex gap-2 pt-6 pb-6'>
+            <SheetFooter className='flex-row gap-2'>
               {onReset && (
-                <Button
-                  type='button'
-                  variant='outline'
+                <SoftButton
+                  size='lg'
                   className='shrink-0'
                   onClick={() => {
                     onReset()
@@ -117,16 +129,17 @@ export const TemplateFilter = ({
                   }}
                 >
                   Сбросить
-                </Button>
+                </SoftButton>
               )}
-              <Button
-                type='button'
+              <SoftButton
+                variant='primary'
+                size='lg'
                 className='min-w-0 flex-1'
                 onClick={() => setOpen(false)}
               >
                 {showLabel}
-              </Button>
-            </div>
+              </SoftButton>
+            </SheetFooter>
           </SheetContent>
         </Sheet>
       )}

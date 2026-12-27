@@ -21,9 +21,9 @@ export const TrainingDay = ({ day, onPickComplex, onMissed }: TrainingDayProps) 
     <>
       {day.eveningAsked && <EveningQuestion onMissed={onMissed} />}
       <ComplexPoster complex={complex} complexes={day.complexes} />
+      <ComplexExercises complex={complex} />
       <WeekStreak week={day.week} />
       <ComplexQueue currentId={complex.id} byQueue={complex.byQueue} onPick={onPickComplex} />
-      <ComplexExercises complex={complex} />
     </>
   );
 };

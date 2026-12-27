@@ -5,10 +5,10 @@ import { useNavigate } from 'react-router'
 
 import { complexLetter, useAddComplex } from '@sportbot/api/entities/program'
 import { buildPath, ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
-import { Ticket } from '@/shared/ui/kit/Ticket'
-import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftButton, SoftLink } from '@/shared/ui/kit/SoftButton'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 type AddComplexTicketProps = {
@@ -17,7 +17,7 @@ type AddComplexTicketProps = {
   count: number
 }
 
-// Последний билет очереди: новая тренировка — пустая в редакторе или копия из каталога программ
+// Последняя плитка очереди: новая тренировка — пустая в редакторе или копия из каталога программ
 export const AddComplexTicket = ({ programId, count }: AddComplexTicketProps) => {
   const [open, setOpen] = useState(false)
   const add = useAddComplex()
@@ -36,18 +36,31 @@ export const AddComplexTicket = ({ programId, count }: AddComplexTicketProps) =>
 
   return (
     <>
-      <Ticket
-        kicker='Добавить'
-        mark={
-          <PlusIcon
-            className='size-8'
-            strokeWidth={2.5}
-          />
-        }
-        title='Новая тренировка'
-        className='h-[calc(100%-3px)] border-dashed'
+      <Tile
+        tone='outline'
+        className='flex min-h-[148px] flex-col justify-between gap-3'
         onClick={() => setOpen(true)}
-      />
+      >
+        <PlusIcon
+          className='text-sb-blue size-5.5'
+          aria-hidden
+        />
+        <span className='flex flex-col gap-1'>
+          <Title
+            as='span'
+            size='sm'
+          >
+            Новая тренировка
+          </Title>
+          <Text
+            as='span'
+            size='2xs'
+            className='text-sb-ink/55'
+          >
+            Добавить
+          </Text>
+        </span>
+      </Tile>
       <Sheet
         open={open}
         onOpenChange={setOpen}
@@ -57,31 +70,30 @@ export const AddComplexTicket = ({ programId, count }: AddComplexTicketProps) =>
             <SheetTitle>Новая тренировка</SheetTitle>
             <SheetDescription>Встанет в конец очереди</SheetDescription>
           </SheetHeader>
-          <div className='px-gutter pb-2'>
-            <Text tone='soft'>
-              Собери с нуля или возьми готовую: открой программу в каталоге, нажми на билет тренировки — «Скопировать
-              к себе».
+          <SheetSection>
+            <Text className='text-sb-ink/70 px-1'>
+              Собери с нуля или возьми готовую: открой программу в каталоге, нажми на тренировку — «Скопировать к себе».
             </Text>
-          </div>
-          <SheetFooter className='border-foreground/15 flex-col gap-2 border-t-[1.5px]'>
-            <Button
+          </SheetSection>
+          <SheetFooter>
+            <SoftButton
+              variant='primary'
               size='lg'
               className='w-full'
               disabled={add.isPending}
               onClick={addBlank}
             >
-              <PlusIcon strokeWidth={2.5} />
+              <PlusIcon aria-hidden />
               Собрать с нуля
-            </Button>
-            <ButtonLink
+            </SoftButton>
+            <SoftLink
               to={ROUTES.PROGRAM_TEMPLATES}
-              variant='outline'
               size='lg'
               className='w-full'
             >
-              <LibraryIcon />
+              <LibraryIcon aria-hidden />
               Из каталога программ
-            </ButtonLink>
+            </SoftLink>
           </SheetFooter>
         </SheetContent>
       </Sheet>

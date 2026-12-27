@@ -3,7 +3,7 @@ import { CopyPlusIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { useCopyComplex, usePrograms } from '@sportbot/api/entities/program'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 
 import { CopyTargetSheet } from './CopyTargetSheet'
 
@@ -36,16 +36,17 @@ export const CopyComplexButton = ({ complexId, shareToken, onDone }: CopyComplex
 
   return (
     <>
-      <Button
+      <SoftButton
+        variant='primary'
         size='lg'
         className='w-full'
         disabled={copy.isPending || programs.isPending}
         // Одна программа (или ни одной — сервер подскажет) — выбирать не из чего
         onClick={() => (list.length > 1 ? setChoosing(true) : copyTo(list[0]?.id))}
       >
-        <CopyPlusIcon />
+        <CopyPlusIcon aria-hidden />
         Скопировать к себе
-      </Button>
+      </SoftButton>
       <CopyTargetSheet
         open={choosing}
         onOpenChange={setChoosing}

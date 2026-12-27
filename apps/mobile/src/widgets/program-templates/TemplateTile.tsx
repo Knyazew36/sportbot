@@ -12,7 +12,7 @@ import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Badge } from '@/shared/ui/kit/Badge';
 import { Halftone } from '@/shared/ui/kit/Patterns';
 import { PersonAvatar } from '@/shared/ui/kit/PersonAvatar';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Eyebrow, Text, Title } from '@/shared/ui/kit/Typography';
 
 import { catalogItemPath } from './catalog-item-path';
 import { Pressable } from '@/shared/ui/kit/Pressable';
@@ -53,9 +53,9 @@ export const TemplateTile = ({ template: t }: { template: Program }) => {
                 </Text>
               </View>
             )}
-            <Poster size="md" numberOfLines={2}>
+            <Title size="md" numberOfLines={2}>
               {t.name}
-            </Poster>
+            </Title>
             {t.description ? (
               <Text size="sm" tone="soft" numberOfLines={3}>
                 {t.description}
