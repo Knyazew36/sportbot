@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { useMuscleLoad, useProgressList } from '@sportbot/api/entities/stats'
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value'
 import { Chip, ChipRow } from '@/shared/ui/kit/Chip'
-import { CHIP_ALL } from '@/shared/ui/kit/ChipFilter'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { RowGroup } from '@/shared/ui/kit/RowGroup'
 import { Screen } from '@/shared/ui/kit/Screen'
@@ -17,7 +16,7 @@ import { PeriodBar } from '@/widgets/stats/PeriodBar'
 import { periodDays, usePeriod } from '@/widgets/stats/periods'
 import { ProgressRow } from '@/widgets/stats/ProgressRow'
 
-import { type Status, STATUSES } from './statuses'
+import { CHIP_ALL, type Status, STATUSES } from './statuses'
 
 // Прогресс по всем упражнениям: поиск, «растут / стоят», фильтр мышцы из баланса (?muscle=). userId — статистика друга
 const StatsExercisesPage = () => {

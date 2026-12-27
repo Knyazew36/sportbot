@@ -2,24 +2,26 @@ import type { ComponentProps } from 'react'
 
 import { cn } from '@/shared/lib/utils'
 
-import { Eyebrow } from './Typography'
+import { Text } from './Typography'
 
 type BoxInputProps = ComponentProps<'input'> & { label: string }
 
-// Числовое поле с подписью внутри рамки: вес, повторы, вес тела. Крупная цифра читается на вытянутой руке
+// Числовое поле с подписью внутри плитки: вес, повторы, вес тела. Крупная цифра читается на вытянутой руке
 export const BoxInput = ({ label, className, ...props }: BoxInputProps) => (
   <label
     className={cn(
-      'bg-background border-input focus-within:border-primary flex flex-col justify-center border-[1.5px] px-2.5 pt-1 pb-0.5',
+      'rounded-field bg-sb-ink/6 text-sb-ink flex min-h-14 min-w-0 flex-col justify-center px-4 py-1.5',
+      'outline-(--sb-focus,var(--sb-blue)) focus-within:outline-2 has-[[aria-invalid=true]]:outline-sb-danger has-[[aria-invalid=true]]:outline-2',
       className,
     )}
   >
-    <Eyebrow
-      size='sm'
-      className='tracking-[0.06em] whitespace-nowrap'
+    <Text
+      as='span'
+      size='2xs'
+      className='text-sb-ink/55 whitespace-nowrap'
     >
       {label}
-    </Eyebrow>
+    </Text>
     {/* Браузер и менеджеры паролей подставляли бы прошлые значения — а число всегда вводится заново */}
     <input
       inputMode='decimal'
@@ -29,7 +31,7 @@ export const BoxInput = ({ label, className, ...props }: BoxInputProps) => (
       data-1p-ignore
       data-lpignore='true'
       data-form-type='other'
-      className='sb-poster placeholder:text-foreground/20 h-8 w-full bg-transparent text-[28px] leading-none outline-none'
+      className='font-display placeholder:text-sb-ink/20 h-8 w-full bg-transparent text-[28px] leading-none font-bold outline-none'
       {...props}
     />
   </label>

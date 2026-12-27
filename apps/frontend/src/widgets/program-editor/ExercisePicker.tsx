@@ -7,9 +7,10 @@ import { type Equipment, EQUIPMENT_LABEL } from '@sportbot/api/entities/catalog'
 import type { SupersetTarget } from '@sportbot/api/entities/program'
 import { toAssetUrl } from '@/shared/api'
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { CatalogBrowser, type CatalogFilterState } from '@/widgets/catalog/CatalogBrowser'
 import { CatalogRow } from '@/widgets/catalog/CatalogRow'
 import { type CreatedExercise, ExerciseCreateSheet } from '@/widgets/catalog/ExerciseCreateSheet'
@@ -97,18 +98,22 @@ export const ExercisePicker = ({
   return (
     <Screen
       header={
-        <TopBar
-          back={back}
+        <SoftTopBar
+          sticky
+          backTo={back}
           title='Добавить упражнение'
           subtitle={subtitle}
           action={
-            <Button
-              size='sm'
+            // Без подписи: со словом «Новое» заголовок экрана обрезался на 375px
+            <SoftButton
+              variant='tonal'
+              size='icon'
+              className='size-12'
+              aria-label='Новое упражнение'
               onClick={() => setCreateOpen(true)}
             >
-              <PlusIcon strokeWidth={2.5} />
-              Новое
-            </Button>
+              <PlusIcon aria-hidden />
+            </SoftButton>
           }
         />
       }
@@ -116,8 +121,9 @@ export const ExercisePicker = ({
         // Пока печатаем в поиске, футер прячем: клавиатура и так съедает пол-экрана
         !typing && (
           <StickyFooter>
-            <Button
-              size='lg'
+            <KeyButton flat
+              tone='blue'
+              icon={picked.length < minPicked ? PlusIcon : CheckIcon}
               disabled={picked.length < minPicked || adding}
               onClick={() => onAdd(picked)}
             >
@@ -125,8 +131,8 @@ export const ExercisePicker = ({
                 ? 'Выбери упражнения'
                 : picked.length < minPicked
                   ? 'Для суперсета нужно хотя бы два'
-                  : `Добавить · ${picked.length}`}
-            </Button>
+                  : `Добавить: ${picked.length}`}
+            </KeyButton>
           </StickyFooter>
         )
       }
@@ -142,13 +148,13 @@ export const ExercisePicker = ({
           filter={filter}
           onFilterChange={changeFilter}
           emptyAction={
-            <Button
-              variant='outline'
+            <SoftButton
+              variant='tonal'
               onClick={() => setCreateOpen(true)}
             >
-              <PlusIcon strokeWidth={2.5} />
+              <PlusIcon aria-hidden />
               Добавить своё
-            </Button>
+            </SoftButton>
           }
           renderItem={e => {
             const on = picked.includes(e.id)
@@ -159,20 +165,21 @@ export const ExercisePicker = ({
                 imageUrl={toAssetUrl(e.imageUrl) ?? null}
                 meta={[e.muscles, e.equipment && EQUIPMENT_LABEL[e.equipment], present.has(e.id) && 'уже в тренировке']
                   .filter(Boolean)
-                  .join(' · ')}
+                  .join(', ')}
                 draft={e.draft}
                 onClick={() => setPreview(e)}
                 selected={on}
                 trail={
-                  <Button
-                    variant={on ? 'default' : 'outline'}
-                    size='icon-sm'
+                  <SoftButton
+                    variant={on ? 'primary' : 'tonal'}
+                    size='icon'
+                    className='size-12'
                     aria-pressed={on}
                     aria-label={on ? `Убрать «${e.name}»` : `Выбрать «${e.name}»`}
                     onClick={() => toggle(e.id)}
                   >
-                    {on ? <CheckIcon strokeWidth={3} /> : <PlusIcon strokeWidth={2.5} />}
-                  </Button>
+                    {on ? <CheckIcon aria-hidden /> : <PlusIcon aria-hidden />}
+                  </SoftButton>
                 }
               />
             )
@@ -185,9 +192,9 @@ export const ExercisePicker = ({
         onOpenChange={open => !open && setPreview(null)}
         action={
           preview && (
-            <Button
+            <SoftButton
               size='lg'
-              variant={picked.includes(preview.id) ? 'outline' : 'default'}
+              variant={picked.includes(preview.id) ? 'outline' : 'primary'}
               className='w-full'
               onClick={() => {
                 toggle(preview.id)
@@ -199,7 +206,7 @@ export const ExercisePicker = ({
                 : present.has(preview.id)
                   ? 'Выбрать ещё раз'
                   : 'Выбрать'}
-            </Button>
+            </SoftButton>
           )
         }
       />

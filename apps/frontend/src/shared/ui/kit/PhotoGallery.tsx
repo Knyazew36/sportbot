@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/shared/ui/shadcn/carousel'
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/shadcn/dialog'
 
-import { Eyebrow } from './Typography'
+import { Text } from './Typography'
 import { ZoomableImage } from './ZoomableImage'
 
 type PhotoGalleryProps = {
@@ -53,7 +53,14 @@ export const PhotoGallery = ({ photos, index, onOpenChange, alt }: PhotoGalleryP
                   active={i === selected}
                   className='h-[calc(75dvh-var(--sb-top-inset))]'
                 />
-                {photo.label && <Eyebrow>{photo.label}</Eyebrow>}
+                {photo.label && (
+                  <Text
+                    size='sm'
+                    tone='muted'
+                  >
+                    {photo.label}
+                  </Text>
+                )}
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -63,7 +70,7 @@ export const PhotoGallery = ({ photos, index, onOpenChange, alt }: PhotoGalleryP
             {photos.map((photo, i) => (
               <span
                 key={photo.src}
-                className={i === selected ? 'bg-foreground size-2' : 'bg-foreground/25 size-2'}
+                className={i === selected ? 'bg-sb-ink size-2 rounded-full' : 'bg-sb-ink/25 size-2 rounded-full'}
               />
             ))}
           </div>

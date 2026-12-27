@@ -59,6 +59,8 @@ type RowProps = {
   /** accent — состояние, о котором стоит помнить (пауза); gold — «спасибо» звёздами */
   tone?: keyof typeof ICON_TONE
   disabled?: boolean
+  /** Строка-кнопка того, что идёт сейчас: для скринридера */
+  current?: boolean
   /** Дополнительное содержимое под строкой: предупреждения, кнопки */
   children?: ReactNode
   className?: string
@@ -86,6 +88,7 @@ export const Row = ({
   chevron,
   tone = 'default',
   disabled,
+  current,
   children,
   className,
 }: RowProps) => {
@@ -120,6 +123,7 @@ export const Row = ({
         type='button'
         className={OVERLAY}
         disabled={disabled}
+        aria-current={current ? 'step' : undefined}
         onClick={handleClick}
         data-row-action
       >

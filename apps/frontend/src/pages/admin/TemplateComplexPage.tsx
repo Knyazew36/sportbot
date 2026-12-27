@@ -15,10 +15,10 @@ import {
 } from '@sportbot/api/entities/admin'
 import { complexLetter, type Program } from '@sportbot/api/entities/program'
 import { buildPath, ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { ComplexEditor } from '@/widgets/program-editor/ComplexEditor'
 import { useComplexEditing } from '@/widgets/program-editor/use-complex-editing'
 
@@ -69,20 +69,23 @@ const TemplateComplexPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={back}
+        <SoftTopBar
+          sticky
+          backTo={back}
           title={template.data?.complexes[index]?.name ?? 'Тренировка'}
-          subtitle={index >= 0 ? `тренировка ${complexLetter(index)} · ${template.data?.name}` : undefined}
+          subtitle={index >= 0 ? `тренировка ${complexLetter(index)}, ${template.data?.name}` : undefined}
           action={
-            <ButtonLink
+            <SoftLink
               to={back}
+              variant='tonal'
               size='sm'
             >
               Готово
-            </ButtonLink>
+            </SoftLink>
           }
         />
       }
+      className='gap-6 pt-4'
     >
       <QueryScreen
         query={template}

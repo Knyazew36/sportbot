@@ -1,4 +1,4 @@
-import { EyeIcon, EyeOffIcon, Trash2Icon } from 'lucide-react'
+import { CheckIcon, EyeIcon, EyeOffIcon, Trash2Icon } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router'
 
 import {
@@ -13,12 +13,13 @@ import {
 } from '@sportbot/api/entities/admin'
 import { ROUTES } from '@/shared/config/paths'
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 import { ExerciseForm } from './components/ExerciseForm'
 import { StretchForm } from './components/StretchForm'
@@ -72,41 +73,42 @@ const CatalogItemPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={BACK}
+        <SoftTopBar
+          sticky
+          backTo={BACK}
           title={id == null ? 'Новая запись' : (exercise.data?.name ?? stretch.data?.name ?? 'Запись')}
           subtitle={noun}
         />
       }
       footer={
-        <StickyFooter>
-          <Button
+        <StickyFooter className='block'>
+          <KeyButton
             type='submit'
             form={FORM_ID}
-            size='lg'
+            icon={CheckIcon}
             disabled={saving}
           >
             Сохранить
-          </Button>
+          </KeyButton>
         </StickyFooter>
       }
-      className='gap-8'
+      className='gap-8 pt-4'
     >
       {form}
       {id != null && item && (
-        <Rise className='px-gutter flex flex-col gap-3'>
+        <Rise className='px-gutter flex flex-col gap-2'>
           <Text
             size='sm'
-            tone='muted'
+            className='text-sb-ink/55 px-2'
           >
             {item.status === 'CATALOG' ? 'В общем справочнике' : 'Не в справочнике — видна только автору'}
-            {item.author ? ` · автор: ${item.author}` : ''}
+            {item.author ? `, автор: ${item.author}` : ''}
           </Text>
           {item.status === 'CATALOG' ? (
             <ConfirmAction
               trigger={
-                <Button
-                  variant='outline'
+                <SoftButton
+                  variant='tonal'
                   className='w-full'
                 />
               }
@@ -115,24 +117,24 @@ const CatalogItemPage = () => {
               confirmLabel='Снять'
               onConfirm={() => unpublish.mutateAsync({ kind, id })}
             >
-              <EyeOffIcon />
+              <EyeOffIcon aria-hidden />
               Снять с публикации
             </ConfirmAction>
           ) : (
-            <Button
-              variant='outline'
+            <SoftButton
+              variant='tonal'
               className='w-full'
               disabled={publish.isPending}
               onClick={() => publish.mutate({ kind, id })}
             >
-              <EyeIcon />
+              <EyeIcon aria-hidden />
               Вернуть в справочник
-            </Button>
+            </SoftButton>
           )}
           <ConfirmAction
             trigger={
-              <Button
-                variant='destructive'
+              <SoftButton
+                variant='danger'
                 className='w-full'
               />
             }
@@ -141,7 +143,7 @@ const CatalogItemPage = () => {
             confirmLabel='Удалить'
             onConfirm={() => remove.mutateAsync({ kind, id }).then(done)}
           >
-            <Trash2Icon />
+            <Trash2Icon aria-hidden />
             Удалить запись
           </ConfirmAction>
         </Rise>

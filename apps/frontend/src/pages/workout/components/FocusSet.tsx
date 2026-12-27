@@ -8,8 +8,10 @@ import type { useStopwatch } from '@/shared/lib/hooks/use-stopwatch'
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/miniapp'
 import { Ring } from '@/shared/ui/kit/Ring'
-import { Digits, Poster, Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { timerFontSize } from '@/shared/ui/kit/timer-size'
+import { Digits, Poster, Text, Title } from '@/shared/ui/kit/Typography'
 
 import { FocusShell } from './FocusShell'
 
@@ -62,33 +64,30 @@ export const FocusSet = ({
     sets={{ number: setNumber, done: setNumber - 1, planned: plannedSets }}
     actions={
       <>
-        <Button
-          variant='success'
-          size='xl'
-          className='h-24 w-full'
+        <KeyButton flat
+          size='xxl'
+          icon={CheckIcon}
           onClick={onDone}
         >
-          <CheckIcon
-            className='size-8'
-            strokeWidth={3}
-          />
           Закончил подход
-        </Button>
-        <div className='grid grid-cols-2 gap-3'>
-          <Button
-            variant='outline'
+        </KeyButton>
+        <div className='grid grid-cols-2 gap-2'>
+          <SoftButton
+            size='lg'
+            className='bg-sb-paper'
             onClick={stopwatch.start}
           >
-            <TimerResetIcon className='size-5' />
+            <TimerResetIcon aria-hidden />
             Сначала
-          </Button>
-          <Button
-            variant='outline'
+          </SoftButton>
+          <SoftButton
+            size='lg'
+            className='bg-sb-paper'
             onClick={onCancel}
           >
-            <XIcon className='size-5' />
+            <XIcon aria-hidden />
             Отменить
-          </Button>
+          </SoftButton>
         </div>
       </>
     }
@@ -96,16 +95,17 @@ export const FocusSet = ({
     <Poster
       size='hero'
       numeric
-      className={cn('text-[min(150px,34vw)]', stopwatch.paused && 'opacity-50')}
+      className={cn('whitespace-nowrap', stopwatch.paused && 'opacity-50')}
+      style={timerFontSize(formatSeconds(stopwatch.elapsed), 'min(150px, 34vw)', 'calc(min(100vw, 440px) - 40px)')}
     >
       <Digits>{formatSeconds(stopwatch.elapsed)}</Digits>
     </Poster>
     {target && (
       <Text
-        size='sm'
+        size='md'
         tone={reached ? 'primary' : 'muted'}
       >
-        {reached ? 'цель есть' : 'цель'} · {rangeText(target.measure, target.min, target.max)}
+        {reached ? 'цель есть' : 'цель'}, {rangeText(target.measure, target.min, target.max)}
       </Text>
     )}
     {/* На паузе гасим всё, кроме кнопки «дальше»: взгляд сразу на ней, а случайный тап по тёмному не жмёт «Закончил» или «Отменить» */}
@@ -141,7 +141,7 @@ export const FocusSet = ({
           stopwatch.paused ? 'bg-(--sb-rest) text-black' : 'bg-foreground text-background',
         )}
       >
-        {/* Залитая иконка и плакатная подпись: на плотном круге тонкий капс терялся */}
+        {/* Залитая иконка и жирная подпись: на плотном круге тонкий шрифт терялся */}
         {stopwatch.paused ? (
           <PlayIcon
             className='size-7'
@@ -153,14 +153,13 @@ export const FocusSet = ({
             fill='currentColor'
           />
         )}
-        <Poster
+        <Title
           as='span'
-          size='xs'
-          tone='inherit'
-          className='mt-1.5'
+          size='sm'
+          className='mt-1'
         >
           {stopwatch.paused ? 'дальше' : 'пауза'}
-        </Poster>
+        </Title>
       </button>
     </div>
   </FocusShell>

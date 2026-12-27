@@ -19,7 +19,7 @@ export const visibleFiles = (jobs: RenderJob[] | undefined) => {
   })
 }
 
-/** «2 готовы · 1 делается» — для строки «Мои файлы» в хабе */
+/** «готово: 2, делается: 1» — для строки «Мои файлы» в хабе */
 export const filesSummary = (files: RenderJob[]) => {
   const ready = files.filter(job => slotOfJob(job).file === 'ready').length
   const pending = files.filter(job => slotOfJob(job).file === 'pending').length
@@ -29,5 +29,5 @@ export const filesSummary = (files: RenderJob[]) => {
     pending > 0 && `делается: ${pending}`,
     failed > 0 && `не получилось: ${failed}`,
   ].filter(Boolean)
-  return parts.length > 0 ? parts.join(' · ') : 'пока пусто'
+  return parts.length > 0 ? parts.join(', ') : 'пока пусто'
 }

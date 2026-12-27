@@ -3,47 +3,47 @@ import { CheckIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { type ImportReport, useImportApply, useImportCheck } from '@sportbot/api/entities/admin'
-import { FileDrop } from '@/shared/ui/kit/FileDrop'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { StatGrid } from '@/shared/ui/kit/StatGrid'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftFileDrop } from '@/shared/ui/kit/SoftFileDrop'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { StatTiles } from '@/shared/ui/kit/StatTiles'
+import { Text } from '@/shared/ui/kit/Typography'
 
 const Report = ({ title, report }: { title: string; report: ImportReport }) => (
   <>
-    <Rise className='px-gutter'>
-      <Eyebrow
-        as='p'
-        tone='primary'
-        className='mb-3'
-      >
-        {title}
-      </Eyebrow>
-      <StatGrid
-        framed
+    <SoftSection title={title}>
+      <StatTiles
         items={[
           { label: 'создать', value: report.create },
           { label: 'обновить', value: report.update },
           { label: 'ошибок', value: report.errors.length },
         ]}
       />
-    </Rise>
+    </SoftSection>
     {report.errors.length > 0 && (
-      <ScreenSection
+      <SoftSection
         title='Ошибки по строкам'
         aside='эти записи пропущены'
       >
-        <List>
+        <RowGroup>
           {report.errors.map(e => (
-            <ListRow
+            <Row
               key={e}
-              title={<Text as='span' size='sm' tone='danger'>{e}</Text>}
+              title={
+                <Text
+                  as='span'
+                  size='sm'
+                  tone='danger'
+                >
+                  {e}
+                </Text>
+              }
             />
           ))}
-        </List>
-      </ScreenSection>
+        </RowGroup>
+      </SoftSection>
     )}
   </>
 )
@@ -63,20 +63,23 @@ export const ImportTab = () => {
   return (
     <>
       <Rise className='px-gutter flex flex-col gap-3'>
-        <Text tone='soft'>
+        <Text
+          size='sm'
+          className='text-sb-ink/55 px-2'
+        >
           Файл с упражнениями, растяжками и шаблонами. Повторный импорт обновляет записи по коду, дублей не создаёт.
         </Text>
-        <FileDrop
+        <SoftFileDrop
           accept='.json,application/json'
           title={file ? 'Выбрать другой файл' : 'Выбрать файл импорта'}
-          hint='JSON, как catalog.json'
+          hint={file ? file.name : 'JSON, как catalog.json'}
           onFile={pick}
         />
       </Rise>
 
       {apply.data ? (
         <Report
-          title={`Применено · ${file?.name}`}
+          title='Применено'
           report={apply.data}
         />
       ) : (
@@ -84,19 +87,17 @@ export const ImportTab = () => {
         file && (
           <>
             <Report
-              title={`Проверка · ${file.name}`}
+              title='Проверка'
               report={check.data}
             />
             <Rise className='px-gutter'>
-              <Button
-                size='lg'
-                className='w-full'
+              <KeyButton
+                icon={CheckIcon}
                 disabled={apply.isPending || check.data.create + check.data.update === 0}
                 onClick={() => apply.mutate(file)}
               >
-                <CheckIcon strokeWidth={3} />
                 Применить
-              </Button>
+              </KeyButton>
             </Rise>
           </>
         )

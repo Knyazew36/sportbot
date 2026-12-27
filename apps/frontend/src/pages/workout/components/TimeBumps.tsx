@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { useRef, useState } from 'react'
 
+import { cn } from '@/shared/lib/utils'
 import { Poster } from '@/shared/ui/kit/Typography'
 
 // Каждое нажатие — своя всплывашка: при быстрых нажатиях они летят друг за другом, а не перезапускают одну
@@ -41,7 +42,7 @@ export const TimeBumps = ({ bumps, drop, label, className }: TimeBumpsProps) => 
             size='lg'
             tone='primary'
             numeric
-            className={className}
+            className={cn('normal-case', className)}
           >
             {label}
           </Poster>

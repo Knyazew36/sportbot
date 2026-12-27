@@ -1,13 +1,15 @@
 import { pluralize } from '@front-cmdt/utils/pluralize'
-import { ArrowRightIcon } from 'lucide-react'
+import { ArrowRightIcon, LayoutListIcon } from 'lucide-react'
 import { Navigate } from 'react-router'
 
 import { type Cooldown } from '@sportbot/api/entities/workout'
 import { buildPath, ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
+import { HeroCard } from '@/shared/ui/kit/HeroCard'
+import { KeyLink } from '@/shared/ui/kit/KeyButton'
 import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
-import { Lead, Poster } from '@/shared/ui/kit/Typography'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
 
 import { StretchMuscles } from './StretchMuscles'
 
@@ -26,60 +28,68 @@ export const OfferView = ({ cooldown }: { cooldown: Cooldown }) => {
   return (
     <Screen
       footer={
-        <StickyFooter>
-          <ButtonLink
+        <StickyFooter className='flex flex-col items-stretch gap-2'>
+          {/* Сразу к первой растяжке: обзор списка здесь был бы вторым предложением подряд */}
+          <KeyLink flat
+            to={`${buildPath(ROUTES.COOLDOWN, { workoutId: cooldown.workoutId })}?start=1`}
+            replace
+            tone='blue'
+            icon={ArrowRightIcon}
+          >
+            Начать заминку
+          </KeyLink>
+          <SoftLink
             to={summary}
             replace
-            variant='outline'
             size='lg'
           >
             Пропустить
-          </ButtonLink>
-          {/* Сразу к первой растяжке: обзор списка здесь был бы вторым предложением подряд */}
-          <ButtonLink
-            to={`${buildPath(ROUTES.COOLDOWN, { workoutId: cooldown.workoutId })}?start=1`}
-            replace
-            size='lg'
-          >
-            Начать
-            <ArrowRightIcon
-              className='size-7'
-              strokeWidth={2.5}
-            />
-          </ButtonLink>
+          </SoftLink>
         </StickyFooter>
       }
-      className='px-gutter'
+      className='gap-6 pt-4'
     >
-      <Rise className='flex flex-1 flex-col justify-center'>
-        <Lead>тренировка засчитана, теперь —</Lead>
-        <Poster
-          as='h1'
-          size='display'
-          tone='primary'
-          className='mt-1'
-        >
-          заминка
-        </Poster>
-        <Poster
-          size='xl'
-          numeric
-          className='mt-4'
-        >
-          ~{cooldown.minutes} мин · {pluralize(count, ['растяжка', 'растяжки', 'растяжек'])}
-        </Poster>
-        <StretchMuscles stretches={cooldown.main} />
-        {/* «Начать» ведёт сразу к первой растяжке, а выбор комплекса — на обзоре */}
-        <ButtonLink
+      <Rise className='px-gutter'>
+        <HeroCard tone='calm'>
+          <div className='flex flex-col gap-2'>
+            <Text
+              size='sm'
+              tone='muted'
+            >
+              Тренировка засчитана, теперь
+            </Text>
+            <Poster
+              as='h1'
+              size='4xl'
+              tone='primary'
+              className='normal-case'
+            >
+              Заминка
+            </Poster>
+            <Text
+              size='lg'
+              className='font-medium'
+            >
+              ~{cooldown.minutes} мин, {pluralize(count, ['растяжка', 'растяжки', 'растяжек'])}
+            </Text>
+          </div>
+        </HeroCard>
+      </Rise>
+
+      <StretchMuscles stretches={cooldown.main} />
+
+      {/* «Начать» ведёт сразу к первой растяжке, а выбор комплекса — на обзоре */}
+      <Rise className='px-gutter'>
+        <SoftLink
           to={buildPath(ROUTES.COOLDOWN, { workoutId: cooldown.workoutId })}
           replace
-          variant='outline'
-          className='mt-4 self-start'
+          variant='tonal'
+          size='lg'
+          className='w-full'
         >
+          <LayoutListIcon aria-hidden />
           Выбрать готовый комплекс
-        </ButtonLink>
-
-        <div className='sb-lanes mt-6 h-20 opacity-30' />
+        </SoftLink>
       </Rise>
     </Screen>
   )

@@ -4,7 +4,6 @@ import type { ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/utils'
 
-import { EmptyState } from './EmptyState'
 import { SkeletonTile } from './Skeleton'
 import { SoftEmpty } from './SoftEmpty'
 
@@ -52,7 +51,7 @@ export const ScreenState = ({ state, title, description, action, icon, rows = 4,
 
   if (state === 'empty') {
     return (
-      <EmptyState
+      <SoftEmpty
         title={title ?? DEFAULTS.empty.title}
         description={description ?? DEFAULTS.empty.description}
         action={action}

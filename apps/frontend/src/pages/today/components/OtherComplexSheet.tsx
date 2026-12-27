@@ -2,10 +2,12 @@ import type { DayToday } from '@sportbot/api/entities/day'
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms'
 import { pluralize } from '@front-cmdt/utils/pluralize'
 import { ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
-import { OptionButton } from '@/shared/ui/kit/OptionButton'
-import { Text } from '@/shared/ui/kit/Typography'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
+
+import { CheckIcon } from 'lucide-react'
 
 import { complexLetter } from '@sportbot/api/entities/program'
 
@@ -47,27 +49,49 @@ export const OtherComplexSheet = ({
                 ? 'В программе пока нет тренировок — добавь хотя бы одну, чтобы было что выбрать.'
                 : 'Нет активной программы — выбери или собери её, чтобы было из чего выбрать тренировку.'}
             </Text>
-            <ButtonLink
+            <SoftLink
               to={ROUTES.PROGRAMS}
+              variant='primary'
+              size='lg'
               className='mt-2 w-full'
             >
               К программам
-            </ButtonLink>
+            </SoftLink>
           </>
         )}
-        {complexes.map((c, i) => (
-          <OptionButton
-            key={c.id}
-            mark={complexLetter(i)}
-            title={c.name}
-            meta={`${pluralize(c.exerciseCount, EXERCISE_FORMS)}${c.isNext ? ' · на очереди' : ''}`}
-            selected={c.id === currentId}
-            onClick={() => {
-              onPick(c.id)
-              onOpenChange(false)
-            }}
-          />
-        ))}
+        {complexes.length > 0 && (
+          <RowGroup>
+            {complexes.map((c, i) => (
+              <Row
+                key={c.id}
+                lead={
+                  <Poster
+                    as='span'
+                    size='lg'
+                    tone='primary'
+                  >
+                    {complexLetter(i)}
+                  </Poster>
+                }
+                title={c.name}
+                meta={`${pluralize(c.exerciseCount, EXERCISE_FORMS)}${c.isNext ? ', на очереди' : ''}`}
+                current={c.id === currentId}
+                trail={
+                  c.id === currentId ? (
+                    <CheckIcon
+                      className='text-sb-blue size-5'
+                      aria-label='выбрана'
+                    />
+                  ) : undefined
+                }
+                onClick={() => {
+                  onPick(c.id)
+                  onOpenChange(false)
+                }}
+              />
+            ))}
+          </RowGroup>
+        )}
       </div>
     </SheetContent>
   </Sheet>

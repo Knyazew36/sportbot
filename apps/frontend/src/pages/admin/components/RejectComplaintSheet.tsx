@@ -3,11 +3,9 @@ import { useForm } from 'react-hook-form'
 
 import { rejectComplaintSchema, type RejectComplaintValues, useCloseComplaint } from '@sportbot/api/entities/admin'
 import { applyFieldErrors } from '@/shared/lib/form'
-import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Label } from '@/shared/ui/shadcn/label'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftFieldBox, SoftTextarea } from '@/shared/ui/kit/SoftField'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
-import { Textarea } from '@/shared/ui/shadcn/textarea'
 
 type RejectComplaintSheetProps = {
   /** Жалоба, которую отклоняем; null — шторка закрыта */
@@ -34,23 +32,25 @@ const RejectForm = ({ id, onDone }: { id: number; onDone: () => void }) => {
           .catch(error => applyFieldErrors(error, setError)),
       )}
     >
-      <Label htmlFor='reject-reason'>Причина</Label>
-      <Textarea
-        id='reject-reason'
-        placeholder='Например: на картинке как раз верное упражнение'
-        maxLength={200}
-        aria-invalid={!!errors.reason}
-        {...register('reason')}
-      />
-      <ErrorText errors={errors.reason} />
-      <Button
+      <SoftFieldBox
+        label='Причина'
+        error={errors.reason?.message}
+      >
+        <SoftTextarea
+          placeholder='Например: на картинке как раз верное упражнение'
+          maxLength={200}
+          {...register('reason')}
+        />
+      </SoftFieldBox>
+      <SoftButton
         type='submit'
-        variant='destructive'
+        variant='danger'
+        size='lg'
         className='w-full'
         disabled={close.isPending}
       >
         Отклонить
-      </Button>
+      </SoftButton>
     </form>
   )
 }
@@ -64,7 +64,7 @@ export const RejectComplaintSheet = ({ complaint, onClose }: RejectComplaintShee
     <SheetContent>
       <SheetHeader>
         <SheetTitle>{complaint?.isProposal ? 'Отклонить правку' : 'Отклонить жалобу'}</SheetTitle>
-        <SheetDescription>{complaint && `«${complaint.entryName}» · причину увидит автор`}</SheetDescription>
+        <SheetDescription>{complaint && `«${complaint.entryName}», причину увидит автор`}</SheetDescription>
       </SheetHeader>
       {complaint && (
         <RejectForm

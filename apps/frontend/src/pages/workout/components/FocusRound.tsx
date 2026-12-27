@@ -6,9 +6,11 @@ import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer'
 import type { useStopwatch } from '@/shared/lib/hooks/use-stopwatch'
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/miniapp'
-import { Digits, Poster, Text } from '@/shared/ui/kit/Typography'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { timerFontSize } from '@/shared/ui/kit/timer-size'
+import { Digits, Poster, Text, Title } from '@/shared/ui/kit/Typography'
 import { isTimed, type Measure, rangeText } from '@sportbot/api/lib/measure'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 import { FocusShell } from './FocusShell'
 
@@ -47,53 +49,51 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
       sets={{ number: round.number, done: round.number - 1, planned: round.rounds, unit: 'круг' }}
       actions={
         <>
-          <Button
-            variant='success'
+          <KeyButton flat
             size='xl'
-            className='w-full'
+            icon={CheckIcon}
             onClick={onFinish}
           >
-            <CheckIcon
-              className='size-7'
-              strokeWidth={3}
-            />
             Закончил круг
-          </Button>
-          <div className='grid grid-cols-3 gap-3'>
-            <Button
-              variant='outline'
-              className={cn(stopwatch.paused && 'bg-(--sb-rest) text-black')}
+          </KeyButton>
+          <div className='grid grid-cols-3 gap-2'>
+            <SoftButton
+              variant={stopwatch.paused ? 'rest' : 'outline'}
+              size='lg'
+              className={cn('px-2', !stopwatch.paused && 'bg-sb-paper')}
               onClick={togglePause}
               aria-label={stopwatch.paused ? 'Продолжить круг' : 'Поставить круг на паузу'}
             >
               {stopwatch.paused ? (
                 <PlayIcon
-                  className='size-5'
                   fill='currentColor'
+                  aria-hidden
                 />
               ) : (
                 <PauseIcon
-                  className='size-5'
                   fill='currentColor'
+                  aria-hidden
                 />
               )}
               {stopwatch.paused ? 'Дальше' : 'Пауза'}
-            </Button>
-            <Button
-              variant='outline'
+            </SoftButton>
+            <SoftButton
+              size='lg'
+              className='bg-sb-paper px-2'
               onClick={onRestart}
             >
-              <TimerResetIcon className='size-5' />
+              <TimerResetIcon aria-hidden />
               Сначала
-            </Button>
+            </SoftButton>
             {/* Отмена сбрасывает весь круг: ввода ещё не было, записывать нечего */}
-            <Button
-              variant='outline'
+            <SoftButton
+              size='lg'
+              className='bg-sb-paper px-2'
               onClick={onCancel}
             >
-              <XIcon className='size-5' />
+              <XIcon aria-hidden />
               Отмена
-            </Button>
+            </SoftButton>
           </div>
         </>
       }
@@ -101,7 +101,8 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
       <Poster
         size='hero'
         numeric
-        className={cn('text-[min(110px,26vw)]', stopwatch.paused && 'opacity-50')}
+        className={cn('whitespace-nowrap', stopwatch.paused && 'opacity-50')}
+        style={timerFontSize(formatSeconds(stopwatch.elapsed), 'min(110px, 26vw)', 'calc(min(100vw, 440px) - 40px)')}
       >
         <Digits>{formatSeconds(stopwatch.elapsed)}</Digits>
       </Poster>
@@ -133,14 +134,13 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
                 className='size-7'
                 fill='currentColor'
               />
-              <Poster
+              <Title
                 as='span'
-                size='xs'
-                tone='inherit'
-                className='mt-1.5'
+                size='sm'
+                className='mt-1'
               >
                 дальше
-              </Poster>
+              </Title>
             </button>
           </motion.div>
         )}
@@ -148,7 +148,7 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
       {/* Весь круг списком: взгляд на экран между упражнениями — и видно, что дальше и сколько повторов */}
       <motion.ol
         key={burstKey}
-        className='border-border divide-border w-full divide-y-[1.5px] border-[1.5px]'
+        className='bg-sb-sheet rounded-tile divide-sb-ink/8 w-full divide-y overflow-hidden'
         // Вспышка круга: короткий удар яркостью и масштабом, без неё закрытие круга теряется
         initial={still || burstKey === undefined ? false : { scale: 1.04, filter: 'brightness(1.6)' }}
         animate={{ scale: 1, filter: 'brightness(1)' }}
@@ -157,7 +157,7 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
         {round.round.map(e => (
           <li
             key={e.id}
-            className='flex items-center gap-3 px-3 py-2.5'
+            className='flex items-center gap-3 px-4 py-3'
           >
             <Poster
               as='span'
@@ -178,7 +178,7 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
               as='span'
               size='xs'
               numeric
-              className='shrink-0'
+              className='shrink-0 normal-case'
             >
               {repsText(e.repsMin, e.repsMax, e.measure)}
             </Poster>

@@ -2,7 +2,6 @@ import {
   ArrowRightIcon,
   ClipboardPenIcon,
   FlameIcon,
-  PlayIcon,
   PlusIcon,
   SkipForwardIcon,
   TimerIcon,
@@ -10,10 +9,13 @@ import {
 
 import { ROUTES } from '@/shared/config/paths'
 import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
+import { cn } from '@/shared/lib/utils'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { StickyFooter } from '@/shared/ui/kit/Screen'
+import { SoftButton, SoftLink } from '@/shared/ui/kit/SoftButton'
 import { Digits } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+
+import { TimedLabel } from './TimedLabel'
 
 export type NextMode = 'skip' | 'next' | 'finish'
 
@@ -69,132 +71,145 @@ export const WorkoutActions = ({
   // Время вышло — снова обычная кнопка подхода
   const resting = restLeft !== null && restLeft > 0
   const restBack = resting && (
-    <Button
-      variant='rest'
-      size='lg'
-      // flex-1 только в ряду круга: в колонке flex-basis перебивает h-[60px], и кнопка сжимается по подписи
-      className={superset ? 'min-w-0 flex-1 shrink' : 'w-full'}
+    <KeyButton
+      flat
+      tone='rest'
+      icon={TimerIcon}
+      // flex-1 только в ряду круга: в колонке он обнуляет высоту клавиши, и плитка с иконкой упирается в края
+      className={cn('min-w-0', superset && 'flex-1')}
       onClick={onRestOpen}
     >
-      <TimerIcon className='size-6' />
-      Отдых
-      {/* Без ячеек Digits: в кнопке они разводили цифры слишком широко. Ширина рамки постоянная — подпись не прыгает */}
-      <span className='inline-block w-[2.3em] text-left'>{formatSeconds(restLeft)}</span>
-    </Button>
+      <TimedLabel
+        label='Отдых'
+        seconds={restLeft}
+      />
+    </KeyButton>
   )
   // Ручной старт отдыха — когда он не стартует сам и сейчас не идёт.
   // Всегда своей строкой во всю ширину, как переход дальше: значком в ряду круга он терялся
   const restButton = restLeft === null && restSeconds !== null && (
-    <Button
-      variant='outline'
+    <SoftButton
       size='lg'
       className='w-full'
       onClick={onRest}
       aria-label='Начать отдых'
     >
-      <TimerIcon className='size-6' />
+      <TimerIcon aria-hidden />
       Отдых
       <Digits>{formatSeconds(restSeconds)}</Digits>
-    </Button>
+    </SoftButton>
   )
   // Под подходом, а не вместо: начать подход после разминки — главное действие, разминку он и закончит.
   // Отдельной строкой: в одном ряду с подходом время разминки не влезало и ряд разъезжался
   const warmupBack = warmupLeft !== null && (
-    <Button
-      variant='warmup'
-      size='lg'
-      className='w-full'
+    <KeyButton
+      flat
+      tone='warmup'
+      icon={FlameIcon}
       onClick={onWarmupOpen}
       aria-label='Вернуться к разминке'
     >
-      <FlameIcon className='size-6' />
-      Разминка
-      <span className='inline-block w-[2.3em] text-left'>{formatSeconds(warmupLeft)}</span>
-    </Button>
+      <TimedLabel
+        label='Разминка'
+        seconds={warmupLeft}
+      />
+    </KeyButton>
   )
   const start = superset ? (
     round !== null && (
       // На 360px «Начать круг» и «Записать» с подписями не влезали и давали боковой скролл — «Записать» значком
-      <div className='flex flex-col gap-3'>
-        <div className='flex gap-3'>
-        {restBack || (
-          <Button
-            size='lg'
-            className='min-w-0 flex-1 shrink'
-            onClick={onStartSet}
+      <div className='flex flex-col gap-2'>
+        <div className='flex items-start gap-2'>
+          {restBack || (
+            <KeyButton flat
+              tone='blue'
+              className='min-w-0 flex-1'
+              onClick={onStartSet}
+            >
+              Начать круг {round}
+            </KeyButton>
+          )}
+          <SoftButton
+            variant='tonal'
+            size='icon'
+            className='rounded-key size-16'
+            onClick={onRecordRound}
+            aria-label='Записать круг без секундомера'
           >
-            <PlayIcon className='size-6' />
-            Начать круг {round}
-          </Button>
-        )}
-        <Button
-          variant='outline'
-          size='lg'
-          onClick={onRecordRound}
-          aria-label='Записать круг без секундомера'
-        >
-          <ClipboardPenIcon className='size-5' />
-        </Button>
+            <ClipboardPenIcon aria-hidden />
+          </SoftButton>
         </div>
         {restButton}
       </div>
     )
   ) : (
     // Ручной отдых отдельной строкой: в одном ряду с подходом кнопка подхода сжималась
-    <div className='flex flex-col gap-3'>
-      {restBack || (
+    <div className='flex flex-col gap-2'>
+      {restBack ||
         // План выполнен — подход не главный: лишний подход только осознанно, а не по привычке нажать синюю
-        <Button
-          variant={planDone ? 'outline' : 'default'}
-          size='lg'
-          className='w-full'
-          onClick={onStartSet}
-        >
-          {planDone ? <PlusIcon strokeWidth={3} /> : <PlayIcon className='size-6' />}
-          {planDone ? 'Ещё подход' : 'Начать подход'}
-        </Button>
-      )}
+        (planDone ? (
+          <SoftButton
+            size='lg'
+            className='w-full'
+            onClick={onStartSet}
+          >
+            <PlusIcon aria-hidden />
+            Ещё подход
+          </SoftButton>
+        ) : (
+          <KeyButton flat
+            tone='blue'
+            onClick={onStartSet}
+          >
+            Начать подход
+          </KeyButton>
+        ))}
       {restButton}
     </div>
   )
 
-  const forward = next && (
-    <Button
-      variant={next === 'finish' ? 'success' : next === 'next' && planDone ? 'ink' : 'outline'}
-      size='lg'
-      className='w-full justify-between'
-      onClick={onNext}
-      disabled={nextPending}
-    >
-      {/* Капсом «Следующее упражнение» шире узкого экрана — переносим на вторую строку, а не режем */}
-      <span className='text-left leading-[1.2] whitespace-normal'>{NEXT_LABEL[next]}</span>
-      {next === 'skip' ? (
-        <SkipForwardIcon className='size-6' />
-      ) : (
-        <ArrowRightIcon
-          className='size-6'
-          strokeWidth={2.5}
-        />
-      )}
-    </Button>
-  )
+  const ForwardIcon = next === 'skip' ? SkipForwardIcon : ArrowRightIcon
+  const forward =
+    next &&
+    // Клавишей переход становится, когда план выполнен или это завершение: иначе главная — подход
+    (planDone || next === 'finish' ? (
+      <KeyButton
+        flat
+        tone={next === 'finish' ? 'mint' : 'contrast'}
+        icon={ForwardIcon}
+        onClick={onNext}
+        disabled={nextPending}
+      >
+        {NEXT_LABEL[next]}
+      </KeyButton>
+    ) : (
+      <SoftButton
+        size='lg'
+        className='w-full'
+        onClick={onNext}
+        disabled={nextPending}
+      >
+        {NEXT_LABEL[next]}
+        <ForwardIcon aria-hidden />
+      </SoftButton>
+    ))
 
   // Всё сделано, а силы остались — ещё упражнение до завершения, пока тренировка открыта
   const more = next === 'finish' && (
-    <ButtonLink
+    <SoftLink
       to={ROUTES.WORKOUT_ADD}
-      variant='outline'
+      variant='tonal'
       size='lg'
       className='w-full'
     >
-      <PlusIcon strokeWidth={3} />
+      <PlusIcon aria-hidden />
       Ещё упражнение
-    </ButtonLink>
+    </SoftLink>
   )
 
   return (
     // Фон прозрачнее общего: при 85% размытие почти не видно, а плитки подходов уходят под этот футер
-    <StickyFooter className='bg-background/50 flex flex-col items-stretch gap-3'>
+    <StickyFooter className='bg-background/50 flex flex-col items-stretch gap-2'>
       {planDone ? forward : start}
       {!planDone && warmupBack}
       {planDone ? start : forward}

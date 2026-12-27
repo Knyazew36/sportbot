@@ -2,9 +2,9 @@ import { TriangleAlertIcon } from 'lucide-react'
 
 import type { WorkoutItem } from '@sportbot/api/entities/workout'
 import { toAssetUrl } from '@/shared/api'
-import { CatalogImage } from '@/shared/ui/kit/CatalogImage'
+import { MediaTile } from '@/shared/ui/kit/MediaTile'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { Eyebrow, Text, Title } from '@/shared/ui/kit/Typography'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 import type { ExerciseView } from '../model/use-exercise-view'
 
@@ -21,34 +21,39 @@ type ExerciseTitleProps = {
 // Что за упражнение, одной строкой: миниатюра вместо обложки — узнать хватает, а первый экран остаётся подходу.
 // Крупные фото и подпись автора — в «Технике», миниатюра открывает её же
 export const ExerciseTitle = ({ item, view, label, as = 'h1', onTechnique }: ExerciseTitleProps) => {
-  const caption = [view.status, label].filter(Boolean).join(' · ')
+  const caption = [view.status, label, item.muscles].filter(Boolean).join(', ')
 
   return (
-    <Rise className='flex items-start gap-3'>
+    <Rise className='flex items-start gap-3 px-1'>
       <button
         type='button'
         onClick={onTechnique}
         aria-label={`Техника: ${item.name}`}
+        className='rounded-field focus-visible:ring-ring/25 outline-none focus-visible:ring-4'
       >
-        <CatalogImage
+        <MediaTile
           src={toAssetUrl(item.imageUrl) ?? null}
           alt=''
+          className='size-16'
         />
       </button>
-      <div className='flex min-w-0 flex-1 flex-col gap-1.5'>
-        {(caption || item.muscles) && (
-          <p className='flex flex-wrap gap-x-2'>
-            {caption && <Eyebrow tone='default'>{caption}</Eyebrow>}
-            {item.muscles && <Eyebrow>{item.muscles}</Eyebrow>}
-          </p>
-        )}
+      <div className='flex min-w-0 flex-1 flex-col gap-1'>
         <Title
           as={as}
-          size='lg'
+          size='xl'
           className='hyphens-auto'
         >
           {item.name}
         </Title>
+        {caption && (
+          <Text
+            size='xs'
+            tone='muted'
+            className='first-letter:uppercase'
+          >
+            {caption}
+          </Text>
+        )}
         {item.limitedZones.length > 0 && (
           <Text
             size='xs'

@@ -44,7 +44,7 @@ export const ChargeChain = ({ links, onPick, burstKey, className }: ChargeChainP
             {i > 0 && (
               <span
                 aria-hidden
-                className='bg-foreground/15 relative h-[3px] w-3 shrink-0 overflow-hidden'
+                className='bg-foreground/10 relative h-[3px] w-2 shrink-0 overflow-hidden rounded-full'
               >
                 <motion.span
                   className='bg-primary absolute inset-0 origin-left'
@@ -58,8 +58,10 @@ export const ChargeChain = ({ links, onPick, burstKey, className }: ChargeChainP
               {...(onPick ? { type: 'button' as const, onClick: () => onPick(i) } : {})}
               className={cn(
                 // Пройденное звено узнаётся по полной заливке: галочка рядом с меткой не влезала в пять звеньев на 360px
-                'relative flex h-8 min-w-0 flex-1 items-center justify-center overflow-hidden border-[1.5px]',
-                link.state === 'current' ? 'border-primary border-2' : 'border-foreground/25',
+                'relative flex min-w-0 flex-1 items-center justify-center overflow-hidden rounded-full',
+                // Нажимаемое звено — цель под палец
+                onPick ? 'h-12' : 'h-8',
+                link.state === 'current' ? 'bg-sb-ink/6 ring-primary ring-2 ring-inset' : 'bg-sb-ink/6',
               )}
               aria-current={link.state === 'current' ? 'step' : undefined}
             >
@@ -81,7 +83,7 @@ export const ChargeChain = ({ links, onPick, burstKey, className }: ChargeChainP
               )}
               <Poster
                 as='span'
-                size='xs'
+                size='sm'
                 tone='inherit'
                 // Светлая метка только на полностью залитом звене: на половинной заливке она терялась
                 className={cn('relative', link.charge >= 1 ? 'text-primary-foreground' : 'text-foreground')}

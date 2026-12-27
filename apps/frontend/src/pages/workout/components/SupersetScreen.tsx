@@ -6,7 +6,7 @@ import type { EditingSet } from '@/widgets/workout/EditSetSheet'
 import { haptic } from '@/shared/miniapp'
 import { ChargeChain } from '@/shared/ui/kit/ChargeChain'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { Eyebrow, Poster } from '@/shared/ui/kit/Typography'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/shared/ui/shadcn/carousel'
 
 import { ExerciseScreen } from './ExerciseScreen'
@@ -44,9 +44,9 @@ export const SupersetScreen = ({ round, onEdit, onAddSet }: SupersetScreenProps)
 
   return (
     <>
-      <Rise className='flex flex-col gap-3'>
-        <div className='flex items-baseline justify-between gap-3'>
-          <Poster
+      <Rise className='flex flex-col gap-3 px-1'>
+        <div className='flex items-center justify-between gap-3'>
+          <Title
             as='h1'
             size='2xl'
             className='flex items-center gap-2'
@@ -56,12 +56,22 @@ export const SupersetScreen = ({ round, onEdit, onAddSet }: SupersetScreenProps)
               aria-hidden
             />
             Суперсет {round.letter}
-          </Poster>
-          <Eyebrow tone='primary'>
+          </Title>
+          <Text
+            as='span'
+            size='sm'
+            tone='primary'
+            className='font-medium'
+          >
             {round.done ? 'готово' : `круг ${round.number} из ${round.rounds}`}
-          </Eyebrow>
+          </Text>
         </div>
-        <Eyebrow as='p'>по кругу без отдыха · отдых после круга</Eyebrow>
+        <Text
+          size='xs'
+          tone='muted'
+        >
+          По кругу без отдыха, отдых после круга
+        </Text>
         <ChargeChain
           links={round.members.map((e, i) => ({
             label: labels[i]!,
@@ -84,7 +94,7 @@ export const SupersetScreen = ({ round, onEdit, onAddSet }: SupersetScreenProps)
               key={e.id}
               className='basis-[92%]'
             >
-              <article className='border-border flex flex-col gap-5 border-[1.5px] p-4'>
+              <article className='bg-sb-sheet rounded-tile [&_ul]:bg-sb-ink/4 [&_ul]:rounded-inner flex flex-col gap-4 p-3'>
                 <ExerciseScreen
                   item={e}
                   label={`${labels[i]} из ${round.members.length}`}

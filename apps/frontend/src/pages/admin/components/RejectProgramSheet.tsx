@@ -9,11 +9,9 @@ import {
   useTakeDownProgram,
 } from '@sportbot/api/entities/admin'
 import { applyFieldErrors } from '@/shared/lib/form'
-import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Label } from '@/shared/ui/shadcn/label'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftFieldBox, SoftTextarea } from '@/shared/ui/kit/SoftField'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
-import { Textarea } from '@/shared/ui/shadcn/textarea'
 
 /** reject — отказ в публикации или правке текста; takeDown — снять опубликованную из каталога; remove — удалить совсем */
 export type ProgramRejectMode = 'reject' | 'takeDown' | 'remove'
@@ -58,23 +56,25 @@ const RejectForm = ({ id, mode, onDone }: { id: number; mode: ProgramRejectMode;
           .catch(error => applyFieldErrors(error, setError)),
       )}
     >
-      <Label htmlFor='program-reject-reason'>Причина</Label>
-      <Textarea
-        id='program-reject-reason'
-        placeholder='Например: в описании реклама, или упражнения не подходят новичкам, как заявлено'
-        maxLength={200}
-        aria-invalid={!!errors.reason}
-        {...register('reason')}
-      />
-      <ErrorText errors={errors.reason} />
-      <Button
+      <SoftFieldBox
+        label='Причина'
+        error={errors.reason?.message}
+      >
+        <SoftTextarea
+          placeholder='Например: в описании реклама, или упражнения не подходят новичкам, как заявлено'
+          maxLength={200}
+          {...register('reason')}
+        />
+      </SoftFieldBox>
+      <SoftButton
         type='submit'
-        variant='destructive'
+        variant='danger'
+        size='lg'
         className='w-full'
         disabled={mutation.isPending}
       >
         {TEXT[mode].action}
-      </Button>
+      </SoftButton>
     </form>
   )
 }
@@ -89,7 +89,7 @@ export const RejectProgramSheet = ({ program, mode, onClose, onDone }: RejectPro
       <SheetHeader>
         <SheetTitle>{TEXT[mode ?? 'reject'].title}</SheetTitle>
         <SheetDescription>
-          «{program.name}» · {TEXT[mode ?? 'reject'].note}
+          «{program.name}», {TEXT[mode ?? 'reject'].note}
         </SheetDescription>
       </SheetHeader>
       {mode && (

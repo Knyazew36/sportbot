@@ -1,27 +1,25 @@
-import { Link } from 'react-router'
+import { HouseIcon, SearchXIcon } from 'lucide-react'
 
 import { ROUTES } from '@/shared/config/paths'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Text, Title } from '@/shared/ui/kit/Typography'
+import { KeyLink } from '@/shared/ui/kit/KeyButton'
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty'
 
-const NotFoundPage = () => {
-  return (
-    <div className='flex min-h-svh flex-col items-center justify-center gap-6 p-4 text-center'>
-      <Text as='span' size='2xs' className='text-smoke'>404</Text>
-      <Title
-        as='h1'
-        size='xl'
-      >
-        Страница не найдена
-      </Title>
-      <Button
-        asChild
-        variant='secondary'
-      >
-        <Link to={ROUTES.HOME}>На главную</Link>
-      </Button>
-    </div>
-  )
-}
+const NotFoundPage = () => (
+  <div className='bg-background mx-auto flex min-h-svh max-w-[440px] flex-col justify-center p-4'>
+    <SoftEmpty
+      icon={SearchXIcon}
+      title='Страница не найдена'
+      description='Ссылка устарела или в адресе опечатка.'
+      action={
+        <KeyLink
+          to={ROUTES.HOME}
+          icon={HouseIcon}
+        >
+          На главную
+        </KeyLink>
+      }
+    />
+  </div>
+)
 
 export default NotFoundPage

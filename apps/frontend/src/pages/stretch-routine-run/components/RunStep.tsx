@@ -6,8 +6,8 @@ import { useProfile } from '@sportbot/api/entities/profile'
 import type { StretchRoutine } from '@sportbot/api/entities/stretch-routine'
 import { timerEndSignal } from '@/shared/lib/signal'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { HoldControls } from '@/widgets/catalog/HoldControls'
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet'
 import { StretchProgress } from '@/widgets/stretch-run/StretchProgress'
@@ -29,8 +29,8 @@ export const RunStep = ({ routine }: { routine: StretchRoutine }) => {
         key={`screen-${key}`}
         header={
           <>
-            <TopBar
-              back={flow.back}
+            <SoftTopBar
+              backTo={flow.back}
               title={routine.name}
               subtitle={`${index + 1} из ${ids.length}`}
             />
@@ -49,14 +49,14 @@ export const RunStep = ({ routine }: { routine: StretchRoutine }) => {
           side={side}
           eyebrow={stretch.muscles}
           actions={
-            <Button
-              variant='outline'
-              size='sm'
+            <SoftButton
+              variant='tonal'
+              className='px-4'
               onClick={() => setDetailsOpen(true)}
             >
-              <InfoIcon />
+              <InfoIcon aria-hidden />
               Подробнее
-            </Button>
+            </SoftButton>
           }
         />
       </Screen>

@@ -2,10 +2,9 @@ import { PlusIcon } from 'lucide-react'
 
 import type { CooldownStretch } from '@sportbot/api/entities/workout'
 import { toAssetUrl } from '@/shared/api'
-import { List } from '@/shared/ui/kit/ListRow'
-import { Eyebrow } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
+import { RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 import { CatalogRow } from '@/widgets/catalog/CatalogRow'
 
 type StretchListSheetProps = {
@@ -50,59 +49,59 @@ export const StretchListSheet = ({
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Вся заминка</SheetTitle>
-          <Eyebrow tone='primary'>ещё ~{minutes} мин</Eyebrow>
+          <SheetDescription>Ещё ~{minutes} мин</SheetDescription>
         </SheetHeader>
-        <div className='flex min-h-0 flex-col gap-4 overflow-y-auto px-gutter pb-5'>
+        <div className='px-gutter flex min-h-0 flex-col gap-4 overflow-y-auto pb-4'>
           {blocks.map(block => (
-            <div key={block.title}>
-              <Eyebrow
-                as='p'
-                className='mb-2'
-              >
-                {block.title}
-              </Eyebrow>
-              <List>
-                {block.list.map((s, i) => {
-                  const index = block.offset + i
-                  return (
-                    <CatalogRow
-                      key={s.id}
-                      name={s.name}
-                      imageUrl={toAssetUrl(s.imageUrl) ?? null}
-                      meta={`${s.muscles} · ${s.holdSeconds} с${s.perSide ? ' × 2' : ''}`}
-                      selected={index === current}
-                      onClick={() => onOpen(s)}
-                      trail={
-                        <Button
-                          variant={index === current ? 'default' : 'outline'}
-                          size='xs'
-                          onClick={() => {
-                            onPick(index)
-                            onOpenChange(false)
-                          }}
-                        >
-                          {index === current ? 'Сейчас' : done.has(s.id) ? 'Ещё раз' : 'Перейти'}
-                        </Button>
-                      }
-                    />
-                  )
-                })}
-              </List>
-            </div>
+            <RowGroup
+              key={block.title}
+              title={block.title}
+              className='shrink-0'
+            >
+              {block.list.map((s, i) => {
+                const index = block.offset + i
+                return (
+                  <CatalogRow
+                    key={s.id}
+                    name={s.name}
+                    imageUrl={toAssetUrl(s.imageUrl) ?? null}
+                    meta={`${s.muscles}, ${s.holdSeconds} с${s.perSide ? ' × 2' : ''}`}
+                    selected={index === current}
+                    onClick={() => onOpen(s)}
+                    trail={
+                      <SoftButton
+                        variant={index === current ? 'primary' : 'tonal'}
+                        className='px-4'
+                        onClick={() => {
+                          onPick(index)
+                          onOpenChange(false)
+                        }}
+                      >
+                        {index === current ? 'Сейчас' : done.has(s.id) ? 'Ещё раз' : 'Перейти'}
+                      </SoftButton>
+                    }
+                  />
+                )
+              })}
+            </RowGroup>
           ))}
         </div>
-        <div className='px-gutter border-border flex flex-wrap justify-end gap-2 border-t-[1.5px] pt-3 pb-6'>
+        <div className='px-gutter grid grid-cols-2 gap-2 pt-1 pb-5'>
           {/* Заминка не влияет на засчитывание — выйти можно в любой момент без подтверждения */}
-          <Button
-            variant='outline'
+          <SoftButton
+            size='lg'
             onClick={onFinish}
           >
             Завершить
-          </Button>
-          <Button onClick={onAdd}>
-            <PlusIcon />
+          </SoftButton>
+          <SoftButton
+            variant='primary'
+            size='lg'
+            onClick={onAdd}
+          >
+            <PlusIcon aria-hidden />
             Добавить
-          </Button>
+          </SoftButton>
         </div>
       </SheetContent>
     </Sheet>

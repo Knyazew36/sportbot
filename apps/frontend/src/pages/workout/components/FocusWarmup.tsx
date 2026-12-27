@@ -2,9 +2,11 @@ import { ArrowRightIcon, PlusIcon } from 'lucide-react'
 
 import { formatSeconds, type useDeadlineTimer } from '@/shared/lib/hooks/use-deadline-timer'
 import { cn } from '@/shared/lib/utils'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { Ring } from '@/shared/ui/kit/Ring'
-import { Digits, Eyebrow, Poster } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { timerFontSize } from '@/shared/ui/kit/timer-size'
+import { Digits, Poster, Text } from '@/shared/ui/kit/Typography'
 
 import { FocusShell } from './FocusShell'
 import { TimeBumps, useTimeBumps } from './TimeBumps'
@@ -30,25 +32,22 @@ export const FocusWarmup = ({ timer, onClose }: FocusWarmupProps) => {
       lanes={over ? 'var(--foreground)' : 'var(--sb-warmup-ink)'}
       actions={
         <>
-          <Button
-            variant={over ? 'success' : 'warmup'}
-            size='xl'
-            className='h-24 w-full'
+          <KeyButton flat
+            tone={over ? 'mint' : 'warmup'}
+            size='xxl'
+            icon={ArrowRightIcon}
             onClick={onClose}
           >
             К упражнениям
-            <ArrowRightIcon
-              className='size-7'
-              strokeWidth={2.5}
-            />
-          </Button>
-          <Button
-            variant='outline'
+          </KeyButton>
+          <SoftButton
+            size='lg'
+            className='bg-sb-paper w-full'
             disabled={over}
             onClick={addMinute}
           >
-            <PlusIcon strokeWidth={3} />1 мин
-          </Button>
+            <PlusIcon aria-hidden />1 мин
+          </SoftButton>
         </>
       }
     >
@@ -59,7 +58,7 @@ export const FocusWarmup = ({ timer, onClose }: FocusWarmupProps) => {
           size='4xl'
           tone={over ? 'muted' : 'inherit'}
           fit
-          className={cn('w-full text-center', !over && 'text-(--sb-warmup-ink)')}
+          className={cn('w-full text-center normal-case', !over && 'text-(--sb-warmup-ink)')}
         >
           {over ? 'Разминка окончена' : 'Разминка'}
         </Poster>
@@ -76,7 +75,12 @@ export const FocusWarmup = ({ timer, onClose }: FocusWarmupProps) => {
         />
         <div className='absolute inset-0 flex flex-col items-center justify-center'>
           {over ? (
-            <Poster size='4xl'>Вперёд</Poster>
+            <Poster
+              size='4xl'
+              className='normal-case'
+            >
+              Вперёд
+            </Poster>
           ) : (
             // Подпись под цифрами вне потока, чтобы цифры стояли ровно по центру кольца
             <div className='relative'>
@@ -88,13 +92,19 @@ export const FocusWarmup = ({ timer, onClose }: FocusWarmupProps) => {
               <Poster
                 size='hero'
                 numeric
-                className='text-[min(96px,22vw,12svh)]'
+                className='whitespace-nowrap'
+                // Место — внутренний просвет кольца
+                style={timerFontSize(formatSeconds(timer.left), 'min(96px, 22vw, 12svh)', 'min(252px, 67vw, 30svh)')}
               >
                 <Digits>{formatSeconds(timer.left)}</Digits>
               </Poster>
-              <Eyebrow className='absolute top-full left-1/2 -translate-x-1/2 whitespace-nowrap tabular-nums'>
+              <Text
+                size='sm'
+                tone='muted'
+                className='absolute top-full left-1/2 mt-1 -translate-x-1/2 whitespace-nowrap tabular-nums'
+              >
                 из {formatSeconds(timer.total)}
-              </Eyebrow>
+              </Text>
             </div>
           )}
         </div>

@@ -1,10 +1,10 @@
 import { errorCatch } from '@front-cmdt/utils/error-catch'
 import { ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { PageLoader } from '@/shared/ui/kit/PageLoader'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
 import { ScreenState } from '@/shared/ui/kit/ScreenState'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 import { useStartWorkout } from '../model/use-start-workout'
 import { EmptyComplex } from './EmptyComplex'
@@ -20,8 +20,9 @@ export const StartWorkout = ({ complexId }: { complexId?: number }) => {
     return (
       <Screen
         header={
-          <TopBar
-            back={ROUTES.TODAY}
+          <SoftTopBar
+            sticky
+            backTo={ROUTES.TODAY}
             title='Тренировка'
           />
         }
@@ -40,8 +41,9 @@ export const StartWorkout = ({ complexId }: { complexId?: number }) => {
     return (
       <Screen
         header={
-          <TopBar
-            back={ROUTES.TODAY}
+          <SoftTopBar
+            sticky
+            backTo={ROUTES.TODAY}
             title='Тренировка'
           />
         }
@@ -52,12 +54,13 @@ export const StartWorkout = ({ complexId }: { complexId?: number }) => {
           title='Не получилось начать'
           description={String(errorCatch(start.error) || 'Проверь, что в активной программе есть тренировка с упражнениями.')}
           action={
-            <ButtonLink
+            <SoftLink
               to={ROUTES.TODAY}
-              variant='outline'
+              variant='tonal'
+              size='lg'
             >
               На «Сегодня»
-            </ButtonLink>
+            </SoftLink>
           }
         />
       </Screen>

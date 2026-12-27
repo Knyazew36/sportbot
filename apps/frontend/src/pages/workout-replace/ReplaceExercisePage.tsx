@@ -7,11 +7,12 @@ import { useAnalogs, useCurrentWorkout, useReplaceItem } from '@sportbot/api/ent
 import { ROUTES } from '@/shared/config/paths'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Rise } from '@/shared/ui/kit/Reveal'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Lead, Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
+import { Text } from '@/shared/ui/kit/Typography'
 import { ExerciseCreateSheet } from '@/widgets/catalog/ExerciseCreateSheet'
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet'
 
@@ -46,25 +47,32 @@ const ReplaceExercisePage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={ROUTES.WORKOUT}
+        <SoftTopBar
+          sticky
+          backTo={ROUTES.WORKOUT}
           title='Замена'
           subtitle={item?.name}
         />
       }
-      className='px-gutter'
+      className='gap-6 pt-4'
     >
-      <Rise>
-        <Lead>те же мышцы{item?.limitedZones.length ? ', без зон с ограничением' : ''} —</Lead>
+      <Rise className='px-inset'>
         <Text
-          tone='soft'
-          className='mt-2'
+          size='md'
+          className='font-medium'
+        >
+          Те же мышцы{item?.limitedZones.length ? ', без зон с ограничением' : ''}
+        </Text>
+        <Text
+          size='sm'
+          tone='muted'
+          className='mt-1'
         >
           Подходы этого упражнения на сегодня удалятся: у аналога своя история весов.
         </Text>
       </Rise>
 
-      <ScreenSection
+      <SoftSection
         title='Аналоги'
         aside={analogs.data ? `${analogs.data.length}` : undefined}
       >
@@ -76,13 +84,13 @@ const ReplaceExercisePage = () => {
             title: 'Подходящих аналогов нет',
             description: 'Все упражнения на эти мышцы уже в тренировке или нагружают сустав с ограничением.',
             action: (
-              <Button
-                variant='outline'
+              <SoftButton
+                variant='tonal'
                 onClick={() => setCreateOpen(true)}
               >
-                <PlusIcon />
+                <PlusIcon aria-hidden />
                 Создать своё упражнение
-              </Button>
+              </SoftButton>
             ),
           }}
         >
@@ -95,40 +103,40 @@ const ReplaceExercisePage = () => {
           )}
         </QueryScreen>
         {!!analogs.data?.length && (
-          <Button
-            variant='outline'
+          <SoftButton
+            variant='tonal'
+            size='lg'
             className='w-full'
             onClick={() => setCreateOpen(true)}
           >
-            <PlusIcon />
+            <PlusIcon aria-hidden />
             Нет нужного — создать своё
-          </Button>
+          </SoftButton>
         )}
-      </ScreenSection>
+      </SoftSection>
 
-      <ScreenSection title='Другое упражнение'>
+      <SoftSection title='Другое упражнение'>
         <OtherExercises
           presentIds={workout?.exercises.map(e => e.exerciseId) ?? []}
           onPreview={setPreview}
           onChoose={setChoice}
         />
-      </ScreenSection>
+      </SoftSection>
 
       <ExerciseSheet
         exercise={preview}
         onOpenChange={open => !open && setPreview(null)}
         action={
-          <Button
-            size='lg'
-            className='w-full'
+          <KeyButton flat
+            tone='blue'
+            icon={RepeatIcon}
             onClick={() => {
               setChoice(preview)
               setPreview(null)
             }}
           >
-            <RepeatIcon className='size-5' />
             Заменить на это
-          </Button>
+          </KeyButton>
         }
       />
 

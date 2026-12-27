@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/utils'
-import { Eyebrow, Title } from '@/shared/ui/kit/Typography'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 import { MessengerTitle } from '@/widgets/miniapp/MessengerTitle'
 
 import { FocusScoreboard, type FocusSets } from './FocusScoreboard'
@@ -58,18 +58,18 @@ export const FocusShell = ({
       {(status || title || subtitle) && (
       <div>
         {status && (
-          <Eyebrow
-            as='p'
+          <Text
+            size='sm'
             tone={alert ? 'primary' : 'muted'}
             className='mb-1'
           >
             {status}
-          </Eyebrow>
+          </Text>
         )}
         {title && (
           <Title
             as='h1'
-            size='md'
+            size='lg'
             className='line-clamp-2 text-balance'
           >
             {title}

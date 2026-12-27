@@ -2,7 +2,9 @@ import { motion, useReducedMotion } from 'motion/react'
 
 import type { CooldownStretch } from '@sportbot/api/entities/workout'
 import { pluralize } from '@front-cmdt/utils/pluralize'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
 
 type MuscleCount = { name: string; count: number }
 
@@ -33,59 +35,55 @@ export const StretchMuscles = ({ stretches }: { stretches: CooldownStretch[] }) 
   const max = shown[0]!.count
 
   return (
-    <section className='border-foreground mt-6 border-t-[3px]'>
-      <div className='flex items-baseline justify-between gap-3 py-2'>
-        <Eyebrow as='h2'>Растянем то, что работало</Eyebrow>
-        <Text as='span' size='2xs' className='text-foreground/50 shrink-0'>
-          {pluralize(muscles.length, ['мышца', 'мышцы', 'мышц'])}
-        </Text>
-      </div>
+    <SoftSection
+      title='Растянем то, что работало'
+      aside={pluralize(muscles.length, ['мышца', 'мышцы', 'мышц'])}
+    >
+      <Tile className='flex flex-col gap-3'>
+        <ul className='flex flex-col gap-3'>
+          {shown.map((m, i) => (
+            <li
+              key={m.name}
+              className='grid grid-cols-[minmax(0,1fr)_4rem_1.5rem] items-center gap-3'
+            >
+              <Text className='first-letter:uppercase'>{m.name}</Text>
 
-      <ol>
-        {shown.map((m, i) => (
-          <li
-            key={m.name}
-            className='border-foreground/15 grid grid-cols-[1.75rem_minmax(0,1fr)_5.5rem_1.5rem] items-center gap-2 border-t py-2'
+              {/* Дорожка: разметка под полосой — сколько растяжек могло бы быть у самой проработанной мышцы */}
+              <span
+                aria-hidden
+                className='bg-foreground/8 relative h-2.5 overflow-hidden rounded-full'
+              >
+                <motion.span
+                  className='bg-primary absolute inset-y-0 left-0 origin-left rounded-full'
+                  style={{ width: `${(m.count / max) * 100}%` }}
+                  initial={still ? false : { scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.25 + i * 0.07 }}
+                />
+              </span>
+
+              <Poster
+                as='span'
+                size='md'
+                numeric
+                className='text-right'
+                aria-label={pluralize(m.count, ['растяжка', 'растяжки', 'растяжек'])}
+              >
+                {m.count}
+              </Poster>
+            </li>
+          ))}
+        </ul>
+
+        {rest > 0 && (
+          <Text
+            size='sm'
+            tone='muted'
           >
-            <Text as='span' size='2xs' className='text-foreground/40'>{String(i + 1).padStart(2, '0')}</Text>
-            <Text className='truncate first-letter:uppercase'>{m.name}</Text>
-
-            {/* Дорожка: разметка под полосой — сколько растяжек могло бы быть у самой проработанной мышцы */}
-            <span
-              aria-hidden
-              className='bg-foreground/8 relative h-2.5 overflow-hidden'
-            >
-              <motion.span
-                className='bg-primary absolute inset-y-0 left-0 origin-left'
-                style={{ width: `${(m.count / max) * 100}%` }}
-                initial={still ? false : { scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.25 + i * 0.07 }}
-              />
-            </span>
-
-            <Poster
-              as='span'
-              size='md'
-              numeric
-              className='text-right'
-              aria-label={pluralize(m.count, ['растяжка', 'растяжки', 'растяжек'])}
-            >
-              {m.count}
-            </Poster>
-          </li>
-        ))}
-      </ol>
-
-      {rest > 0 && (
-        <Text
-          size='sm'
-          tone='soft'
-          className='border-foreground/15 border-t pt-2'
-        >
-          и ещё {pluralize(rest, ['мышца', 'мышцы', 'мышц'])}
-        </Text>
-      )}
-    </section>
+            и ещё {pluralize(rest, ['мышца', 'мышцы', 'мышц'])}
+          </Text>
+        )}
+      </Tile>
+    </SoftSection>
   )
 }

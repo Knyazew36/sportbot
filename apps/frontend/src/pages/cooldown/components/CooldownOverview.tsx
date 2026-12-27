@@ -1,15 +1,16 @@
 import { pluralize } from '@front-cmdt/utils/pluralize'
-import { ArrowRightIcon, PlusIcon } from 'lucide-react'
+import { PlusIcon } from 'lucide-react'
 
 import { toAssetUrl } from '@/shared/api'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
-import { List } from '@/shared/ui/kit/ListRow'
+import { HeroCard } from '@/shared/ui/kit/HeroCard'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Lead, Poster } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftButton, SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
 import { CatalogRow } from '@/widgets/catalog/CatalogRow'
 
 import type { CooldownFlow } from '../model/use-cooldown-flow'
@@ -27,73 +28,82 @@ export const CooldownOverview = ({ flow }: { flow: CooldownFlow }) => {
   return (
     <Screen
       header={
-        <TopBar
-          back={back}
+        <SoftTopBar
+          sticky
+          backTo={back}
           title='Заминка'
           subtitle={`~${cooldown.minutes} мин`}
         />
       }
       footer={
-        <StickyFooter>
-          <ButtonLink
-            to={back}
-            variant='outline'
-            size='lg'
-          >
-            Пропустить
-          </ButtonLink>
-          <Button
-            size='lg'
+        <StickyFooter className='flex flex-col items-stretch gap-2'>
+          <KeyButton flat
+            tone='blue'
             onClick={() => flow.go(0)}
           >
             Начать
-            <ArrowRightIcon
-              className='size-7'
-              strokeWidth={2.5}
-            />
-          </Button>
+          </KeyButton>
+          <SoftLink
+            to={back}
+            size='lg'
+          >
+            Пропустить
+          </SoftLink>
         </StickyFooter>
       }
-      className='px-gutter'
+      className='gap-6 pt-4'
     >
-      <Rise>
-        <Lead>растяжка на отработавшие мышцы —</Lead>
-        <Poster
-          as='h1'
-          size='display'
-          tone='primary'
-          numeric
+      <Rise className='px-gutter'>
+        <HeroCard
+          tone='calm'
+          className='gap-2'
         >
-          ~{cooldown.minutes} мин
-        </Poster>
+          <Text
+            size='sm'
+            tone='muted'
+          >
+            Растяжка на отработавшие мышцы
+          </Text>
+          <Poster
+            as='h1'
+            size='4xl'
+            tone='primary'
+            numeric
+            className='normal-case'
+          >
+            ~{cooldown.minutes} мин
+          </Poster>
+        </HeroCard>
       </Rise>
       {blocks.map(block => (
-        <ScreenSection
+        <SoftSection
           key={block.title}
           title={block.title}
           aside={pluralize(block.list.length, ['растяжка', 'растяжки', 'растяжек'])}
         >
-          <List>
+          <RowGroup>
             {block.list.map(s => (
               <CatalogRow
                 key={s.id}
                 name={s.name}
                 imageUrl={toAssetUrl(s.imageUrl) ?? null}
-                meta={`${s.muscles} · ${s.holdSeconds} с${s.perSide ? ' × 2' : ''}`}
+                meta={`${s.muscles}, ${s.holdSeconds} с${s.perSide ? ' × 2' : ''}`}
                 onClick={() => flow.open(s)}
               />
             ))}
-          </List>
-        </ScreenSection>
+          </RowGroup>
+        </SoftSection>
       ))}
-      <Rise>
-        <Button
-          variant='outline'
+      <Rise className='px-gutter'>
+        <SoftButton
+          variant='tonal'
+          size='lg'
+          className='w-full'
           onClick={() => flow.setAddOpen(true)}
         >
-          <PlusIcon />
+          <PlusIcon aria-hidden />
           Добавить растяжку
-        </Button>
+        </SoftButton>
       </Rise>
       <CooldownRoutines flow={flow} />
       <CooldownDetailSheet flow={flow} />

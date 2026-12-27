@@ -3,14 +3,14 @@ import { RouterProvider } from 'react-router'
 
 import { useCallback, useState } from 'react'
 
-import { IntroPoster } from '@/widgets/intro-splash/IntroPoster'
+import { IntroSplash } from '@/widgets/intro-splash/IntroSplash'
 
 import ServiceProvider from './app/providers/ServiceProvider'
 import { router } from './app/router'
 
 function App() {
   // Заставка один раз на запуск; кто просил систему меньше анимаций — сразу в приложение.
-  // В деве не показываем: мешает при каждой перезагрузке, посмотреть её можно на /ui
+  // В деве не показываем: мешает при каждой перезагрузке
   const reduced = useReducedMotion()
   const [intro, setIntro] = useState(!reduced && !import.meta.env.DEV)
   const hideIntro = useCallback(() => setIntro(false), [])
@@ -18,7 +18,7 @@ function App() {
   return (
     <ServiceProvider>
       <RouterProvider router={router} />
-      {intro && <IntroPoster onDone={hideIntro} />}
+      {intro && <IntroSplash onDone={hideIntro} />}
     </ServiceProvider>
   )
 }

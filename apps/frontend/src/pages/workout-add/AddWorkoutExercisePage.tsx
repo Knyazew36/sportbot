@@ -1,3 +1,4 @@
+import { PlusIcon } from 'lucide-react'
 import { Navigate, useNavigate } from 'react-router'
 
 import { useState } from 'react'
@@ -5,7 +6,9 @@ import { useState } from 'react'
 import { useAddItems, useCurrentWorkout } from '@sportbot/api/entities/workout'
 import { ROUTES } from '@/shared/config/paths'
 import { local } from '@/shared/lib/storage'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 import { ExercisePicker } from '@/widgets/program-editor/ExercisePicker'
 
@@ -64,27 +67,26 @@ const AddWorkoutExercisePage = () => {
                 : 'Встанет в конец сегодняшней тренировки.'}
             </SheetDescription>
           </SheetHeader>
-          <div className='px-gutter flex flex-col gap-3 pb-6'>
-            <Button
-              size='lg'
-              className='w-full'
+          <SheetSection className='gap-2 pb-6'>
+            <KeyButton flat
+              tone='blue'
+              icon={PlusIcon}
               disabled={add.isPending}
               onClick={() => apply(false)}
             >
               Только сегодня
-            </Button>
+            </KeyButton>
             {!!workout?.complexId && (
-              <Button
-                variant='outline'
+              <SoftButton
                 size='lg'
                 className='w-full'
                 disabled={add.isPending}
                 onClick={() => apply(true)}
               >
                 И в комплекс
-              </Button>
+              </SoftButton>
             )}
-          </div>
+          </SheetSection>
         </SheetContent>
       </Sheet>
     </>

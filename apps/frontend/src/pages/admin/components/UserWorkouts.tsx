@@ -3,7 +3,8 @@ import { pluralize } from '@front-cmdt/utils/pluralize'
 import type { AdminUserDetail } from '@sportbot/api/entities/admin'
 import { formatDate } from '@/shared/lib/format'
 import { SET_FORMS } from '@/shared/lib/plural-forms'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { Tile } from '@/shared/ui/kit/Tile'
 import { Text } from '@/shared/ui/kit/Typography'
 
 type Workout = AdminUserDetail['recentWorkouts'][number]
@@ -21,34 +22,28 @@ const details = (w: Workout) =>
     w.unplanned && 'вне плана',
   ]
     .filter(Boolean)
-    .join(' · ')
+    .join(', ')
 
 // Последние тренировки: что делал и доводит ли до конца
 export const UserWorkouts = ({ workouts }: { workouts: Workout[] }) =>
   workouts.length ? (
-    <List>
+    <RowGroup>
       {workouts.map(w => (
-        <ListRow
+        <Row
           key={w.id}
           title={w.complexName}
           meta={details(w)}
-          trail={
-            <Text
-              as='span'
-              size='sm'
-              tone='muted'
-            >
-              {formatDate(w.date, 'd MMM')}
-            </Text>
-          }
+          trail={formatDate(w.date, 'd MMM')}
         />
       ))}
-    </List>
+    </RowGroup>
   ) : (
-    <Text
-      size='sm'
-      tone='muted'
-    >
-      Тренировок ещё не было.
-    </Text>
+    <Tile>
+      <Text
+        size='sm'
+        className='text-sb-ink/55'
+      >
+        Тренировок ещё не было.
+      </Text>
+    </Tile>
   )

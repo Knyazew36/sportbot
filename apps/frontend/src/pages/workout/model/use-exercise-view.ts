@@ -36,7 +36,7 @@ export const useExerciseView = (item: WorkoutItem) => {
     status:
       [planDone ? 'Сделано' : item.replaced ? 'Замена на сегодня' : null, item.draft && 'не проверено']
         .filter(Boolean)
-        .join(' · ') || null,
+        .join(', ') || null,
   }
 }
 

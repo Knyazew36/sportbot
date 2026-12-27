@@ -1,10 +1,10 @@
 import { PlusIcon } from 'lucide-react'
 
 import { buildPath, ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
+import { KeyLink } from '@/shared/ui/kit/KeyButton'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
 import { ScreenState } from '@/shared/ui/kit/ScreenState'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 type EmptyComplexProps = {
   programId: number
@@ -16,8 +16,9 @@ type EmptyComplexProps = {
 export const EmptyComplex = ({ programId, complexId, title }: EmptyComplexProps) => (
   <Screen
     header={
-      <TopBar
-        back={ROUTES.TODAY}
+      <SoftTopBar
+        sticky
+        backTo={ROUTES.TODAY}
         title={title}
       />
     }
@@ -28,10 +29,13 @@ export const EmptyComplex = ({ programId, complexId, title }: EmptyComplexProps)
       title='В тренировке нет упражнений'
       description='Добавь упражнения — и можно начинать.'
       action={
-        <ButtonLink to={buildPath(ROUTES.PROGRAM_ADD_EXERCISE, { programId, complexId })}>
-          <PlusIcon />
+        <KeyLink flat
+          to={buildPath(ROUTES.PROGRAM_ADD_EXERCISE, { programId, complexId })}
+          tone='blue'
+          icon={PlusIcon}
+        >
           Добавить упражнения
-        </ButtonLink>
+        </KeyLink>
       }
     />
   </Screen>

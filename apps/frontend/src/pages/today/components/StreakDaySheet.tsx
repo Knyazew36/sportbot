@@ -4,10 +4,9 @@ import { ShareWorkoutButton } from '@/features/share-workout/ShareWorkoutButton'
 import { useStatsDay } from '@sportbot/api/entities/stats'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { formatDate } from '@/shared/lib/format'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { Eyebrow } from '@/shared/ui/kit/Typography'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 import { DayWorkout } from '@/widgets/stats/DayWorkout'
 
 type StreakDaySheetProps = {
@@ -29,7 +28,7 @@ export const StreakDaySheet = ({ open, onOpenChange, date }: StreakDaySheetProps
       <SheetContent fullHeight>
         <SheetHeader>
           <SheetTitle>{formatDate(date, 'd MMMM')}</SheetTitle>
-          <Eyebrow tone='primary'>{formatDate(date, 'EEEE')}</Eyebrow>
+          <SheetDescription className='first-letter:uppercase'>{formatDate(date, 'EEEE')}</SheetDescription>
         </SheetHeader>
         <div className='flex min-h-0 flex-col overflow-y-auto pb-5'>
           <QueryScreen
@@ -37,26 +36,23 @@ export const StreakDaySheet = ({ open, onOpenChange, date }: StreakDaySheetProps
             rows={3}
           >
             {d => (
-              <div className='divide-border flex flex-col divide-y-[1.5px]'>
+              <div className='flex flex-col gap-8'>
                 {d.workouts.map(w => (
                   <div
                     key={w.id}
-                    className='px-gutter flex flex-col gap-3 py-4 first:pt-0'
+                    className='px-gutter flex flex-col gap-3'
                   >
                     <DayWorkout workout={w} />
                     <div className='grid grid-cols-2 gap-2'>
-                      <ShareWorkoutButton
-                        workoutId={w.id}
-                        size='sm'
-                      />
-                      <ButtonLink
+                      <ShareWorkoutButton workoutId={w.id} />
+                      <SoftLink
                         to={buildPath(ROUTES.STATS_WORKOUT, { workoutId: w.id })}
-                        variant='outline'
-                        size='sm'
+                        variant='tonal'
+                        size='lg'
                       >
                         Подробнее
-                        <ChevronRightIcon strokeWidth={2.5} />
-                      </ButtonLink>
+                        <ChevronRightIcon aria-hidden />
+                      </SoftLink>
                     </div>
                   </div>
                 ))}

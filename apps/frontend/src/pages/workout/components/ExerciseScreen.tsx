@@ -1,5 +1,5 @@
 import type { WorkoutItem } from '@sportbot/api/entities/workout'
-import { Eyebrow } from '@/shared/ui/kit/Typography'
+import { Text } from '@/shared/ui/kit/Typography'
 import type { EditingSet } from '@/widgets/workout/EditSetSheet'
 import { SetList } from '@/widgets/workout/SetList'
 
@@ -57,10 +57,21 @@ export const ExerciseScreen = ({ item, onEdit, onAdd, viewing, label }: Exercise
         onEdit={onEdit}
         onAdd={onAdd}
         heading={
-          <BlockTitle
-            title='Подходы'
-            right={<Eyebrow>{setsCount}</Eyebrow>}
-          />
+          <div className='px-2'>
+            <BlockTitle
+              title='Подходы'
+              right={
+                <Text
+                  as='span'
+                  size='sm'
+                  tone='muted'
+                  className='tabular-nums'
+                >
+                  {setsCount}
+                </Text>
+              }
+            />
+          </div>
         }
       />
       <ExerciseSheets

@@ -1,4 +1,5 @@
-import { Digits, Eyebrow, Poster, Suffix } from '@/shared/ui/kit/Typography'
+import { timerFontSize } from '@/shared/ui/kit/timer-size'
+import { Digits, Poster, Suffix, Text } from '@/shared/ui/kit/Typography'
 
 import { useWorkoutElapsed } from '@/shared/lib/hooks/use-workout-elapsed'
 import { LiveDot } from '@/shared/ui/kit/LiveDot'
@@ -20,10 +21,17 @@ export const FocusScoreboard = ({ sets, startedAt }: { sets: FocusSets; startedA
   const elapsed = useWorkoutElapsed(startedAt)
   const over = sets.planned > 0 && sets.number > sets.planned
   return (
-    <dl className='border-border grid grid-cols-2 divide-x-[1.5px] divide-border border-[1.5px]'>
-      <div className='flex flex-col gap-2 p-3'>
-        <dt className='flex h-3 items-center justify-between gap-2'>
-          <Eyebrow tone={over ? 'primary' : 'muted'}>{over ? 'сверх плана' : (sets.unit ?? 'подход')}</Eyebrow>
+    <dl className='grid grid-cols-2 gap-2'>
+      <div className='bg-sb-sheet rounded-inner flex flex-col gap-2 p-3'>
+        <dt className='flex h-4 items-center justify-between gap-2'>
+          <Text
+            as='span'
+            size='xs'
+            tone={over ? 'primary' : 'muted'}
+            className='first-letter:uppercase'
+          >
+            {over ? 'сверх плана' : (sets.unit ?? 'подход')}
+          </Text>
           {!over && sets.planned > 0 && sets.planned <= MAX_PIPS && <SetPips {...sets} />}
         </dt>
         <dd>
@@ -45,16 +53,25 @@ export const FocusScoreboard = ({ sets, startedAt }: { sets: FocusSets; startedA
       <div
         role='timer'
         aria-label={`Время тренировки ${elapsed}`}
-        className='flex flex-col gap-2 p-3'
+        className='bg-sb-sheet rounded-inner flex flex-col gap-2 p-3'
       >
-        <dt className='flex h-3 items-center gap-1.5'>
+        <dt className='flex h-4 items-center gap-1.5'>
           <LiveDot />
-          <Eyebrow>всего</Eyebrow>
+          <Text
+            as='span'
+            size='xs'
+            tone='muted'
+          >
+            Всего
+          </Text>
         </dt>
         <dd>
           <Poster
             size='xl'
             numeric
+            className='whitespace-nowrap'
+            // Место — половина ширины экрана без полей ячейки
+            style={timerFontSize(elapsed, '34px', 'calc(min(100vw, 440px) / 2 - 48px)')}
           >
             <Digits>{elapsed}</Digits>
           </Poster>

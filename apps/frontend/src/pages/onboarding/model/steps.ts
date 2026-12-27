@@ -3,19 +3,10 @@ import type { OnboardingState } from '@sportbot/api/entities/onboarding'
 export const FORM_ID = 'onboarding-step'
 
 export const STEPS = [
-  {
-    lead: 'кто тренируется —',
-    title: 'Пол',
-  },
-  {
-    lead: 'когда тренируемся —',
-    title: 'Дни',
-  },
-  {
-    lead: 'о тренировках —',
-    title: 'Напоминать?',
-  },
-  { lead: 'во сколько писать —', title: 'Время' },
+  { title: 'Кто тренируется?', description: 'От этого зависит расцветка приложения' },
+  { title: 'Когда тренируемся?', description: 'Отметь дни недели' },
+  { title: 'Напоминать о тренировках?', description: 'Бот напишет в тренировочный день' },
+  { title: 'Во сколько писать?', description: 'По московскому времени' },
 ]
 
 export const SCREEN = { gender: 0, days: 1, remind: 2, times: 3 } as const

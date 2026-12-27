@@ -3,7 +3,7 @@ import { ROUTES } from '@/shared/config/paths'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 import { RenderFileList } from './components/RenderFileList'
 import { visibleFiles } from './lib'
@@ -16,12 +16,14 @@ const EditorFilesPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={ROUTES.ME_EDITOR}
+        <SoftTopBar
+          sticky
+          backTo={ROUTES.ME_EDITOR}
           title='Мои файлы'
           subtitle='лежат сутки, потом удаляются'
         />
       }
+      className='gap-6 pt-4'
     >
       <QueryScreen
         query={jobs}

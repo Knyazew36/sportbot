@@ -2,8 +2,8 @@ import { ArrowRightIcon } from 'lucide-react'
 
 import type { AdminComplaint } from '@sportbot/api/entities/admin'
 import { toAssetUrl } from '@/shared/api'
-import { CatalogImage } from '@/shared/ui/kit/CatalogImage'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
+import { MediaTile } from '@/shared/ui/kit/MediaTile'
+import { Text } from '@/shared/ui/kit/Typography'
 
 type ProposalDiffProps = {
   changes: AdminComplaint['changes']
@@ -18,22 +18,30 @@ export const ProposalDiff = ({ changes, alt }: ProposalDiffProps) => (
         key={c.field}
         className='flex flex-col gap-1'
       >
-        <Eyebrow as='dt'>{c.title}</Eyebrow>
+        <Text
+          as='dt'
+          size='xs'
+          className='text-sb-ink/55'
+        >
+          {c.title}
+        </Text>
         {c.field === 'imagePath' ? (
           <dd className='grid grid-cols-[1fr_auto_1fr] items-center gap-2'>
-            <CatalogImage
+            <MediaTile
               src={toAssetUrl(c.before) ?? null}
               alt={alt}
               size='cover'
+              ratio='square'
             />
             <ArrowRightIcon
-              className='text-muted-foreground size-4'
+              className='text-sb-ink/55 size-4'
               aria-hidden
             />
-            <CatalogImage
+            <MediaTile
               src={toAssetUrl(c.after) ?? null}
               alt={alt}
               size='cover'
+              ratio='square'
             />
           </dd>
         ) : (
@@ -41,8 +49,7 @@ export const ProposalDiff = ({ changes, alt }: ProposalDiffProps) => (
           <dd className='flex flex-col gap-0.5 whitespace-pre-line'>
             <Text
               size='sm'
-              tone='muted'
-              className='line-through decoration-1'
+              className='text-sb-ink/55 line-through decoration-1'
             >
               {c.before ?? '—'}
             </Text>

@@ -58,7 +58,7 @@ export const StretchFooter = ({ stretch: s, side, onSide, onEdit }: StretchFoote
           <BanIcon aria-hidden />
         </SoftButton>
       )}
-      <KeyButton
+      <KeyButton flat
         className='min-w-0 flex-1'
         onClick={() => onSide(1)}
       >

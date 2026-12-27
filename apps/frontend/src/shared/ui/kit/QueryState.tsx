@@ -1,59 +1,56 @@
 import type { UseQueryResult } from '@tanstack/react-query'
+import { LockIcon, RefreshCwIcon } from 'lucide-react'
+
+import type { ReactNode } from 'react'
 
 import { getApiErrorMessage, getApiErrorStatus } from '@/shared/api'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
-import { StateView } from './StateView'
+import { ScreenState } from './ScreenState'
+import { SoftButton } from './SoftButton'
+import { SoftEmpty } from './SoftEmpty'
 
 type QueryStateProps<T> = {
   query: UseQueryResult<T>
-  /** Данные есть, но показывать нечего (пустой список) */
-  isEmpty?: (data: T) => boolean
-  empty?: { title: string; description: React.ReactNode; action?: React.ReactNode }
-  skeleton?: React.ComponentProps<typeof StateView>['skeleton']
-  children: (data: T) => React.ReactNode
+  children: (data: T) => ReactNode
 }
 
-// Единая развилка состояний запроса: загрузка, нет прав (403), ошибка с повтором, пусто, данные.
-// Страница описывает только успешный случай
-export const QueryState = <T,>({ query, isEmpty, empty, skeleton, children }: QueryStateProps<T>) => {
+// Состояния запроса внутри шторки: в отличие от QueryScreen показывает текст ошибки сервера и «нет доступа» (403)
+export const QueryState = <T,>({ query, children }: QueryStateProps<T>) => {
   if (query.isPending)
     return (
-      <StateView
+      <ScreenState
         state='loading'
-        skeleton={skeleton}
+        className='px-gutter pb-6'
       />
     )
 
   if (query.isError) {
-    if (getApiErrorStatus(query.error) === 403) return <StateView state='denied' />
+    if (getApiErrorStatus(query.error) === 403)
+      return (
+        <SoftEmpty
+          icon={LockIcon}
+          title='Нет доступа'
+          description='У тебя нет права на этот раздел.'
+        />
+      )
 
     return (
-      <StateView
-        state='error'
-        error={{
-          title: 'Не удалось загрузить',
-          description: getApiErrorMessage(query.error),
-          action: (
-            <Button
-              variant='secondary'
-              onClick={() => query.refetch()}
-            >
-              Повторить
-            </Button>
-          ),
-        }}
+      <SoftEmpty
+        tone='error'
+        title='Не удалось загрузить'
+        description={getApiErrorMessage(query.error)}
+        action={
+          <SoftButton
+            variant='tonal'
+            onClick={() => void query.refetch()}
+          >
+            <RefreshCwIcon aria-hidden />
+            Повторить
+          </SoftButton>
+        }
       />
     )
   }
-
-  if (isEmpty?.(query.data))
-    return (
-      <StateView
-        state='empty'
-        empty={empty}
-      />
-    )
 
   return children(query.data)
 }

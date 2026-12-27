@@ -2,9 +2,9 @@ import { RENDER_FORMAT_IDS, RENDER_FORMATS, renderEstimateSec, type RenderFormat
 import { CheckIcon, ClockIcon, DownloadIcon, LoaderIcon, SendIcon } from 'lucide-react'
 
 import { cn } from '@/shared/lib/utils'
-import { Poster, Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Badge } from '@/shared/ui/shadcn/badge'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 import type { RenderSlot } from './useRenderVideo'
 
@@ -33,33 +33,34 @@ export const FileButton = ({
 }) => {
   if (slot.file === 'pending')
     return (
-      <Button
-        size='sm'
-        variant='outline'
+      <SoftButton
+        size='md'
+        variant='tonal'
         disabled
       >
         <Spinner />
         Готовим…
-      </Button>
+      </SoftButton>
     )
   if (slot.file === 'ready')
     return (
-      <Button
-        size='sm'
+      <SoftButton
+        size='md'
         variant='success'
         onClick={onDownload}
       >
         <DownloadIcon />
         Скачать
-      </Button>
+      </SoftButton>
     )
   return (
-    <Button
-      size='sm'
+    <SoftButton
+      size='md'
+      variant='primary'
       onClick={onOrder}
     >
       {slot.file === 'failed' ? 'Ещё раз' : 'Сделать файл'}
-    </Button>
+    </SoftButton>
   )
 }
 
@@ -67,41 +68,41 @@ export const FileButton = ({
 export const ChatButton = ({ slot, onSend }: { slot: RenderSlot; onSend: () => void }) => {
   if (slot.chat === 'waiting')
     return (
-      <Button
-        size='sm'
-        variant='outline'
+      <SoftButton
+        size='md'
+        variant='tonal'
         disabled
       >
         <Spinner />
         {slot.file === 'ready' ? 'Отправляем…' : 'Пришлём, как будет готов'}
-      </Button>
+      </SoftButton>
     )
   if (slot.chat === 'sent')
     return (
-      <Button
-        size='sm'
-        variant='outline'
+      <SoftButton
+        size='md'
+        variant='tonal'
         disabled
       >
         <CheckIcon />В чате
-      </Button>
+      </SoftButton>
     )
   return (
-    <Button
-      size='sm'
-      variant='outline'
+    <SoftButton
+      size='md'
+      variant='tonal'
       disabled={slot.file === 'pending' && slot.chat === 'idle' && !slot.job}
       onClick={onSend}
     >
       <SendIcon />
       {slot.chat === 'failed' ? 'В чат ещё раз' : 'В чат'}
-    </Button>
+    </SoftButton>
   )
 }
 
 // Форматы ролика — общие для всех видео: у каждого — где им пользоваться, файл на скачивание и отправка ботом в чат.
 // Один формат на всех не годится: прозрачность Android видит, а iPhone — нет
-// Готовый файл выделяем: его карточка приподнята синей тенью, как выбранное в приложении
+// Готовый файл выделяем рамкой, как выбранное в приложении
 export const RenderFormatList = ({
   seconds,
   chat = true,
@@ -110,62 +111,67 @@ export const RenderFormatList = ({
   onDownload,
   onSendToChat,
 }: Props) => (
-  <ul className='flex flex-col gap-3'>
+  <ul className='flex flex-col gap-2'>
     {RENDER_FORMAT_IDS.map(format => {
       const spec = RENDER_FORMATS[format]
       const slot = slotOf(format)
       const ready = slot.file === 'ready'
       return (
-        <li
-          key={format}
-          className={cn(
-            'border-foreground bg-card flex flex-col gap-2 border-[1.5px] p-3 transition-shadow',
-            ready && 'border-primary mr-[3px] shadow-[3px_3px_0_var(--sb-blue)]',
-          )}
-        >
-          {spec.badge && <Badge className='self-start'>{spec.badge}</Badge>}
-          <Poster
-            as='h3'
-            size='sm'
-          >
-            {spec.label}
-          </Poster>
-          <Text
-            size='sm'
-            tone='muted'
-          >
-            {spec.hint}
-          </Text>
-          {!ready && (
+        <li key={format}>
+          <Tile className={cn('flex flex-col gap-2 border-2', ready ? 'border-sb-blue' : 'border-transparent')}>
+            <div className='flex flex-col gap-0.5'>
+              <Title
+                as='h3'
+                size='md'
+              >
+                {spec.label}
+              </Title>
+              {spec.badge && (
+                <Text
+                  size='xs'
+                  className='text-sb-blue font-medium'
+                >
+                  {spec.badge}
+                </Text>
+              )}
+            </div>
             <Text
               size='sm'
-              className='flex items-center gap-1.5'
+              className='text-sb-ink/55'
             >
-              <ClockIcon className='size-3.5 shrink-0' />
-              Сделаем примерно за {renderEstimateSec(format, seconds)} с
+              {spec.hint}
             </Text>
-          )}
-          {slot.error && (
-            <Text
-              size='sm'
-              tone='danger'
-            >
-              {slot.error}
-            </Text>
-          )}
-          <div className='flex flex-wrap gap-2'>
-            <FileButton
-              slot={slot}
-              onOrder={() => onOrder(format)}
-              onDownload={() => onDownload(slot)}
-            />
-            {chat && spec.chat && (
-              <ChatButton
-                slot={slot}
-                onSend={() => onSendToChat(format)}
-              />
+            {!ready && (
+              <Text
+                size='sm'
+                className='flex items-center gap-1.5'
+              >
+                <ClockIcon className='size-3.5 shrink-0' />
+                Сделаем примерно за {renderEstimateSec(format, seconds)} с
+              </Text>
             )}
-          </div>
+            {slot.error && (
+              <Text
+                size='sm'
+                className='text-sb-danger'
+              >
+                {slot.error}
+              </Text>
+            )}
+            <div className='flex flex-wrap gap-2'>
+              <FileButton
+                slot={slot}
+                onOrder={() => onOrder(format)}
+                onDownload={() => onDownload(slot)}
+              />
+              {chat && spec.chat && (
+                <ChatButton
+                  slot={slot}
+                  onSend={() => onSendToChat(format)}
+                />
+              )}
+            </div>
+          </Tile>
         </li>
       )
     })}

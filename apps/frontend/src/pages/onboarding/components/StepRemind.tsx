@@ -1,15 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { motion } from 'motion/react'
+import { BellIcon, BellOffIcon } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
 
 import { onboardingRemindSchema, type OnboardingRemindValues } from '@sportbot/api/entities/onboarding'
 import { applyFieldErrors } from '@/shared/lib/form'
+import { ChoiceGroup, ChoiceTile } from '@/shared/ui/kit/ChoiceTile'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
 
-import { ITEM_VARIANTS } from '../model/motion'
 import { REMIND_OPTIONS } from '../model/remind'
 import { BotPreview } from './BotPreview'
-import { ChoiceTile } from './ChoiceTile'
 
 type StepRemindProps = {
   formId: string
@@ -19,6 +18,8 @@ type StepRemindProps = {
   onSubmit: (values: OnboardingRemindValues) => Promise<unknown>
   onPick: (remind: OnboardingRemindValues['remind']) => void
 }
+
+const ICONS = { yes: BellIcon, no: BellOffIcon }
 
 // Шаг 2: писать ли вообще. «Пиши мне» ведёт к выбору времени, «Не надо» заканчивает настройку
 export const StepRemind = ({ formId, defaultValues, morningTime, eveningTime, onSubmit, onPick }: StepRemindProps) => {
@@ -45,25 +46,24 @@ export const StepRemind = ({ formId, defaultValues, morningTime, eveningTime, on
               eveningTime={eveningTime}
               muted={field.value === 'no'}
             />
-            <motion.div
-              variants={ITEM_VARIANTS}
-              role='radiogroup'
+            <ChoiceGroup
               aria-label='Напоминания'
-              className='grid grid-cols-2 gap-3'
+              columns={2}
             >
               {REMIND_OPTIONS.map(o => (
                 <ChoiceTile
                   key={o.value}
+                  icon={ICONS[o.value]}
                   title={o.label}
                   selected={field.value === o.value}
-                  onClick={() => {
+                  onSelect={() => {
                     field.onChange(o.value)
                     onPick(o.value)
                   }}
-                  className='h-28'
+                  className='min-h-28'
                 />
               ))}
-            </motion.div>
+            </ChoiceGroup>
           </>
         )}
       />

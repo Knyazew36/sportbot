@@ -14,10 +14,9 @@ import { ArrowDownIcon, ArrowUpIcon, ClockIcon, PencilIcon, PlusIcon } from 'luc
 
 import { cn } from '@/shared/lib/utils'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { BlockHeading } from '@/shared/ui/kit/ScreenSection'
-import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { Poster, Text, Title, Unit } from '@/shared/ui/kit/Typography'
 
 type SetListProps = {
   item: WorkoutItem
@@ -54,11 +53,17 @@ const SetRest = ({ item, set, live }: SetRestProps) => {
       className='flex'
     >
       {/* Линия от номера к номеру: подходы читаются одной цепочкой. Над первым подходом соединять не с чем */}
-      <div className='flex w-10 shrink-0 justify-center'>
-        <div className='bg-border w-[1.5px] in-[li:first-child]:hidden' />
+      <div className='flex w-14 shrink-0 justify-center'>
+        <div className='bg-sb-ink/10 w-[3px] rounded-full in-[li:first-child]:hidden' />
       </div>
-      <div className='flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 px-3 py-2.5'>
-        <Eyebrow>Отдых</Eyebrow>
+      <div className='flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 px-1 py-2.5'>
+        <Text
+          as='span'
+          size='xs'
+          tone='muted'
+        >
+          Отдых
+        </Text>
         {rest !== null && (
           <Poster
             as='span'
@@ -162,8 +167,14 @@ const SetPrevious = ({ item, set }: SetDetailsProps) => {
 const SetDuration = ({ item, set }: SetDetailsProps) => {
   if (isTimed(item.measure) || set.workSeconds === null) return null
   return (
-    <div className='border-border flex items-baseline gap-3 border-t-[1.5px] px-3 py-1.5'>
-      <Eyebrow>Работа</Eyebrow>
+    <div className='border-sb-ink/8 mr-3 flex items-baseline gap-3 border-t py-2'>
+      <Text
+        as='span'
+        size='xs'
+        tone='muted'
+      >
+        Работа
+      </Text>
       <Poster
         as='span'
         size='xs'
@@ -189,26 +200,34 @@ const setTiming = (item: WorkoutItem, set: WorkoutSet) => {
 
 type SetRowsProps = Pick<SetListProps, 'item' | 'onEdit'>
 
-// Подходы идущей тренировки — строками между линейками, как упражнения в списке: журнал, а не плитки.
+// Подходы идущей тренировки — строками в одной плитке, как упражнения в списке: журнал, а не россыпь.
 // Крупное на экране одно — следующий подход; сделанное читается строкой «вес × повторы».
 // Последний подход сверху: только что записанное видно без прокрутки, правка рядом
 const LiveSets = ({ item, onEdit }: SetRowsProps) => {
   const timed = isTimed(item.measure)
   return (
-    <List>
+    <RowGroup>
       {[...item.sets].reverse().map(set => {
         const timing = setTiming(item, set)
         return (
-          <ListRow
+          <Row
             // У подхода из очереди серверного id ещё нет
             key={set.clientId ?? set.id}
-            lead={<span className='text-foreground/35'>{set.number}</span>}
-            className='py-3'
+            lead={
+              <Poster
+                as='span'
+                size='sm'
+                className='text-sb-ink/40'
+              >
+                {set.number}
+              </Poster>
+            }
             title={
               <Poster
                 as='span'
                 size='md'
                 numeric={timed}
+                className='normal-case'
               >
                 {timed ? (
                   clockText(set.reps)
@@ -233,15 +252,16 @@ const LiveSets = ({ item, onEdit }: SetRowsProps) => {
               </Poster>
             }
             trail={
-              <Button
-                variant='outline'
-                // На тренировке кнопку жмут уставшей рукой — цель крупнее, чем в правке прошедшей
-                size='icon-sm'
+              <SoftButton
+                variant='tonal'
+                size='icon'
+                // На тренировке кнопку жмут уставшей рукой — цель не меньше 48px
+                className='size-12'
                 onClick={() => onEdit({ set, measure: item.measure, weightMode: item.weightMode })}
                 aria-label={`Исправить подход ${set.number}`}
               >
-                <PencilIcon />
-              </Button>
+                <PencilIcon aria-hidden />
+              </SoftButton>
             }
           >
             <div className='mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5'>
@@ -270,10 +290,10 @@ const LiveSets = ({ item, onEdit }: SetRowsProps) => {
                 </Text>
               )}
             </div>
-          </ListRow>
+          </Row>
         )
       })}
-    </List>
+    </RowGroup>
   )
 }
 
@@ -294,17 +314,17 @@ const PastSets = ({ item, onEdit }: SetRowsProps) => {
             set={set}
             live={false}
           />
-          <div className='border-border flex border-[1.5px]'>
+          <div className='bg-sb-sheet rounded-tile flex'>
             <Poster
               as='span'
               size='md'
               tone='faint'
-              className='border-border flex w-[37px] shrink-0 items-center justify-center border-r-[1.5px]'
+              className='flex w-14 shrink-0 items-center justify-center'
             >
               {set.number}
             </Poster>
             <div className='relative min-w-0 flex-1'>
-              <div className={cn('grid gap-x-2 gap-y-1.5 py-3 pl-3', timed ? 'pr-12' : 'grid-cols-2 pr-2')}>
+              <div className={cn('grid min-h-16 items-center gap-x-2 gap-y-1.5 py-3 pr-16', !timed && 'grid-cols-2')}>
                 {!timed && (
                   <Poster
                     as='span'
@@ -332,15 +352,15 @@ const PastSets = ({ item, onEdit }: SetRowsProps) => {
                   )}
                 </Poster>
               </div>
-              <Button
-                variant='outline'
-                size='icon-xs'
-                className='absolute top-2 right-2'
+              <SoftButton
+                variant='tonal'
+                size='icon'
+                className='absolute top-2 right-2 size-12'
                 onClick={() => onEdit({ set, measure: item.measure, weightMode: item.weightMode })}
                 aria-label={`Исправить подход ${set.number}`}
               >
-                <PencilIcon />
-              </Button>
+                <PencilIcon aria-hidden />
+              </SoftButton>
               <SetDuration
                 item={item}
                 set={set}
@@ -361,17 +381,15 @@ export const SetList = ({ item, onEdit, live = true, onAdd, heading }: SetListPr
       {item.sets.length > 0 && (
         <div className='mb-3'>
           {/* На тренировке главный заголовок и счёт подходов — в блоке следующего подхода, здесь шапка тише */}
-          {heading ??
-            (live ? (
-              <Poster
-                as='h2'
-                size='sm'
-              >
-                Подходы
-              </Poster>
-            ) : (
-              <BlockHeading title='Подходы' />
-            ))}
+          {heading ?? (
+            <Title
+              as={live ? 'h2' : 'h3'}
+              size='sm'
+              className='px-2'
+            >
+              Подходы
+            </Title>
+          )}
         </div>
       )}
       {item.sets.length ? (
@@ -391,16 +409,14 @@ export const SetList = ({ item, onEdit, live = true, onAdd, heading }: SetListPr
         )
       )}
       {onAdd && (
-        // Обводка и малый размер: запись без таймера — запасной путь, главный остаётся «Начать подход»
-        <Button
-          variant='outline'
-          size='sm'
-          className={cn('w-full', item.sets.length > 0 && 'mt-4')}
+        // Обводка: запись без таймера — запасной путь, главный остаётся «Начать подход»
+        <SoftButton
+          className={cn('w-full', item.sets.length > 0 && 'mt-2')}
           onClick={onAdd}
         >
-          <PlusIcon strokeWidth={3} />
+          <PlusIcon aria-hidden />
           Записать без таймера
-        </Button>
+        </SoftButton>
       )}
     </Rise>
   )

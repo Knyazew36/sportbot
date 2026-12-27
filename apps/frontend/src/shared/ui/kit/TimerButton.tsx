@@ -35,8 +35,10 @@ export const TimerButton = ({ left, total, paused, onToggle, className }: TimerB
         }}
         aria-label={paused ? `Продолжить, осталось ${seconds} секунд` : `Пауза, осталось ${seconds} секунд`}
         className={cn(
-          'border-foreground focus-visible:ring-ring/25 absolute inset-[20px] flex flex-col items-center justify-center rounded-full border-[1.5px] shadow-[3px_3px_0_var(--sb-ink)] dark:shadow-none dark:active:translate-none transition-[translate,box-shadow,background-color] duration-100 outline-none focus-visible:ring-4 active:translate-[3px] active:shadow-none',
-          paused ? 'bg-background text-foreground' : 'bg-primary text-primary-foreground',
+          'absolute inset-[18px] flex flex-col items-center justify-center rounded-full',
+          'transition-[scale,background-color] duration-100 active:scale-95 motion-reduce:transition-none',
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sb-focus,var(--sb-blue))',
+          paused ? 'bg-sb-ink/6 text-sb-ink' : 'bg-sb-blue text-sb-paper',
         )}
       >
         <Poster

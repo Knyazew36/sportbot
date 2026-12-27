@@ -23,7 +23,6 @@ export const WorkoutStatsFooter = ({ workoutId, back }: WorkoutStatsFooterProps)
     <StickyFooter className='grid grid-cols-[1fr_auto] gap-2'>
       <ShareWorkoutButton
         workoutId={workoutId}
-        soft
       />
       <ConfirmAction
         trigger={

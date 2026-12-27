@@ -24,13 +24,12 @@ export const Stamp = ({ text }: StampProps) => {
             animate={{ opacity: 1, scale: 1, rotate: -6 }}
             exit={{ opacity: 0, scale: still ? 1 : 0.9 }}
             transition={still ? { duration: 0.15 } : { type: 'spring', stiffness: 520, damping: 22 }}
-            className='border-primary bg-background/90 border-4 px-5 py-3 shadow-[6px_6px_0_var(--sb-blue)]'
+            className='rounded-tile bg-sb-blue text-sb-paper px-6 py-4'
           >
             <Poster
               as='p'
               size='2xl'
-              tone='primary'
-              className='text-center whitespace-nowrap'
+              className='text-center whitespace-nowrap normal-case'
             >
               {text}
             </Poster>

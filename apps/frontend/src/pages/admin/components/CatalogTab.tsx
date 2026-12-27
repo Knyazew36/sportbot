@@ -6,34 +6,20 @@ import { type AdminCatalogKind, useAdminCatalog } from '@sportbot/api/entities/a
 import { toAssetUrl } from '@/shared/api'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value'
-import { List } from '@/shared/ui/kit/ListRow'
 import { LoadMore } from '@/shared/ui/kit/LoadMore'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Rise } from '@/shared/ui/kit/Reveal'
+import { RowGroup } from '@/shared/ui/kit/RowGroup'
 import { SearchField } from '@/shared/ui/kit/SearchField'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { Eyebrow } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Badge } from '@/shared/ui/shadcn/badge'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
+import { Tag } from '@/shared/ui/kit/Tag'
+import { Text } from '@/shared/ui/kit/Typography'
 import { CatalogRow } from '@/widgets/catalog/CatalogRow'
 import { ExerciseCreateSheet } from '@/widgets/catalog/ExerciseCreateSheet'
 import { StretchCreateSheet } from '@/widgets/catalog/StretchCreateSheet'
 
-type Gap = 'all' | 'no-image' | 'no-muscles' | 'user-published' | 'private'
-
-const KINDS: { value: AdminCatalogKind; label: string }[] = [
-  { value: 'exercise', label: 'Упражнения' },
-  { value: 'stretch', label: 'Растяжки' },
-]
-
-// Фильтры наполнения (чего записи не хватает, frontend-tz, 14.1) и публикации: что пришло от пользователей
-const GAPS: { value: Gap; label: string }[] = [
-  { value: 'all', label: 'Все' },
-  { value: 'no-image', label: 'Без картинки' },
-  { value: 'no-muscles', label: 'Без мышц' },
-  { value: 'user-published', label: 'От пользователей' },
-  { value: 'private', label: 'Не в справочнике' },
-]
+import { type Gap, GAPS, KINDS } from '../lib/catalog-filters'
 
 export const CatalogTab = () => {
   const [kind, setKind] = useState<AdminCatalogKind>('exercise')
@@ -52,11 +38,11 @@ export const CatalogTab = () => {
   return (
     <>
       <Rise className='px-gutter flex flex-col gap-3'>
-        <Segmented
+        <SoftTabs
+          ariaLabel='Вид записей'
           options={KINDS}
           value={kind}
           onValueChange={setKind}
-          size='default'
           stretch
         />
         <SearchField
@@ -64,25 +50,30 @@ export const CatalogTab = () => {
           onValueChange={setQuery}
           placeholder='Название записи'
         />
-        <div className='no-scrollbar -mx-gutter px-gutter overflow-x-auto pb-1'>
-          <Segmented
-            options={GAPS}
-            value={gap}
-            onValueChange={setGap}
-          />
-        </div>
+        <SoftTabs
+          ariaLabel='Чего не хватает'
+          options={GAPS}
+          value={gap}
+          onValueChange={setGap}
+          size='sm'
+        />
       </Rise>
 
       <Rise className='px-gutter flex flex-col gap-3'>
         <div className='flex items-center justify-between gap-3'>
-          <Eyebrow>найдено: {catalog.data?.pages[0]?.meta?.total ?? '—'}</Eyebrow>
-          <Button
-            size='sm'
+          <Text
+            size='xs'
+            className='text-sb-ink/55 px-2'
+          >
+            Найдено: {catalog.data?.pages[0]?.meta?.total ?? '—'}
+          </Text>
+          <SoftButton
+            variant='primary'
             onClick={() => setCreateOpen(true)}
           >
-            <PlusIcon strokeWidth={2.5} />
+            <PlusIcon aria-hidden />
             Создать
-          </Button>
+          </SoftButton>
         </div>
         <QueryScreen
           query={catalog}
@@ -94,7 +85,7 @@ export const CatalogTab = () => {
           }}
         >
           {data => (
-            <List>
+            <RowGroup>
               {data.pages
                 .flatMap(page => page.items ?? [])
                 .map(x => (
@@ -104,21 +95,16 @@ export const CatalogTab = () => {
                     imageUrl={toAssetUrl(x.imageUrl) ?? null}
                     meta={[x.muscleCount ? `мышц: ${x.muscleCount}` : 'мышцы не указаны', x.code]
                       .filter(Boolean)
-                      .join(' · ')}
+                      .join(', ')}
                     draft={x.status === 'DRAFT'}
                     to={buildPath(ROUTES.ADMIN_CATALOG_ITEM, { kind, itemId: x.id })}
                   >
                     {!x.imageUrl && (
-                      <Badge
-                        variant='destructive'
-                        className='mt-2'
-                      >
-                        без картинки
-                      </Badge>
+                      <Tag tone='danger'>без картинки</Tag>
                     )}
                   </CatalogRow>
                 ))}
-            </List>
+            </RowGroup>
           )}
         </QueryScreen>
         <LoadMore query={catalog} />

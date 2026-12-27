@@ -1,5 +1,9 @@
-import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { RepeatIcon } from 'lucide-react'
+
+import { Banner } from '@/shared/ui/kit/Banner'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 export type ReplaceChoice = { id: number; name: string; draft?: boolean }
@@ -39,34 +43,27 @@ export const ReplaceChoiceSheet = ({
           Только на эту тренировку или насовсем — в «{complexName}» вместо «{itemName}».
         </SheetDescription>
       </SheetHeader>
-      <div className='px-gutter flex flex-col gap-3 pb-6'>
+      <SheetSection className='gap-2 pb-6'>
         {choice?.draft && (
-          <Text
-            size='sm'
-            tone='muted'
-            className='border-primary/60 border-l-2 pl-3'
-          >
-            Черновик ушёл администратору на проверку — пока с пометкой «не проверено». Бот напишет исход.
-          </Text>
+          <Banner>Черновик ушёл администратору на проверку — пока с пометкой «не проверено». Бот напишет исход.</Banner>
         )}
-        <Button
-          size='lg'
-          className='w-full'
+        <KeyButton flat
+          tone='blue'
+          icon={RepeatIcon}
           disabled={pending}
           onClick={() => onApply(false)}
         >
           Только сегодня
-        </Button>
-        <Button
-          variant='outline'
+        </KeyButton>
+        <SoftButton
           size='lg'
           className='w-full'
           disabled={pending || !canReplaceInComplex}
           onClick={() => onApply(true)}
         >
           Заменить насовсем
-        </Button>
-      </div>
+        </SoftButton>
+      </SheetSection>
     </SheetContent>
   </Sheet>
 )

@@ -1,6 +1,8 @@
 import { RESERVE_HELP } from '@sportbot/api/lib/reserve'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
+import { FactList } from '@/shared/ui/kit/FactRow'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { Text } from '@/shared/ui/kit/Typography'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 type ReserveHelpSheetProps = {
   open: boolean
@@ -16,22 +18,26 @@ export const ReserveHelpSheet = ({ open, onOpenChange }: ReserveHelpSheetProps) 
     <SheetContent>
       <SheetHeader>
         <SheetTitle>{RESERVE_HELP.title}</SheetTitle>
-        <Eyebrow tone='primary'>совет на следующую тренировку</Eyebrow>
+        <SheetDescription>Совет на следующую тренировку</SheetDescription>
       </SheetHeader>
-      <div className='px-gutter flex min-h-0 flex-col gap-5 overflow-y-auto pb-6'>
-        <Text size='sm'>{RESERVE_HELP.lead}</Text>
-        <div className='flex flex-col gap-2'>
-          <Eyebrow as='p'>Что будет с ответом</Eyebrow>
-          <dl className='border-border flex flex-col border-t-[1.5px]'>
+      <SheetSection className='min-h-0 gap-4 overflow-y-auto pb-6'>
+        <Text
+          size='sm'
+          className='px-1'
+        >
+          {RESERVE_HELP.lead}
+        </Text>
+        <div className='bg-sb-sheet rounded-tile px-4'>
+          <FactList>
             {RESERVE_HELP.points.map(point => (
               <div
                 key={point.answer}
-                className='border-border grid grid-cols-[6.5rem_1fr] items-baseline gap-3 border-b-[1.5px] py-2.5'
+                className='grid grid-cols-[6.5rem_1fr] items-baseline gap-3 py-3'
               >
                 <Text
                   as='dt'
                   size='sm'
-                  className='font-medium'
+                  className='font-semibold'
                 >
                   {point.answer}
                 </Text>
@@ -44,19 +50,22 @@ export const ReserveHelpSheet = ({ open, onOpenChange }: ReserveHelpSheetProps) 
                 </Text>
               </div>
             ))}
-          </dl>
+          </FactList>
         </div>
-        <div className='flex flex-col gap-2'>
-          <Eyebrow as='p'>Зачем</Eyebrow>
-          <Text size='sm'>{RESERVE_HELP.why}</Text>
-        </div>
+        <Text
+          size='sm'
+          className='px-1'
+        >
+          {RESERVE_HELP.why}
+        </Text>
         <Text
           size='xs'
           tone='muted'
+          className='px-1'
         >
           {RESERVE_HELP.optional} {RESERVE_HELP.off}
         </Text>
-      </div>
+      </SheetSection>
     </SheetContent>
   </Sheet>
 )

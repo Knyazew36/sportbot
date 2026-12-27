@@ -17,7 +17,7 @@ export const toLanes = (items: WorkoutItem[], shownId: number, workingId: number
       label: block.superset === null ? String(++number) : supersetLetter(block.superset),
       name: block.items.map(e => e.name).join(' + '),
       /** Подпись строки списка: мышцы упражнения; у суперсета — что это суперсет */
-      meta: block.superset === null ? first.muscles : `суперсет · ${block.items.length} упр.`,
+      meta: block.superset === null ? first.muscles : `суперсет, ${block.items.length} упр.`,
       shown: block.items.some(e => e.id === shownId),
       working: block.items.some(e => e.id === workingId),
       /** Доля сделанного, 0…1: суперсет заряжается подходами участников */

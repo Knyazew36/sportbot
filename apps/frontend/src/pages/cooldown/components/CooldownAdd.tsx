@@ -1,8 +1,8 @@
 import { DicesIcon } from 'lucide-react'
 
 import { useMuscles } from '@sportbot/api/entities/catalog'
-import { Eyebrow } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { Text } from '@/shared/ui/kit/Typography'
 
 import type { CooldownFlow } from '../model/use-cooldown-flow'
 
@@ -11,28 +11,33 @@ export const CooldownAdd = ({ flow }: { flow: CooldownFlow }) => {
   const muscles = useMuscles()
   return (
     <div className='flex flex-col gap-3'>
-      <Button
-        variant='outline'
+      <SoftButton
+        variant='tonal'
         size='lg'
         className='w-full'
         disabled={flow.addPending}
         onClick={() => flow.addStretch()}
       >
-        <DicesIcon className='size-6' />
+        <DicesIcon aria-hidden />
         Случайная растяжка
-      </Button>
-      <Eyebrow as='p'>или на мышцу</Eyebrow>
+      </SoftButton>
+      <Text
+        size='xs'
+        tone='muted'
+        className='px-1'
+      >
+        Или на мышцу
+      </Text>
       <div className='flex flex-wrap gap-2'>
         {muscles.data?.map(muscle => (
-          <Button
+          <SoftButton
             key={muscle.id}
-            variant='outline'
-            size='xs'
+            className='px-4'
             disabled={flow.addPending}
             onClick={() => flow.addStretch(muscle.id)}
           >
             {muscle.name}
-          </Button>
+          </SoftButton>
         ))}
       </div>
     </div>

@@ -11,10 +11,10 @@ export const SyncStatus = () => {
 
   const Icon = online ? RefreshCwIcon : CloudOffIcon
   const text = online
-    ? `Сеть плохая · отправляем: ${pending}`
+    ? `Сеть плохая, отправляем: ${pending}`
     : pending
-      ? `Нет сети · ждут отправки: ${pending}`
-      : 'Нет сети · подходы сохранятся на телефоне'
+      ? `Нет сети, ждут отправки: ${pending}`
+      : 'Нет сети, подходы сохранятся на телефоне'
 
   return (
     <Text

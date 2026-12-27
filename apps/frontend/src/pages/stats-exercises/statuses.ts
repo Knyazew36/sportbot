@@ -1,4 +1,5 @@
-import { CHIP_ALL } from '@/shared/ui/kit/ChipFilter'
+/** «Все» — значение без фильтра */
+export const CHIP_ALL = 'all'
 
 export const STATUSES = [
   { value: CHIP_ALL, label: 'Все' },

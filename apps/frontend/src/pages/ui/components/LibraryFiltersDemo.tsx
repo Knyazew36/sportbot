@@ -2,12 +2,11 @@ import { type Equipment, EQUIPMENT_LABEL } from '@sportbot/api/entities/catalog'
 
 import { useState } from 'react'
 
-import { CountBadge } from '@/shared/ui/kit/CountBadge'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { PosterTabs } from '@/shared/ui/kit/PosterTabs'
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { CatalogFilterBar } from '@/widgets/catalog/CatalogFilterBar'
 
 // Мышцы как в сиде сервера: демо работает без входа и без API
@@ -72,25 +71,25 @@ export const LibraryFiltersDemo = () => {
   const list = match(codes)
 
   return (
-    <div className='border-foreground bg-background overflow-hidden border-2'>
-      <ScreenHeader
+    <div className='rounded-tile border-sb-ink/15 bg-background overflow-hidden border-[1.5px]'>
+      <SoftTopBar
         title='Справочник'
         action={
-          <Button
-            variant='outline'
+          <SoftButton
+            variant='tonal'
             size='sm'
-            className='relative h-11'
           >
             Мои
-            <CountBadge count={2} />
-          </Button>
+          </SoftButton>
         }
       />
       <div className='px-gutter flex flex-col gap-4 py-4'>
-        <PosterTabs
-          tabs={TABS}
+        <SoftTabs
+          ariaLabel='Раздел справочника'
+          options={TABS}
           value={tab}
           onValueChange={setTab}
+          stretch
         />
         <CatalogFilterBar
           query={query}
@@ -106,15 +105,15 @@ export const LibraryFiltersDemo = () => {
           }}
           showLabel={draft => `Показать ${match(draft).length}`}
         />
-        <List>
+        <RowGroup>
           {list.map(e => (
-            <ListRow
+            <Row
               key={e.name}
               title={e.name}
-              meta={`${e.muscles.map(m => NAME[m]).join(', ')} · ${EQUIPMENT_LABEL[e.equipment]}`}
+              meta={`${e.muscles.map(m => NAME[m]).join(', ')}, ${EQUIPMENT_LABEL[e.equipment]}`}
             />
           ))}
-        </List>
+        </RowGroup>
         {list.length === 0 && (
           <Text
             size='sm'

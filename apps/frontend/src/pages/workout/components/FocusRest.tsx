@@ -1,10 +1,12 @@
-import { ArrowRightIcon, PlayIcon, PlusIcon } from 'lucide-react'
+import { ArrowRightIcon, PlusIcon } from 'lucide-react'
 
 import { formatSeconds, type useDeadlineTimer } from '@/shared/lib/hooks/use-deadline-timer'
 import { cn } from '@/shared/lib/utils'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { Ring } from '@/shared/ui/kit/Ring'
-import { Digits, Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { timerFontSize } from '@/shared/ui/kit/timer-size'
+import { Digits, Poster, Text } from '@/shared/ui/kit/Typography'
 
 import { FocusShell } from './FocusShell'
 import { RestRays } from './RestRays'
@@ -51,7 +53,7 @@ export const FocusRest = ({
 }: FocusRestProps) => {
   const over = timer.left <= 0
   // Что ждёт после отдыха — второй строкой в главной кнопке
-  const hint = round ? `суперсет ${round.letter} · круг ${round.number} из ${round.rounds}` : (nextText ?? undefined)
+  const hint = round ? `суперсет ${round.letter}, круг ${round.number} из ${round.rounds}` : (nextText ?? undefined)
   // Впереди последний подход (или круг) плана — отдых перед ним провожаем лучами
   const lastAhead = !planDone && (round ? round.number === round.rounds : nextSet === plannedSets)
   // total растёт с каждым «+30 с», поэтому прошедшее считаем от него: видно, сколько отдыхали всего, с добавками
@@ -76,75 +78,73 @@ export const FocusRest = ({
       actions={
         <>
           {planDone ? (
-            <Button
-              variant={next === 'finish' ? 'success' : 'default'}
-              size='xl'
-              className='h-24 w-full'
+            <KeyButton flat
+              tone={next === 'finish' ? 'mint' : 'blue'}
+              size='xxl'
+              icon={ArrowRightIcon}
               onClick={next ? onNext : onClose}
             >
-              {/* Длинная подпись в две строки: высота h-24 под это и рассчитана */}
-              <span className='leading-[1.2] text-balance whitespace-normal'>
-                {next ? NEXT_LABEL[next] : 'К упражнению'}
-              </span>
-              <ArrowRightIcon
-                className='size-7'
-                strokeWidth={2.5}
-              />
-            </Button>
+              {next ? NEXT_LABEL[next] : 'К упражнению'}
+            </KeyButton>
           ) : (
-            <Button
-              variant={over ? 'success' : 'default'}
-              size='xl'
-              className='h-24 w-full'
+            <KeyButton flat
+              tone={over ? 'mint' : 'blue'}
+              size='xxl'
               onClick={onToSet}
             >
-              <PlayIcon className='size-7' />
               <span className='flex min-w-0 flex-col items-start gap-1'>
                 <span>{round ? (over ? 'Начать круг' : 'К кругу') : over ? 'Начать подход' : 'К подходу'}</span>
-                {hint && <Text as='span' size='lg' className='whitespace-normal'>{hint}</Text>}
+                {hint && (
+                  <Text
+                    as='span'
+                    size='lg'
+                  >
+                    {hint}
+                  </Text>
+                )}
               </span>
-            </Button>
+            </KeyButton>
           )}
           {/* «+30 с» по содержимому, остальное место отдаём соседней кнопке */}
-          <div className='flex gap-3'>
+          <div className='flex gap-2'>
             {/* Дальше только завершение: продлевать отдых незачем, а вернуться может понадобиться —
                 добить подход в другом упражнении */}
             {planDone && next === 'finish' ? (
-              <Button
-                variant='outline'
-                className='flex-1'
+              <SoftButton
+                size='lg'
+                className='bg-sb-paper flex-1'
                 onClick={onClose}
               >
                 К упражнению
-              </Button>
+              </SoftButton>
             ) : (
               // Отдых окончен — добавить всё равно можно: таймер снова пойдёт от текущего момента
-              <Button
-                variant='outline'
-                className='shrink-0'
+              <SoftButton
+                size='lg'
+                className='bg-sb-paper shrink-0'
                 onClick={addRest}
               >
-                <PlusIcon strokeWidth={3} />
+                <PlusIcon aria-hidden />
                 30 с
-              </Button>
+              </SoftButton>
             )}
             {planDone ? (
-              <Button
-                variant='outline'
-                className='flex-1'
+              <SoftButton
+                size='lg'
+                className='bg-sb-paper flex-1'
                 onClick={onToSet}
               >
-                <PlusIcon strokeWidth={3} />
+                <PlusIcon aria-hidden />
                 Ещё подход
-              </Button>
+              </SoftButton>
             ) : (
-              <Button
-                variant='outline'
-                className='flex-1'
+              <SoftButton
+                size='lg'
+                className='bg-sb-paper flex-1'
                 onClick={onClose}
               >
                 К упражнению
-              </Button>
+              </SoftButton>
             )}
           </div>
         </>
@@ -158,7 +158,7 @@ export const FocusRest = ({
           size='4xl'
           tone={over ? 'muted' : 'inherit'}
           fit
-          className={cn('w-full text-center', !over && 'text-(--sb-rest-ink)')}
+          className={cn('w-full text-center normal-case', !over && 'text-(--sb-rest-ink)')}
         >
           {over ? 'Отдых окончен' : 'Отдых'}
         </Poster>
@@ -178,11 +178,21 @@ export const FocusRest = ({
           {over ? (
             // Подпись «с назад» висит под словом, не в потоке: иначе её появление сдвигает «Вперёд» вверх
             <div className='relative'>
-              <Poster size='4xl'>Вперёд</Poster>
-              <Eyebrow className='absolute top-full left-1/2 mt-2 flex -translate-x-1/2 flex-col items-center gap-1 whitespace-nowrap tabular-nums'>
+              <Poster
+                size='4xl'
+                className='normal-case'
+              >
+                Вперёд
+              </Poster>
+              <Text
+                as='div'
+                size='sm'
+                tone='muted'
+                className='absolute top-full left-1/2 mt-2 flex -translate-x-1/2 flex-col items-center gap-1 whitespace-nowrap tabular-nums'
+              >
                 <span>всего {formatSeconds(rested)}</span>
                 {-timer.left > 1 && <span>{agoLabel(-timer.left)}</span>}
-              </Eyebrow>
+              </Text>
             </div>
           ) : (
             // Подпись под цифрами тоже вне потока, чтобы цифры стояли ровно по центру кольца
@@ -195,13 +205,19 @@ export const FocusRest = ({
               <Poster
                 size='hero'
                 numeric
-                className='text-[min(96px,22vw,12svh)]'
+                className='whitespace-nowrap'
+                // Место — внутренний просвет кольца
+                style={timerFontSize(formatSeconds(timer.left), 'min(96px, 22vw, 12svh)', 'min(252px, 67vw, 30svh)')}
               >
                 <Digits>{formatSeconds(timer.left)}</Digits>
               </Poster>
-              <Eyebrow className='absolute top-full left-1/2 -translate-x-1/2 whitespace-nowrap tabular-nums'>
+              <Text
+                size='sm'
+                tone='muted'
+                className='absolute top-full left-1/2 mt-1 -translate-x-1/2 whitespace-nowrap tabular-nums'
+              >
                 {formatSeconds(rested)} из {formatSeconds(timer.total)}
-              </Eyebrow>
+              </Text>
             </div>
           )}
         </div>

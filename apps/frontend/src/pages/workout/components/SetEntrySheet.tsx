@@ -22,8 +22,8 @@ import { Controller, useForm } from 'react-hook-form'
 import { cn } from '@/shared/lib/utils'
 import { BoxInput } from '@/shared/ui/kit/BoxInput'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 import { exerciseNow } from '../model/exercise-now'
@@ -113,17 +113,14 @@ const SetEntryForm = ({ item, askReserve, onSubmit }: SetEntryFormProps) => {
         />
       )}
       <ErrorText errors={[errors.weight, errors.reps]} />
-      <Button
+      <KeyButton flat
         type='submit'
+        tone='blue'
         size='xl'
-        className='w-full'
+        icon={CheckIcon}
       >
-        <CheckIcon
-          className='size-7'
-          strokeWidth={3}
-        />
         Записать подход
-      </Button>
+      </KeyButton>
     </form>
   )
 }
@@ -161,17 +158,14 @@ const TimeEntryForm = ({ item, elapsed, onSubmit }: TimeEntryFormProps) => {
         {...register('time')}
       />
       <ErrorText errors={errors.time} />
-      <Button
+      <KeyButton flat
         type='submit'
+        tone='blue'
         size='xl'
-        className='w-full'
+        icon={CheckIcon}
       >
-        <CheckIcon
-          className='size-7'
-          strokeWidth={3}
-        />
         Записать подход
-      </Button>
+      </KeyButton>
     </form>
   )
 }

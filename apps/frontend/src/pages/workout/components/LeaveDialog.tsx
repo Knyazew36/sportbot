@@ -93,7 +93,7 @@ export const LeaveDialog = ({ open, online, onClose, onMinimize, onFinish, onDis
               disabled={pending || !online}
               onClick={discard}
             >
-              {online ? 'Отменить тренировку' : 'Отменить · нужна сеть'}
+              {online ? 'Отменить тренировку' : 'Отменить, нужна сеть'}
             </AlertDialogAction>
           )}
         </AlertDialogFooter>

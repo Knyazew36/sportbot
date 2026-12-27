@@ -27,7 +27,7 @@ const StretchRoutinePage = () => {
           }
           footer={
             <StickyFooter>
-              <KeyLink to={buildPath(ROUTES.STRETCH_ROUTINE_RUN, { routineId })}>Начать</KeyLink>
+              <KeyLink flat to={buildPath(ROUTES.STRETCH_ROUTINE_RUN, { routineId })}>Начать</KeyLink>
             </StickyFooter>
           }
           className='gap-5 pt-2'

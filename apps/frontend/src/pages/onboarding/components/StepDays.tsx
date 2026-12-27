@@ -7,16 +7,18 @@ import { pluralize } from '@front-cmdt/utils/pluralize'
 import { applyFieldErrors } from '@/shared/lib/form'
 import { WEEKDAYS } from '@/shared/lib/weekdays'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { Eyebrow, Poster } from '@/shared/ui/kit/Typography'
-import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/shadcn/toggle-group'
+import { MultiChoice } from '@/shared/ui/kit/MultiChoice'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
 
-import { ITEM_VARIANTS, PUNCH } from '../model/motion'
+import { PUNCH } from '../model/motion'
 
 type StepDaysProps = {
   formId: string
   defaultValues: OnboardingDaysValues
   onSubmit: (values: OnboardingDaysValues) => Promise<unknown>
 }
+
+const DAY_OPTIONS = WEEKDAYS.map(d => ({ value: d.value, label: d.short }))
 
 // Шаг 1: тренировочные дни. Крупная цифра — сколько раз в неделю получилось
 export const StepDays = ({ formId, defaultValues, onSubmit }: StepDaysProps) => {
@@ -34,10 +36,7 @@ export const StepDays = ({ formId, defaultValues, onSubmit }: StepDaysProps) => 
       className='flex flex-col gap-6'
       onSubmit={handleSubmit(values => onSubmit(values).catch(error => applyFieldErrors(error, setError)))}
     >
-      <motion.div
-        variants={ITEM_VARIANTS}
-        className='flex flex-col items-center gap-4'
-      >
+      <div className='flex flex-col items-center gap-3'>
         <motion.div
           key={count}
           initial={{ scale: 0.7 }}
@@ -51,34 +50,28 @@ export const StepDays = ({ formId, defaultValues, onSubmit }: StepDaysProps) => 
             {count}
           </Poster>
         </motion.div>
-        <Eyebrow as='p'>{count === 0 ? 'выбери хотя бы один день' : `${pluralize(count, ['раз', 'раза', 'раз'], { withCount: false })} в неделю`}</Eyebrow>
-      </motion.div>
-      <motion.div variants={ITEM_VARIANTS}>
-        <Controller
-          control={control}
-          name='trainingDays'
-          render={({ field }) => (
-            <ToggleGroup
-              multiple
-              value={field.value.map(String)}
-              onValueChange={next => field.onChange(next.map(Number))}
-              spacing={1.5}
-              className='grid w-full grid-cols-7'
-              aria-label='Тренировочные дни'
-            >
-              {WEEKDAYS.map(d => (
-                <ToggleGroupItem
-                  key={d.value}
-                  value={String(d.value)}
-                  className='h-20 min-w-0 px-0'
-                >
-                  {d.short}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          )}
-        />
-      </motion.div>
+        <Text
+          size='sm'
+          className='text-sb-ink/55'
+        >
+          {count === 0
+            ? 'Выбери хотя бы один день'
+            : `${pluralize(count, ['раз', 'раза', 'раз'], { withCount: false })} в неделю`}
+        </Text>
+      </div>
+      <Controller
+        control={control}
+        name='trainingDays'
+        render={({ field }) => (
+          <MultiChoice
+            aria-label='Тренировочные дни'
+            columns={7}
+            options={DAY_OPTIONS}
+            value={field.value}
+            onChange={field.onChange}
+          />
+        )}
+      />
       <ErrorText errors={errors.trainingDays} />
     </form>
   )

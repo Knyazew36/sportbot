@@ -1,26 +1,21 @@
-import { type AdminUser, type AdminUsersSort, useAdminUsers } from '@sportbot/api/entities/admin'
+import { type AdminUsersSort, useAdminUsers } from '@sportbot/api/entities/admin'
 
 import { useState } from 'react'
 
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { formatDate } from '@/shared/lib/format'
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value'
-import { List, ListLinkRow } from '@/shared/ui/kit/ListRow'
 import { LoadMore } from '@/shared/ui/kit/LoadMore'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Rise } from '@/shared/ui/kit/Reveal'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
 import { SearchField } from '@/shared/ui/kit/SearchField'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
+import { Tag } from '@/shared/ui/kit/Tag'
+import { Text } from '@/shared/ui/kit/Typography'
 
+import { messengers, userFlags } from '../lib/user-labels'
 import { USERS_SORT } from './users-sort'
-
-export const messengers = (u: AdminUser) =>
-  [u.telegramId && 'Telegram', u.maxId && 'MAX', u.username && `@${u.username}`].filter(Boolean).join(' · ')
-
-// Состояние, ради которого админ открывает карточку: блок, недонастройка
-const flags = (u: AdminUser) =>
-  [u.isAdmin && 'админ', u.blocked && 'заблокирован', !u.onboarded && 'не прошёл настройку'].filter(Boolean).join(' · ')
 
 // Пользователи: поиск и переход в карточку, где активность и блокировка (frontend-tz, 14.5)
 export const UsersTab = () => {
@@ -35,15 +30,19 @@ export const UsersTab = () => {
         onValueChange={setQuery}
         placeholder='Имя, @username или id'
       />
-      <Segmented
+      <SoftTabs
+        ariaLabel='Порядок списка'
         options={USERS_SORT}
         value={sort}
         onValueChange={setSort}
         stretch
       />
-      <Eyebrow>
-        {sort === 'active' ? 'тренировались за 30 дней' : 'найдено'}: {users.data?.pages[0]?.meta?.total ?? '—'}
-      </Eyebrow>
+      <Text
+        size='xs'
+        className='text-sb-ink/55 px-2'
+      >
+        {sort === 'active' ? 'Тренировались за 30 дней' : 'Найдено'}: {users.data?.pages[0]?.meta?.total ?? '—'}
+      </Text>
       <QueryScreen
         query={users}
         className=''
@@ -54,11 +53,11 @@ export const UsersTab = () => {
         }}
       >
         {data => (
-          <List>
+          <RowGroup>
             {data.pages
               .flatMap(page => page.items ?? [])
               .map(u => (
-                <ListLinkRow
+                <Row
                   key={u.id}
                   to={buildPath(ROUTES.ADMIN_USER, { userId: u.id })}
                   title={u.displayName}
@@ -69,20 +68,23 @@ export const UsersTab = () => {
                     u.lastActiveAt ? `тренировка ${formatDate(u.lastActiveAt, 'd MMM')}` : 'не тренировался',
                   ]
                     .filter(Boolean)
-                    .join(' · ')}
+                    .join(', ')}
                 >
-                  {flags(u) && (
-                    <Text
-                      size='xs'
-                      tone={u.blocked ? 'danger' : 'muted'}
-                      className='mt-1'
-                    >
-                      {flags(u)}
-                    </Text>
+                  {userFlags(u).length > 0 && (
+                    <div className='flex flex-wrap gap-1.5'>
+                      {userFlags(u).map(flag => (
+                        <Tag
+                          key={flag}
+                          tone={u.blocked ? 'danger' : 'neutral'}
+                        >
+                          {flag}
+                        </Tag>
+                      ))}
+                    </div>
                   )}
-                </ListLinkRow>
+                </Row>
               ))}
-          </List>
+          </RowGroup>
         )}
       </QueryScreen>
       <LoadMore query={users} />

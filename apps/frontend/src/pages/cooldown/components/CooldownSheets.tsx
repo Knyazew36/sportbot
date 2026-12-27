@@ -1,6 +1,6 @@
 import { BanIcon } from 'lucide-react'
 
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 import { VideoLink } from '@/widgets/catalog/VideoLink'
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet'
@@ -64,16 +64,15 @@ export const CooldownDetailSheet = ({ flow }: { flow: CooldownFlow }) => {
               name={stretch.name}
               videoUrl={stretch.videoUrl}
             />
-            <Button
-              variant='outline'
+            <SoftButton
               size='lg'
               className='w-full'
               disabled={flow.excludePending}
               onClick={() => flow.excludeStretch(stretch.id)}
             >
-              <BanIcon className='size-6' />
+              <BanIcon aria-hidden />
               Не предлагать
-            </Button>
+            </SoftButton>
           </div>
         )
       }

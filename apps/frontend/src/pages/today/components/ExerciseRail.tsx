@@ -7,9 +7,9 @@ import type { DayToday } from '@sportbot/api/entities/day'
 import { planText } from '@sportbot/api/entities/program'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { Rail, RailItem } from '@/shared/ui/kit/Rail'
 import { SectionHead } from '@/shared/ui/kit/SectionHead'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
 import { Tile } from '@/shared/ui/kit/Tile'
 import { Text, Title } from '@/shared/ui/kit/Typography'
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet'
@@ -146,14 +146,14 @@ export const ExerciseRail = ({ complex }: { complex: NonNullable<DayToday['compl
         onOpenChange={open => !open && setOpened(null)}
         action={
           opened && (
-            <ButtonLink
+            <SoftLink
               to={buildPath(ROUTES.EXERCISE, { exerciseId: opened.id })}
-              variant='outline'
+              variant='tonal'
               size='lg'
               className='w-full'
             >
               Подробнее в справочнике
-            </ButtonLink>
+            </SoftLink>
           )
         }
       />

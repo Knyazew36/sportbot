@@ -2,8 +2,8 @@ import { CheckIcon, InfoIcon, ListIcon, RefreshCwIcon, SkipBackIcon, SkipForward
 
 import { timerEndSignal } from '@/shared/lib/signal'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { HoldControls } from '@/widgets/catalog/HoldControls'
 import { StretchProgress } from '@/widgets/stretch-run/StretchProgress'
 import { StretchStepBody } from '@/widgets/stretch-run/StretchStepBody'
@@ -34,20 +34,21 @@ export const CooldownStep = ({ flow, index, side }: CooldownStepProps) => {
         key={`screen-${key}`}
         header={
           <>
-            <TopBar
-              back={flow.back}
+            <SoftTopBar
+              backTo={flow.back}
               onBack={flow.leave}
               title='Заминка'
-              subtitle={`${index + 1} из ${all.length} · ещё ~${flow.remainingMinutes} мин`}
+              subtitle={`${index + 1} из ${all.length}, ещё ~${flow.remainingMinutes} мин`}
               action={
-                <Button
-                  variant='alert'
+                <SoftButton
+                  variant='tonal'
                   size='icon'
+                  className='size-12'
                   onClick={() => flow.setListOpen(true)}
                   aria-label='Весь список'
                 >
-                  <ListIcon className='size-5' />
-                </Button>
+                  <ListIcon aria-hidden />
+                </SoftButton>
               }
             />
             <StretchProgress
@@ -63,37 +64,37 @@ export const CooldownStep = ({ flow, index, side }: CooldownStepProps) => {
         <StretchStepBody
           stretch={stretch}
           side={side}
-          eyebrow={inMain ? stretch.muscles : `Если есть время · ${stretch.muscles}`}
+          eyebrow={inMain ? stretch.muscles : `Если есть время: ${stretch.muscles}`}
           actions={
             <>
               {/* Не подходит сейчас — сервер ставит другую на те же мышцы, в исключения она не попадает */}
-              <Button
-                variant='outline'
-                size='sm'
+              <SoftButton
+                variant='tonal'
+                className='px-4'
                 disabled={flow.swapPending}
                 onClick={() => flow.swapStretch(stretch.id)}
               >
-                <RefreshCwIcon />
+                <RefreshCwIcon aria-hidden />
                 Другая
-              </Button>
+              </SoftButton>
               {/* Шторка поверх: таймер удержания под ней продолжает идти */}
-              <Button
-                variant='outline'
-                size='sm'
+              <SoftButton
+                variant='tonal'
+                className='px-4'
                 onClick={() => flow.open(stretch)}
               >
-                <InfoIcon />
+                <InfoIcon aria-hidden />
                 Подробнее
-              </Button>
+              </SoftButton>
               {/* Закончить можно с любой растяжки, не дожидаясь последней */}
-              <Button
-                variant='outline'
-                size='sm'
+              <SoftButton
+                variant='tonal'
+                className='px-4'
                 onClick={flow.finish}
               >
-                <CheckIcon />
+                <CheckIcon aria-hidden />
                 Завершить
-              </Button>
+              </SoftButton>
             </>
           }
         />

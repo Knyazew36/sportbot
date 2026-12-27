@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
-import { CatalogImage } from './CatalogImage'
+import { MediaTile } from './MediaTile'
 import { PhotoGallery } from './PhotoGallery'
-import { Eyebrow } from './Typography'
+import { Text } from './Typography'
 
 type PhotoPairProps = {
   start: string | null
@@ -24,33 +24,15 @@ export const PhotoPair = ({ start, end, alt }: PhotoPairProps) => {
   // Заглушку без картинки в галерею не берём
   const photos = slots.flatMap(s => (s.src ? [{ src: s.src, label: s.label }] : []))
 
-  const image = (slot: { src: string | null; label?: string }) => {
-    const photoAlt = slot.label ? `${alt}: ${slot.label.toLowerCase()}` : alt
-    if (!slot.src) {
-      return (
-        <CatalogImage
-          src={null}
-          alt={photoAlt}
-          size='cover'
-        />
-      )
-    }
-    const src = slot.src
-    return (
-      <button
-        type='button'
-        aria-label='Открыть фото'
-        onClick={() => setOpen(photos.findIndex(p => p.src === src))}
-        className='block w-full'
-      >
-        <CatalogImage
-          src={src}
-          alt={photoAlt}
-          size='cover'
-        />
-      </button>
-    )
-  }
+  const image = (slot: { src: string | null; label?: string }) => (
+    <MediaTile
+      size='cover'
+      src={slot.src}
+      alt={slot.label ? `${alt}: ${slot.label.toLowerCase()}` : alt}
+      aria-label='Открыть фото'
+      onClick={() => setOpen(photos.findIndex(p => p.src === slot.src))}
+    />
+  )
 
   return (
     <>
@@ -59,10 +41,16 @@ export const PhotoPair = ({ start, end, alt }: PhotoPairProps) => {
           {slots.map(slot => (
             <figure
               key={slot.label}
-              className='flex flex-col gap-1'
+              className='flex flex-col gap-1.5'
             >
               {image(slot)}
-              <Eyebrow as='figcaption'>{slot.label}</Eyebrow>
+              <Text
+                as='figcaption'
+                size='xs'
+                className='text-sb-ink/55 px-1'
+              >
+                {slot.label}
+              </Text>
             </figure>
           ))}
         </div>

@@ -1,8 +1,8 @@
 import type { AdminUserDetail } from '@sportbot/api/entities/admin'
 import { formatDate, formatDateTime, NO_DATA } from '@/shared/lib/format'
 import { WEEKDAYS } from '@/shared/lib/weekdays'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { Text } from '@/shared/ui/kit/Typography'
+import { FactList, FactRow } from '@/shared/ui/kit/FactRow'
+import { Tile } from '@/shared/ui/kit/Tile'
 
 const GENDER = { MALE: 'мужской', FEMALE: 'женский' } as const
 
@@ -33,31 +33,16 @@ export const UserProfile = ({ user }: { user: AdminUserDetail }) => {
   ]
 
   return (
-    <List>
-      {rows.map(([label, value]) => (
-        <ListRow
-          key={label}
-          title={
-            <Text
-              as='span'
-              size='sm'
-              tone='muted'
-            >
-              {label}
-            </Text>
-          }
-          trail={
-            <Text
-              as='span'
-              size='sm'
-              className='text-right'
-            >
-              {value}
-            </Text>
-          }
-          className='py-2.5'
-        />
-      ))}
-    </List>
+    <Tile className='py-1'>
+      <FactList>
+        {rows.map(([label, value]) => (
+          <FactRow
+            key={label}
+            label={label}
+            value={value}
+          />
+        ))}
+      </FactList>
+    </Tile>
   )
 }

@@ -1,35 +1,24 @@
-import { Rise } from '@/shared/ui/kit/Reveal'
+import { StretchHorizontalIcon } from 'lucide-react'
+
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { Lead, Poster } from '@/shared/ui/kit/Typography'
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 // На отработавшие мышцы растяжек не нашлось
 export const CooldownEmpty = ({ back }: { back: string }) => (
   <Screen
     header={
-      <TopBar
-        back={back}
+      <SoftTopBar
+        sticky
+        backTo={back}
         title='Заминка'
       />
     }
-    className='px-gutter'
   >
-    <Rise>
-      <Lead>растяжек под эту тренировку —</Lead>
-      <Poster
-        as='h1'
-        size='display'
-        tone='primary'
-      >
-        нет
-      </Poster>
-      <Lead
-        size='md'
-        tone='soft'
-        className='mt-3'
-      >
-        На мышцы, которые работали, подходящих растяжек нет.
-      </Lead>
-    </Rise>
+    <SoftEmpty
+      icon={StretchHorizontalIcon}
+      title='Растяжек под эту тренировку нет'
+      description='На мышцы, которые работали, подходящих растяжек нет.'
+    />
   </Screen>
 )

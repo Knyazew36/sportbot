@@ -3,11 +3,11 @@ import { useState } from 'react'
 import { type AdminStats, useAdminStats } from '@sportbot/api/entities/admin'
 import { formatDate } from '@/shared/lib/format'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { Rise } from '@/shared/ui/kit/Reveal'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { StatGrid } from '@/shared/ui/kit/StatGrid'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
+import { StatTiles } from '@/shared/ui/kit/StatTiles'
 import { StepChart } from '@/shared/ui/kit/StepChart'
-import { Eyebrow } from '@/shared/ui/kit/Typography'
+import { Tile } from '@/shared/ui/kit/Tile'
 
 type Metric = 'activeUsers' | 'newUsers' | 'workouts'
 
@@ -22,15 +22,15 @@ const DayChart = ({ days }: { days: AdminStats['days'] }) => {
   const unit = METRICS.find(m => m.value === metric)?.unit ?? ''
 
   return (
-    <div className='flex flex-col gap-3'>
-      <div className='flex flex-wrap items-center justify-between gap-2'>
-        <Eyebrow tone='primary'>по дням · 30 дней</Eyebrow>
-        <Segmented
-          options={METRICS}
-          value={metric}
-          onValueChange={setMetric}
-        />
-      </div>
+    <Tile className='flex flex-col gap-3'>
+      <SoftTabs
+        ariaLabel='Что показать по дням'
+        options={METRICS}
+        value={metric}
+        onValueChange={setMetric}
+        size='sm'
+        stretch
+      />
       <StepChart
         key={metric}
         data={days.map(d => ({
@@ -42,7 +42,7 @@ const DayChart = ({ days }: { days: AdminStats['days'] }) => {
         curve='line'
         className='-mx-2'
       />
-    </div>
+    </Tile>
   )
 }
 
@@ -53,48 +53,48 @@ export const OverviewTab = () => {
   return (
     <QueryScreen query={stats}>
       {s => (
-        <Rise className='px-gutter flex flex-col gap-6'>
-          <div className='flex flex-col gap-2'>
-            <Eyebrow tone='primary'>пользователи</Eyebrow>
-            <StatGrid
-              framed
+        <div className='flex flex-col gap-6'>
+          <SoftSection title='Пользователи'>
+            <StatTiles
               items={[
                 { label: 'всего', value: s.usersTotal },
                 { label: 'прошли настройку', value: s.usersOnboarded },
               ]}
             />
-          </div>
-          <div className='flex flex-col gap-2'>
-            <Eyebrow tone='primary'>новые</Eyebrow>
-            <StatGrid
+          </SoftSection>
+          <SoftSection title='Новые'>
+            <StatTiles
               items={[
                 { label: '7 дней', value: s.usersNew7 },
                 { label: '30 дней', value: s.usersNew30 },
               ]}
             />
-          </div>
-          <div className='flex flex-col gap-2'>
-            <Eyebrow tone='primary'>тренировались</Eyebrow>
-            <StatGrid
+          </SoftSection>
+          <SoftSection title='Тренировались'>
+            <StatTiles
               items={[
                 { label: 'сегодня', value: s.activeToday },
                 { label: '7 дней', value: s.active7 },
                 { label: '30 дней', value: s.active30 },
               ]}
             />
-          </div>
-          <div className='flex flex-col gap-2'>
-            <Eyebrow tone='primary'>тренировок завершено</Eyebrow>
-            <StatGrid
+          </SoftSection>
+          <SoftSection title='Тренировок завершено'>
+            <StatTiles
               items={[
                 { label: '7 дней', value: s.workouts7 },
                 { label: '30 дней', value: s.workouts30 },
                 { label: 'всего', value: s.workoutsTotal },
               ]}
             />
-          </div>
-          <DayChart days={s.days} />
-        </Rise>
+          </SoftSection>
+          <SoftSection
+            title='По дням'
+            aside='30 дней'
+          >
+            <DayChart days={s.days} />
+          </SoftSection>
+        </div>
       )}
     </QueryScreen>
   )

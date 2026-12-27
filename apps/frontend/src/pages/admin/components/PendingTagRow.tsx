@@ -3,8 +3,9 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useApproveProgramTag, useRejectProgramTag, useReplaceProgramTag } from '@sportbot/api/entities/admin'
 import type { ProgramTag, ProgramTagGroup } from '@sportbot/api/entities/program'
 import { SelectField } from '@/shared/ui/kit/SelectField'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Text } from '@/shared/ui/kit/Typography'
 
 type PendingTagRowProps = {
   tag: ProgramTag
@@ -23,29 +24,36 @@ export const PendingTagRow = ({ tag, group }: PendingTagRowProps) => {
   const targetId = useWatch({ control, name: 'targetId' })
 
   return (
-    <div className='border-foreground/80 flex flex-col gap-3 border-[1.5px] p-3'>
-      <div>
-        <Eyebrow as='p'>{group?.name ?? 'Группа'}</Eyebrow>
-        <Text className='font-medium'>{tag.name}</Text>
+    <Tile className='flex flex-col gap-3'>
+      <div className='flex flex-col gap-1'>
+        <Text
+          size='xs'
+          className='text-sb-ink/55'
+        >
+          {group?.name ?? 'Группа'}
+        </Text>
+        <Text
+          size='lg'
+          className='font-medium wrap-break-word'
+        >
+          {tag.name}
+        </Text>
       </div>
       <div className='grid grid-cols-2 gap-2'>
-        <Button
-          size='sm'
-          className='h-11'
+        <SoftButton
+          variant='primary'
           disabled={busy}
           onClick={() => approve.mutate(tag.id)}
         >
           В справочник
-        </Button>
-        <Button
-          variant='outline'
-          size='sm'
-          className='h-11'
+        </SoftButton>
+        <SoftButton
+          variant='tonal'
           disabled={busy}
           onClick={() => reject.mutate(tag.id)}
         >
           Отклонить
-        </Button>
+        </SoftButton>
       </div>
       {options.length > 0 && (
         <div className='grid grid-cols-[1fr_auto] gap-2'>
@@ -61,17 +69,15 @@ export const PendingTagRow = ({ tag, group }: PendingTagRowProps) => {
               />
             )}
           />
-          <Button
-            variant='outline'
-            size='sm'
-            className='h-11'
+          <SoftButton
+            variant='tonal'
             disabled={busy || !targetId}
             onClick={handleSubmit(({ targetId }) => replace.mutate({ tagId: tag.id, targetId: Number(targetId) }))}
           >
             Заменить
-          </Button>
+          </SoftButton>
         </div>
       )}
-    </div>
+    </Tile>
   )
 }

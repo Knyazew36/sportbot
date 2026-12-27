@@ -1,15 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { motion } from 'motion/react'
 import { Controller, useForm } from 'react-hook-form'
 
 import { onboardingTimesSchema, type OnboardingTimesValues } from '@sportbot/api/entities/onboarding'
 import { applyFieldErrors } from '@/shared/lib/form'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
-import { Input } from '@/shared/ui/shadcn/input'
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
+import { Text } from '@/shared/ui/kit/Typography'
 
-import { ITEM_VARIANTS } from '../model/motion'
 import { ASK_MODE_HINT, ASK_MODES } from '../model/remind'
 
 type StepTimesProps = {
@@ -22,6 +20,10 @@ const FIELDS = [
   { name: 'morningTime', label: 'Утром' },
   { name: 'eveningTime', label: 'Вечером' },
 ] as const
+
+// Крупные цифры по центру; значок часов браузера убран — поле открывает выбор по тапу
+const TIME_INPUT =
+  'h-20 [&_input]:font-display [&_input]:text-center [&_input]:text-[36px] [&_input]:font-bold [&_input::-webkit-calendar-picker-indicator]:hidden [&_input::-webkit-datetime-edit]:flex [&_input::-webkit-datetime-edit]:justify-center'
 
 // Шаг 2, если напоминать: во сколько писать и повторять ли без ответа
 export const StepTimes = ({ formId, defaultValues, onSubmit }: StepTimesProps) => {
@@ -36,58 +38,46 @@ export const StepTimes = ({ formId, defaultValues, onSubmit }: StepTimesProps) =
   return (
     <form
       id={formId}
-      className='flex flex-col gap-8'
+      className='flex flex-col gap-6'
       onSubmit={handleSubmit(values => onSubmit(values).catch(error => applyFieldErrors(error, setError)))}
     >
-      <motion.div
-        variants={ITEM_VARIANTS}
-        className='flex flex-col gap-2'
-      >
-        <div className='grid grid-cols-2 gap-3'>
-          {FIELDS.map(f => (
-            <label
-              key={f.name}
-              className='flex flex-col gap-2'
-            >
-              <Eyebrow>{f.label}</Eyebrow>
-              <Input
-                type='time'
-                aria-invalid={!!errors[f.name]}
-                className='sb-poster border-foreground h-24 py-0 text-center text-[44px] leading-[1.2] [&::-webkit-datetime-edit]:leading-[1.2] [&::-webkit-datetime-edit-fields-wrapper]:p-0 [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-datetime-edit]:flex [&::-webkit-datetime-edit]:justify-center'
-                {...register(f.name)}
-              />
-              <ErrorText errors={errors[f.name]} />
-            </label>
-          ))}
-        </div>
-        <Eyebrow
-          as='p'
-          className='text-center'
+      <div className='grid grid-cols-2 gap-2'>
+        {FIELDS.map(f => (
+          <SoftFieldBox
+            key={f.name}
+            label={f.label}
+            error={errors[f.name]?.message}
+          >
+            <SoftInput
+              type='time'
+              className={TIME_INPUT}
+              {...register(f.name)}
+            />
+          </SoftFieldBox>
+        ))}
+      </div>
+      <div className='flex flex-col gap-2'>
+        <Text
+          size='sm'
+          className='px-1 font-medium'
         >
-          по московскому времени
-        </Eyebrow>
-      </motion.div>
-      <motion.div
-        variants={ITEM_VARIANTS}
-        className='flex flex-col gap-3'
-      >
-        <Eyebrow as='p'>если не ответишь</Eyebrow>
+          Если не ответишь
+        </Text>
         <Controller
           control={control}
           name='askMode'
           render={({ field }) => (
             <>
-              <Segmented<OnboardingTimesValues['askMode'] | ''>
+              <SoftTabs
+                ariaLabel='Если не ответишь'
                 options={ASK_MODES}
-                value={field.value ?? ''}
+                value={field.value}
                 onValueChange={field.onChange}
-                size='default'
                 stretch
               />
               <Text
                 size='xs'
-                tone='muted'
-                className='min-h-9'
+                className='text-sb-ink/55 min-h-9 px-1'
               >
                 {field.value && ASK_MODE_HINT[field.value]}
               </Text>
@@ -95,7 +85,7 @@ export const StepTimes = ({ formId, defaultValues, onSubmit }: StepTimesProps) =
           )}
         />
         <ErrorText errors={errors.askMode} />
-      </motion.div>
+      </div>
     </form>
   )
 }

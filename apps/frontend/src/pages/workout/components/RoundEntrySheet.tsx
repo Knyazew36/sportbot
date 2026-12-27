@@ -18,8 +18,9 @@ import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mod
 import { cn } from '@/shared/lib/utils'
 import { BoxInput } from '@/shared/ui/kit/BoxInput'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { Poster, Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 type RoundEntryFormProps = {
@@ -62,7 +63,7 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
       // Длинный суперсет не влезает в шторку: строки прокручиваются, а «Записать круг» всегда под пальцем
       className='flex min-h-0 flex-1 flex-col gap-3 px-gutter pb-6'
     >
-      <ol className='border-border flex min-h-0 flex-col overflow-y-auto overscroll-contain border-t-[1.5px]'>
+      <ol className='flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain'>
         {fields.map((field, i) => {
           const item = round.round.find(e => e.id === field.itemId)!
           const row = rows[i]!
@@ -71,12 +72,12 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
           return (
             <li
               key={field.id}
-              className='border-border border-b-[1.5px] py-3'
+              className='bg-sb-sheet rounded-inner shrink-0 p-3'
             >
               <div className='flex items-center gap-2'>
                 <Poster
                   as='span'
-                  size='xs'
+                  size='sm'
                   tone='primary'
                 >
                   {label(item.id)}
@@ -87,15 +88,14 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
                 >
                   {item.name}
                 </Text>
-                <Button
-                  type='button'
-                  variant={row.skip ? 'default' : 'outline'}
-                  size='xs'
+                <SoftButton
+                  variant={row.skip ? 'primary' : 'tonal'}
+                  className='shrink-0 px-4'
                   onClick={() => setValue(`rows.${i}.skip`, !row.skip, { shouldValidate: false })}
                 >
-                  {row.skip ? <UndoIcon className='size-3.5' /> : null}
+                  {row.skip ? <UndoIcon aria-hidden /> : null}
                   {row.skip ? 'делал' : 'не делал'}
-                </Button>
+                </SoftButton>
               </div>
               {!row.skip && (
                 <div className={cn('mt-2 grid gap-2', item.bodyweight || row.measure !== 'REPS' ? 'grid-cols-1' : 'grid-cols-2')}>
@@ -103,8 +103,8 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
                     <BoxInput
                       label={weightLabel(item.weightMode)}
                       placeholder='?'
-                      // Вес пустой — рамка акцентом: без веса круг не записать
-                      className={cn('py-1.5', !row.weight.trim() && 'border-primary')}
+                      // Вес пустой — обводка акцентом: без веса круг не записать
+                      className={cn('py-1.5', !row.weight.trim() && 'outline-sb-blue outline-2')}
                       {...register(`rows.${i}.weight`)}
                     />
                   )}
@@ -135,18 +135,16 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
         })}
       </ol>
       <ErrorText errors={[errors.rows?.root ?? errors.rows]} />
-      <Button
+      <KeyButton flat
         type='submit'
+        tone='blue'
         size='xl'
-        className='w-full'
+        icon={CheckIcon}
+        className='shrink-0'
         disabled={blocked}
       >
-        <CheckIcon
-          className='size-7'
-          strokeWidth={3}
-        />
         Записать круг
-      </Button>
+      </KeyButton>
     </form>
   )
 }
@@ -192,7 +190,7 @@ export const RoundEntrySheet = ({ open, round, timing, onClose, onSaved }: Round
       <SheetContent>
         <SheetHeader>
           <SheetTitle>
-            Круг {round?.number} · суперсет {round?.letter}
+            Круг {round?.number}, суперсет {round?.letter}
           </SheetTitle>
           <SheetDescription>Проверь вес и повторы — подставлены с прошлого раза</SheetDescription>
         </SheetHeader>

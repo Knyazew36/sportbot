@@ -6,7 +6,7 @@ import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } fr
 import { useEffect, useRef, useState } from 'react'
 
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { Text } from '@/shared/ui/kit/Typography'
 
 type Props<Id extends CompositionId> = {
@@ -81,7 +81,7 @@ export const VideoPreview = <Id extends CompositionId>({ compositionId, props, c
     <div className='flex flex-col gap-2'>
       <div
         ref={ref}
-        className={cn('border-foreground overflow-hidden border-[1.5px] px-[6%] py-8', className)}
+        className={cn('rounded-tile overflow-hidden px-[6%] py-8', className)}
         style={{ background: CHECKER }}
       >
         {width > 0 && frames && (
@@ -117,18 +117,17 @@ export const VideoPreview = <Id extends CompositionId>({ compositionId, props, c
         )}
       </div>
       <div className='flex items-center gap-3'>
-        <Button
-          size='sm'
-          variant='outline'
+        <SoftButton
+          variant='tonal'
           disabled={playing}
           onClick={replay}
         >
-          <RotateCcwIcon />
+          <RotateCcwIcon aria-hidden />
           Повторить
-        </Button>
-        <div className='border-foreground h-2 flex-1 overflow-hidden border-[1.5px]'>
+        </SoftButton>
+        <div className='bg-sb-ink/10 h-2 flex-1 overflow-hidden rounded-full'>
           <motion.div
-            className='bg-primary h-full origin-left'
+            className='bg-sb-blue h-full origin-left'
             style={{ scaleX: progress }}
           />
         </div>

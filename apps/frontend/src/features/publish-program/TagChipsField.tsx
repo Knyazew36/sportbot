@@ -96,7 +96,7 @@ export const TagChipsField = ({ group, tagIds, newNames, ownLeft, invalid, onCha
             <ComboboxChip
               key={o.key}
               // Пунктир — свой тег: попадёт в справочник после проверки
-              className={o.pending ? 'border-dashed' : undefined}
+              className={o.pending ? 'border-sb-blue border-dashed' : undefined}
             >
               {o.name}
             </ComboboxChip>

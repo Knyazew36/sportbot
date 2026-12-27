@@ -6,7 +6,6 @@ import { cn } from '@/shared/lib/utils'
 //   Poster  — плакатный кондензированный: заголовки и цифры
 //   Title   — названия из данных: тренировка, упражнение, программа, имя
 //   Lead    — приглушённая вводная строка перед заголовком
-//   Eyebrow — метка капсом с разрядкой: заголовок секции, подпись над значением
 //   Text    — основной гротеск: абзацы, строки списков, пояснения
 // Размер, межстрочный и цвет настроены здесь: на страницах выбирают size и tone, а не подбирают классы.
 // className остаётся для раскладки (отступы, выравнивание, ширина).
@@ -211,29 +210,6 @@ export const Lead = ({ as: Tag = 'p', size = 'lg', tone = 'inherit', className, 
     className={cn(
       LEAD_SIZE[size],
       'font-grotesk leading-snug font-[350] tracking-[-0.02em] normal-case opacity-60',
-      TONE[tone],
-      className,
-    )}
-    {...props}
-  />
-)
-
-// ── Eyebrow ─────────────────────────────────────────────────────────────────
-
-const EYEBROW_SIZE = {
-  /** В тесных рамках: подпись поля ввода, дни недели календаря */
-  sm: 'text-[10.5px]',
-  md: 'text-[11px]',
-} as const
-
-type EyebrowProps = BaseProps & { size?: keyof typeof EYEBROW_SIZE; tone?: Tone }
-
-// Метка над значением или заголовок секции: капс с разрядкой вместо жирности
-export const Eyebrow = ({ as: Tag = 'span', size = 'md', tone = 'muted', className, ...props }: EyebrowProps) => (
-  <Tag
-    className={cn(
-      EYEBROW_SIZE[size],
-      'font-grotesk leading-[1.25] font-normal tracking-[0.14em] uppercase',
       TONE[tone],
       className,
     )}

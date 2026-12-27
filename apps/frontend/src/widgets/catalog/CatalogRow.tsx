@@ -47,11 +47,7 @@ export const CatalogRow = ({
     onClick={onClick}
     // false от условия «показать кнопку» не должен съедать шеврон
     trail={trail || undefined}
-    className={cn(
-      // Строка внутри List (ol), а не RowGroup: без боковых полей плитки, в ширину экрана
-      'before:left-19 [ol>&]:-mx-gutter [ol>&]:px-gutter [ol>&]:before:left-gutter',
-      selected && 'bg-sb-tint',
-    )}
+    className={cn('before:left-19', selected && 'bg-sb-tint')}
   >
     {(draft || children) && (
       <>

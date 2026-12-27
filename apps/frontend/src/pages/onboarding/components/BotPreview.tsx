@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 
 import { cn } from '@/shared/lib/utils'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
 
 import { ITEM_VARIANTS } from '../model/motion'
 
@@ -16,32 +16,33 @@ type BotPreviewProps = {
 export const BotPreview = ({ morningTime, eveningTime, muted }: BotPreviewProps) => (
   <div
     aria-hidden
-    className={cn('flex flex-col gap-3 transition-opacity duration-300', muted && 'opacity-45')}
+    className={cn('flex flex-col gap-2 transition-opacity duration-300', muted && 'opacity-45')}
   >
     {[
-      { time: morningTime, text: 'Сегодня по плану тренировка', side: 'self-start' },
-      { time: eveningTime, text: 'Как прошло?', side: 'self-end' },
+      { time: morningTime, text: 'Сегодня по плану тренировка', side: 'self-start rounded-bl-md' },
+      { time: eveningTime, text: 'Как прошло?', side: 'self-end rounded-br-md' },
     ].map(m => (
       <motion.div
         key={m.text}
         variants={ITEM_VARIANTS}
-        className={cn('border-foreground bg-background flex max-w-[85%] items-baseline gap-3 border-[1.5px] px-4 py-3', m.side)}
+        className={cn('bg-sb-sheet rounded-tile flex max-w-[85%] items-baseline gap-3 px-4 py-3', m.side)}
       >
         <Poster
           as='span'
-          size='md'
-          tone='primary'
+          size='sm'
+          numeric
+          className='text-sb-blue'
         >
           {m.time}
         </Poster>
         <Text as='span'>{m.text}</Text>
       </motion.div>
     ))}
-    <Eyebrow
-      as='p'
-      className='text-center'
+    <Text
+      size='xs'
+      className='text-sb-ink/55 text-center'
     >
-      {muted ? 'бот не будет писать' : 'так будет выглядеть'}
-    </Eyebrow>
+      {muted ? 'Бот не будет писать' : 'Так будет выглядеть'}
+    </Text>
   </div>
 )

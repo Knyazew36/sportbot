@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Trash2Icon } from 'lucide-react'
+import { CheckIcon, Trash2Icon } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 
 import {
@@ -17,8 +17,9 @@ import { repsLabel, weightHint, weightLabel, type WeightMode } from '@sportbot/a
 import { BoxInput } from '@/shared/ui/kit/BoxInput'
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 /** Подход в правке, мера и счёт веса его упражнения: у упражнения на время правится одно поле — время */
@@ -131,19 +132,19 @@ const EditSetForm = ({ editing: { set, measure, weightMode }, onClose }: { editi
           onSave={save}
         />
       )}
-      <Button
+      <KeyButton flat
         type='submit'
         form='edit-set'
-        size='lg'
-        className='w-full'
+        tone='blue'
+        icon={CheckIcon}
       >
         Сохранить
-      </Button>
+      </KeyButton>
       <ConfirmAction
         trigger={
-          <Button
-            type='button'
-            variant='destructive'
+          <SoftButton
+            variant='danger'
+            size='lg'
             className='w-full'
           />
         }
@@ -154,7 +155,7 @@ const EditSetForm = ({ editing: { set, measure, weightMode }, onClose }: { editi
           onClose()
         }}
       >
-        <Trash2Icon />
+        <Trash2Icon aria-hidden />
         Удалить подход
       </ConfirmAction>
     </div>

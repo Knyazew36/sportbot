@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import { EQUIPMENT_LABEL } from '@sportbot/api/entities/catalog'
 import { toAssetUrl } from '@/shared/api'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { CatalogBrowser, type CatalogFilterState, EMPTY_CATALOG_FILTER } from '@/widgets/catalog/CatalogBrowser'
 import { CatalogRow } from '@/widgets/catalog/CatalogRow'
 
@@ -41,14 +41,15 @@ export const OtherExercises = ({ presentIds, onPreview, onChoose }: OtherExercis
               onClick={() => onPreview(e)}
               trail={
                 !present && (
-                  <Button
-                    variant='outline'
-                    size='icon-sm'
+                  <SoftButton
+                    variant='tonal'
+                    size='icon'
+                    className='size-12'
                     onClick={() => onChoose(e)}
                     aria-label={`Заменить на «${e.name}»`}
                   >
-                    <RepeatIcon />
-                  </Button>
+                    <RepeatIcon aria-hidden />
+                  </SoftButton>
                 )
               }
             />

@@ -1,11 +1,12 @@
-import { ArrowRightIcon } from 'lucide-react'
+import { ArrowRightIcon, HouseIcon } from 'lucide-react'
 
 import { type SharedWorkout } from '@sportbot/api/entities/workout'
 import { ShareWorkoutButton } from '@/features/share-workout/ShareWorkoutButton'
 import { ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
+import { KeyLink } from '@/shared/ui/kit/KeyButton'
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 import { ResultExercises } from './ResultExercises'
 import { ResultHero } from './ResultHero'
@@ -14,42 +15,40 @@ import { ResultStats } from './ResultStats'
 export const ResultView = ({ workout }: { workout: SharedWorkout }) => (
   <Screen
     header={
-      <ScreenHeader
+      <SoftTopBar
         title='Результат'
-        aside={workout.isOwn ? undefined : workout.authorName}
+        subtitle={workout.isOwn ? undefined : workout.authorName}
+        className='px-inset'
       />
     }
     footer={
-      <StickyFooter className='flex flex-wrap justify-end gap-2'>
+      <StickyFooter className='flex flex-col items-stretch gap-2'>
         {workout.isOwn ? (
           <>
-            <ButtonLink
-              to={ROUTES.TODAY}
-              variant='outline'
-              size='lg'
-            >
-              Домой
-            </ButtonLink>
             <ShareWorkoutButton
               workoutId={workout.workoutId}
-              size='lg'
             />
+            <SoftLink
+              to={ROUTES.TODAY}
+              size='lg'
+            >
+              <HouseIcon aria-hidden />
+              Домой
+            </SoftLink>
           </>
         ) : (
           // Чужой результат открывают из пересланной карточки — зовём тренироваться самому
-          <ButtonLink
+          <KeyLink flat
             to={ROUTES.TODAY}
-            size='lg'
+            tone='blue'
+            icon={ArrowRightIcon}
           >
             Тренироваться
-            <ArrowRightIcon
-              className='size-7'
-              strokeWidth={2.5}
-            />
-          </ButtonLink>
+          </KeyLink>
         )}
       </StickyFooter>
     }
+    className='gap-6 pt-2'
   >
     <ResultHero workout={workout} />
     <ResultStats workout={workout} />

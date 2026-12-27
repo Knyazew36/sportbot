@@ -1,9 +1,10 @@
 import { EyeIcon } from 'lucide-react'
 
 import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { StickyFooter } from '@/shared/ui/kit/Screen'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 type ViewingFooterProps = {
   /** Что сейчас выполняется */
@@ -16,10 +17,10 @@ type ViewingFooterProps = {
 
 // Низ экрана в просмотре: яркая плашка, что подход не идёт, и два выхода
 export const ViewingFooter = ({ working, restLeft, onStart, onBack }: ViewingFooterProps) => (
-  <StickyFooter className='flex flex-col items-stretch gap-3'>
+  <StickyFooter className='flex flex-col items-stretch gap-2'>
     <div
       role='status'
-      className='border-foreground flex items-center gap-3 border-[1.5px] bg-(--sb-rest) px-3 py-2 text-black'
+      className='rounded-inner flex items-center gap-3 bg-(--sb-rest) px-4 py-2.5 text-black'
     >
       <EyeIcon className='size-5 shrink-0' />
       <Text
@@ -30,20 +31,18 @@ export const ViewingFooter = ({ working, restLeft, onStart, onBack }: ViewingFoo
         {restLeft !== null && restLeft > 0 && `. Отдых ${formatSeconds(restLeft)}`}
       </Text>
     </div>
-    <Button
-      size='lg'
-      className='w-full'
+    <KeyButton flat
+      tone='blue'
       onClick={onStart}
     >
       Выполнять это
-    </Button>
-    <Button
-      variant='outline'
+    </KeyButton>
+    <SoftButton
       size='lg'
       className='w-full'
       onClick={onBack}
     >
       Вернуться к своему
-    </Button>
+    </SoftButton>
   </StickyFooter>
 )

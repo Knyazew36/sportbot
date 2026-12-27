@@ -20,13 +20,14 @@ import { type ReactNode, useState } from 'react'
 
 import { Banner } from '@/shared/ui/kit/Banner'
 import { BigStat } from '@/shared/ui/kit/BigStat'
+import { BoxInput } from '@/shared/ui/kit/BoxInput'
 import { Chip, ChipRow } from '@/shared/ui/kit/Chip'
 import { ChoiceGroup, ChoiceTile } from '@/shared/ui/kit/ChoiceTile'
 import { CountDot } from '@/shared/ui/kit/CountDot'
 import { DayCell, DayLegend, MonthGrid } from '@/shared/ui/kit/DayCell'
 import { FactList, FactRow } from '@/shared/ui/kit/FactRow'
 import { FilterChip } from '@/shared/ui/kit/FilterChip'
-import { KeyButton, KeyLink } from '@/shared/ui/kit/KeyButton'
+import { KeyButton, KeyExternalLink, KeyLink } from '@/shared/ui/kit/KeyButton'
 import { NavTile } from '@/shared/ui/kit/NavTile'
 import { RangeBar } from '@/shared/ui/kit/RangeBar'
 import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
@@ -136,6 +137,43 @@ export const SoftKitDemo = () => {
         >
           Ссылка xl
         </KeyLink>
+
+        <KeyExternalLink
+          href='https://telegram.org'
+          tone='blue'
+        >
+          Внешний адрес клавишей
+        </KeyExternalLink>
+        <KeyButton
+          size='xxl'
+          tone='blue'
+        >
+          Начать подход
+        </KeyButton>
+        <KeyButton tone='contrast'>Следующее упражнение</KeyButton>
+        {/* Плоская клавиша — так выглядят экраны тренировки */}
+        <KeyButton flat>Без грани</KeyButton>
+        <KeyButton
+          flat
+          tone='rest'
+          disabled
+        >
+          Без грани, выключена
+        </KeyButton>
+      </Group>
+
+      <Group title='Числовые поля'>
+        <div className='grid grid-cols-2 gap-2'>
+          <BoxInput
+            label='вес, кг'
+            placeholder='60'
+          />
+          <BoxInput
+            label='повторы'
+            inputMode='numeric'
+            placeholder='8'
+          />
+        </div>
       </Group>
 
       <Group title='Статистика'>

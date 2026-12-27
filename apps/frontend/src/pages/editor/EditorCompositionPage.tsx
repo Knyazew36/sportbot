@@ -3,10 +3,10 @@ import { FolderOpenIcon } from 'lucide-react'
 import { Navigate, useParams } from 'react-router'
 
 import { ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { Text } from '@/shared/ui/kit/Typography'
 
 import { EDITORS } from './editors'
@@ -29,32 +29,31 @@ const EditorCompositionPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={ROUTES.ME_EDITOR}
+        <SoftTopBar
+          sticky
+          backTo={ROUTES.ME_EDITOR}
           title={COMPOSITIONS[id].title}
         />
       }
-      className='gap-8'
+      className='gap-8 pt-4'
     >
       <Rise className='px-gutter'>
         <Editor />
       </Rise>
-      <Rise className='px-gutter flex flex-col gap-3'>
+      <Rise className='px-gutter flex flex-col items-start gap-3'>
         <Text
           size='sm'
-          tone='muted'
+          className='text-sb-ink/55 px-2'
         >
           Файл можно не ждать: закрой экран — он доделается и пролежит сутки в «Моих файлах».
         </Text>
-        <ButtonLink
+        <SoftLink
           to={ROUTES.ME_EDITOR_FILES}
-          variant='outline'
-          size='sm'
-          className='self-start'
+          variant='tonal'
         >
-          <FolderOpenIcon />
+          <FolderOpenIcon aria-hidden />
           Мои файлы
-        </ButtonLink>
+        </SoftLink>
       </Rise>
     </Screen>
   )

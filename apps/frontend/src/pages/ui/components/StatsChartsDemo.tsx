@@ -1,5 +1,5 @@
 import { BarTrend } from '@/shared/ui/kit/BarTrend'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
 import { Sparkline } from '@/shared/ui/kit/Sparkline'
 import { StepChart } from '@/shared/ui/kit/StepChart'
 import { Text } from '@/shared/ui/kit/Typography'
@@ -10,7 +10,7 @@ import { ATTENDANCE_BARS, LEVEL_POINTS, SPARKS, TONNAGE_BARS } from './stats-dem
 // мини-графики на общей шкале
 export const StatsChartsDemo = () => (
   <>
-    <ScreenSection
+    <SoftSection
       title='Столбцы'
       aside='суммы по неделям'
     >
@@ -27,8 +27,8 @@ export const StatsChartsDemo = () => (
         unit=''
         label='Тренировки из плана по неделям'
       />
-    </ScreenSection>
-    <ScreenSection
+    </SoftSection>
+    <SoftSection
       title='Линия'
       aside='уровень'
     >
@@ -37,8 +37,8 @@ export const StatsChartsDemo = () => (
         unit='кг'
         className='-mx-2'
       />
-    </ScreenSection>
-    <ScreenSection
+    </SoftSection>
+    <SoftSection
       title='Мини-графики'
       aside='общая шкала ±25%'
     >
@@ -57,6 +57,6 @@ export const StatsChartsDemo = () => (
           </div>
         ))}
       </div>
-    </ScreenSection>
+    </SoftSection>
   </>
 )

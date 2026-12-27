@@ -1,8 +1,10 @@
 import { ChevronRightIcon } from 'lucide-react'
 
 import type { WorkoutItem } from '@sportbot/api/entities/workout'
+import { cn } from '@/shared/lib/utils'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
+import { Tile } from '@/shared/ui/kit/Tile'
 
 import type { ExerciseView } from '../model/use-exercise-view'
 
@@ -31,15 +33,17 @@ export const ExerciseNow = ({ item, view, viewing, compact, onHistory, onWhy }: 
   // План выполнен или упражнение чужое — показываем сделанное, а не «следующий подход»
   const summary = planDone || viewing
   const caption = planDone
-    ? `план выполнен · ${done} из ${planned}`
+    ? `план выполнен, ${done} из ${planned}`
     : viewing
       ? `сделано ${done} из ${planned}`
       : setCaption(number, planned)
+  // Внутри карточки суперсета плитка уже есть — вложенная отличается тоном
+  const surface = compact ? 'bg-sb-ink/4 rounded-inner' : 'bg-sb-sheet rounded-tile'
 
   return (
     <Rise>
-      <section>
-        <div className='flex flex-col gap-2.5 pb-3'>
+      <section className='flex flex-col gap-2'>
+        <div className={cn('flex flex-col gap-3 p-4', surface)}>
           <BlockTitle
             title={caption}
             right={
@@ -58,6 +62,7 @@ export const ExerciseNow = ({ item, view, viewing, compact, onHistory, onWhy }: 
             <Poster
               as='p'
               size={compact ? 'md' : 'lg'}
+              className='normal-case'
             >
               {view.today}
             </Poster>
@@ -67,20 +72,20 @@ export const ExerciseNow = ({ item, view, viewing, compact, onHistory, onWhy }: 
               type='button'
               onClick={onWhy}
               aria-label={`Цель ${view.now.text}: почему такая`}
-              className='focus-visible:ring-ring/25 flex w-full flex-col gap-2.5 text-left outline-none focus-visible:ring-4'
+              className='focus-visible:ring-ring/25 rounded-field flex w-full flex-col gap-2 text-left outline-none focus-visible:ring-4'
             >
               <Poster
                 as='span'
                 size={compact ? 'xl' : '3xl'}
                 tone='primary'
                 fit
-                className='block w-full'
+                className='block w-full normal-case'
               >
                 {view.now.text}
               </Poster>
               <Text
                 as='span'
-                size='xs'
+                size='sm'
                 tone='muted'
                 className='decoration-foreground/30 underline decoration-dotted underline-offset-4'
               >
@@ -94,11 +99,12 @@ export const ExerciseNow = ({ item, view, viewing, compact, onHistory, onWhy }: 
                 size={compact ? 'xl' : '3xl'}
                 tone='primary'
                 fit
+                className='normal-case'
               >
                 {view.now.text}
               </Poster>
               <Text
-                size='xs'
+                size='sm'
                 tone='muted'
               >
                 {view.now.note}
@@ -109,17 +115,22 @@ export const ExerciseNow = ({ item, view, viewing, compact, onHistory, onWhy }: 
         {/* Упражнение раньше не делали — сравнивать не с чем, строки нет.
             Строка — кнопка: по ней вся история упражнения, не уходя с тренировки */}
         {view.last && (
-          <button
-            type='button'
+          <Tile
             onClick={onHistory}
-            className='border-border flex w-full items-center justify-between gap-2 border-y-[1.5px] py-2.5 text-left'
+            className={cn('flex min-h-14 w-full items-center justify-between gap-2 py-3', surface)}
           >
             <span className='flex min-w-0 flex-col gap-0.5'>
-              <Eyebrow>прошлый раз · {view.last.date}</Eyebrow>
               <Text
                 as='span'
-                size='sm'
-                className='tabular-nums'
+                size='xs'
+                tone='muted'
+              >
+                Прошлый раз, {view.last.date}
+              </Text>
+              <Text
+                as='span'
+                size='md'
+                className='font-medium tabular-nums'
               >
                 {view.last.text}
               </Text>
@@ -128,7 +139,7 @@ export const ExerciseNow = ({ item, view, viewing, compact, onHistory, onWhy }: 
               className='text-foreground/40 size-5 shrink-0'
               aria-hidden
             />
-          </button>
+          </Tile>
         )}
       </section>
     </Rise>

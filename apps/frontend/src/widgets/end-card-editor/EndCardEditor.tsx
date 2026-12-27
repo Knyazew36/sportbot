@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { renderPropsSchema } from '@sportbot/api/entities/render'
 import { FILL_OPTIONS, secondsOptions } from '@/features/render-video'
 import { usePaletteChoice } from '@/shared/lib/hooks/use-palette'
-import { Segmented } from '@/shared/ui/kit/Segmented'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 import { VideoFiles } from '@/widgets/video-files'
 import { VideoPreview } from '@/widgets/video-preview/VideoPreview'
 
@@ -30,18 +30,18 @@ export const EndCardEditor = () => {
         compositionId={COMPOSITION}
         props={values}
       />
-      <Segmented
+      <SoftTabs
+        ariaLabel='Цвет'
         options={FILL_OPTIONS}
         value={values.fill}
         onValueChange={fill => setValue('fill', fill)}
-        size='sm'
         stretch
       />
-      <Segmented
+      <SoftTabs
+        ariaLabel='Длина ролика'
         options={SECONDS}
         value={String(values.seconds)}
         onValueChange={seconds => setValue('seconds', Number(seconds) as EndCardProps['seconds'])}
-        size='sm'
         stretch
       />
       <VideoFiles

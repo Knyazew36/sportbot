@@ -7,16 +7,16 @@ import { useQueuedWorkout, useWorkout } from '@sportbot/api/entities/workout'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { formatDate } from '@/shared/lib/format'
 import { supersetLabels } from '@sportbot/api/lib/superset'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { Text } from '@/shared/ui/kit/Typography'
 import { type EditingSet, EditSetSheet } from '@/widgets/workout/EditSetSheet'
 import { SetList } from '@/widgets/workout/SetList'
 
 import { AddSetForm } from './components/AddSetForm'
+import { EditItemSection } from './components/EditItemSection'
 import { RemoveItemButton } from './components/RemoveItemButton'
 
 // Исправление прошедшей тренировки из статистики: вес, повторы, лишние и забытые подходы.
@@ -32,14 +32,15 @@ const WorkoutEditPage = () => {
   return (
     <Screen
       header={
-        <TopBar
+        <SoftTopBar
+          sticky
           // Правку открывают со страницы тренировки в посещениях — туда и возвращаемся
-          back={`${buildPath(ROUTES.STATS_WORKOUT, { workoutId })}${search}`}
+          backTo={`${buildPath(ROUTES.STATS_WORKOUT, { workoutId })}${search}`}
           title={workout.data?.complexName ?? 'Тренировка'}
-          subtitle={workout.data ? `исправление · ${formatDate(workout.data.date, 'd MMMM yyyy')}` : 'исправление'}
+          subtitle={workout.data ? `исправление, ${formatDate(workout.data.date, 'd MMMM yyyy')}` : 'исправление'}
         />
       }
-      className='gap-8 pb-10'
+      className='gap-6 pt-4 pb-10'
     >
       <QueryScreen query={workout}>
         {() => (
@@ -47,13 +48,13 @@ const WorkoutEditPage = () => {
             <Text
               size='sm'
               tone='muted'
-              className='px-gutter'
+              className='px-inset'
             >
               Нажми на карандаш, чтобы исправить или удалить подход, на корзину — чтобы убрать упражнение. Забытый
               подход допиши под списком, забытое упражнение — в самом низу.
             </Text>
             {queued.workout?.exercises.map((item, i, all) => (
-              <ScreenSection
+              <EditItemSection
                 key={item.id}
                 title={item.name}
                 aside={item.superset !== null ? `суперсет ${supersetLabels(all)[i]}` : undefined}
@@ -66,17 +67,18 @@ const WorkoutEditPage = () => {
                   live={false}
                 />
                 <AddSetForm item={item} />
-              </ScreenSection>
+              </EditItemSection>
             ))}
             <div className='px-gutter'>
-              <ButtonLink
+              <SoftLink
                 to={`${buildPath(ROUTES.WORKOUT_EDIT_ADD, { workoutId })}${search}`}
-                variant='outline'
+                variant='tonal'
+                size='lg'
                 className='w-full'
               >
-                <PlusIcon />
+                <PlusIcon aria-hidden />
                 Добавить упражнение
-              </ButtonLink>
+              </SoftLink>
             </div>
           </>
         )}

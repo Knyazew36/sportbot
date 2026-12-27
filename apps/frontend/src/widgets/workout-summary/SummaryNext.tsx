@@ -1,9 +1,9 @@
 import { nextTimeChanges, useWorkout } from '@sportbot/api/entities/workout'
 import { ArrowRightIcon } from 'lucide-react'
 
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
 
 // «В следующий раз»: где по сегодняшним подходам и ответам о запасе меняется вес.
 // Блок замыкает петлю: человек ответил «мог ещё» — и сразу видит, что из этого вышло.
@@ -14,26 +14,27 @@ export const SummaryNext = ({ workoutId }: { workoutId: number }) => {
   if (!changes.length) return null
 
   return (
-    <ScreenSection
+    <SoftSection
       title='В следующий раз'
       aside={changes.length}
+      note='Посчитано по сегодняшним подходам и ответам о запасе. На тренировке цель будет на экране упражнения.'
     >
-      <List>
+      <RowGroup>
         {changes.map(change => (
-          <ListRow
+          <Row
             key={change.id}
             title={change.name}
           >
-            <Eyebrow
-              as='p'
+            <Text
+              size='xs'
               tone={change.kind === 'drop-weight' ? 'muted' : 'primary'}
-              className='mt-1'
+              className='font-medium first-letter:uppercase'
             >
               {change.action}
-            </Eyebrow>
+            </Text>
             <Poster
               size='xs'
-              className='mt-1 flex flex-wrap items-center gap-x-2 tracking-[0.01em] tabular-nums'
+              className='mt-1 flex flex-wrap items-center gap-x-2 normal-case tabular-nums'
             >
               <span className='text-foreground/50'>{change.from}</span>
               <ArrowRightIcon
@@ -43,15 +44,9 @@ export const SummaryNext = ({ workoutId }: { workoutId: number }) => {
               />
               <span>{change.to}</span>
             </Poster>
-          </ListRow>
+          </Row>
         ))}
-      </List>
-      <Text
-        size='xs'
-        tone='muted'
-      >
-        Посчитано по сегодняшним подходам и ответам о запасе. На тренировке цель будет на экране упражнения.
-      </Text>
-    </ScreenSection>
+      </RowGroup>
+    </SoftSection>
   )
 }

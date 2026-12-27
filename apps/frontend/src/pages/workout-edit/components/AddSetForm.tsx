@@ -17,18 +17,20 @@ import { isTimed, timeLabel } from '@sportbot/api/lib/measure'
 import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode'
 import { BoxInput } from '@/shared/ui/kit/BoxInput'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 
 const AddButton = ({ item, pending }: { item: WorkoutItem; pending: boolean }) => (
-  <Button
+  <SoftButton
     type='submit'
-    size='icon-lg'
+    variant='primary'
+    size='icon'
+    className='rounded-field h-auto min-h-14 w-14'
     disabled={pending}
     aria-label={`Добавить подход в «${item.name}»`}
   >
-    <PlusIcon />
-  </Button>
+    <PlusIcon aria-hidden />
+  </SoftButton>
 )
 
 // Подход на время: одно поле — секунды или мм:сс
@@ -115,6 +117,7 @@ const RepsAddForm = ({ item }: { item: WorkoutItem }) => {
         <Text
           size='2xs'
           tone='muted'
+          className='px-1'
         >
           {about}
         </Text>

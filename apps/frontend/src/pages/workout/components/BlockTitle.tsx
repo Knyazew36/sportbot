@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { Poster } from '@/shared/ui/kit/Typography'
+import { Title } from '@/shared/ui/kit/Typography'
 
 type BlockTitleProps = {
   title: string
@@ -8,11 +8,16 @@ type BlockTitleProps = {
   right?: ReactNode
 }
 
-// Шапка блока на экране упражнения: жирная линейка и плакатный заголовок, как у секций на «Сегодня».
-// Блок держит линейка, а не рамка: рамок на экране и так хватает у кнопок
+// Шапка блока на экране упражнения: заголовок и счёт в одну строку
 export const BlockTitle = ({ title, right }: BlockTitleProps) => (
-  <div className='border-foreground flex items-baseline justify-between gap-3 border-t-[3px] pt-2.5'>
-    <Poster as='h2'>{title}</Poster>
+  <div className='flex items-center justify-between gap-3'>
+    <Title
+      as='h2'
+      size='md'
+      className='first-letter:uppercase'
+    >
+      {title}
+    </Title>
     {right}
   </div>
 )

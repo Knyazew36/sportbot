@@ -2,7 +2,8 @@ import { musclesLine, WORKOUT_LEVEL_LABELS, workoutBodyItems, type WorkoutMuscle
 
 import { lazy, Suspense } from 'react'
 
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
 import { Text } from '@/shared/ui/kit/Typography'
 
 const MuscleMap3D = lazy(() =>
@@ -18,24 +19,26 @@ export const SummaryMuscles = ({ muscles }: { muscles: WorkoutMuscle[] }) => {
   const line = musclesLine(muscles)
 
   return (
-    <ScreenSection
+    <SoftSection
       title='Мышцы'
       aside='подходов'
     >
-      <Suspense fallback={<div className='h-[calc(min(440px,64vh)+2rem)]' />}>
-        <MuscleMap3D
-          items={items}
-          legend={WORKOUT_LEVEL_LABELS}
-          label={`Мышцы тренировки, подходов: ${line}`}
-          reveal
-        />
-      </Suspense>
-      <Text
-        size='sm'
-        tone='soft'
-      >
-        {line}
-      </Text>
-    </ScreenSection>
+      <Tile className='flex flex-col gap-3'>
+        <Suspense fallback={<div className='h-[calc(min(440px,64vh)+2rem)]' />}>
+          <MuscleMap3D
+            items={items}
+            legend={WORKOUT_LEVEL_LABELS}
+            label={`Мышцы тренировки, подходов: ${line}`}
+            reveal
+          />
+        </Suspense>
+        <Text
+          size='sm'
+          tone='muted'
+        >
+          {line}
+        </Text>
+      </Tile>
+    </SoftSection>
   )
 }

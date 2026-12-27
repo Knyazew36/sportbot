@@ -1,8 +1,8 @@
 import { ROUTES } from '@/shared/config/paths'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
 import { ScreenState } from '@/shared/ui/kit/ScreenState'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 type EmptyWorkoutProps = {
   title: string
@@ -14,8 +14,9 @@ type EmptyWorkoutProps = {
 export const EmptyWorkout = ({ title, online, onDiscard }: EmptyWorkoutProps) => (
   <Screen
     header={
-      <TopBar
-        back={ROUTES.TODAY}
+      <SoftTopBar
+        sticky
+        backTo={ROUTES.TODAY}
         title={title}
       />
     }
@@ -26,14 +27,14 @@ export const EmptyWorkout = ({ title, online, onDiscard }: EmptyWorkoutProps) =>
       title='В тренировке нет упражнений'
       description='Добавь упражнения в программе или отмени тренировку.'
       action={
-        <Button
-          variant='outline'
+        <SoftButton
+          variant='danger'
           // Отмена удаляет тренировку на сервере — без сети её не сделать
           disabled={!online}
           onClick={onDiscard}
         >
-          {online ? 'Отменить тренировку' : 'Отменить · нужна сеть'}
-        </Button>
+          {online ? 'Отменить тренировку' : 'Отменить, нужна сеть'}
+        </SoftButton>
       }
     />
   </Screen>

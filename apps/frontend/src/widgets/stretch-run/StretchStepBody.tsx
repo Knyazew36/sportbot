@@ -6,7 +6,7 @@ import { toAssetUrl } from '@/shared/api'
 import { PhotoPair } from '@/shared/ui/kit/PhotoPair'
 import { Rise } from '@/shared/ui/kit/Reveal'
 import { StepList } from '@/shared/ui/kit/StepList'
-import { Eyebrow, Text, Title } from '@/shared/ui/kit/Typography'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 import { ImageCredit } from '@/widgets/catalog/ImageCredit'
 
 import { SideTrack } from './SideTrack'
@@ -34,12 +34,13 @@ export const StretchStepBody = ({ stretch, side, eyebrow, actions }: StretchStep
         <ImageCredit credit={stretch.imageCredit} />
       </Rise>
       <Rise>
-        <Eyebrow
-          as='p'
+        <Text
+          size='sm'
           tone='primary'
+          className='font-medium first-letter:uppercase'
         >
           {eyebrow}
-        </Eyebrow>
+        </Text>
         <Title
           as='h1'
           size='2xl'

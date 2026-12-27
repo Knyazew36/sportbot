@@ -5,8 +5,8 @@ import { useForm } from 'react-hook-form'
 import { renderPropsSchema } from '@sportbot/api/entities/render'
 import { FILL_OPTIONS, secondsOptions } from '@/features/render-video'
 import { usePaletteChoice } from '@/shared/lib/hooks/use-palette'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { TextField } from '@/shared/ui/kit/TextField'
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 import { VideoFiles } from '@/widgets/video-files'
 import { VideoPreview } from '@/widgets/video-preview/VideoPreview'
 
@@ -42,29 +42,33 @@ export const OverlayEditor = ({ initial }: OverlayEditorProps) => {
         compositionId={COMPOSITION}
         props={values}
       />
-      <TextField
+      <SoftFieldBox
         label='Название'
-        error={errors.title}
-        {...register('title')}
-      />
-      <TextField
+        error={errors.title?.message}
+      >
+        <SoftInput {...register('title')} />
+      </SoftFieldBox>
+      <SoftFieldBox
         label='Подпись'
-        placeholder='4 подхода × 10 повторов'
-        error={errors.subtitle}
-        {...register('subtitle')}
-      />
-      <Segmented
+        error={errors.subtitle?.message}
+      >
+        <SoftInput
+          placeholder='4 подхода × 10 повторов'
+          {...register('subtitle')}
+        />
+      </SoftFieldBox>
+      <SoftTabs
+        ariaLabel='Цвет'
         options={FILL_OPTIONS}
         value={values.fill}
         onValueChange={fill => setValue('fill', fill)}
-        size='sm'
         stretch
       />
-      <Segmented
+      <SoftTabs
+        ariaLabel='Длина ролика'
         options={SECONDS}
         value={String(values.seconds)}
         onValueChange={seconds => setValue('seconds', Number(seconds) as LowerThirdProps['seconds'])}
-        size='sm'
         stretch
       />
       <VideoFiles
