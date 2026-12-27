@@ -14,7 +14,6 @@ export const ROUTES = {
   RESET_PASSWORD: '/reset-password',
   MESSENGER_LOGIN: '/messenger-login',
 
-  ONBOARDING: '/onboarding',
   /** Выбор между записями телефона и аккаунта после входа */
   GUEST_TRANSFER: '/guest-transfer',
   // Вне групп (auth)/(app): открывается и гостю, и вошедшему
@@ -51,6 +50,7 @@ export const ROUTES = {
   ME_DEVELOPER: '/me-developer',
   ME_EMAIL: '/me-email',
   FRIEND: '/friend/[friendId]',
+  FRIEND_INVITE: '/friend-invite/[code]',
 
   WORKOUT: '/workout',
   WORKOUT_REPLACE: '/workout/replace/[itemId]',

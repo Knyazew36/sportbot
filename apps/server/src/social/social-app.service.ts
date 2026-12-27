@@ -1,11 +1,19 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from 'prisma/prisma.service';
 
 import { AvatarService } from '@/avatar/avatar.service';
 import { addDays, BotChannelKey, localToday } from '@/bot';
 import { SportAccountService } from '@/bot/sport-account.service';
+import { openPageUrl } from '@/common/utils';
 import { COMPLEXES_INCLUDE, toComplexesDto } from '@/program/program-complexes';
 
+import { FriendInviteAcceptResponseDto } from './dto/friend-invite-accept.response.dto';
+import { FriendInviteInfoResponseDto } from './dto/friend-invite-info.response.dto';
 import { FriendInviteResponseDto } from './dto/friend-invite.response.dto';
 import { FriendProfileResponseDto } from './dto/friend-profile.response.dto';
 import { FriendResponseDto } from './dto/friend.response.dto';
@@ -110,7 +118,10 @@ export class SocialAppService {
     };
   }
 
-  /** Ссылка-приглашение на бота (business-tz, 10.1): в «Поделиться» — мессенджера, откуда открыто приложение. */
+  /**
+   * Ссылка-приглашение (business-tz, 10.1). Из мини-приложения — сразу на бота того же мессенджера, из
+   * мобильного приложения (канала нет) — на развилку `/api/open`.
+   */
   public async invite(
     userId: number,
     channel: BotChannelKey | null,
@@ -120,15 +131,39 @@ export class SocialAppService {
       this.accounts.profile(userId),
     ]);
     const preferred = channel === 'MAX' ? links.max : links.telegram;
-    const url = preferred ?? links.telegram ?? links.max;
-    if (!url)
+    const bot = preferred ?? links.telegram ?? links.max;
+    if (!bot)
       throw new BadRequestException('Бот не подключён ни в одном мессенджере.');
     return {
-      url,
+      url: (!channel && openPageUrl(`fr_${links.code}`)) || bot,
       telegram: links.telegram ?? null,
       max: links.max ?? null,
       text: 'Зову тебя тренироваться со мной вместе в Спортботе.\n\nНажимай на ссылку ниже',
     };
+  }
+
+  /** Кто зовёт — для экрана приглашения в мобильном приложении. */
+  public async inviteInfo(
+    userId: number,
+    code: string,
+  ): Promise<FriendInviteInfoResponseDto> {
+    const invite = await this.findInvite(code);
+    return {
+      senderName: invite.sender.sportProfile?.displayName ?? 'Пользователь',
+      own: invite.senderId === userId,
+    };
+  }
+
+  public async acceptInvite(
+    userId: number,
+    code: string,
+  ): Promise<FriendInviteAcceptResponseDto> {
+    const [invite, profile] = await Promise.all([
+      this.findInvite(code),
+      this.accounts.profile(userId),
+    ]);
+    await this.social.acceptInvite(profile, invite.id);
+    return { friendId: invite.senderId };
   }
 
   /** «Удалить из друзей»: второй стороне уведомление не приходит. */
@@ -146,5 +181,12 @@ export class SocialAppService {
       `Копия программы друга: programId=${programId} → ${copy.id}, userId=${userId}`,
     );
     return { programId: copy.id };
+  }
+
+  private async findInvite(code: string) {
+    const invite = await this.social.findInvite(code);
+    if (!invite)
+      throw new NotFoundException('Приглашение устарело или уже использовано.');
+    return invite;
   }
 }

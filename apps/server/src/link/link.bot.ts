@@ -20,6 +20,7 @@ import {
   otherBotChannel,
   plural,
 } from '@/bot';
+import { openPageUrl } from '@/common/utils';
 import { User } from '@/generated/prisma/client';
 import { MessengerButton, MessengerMessage } from '@/messengers';
 
@@ -295,6 +296,8 @@ export class LinkBot implements BotFeature {
       keep,
     });
     const both = !!result.keeper.telegramId && !!result.keeper.maxId;
+    // Ссылку создал аккаунт без второго мессенджера — значит, привязку начали в мобильном приложении
+    const back = link.user[COLUMN_ID[there]] ? undefined : openPageUrl();
     const lines = both
       ? this.linkedLines()
       : [`${TITLE[here]}: привязан`, 'Вход по почте: привязан'];
@@ -320,6 +323,7 @@ export class LinkBot implements BotFeature {
             ? []
             : ['', hint('Нажми /start, чтобы настроить бота.')]),
         ].join('\n'),
+        back ? [[linkBtn('📱 Открыть мобильное приложение', back)]] : undefined,
       ),
     );
     // Второго мессенджера нет — выбирать, куда писать, и слать туда нечего

@@ -94,7 +94,7 @@ export const ChoiceTile = ({
       'transition-[border-color,scale] active:scale-[0.98] motion-reduce:transition-none',
       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sb-focus,var(--sb-blue))',
       'disabled:pointer-events-none disabled:opacity-40',
-      selected ? 'border-sb-ink' : 'border-transparent',
+      selected ? 'border-sb-ink' : 'border-sb-ink/15',
       className,
     )}
   >

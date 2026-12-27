@@ -12,6 +12,7 @@ import {
 } from '@/bot';
 import { User } from '@/generated/prisma/client';
 import { FeedbackService } from '@/feedback/feedback.service';
+import { openPageUrl } from '@/common/utils';
 import { MessengerMessage, MessengerUser, plainText } from '@/messengers';
 import {
   TelegramAppAdapter,
@@ -115,6 +116,12 @@ export class AppTelegramAdapter
 
   public welcomeLinks(): TelegramLinkButton[] {
     return welcomeLinks();
+  }
+
+  // Вход через бота начинают только из мобильного приложения — в вебе его нет
+  public loginReturnLink(): TelegramLinkButton | null {
+    const url = openPageUrl();
+    return url ? { text: '📱 Открыть мобильное приложение', url } : null;
   }
 
   // ── События бота ────────────────────────────────────────────────────────

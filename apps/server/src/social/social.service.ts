@@ -58,7 +58,7 @@ export class SocialService {
   /** Ссылки-приглашения под оба мессенджера: друг открывает ту, которой пользуется. */
   public async createInvite(
     userId: number,
-  ): Promise<{ telegram?: string; max?: string }> {
+  ): Promise<{ code: string; telegram?: string; max?: string }> {
     const code = randomBytes(9).toString('base64url');
     await this.prisma.friendInvite.create({
       data: {
@@ -69,6 +69,7 @@ export class SocialService {
     });
     this.logger.log(`Приглашение создано: userId=${userId}`);
     return {
+      code,
       telegram: botStartLink('TELEGRAM', `fr_${code}`),
       max: botStartLink('MAX', `fr_${code}`),
     };

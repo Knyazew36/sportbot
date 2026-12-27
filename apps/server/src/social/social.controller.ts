@@ -7,6 +7,8 @@ import { BotChannel } from '@/generated/prisma/client';
 import { AuthChannel } from '@/miniapp/decorators/auth-channel.decorator';
 import { SportAuth } from '@/miniapp/decorators/sport-auth.decorator';
 
+import { FriendInviteAcceptResponseDto } from './dto/friend-invite-accept.response.dto';
+import { FriendInviteInfoResponseDto } from './dto/friend-invite-info.response.dto';
 import { FriendInviteResponseDto } from './dto/friend-invite.response.dto';
 import { FriendProfileResponseDto } from './dto/friend-profile.response.dto';
 import { FriendResponseDto } from './dto/friend.response.dto';
@@ -43,6 +45,34 @@ export class SocialController {
     @AuthChannel() channel: BotChannel | null,
   ) {
     return this.socialAppService.invite(userId, channel);
+  }
+
+  @Get('invite/:code')
+  @Swagger({
+    title: 'Приглашение в друзья: кто зовёт',
+    param: { name: 'code', type: String },
+    response: FriendInviteInfoResponseDto,
+    bearerAuth: true,
+  })
+  public inviteInfo(
+    @CurrentUser('id') userId: number,
+    @Param('code') code: string,
+  ) {
+    return this.socialAppService.inviteInfo(userId, code);
+  }
+
+  @Post('invite/accept/:code')
+  @Swagger({
+    title: 'Принять приглашение в друзья',
+    param: { name: 'code', type: String },
+    response: FriendInviteAcceptResponseDto,
+    bearerAuth: true,
+  })
+  public acceptInvite(
+    @CurrentUser('id') userId: number,
+    @Param('code') code: string,
+  ) {
+    return this.socialAppService.acceptInvite(userId, code);
   }
 
   @Post('unfriend/:id')

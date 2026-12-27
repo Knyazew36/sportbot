@@ -4,6 +4,7 @@
 const path = require('path');
 const { getDefaultConfig } = require('expo/metro-config');
 const { withUniwindConfig } = require('uniwind/metro');
+const { limitCacheStore } = require('./metro-cache-limit');
 
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getDefaultConfig(__dirname);
@@ -31,10 +32,15 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
 };
 
 // Uniwind — внешняя обёртка (требование библиотеки). Темы light/dark — синяя палитра, rose-* — розовая
-module.exports = withUniwindConfig(config, {
+const uniwindConfig = withUniwindConfig(config, {
   cssEntryFile: './src/global.css',
   dtsFile: './src/uniwind-types.d.ts',
   extraThemes: ['rose-light', 'rose-dark'],
   // rem как в вебе: px-4, text-base и прочие rem-классы совпадают с фронтом
   polyfills: { rem: 16 },
 });
+
+// Uniwind подменяет cacheStores своим хранилищем — ограничиваем уже его
+uniwindConfig.cacheStores = uniwindConfig.cacheStores.map((store) => limitCacheStore(store));
+
+module.exports = uniwindConfig;

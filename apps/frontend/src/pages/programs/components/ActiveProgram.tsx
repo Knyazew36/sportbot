@@ -16,7 +16,7 @@ import { AddComplexTicket } from './AddComplexTicket'
 import { PublishSheet } from '@/features/publish-program/PublishSheet'
 import { ShowOthers } from '@/features/publish-program/ShowOthers'
 import { pluralize } from '@front-cmdt/utils/pluralize'
-import { EXERCISE_FORMS, SET_FORMS, WORKOUT_FORMS } from '@/shared/lib/plural-forms'
+import { EXERCISE_FORMS, WORKOUT_FORMS } from '@/shared/lib/plural-forms'
 
 // Активная программа: синяя карточка с названием и сводкой, очередь комплексов лентой (последняя плитка —
 // «добавить»). Плитка открывает состав комплекса в шторке. Свою программу публикуют прямо отсюда, без захода в редактор
@@ -32,7 +32,6 @@ export const ActiveProgram = ({ programId }: { programId: number }) => {
     >
       {p => {
         const exercises = p.complexes.reduce((sum, c) => sum + c.exercises.length, 0)
-        const sets = p.complexes.reduce((sum, c) => sum + c.exercises.reduce((s, e) => s + e.sets, 0), 0)
         const publishable = isPublishable(p)
         return (
           <>
@@ -74,10 +73,6 @@ export const ActiveProgram = ({ programId }: { programId: number }) => {
                 <HeroStat
                   label={pluralize(exercises, EXERCISE_FORMS, { withCount: false })}
                   value={exercises}
-                />
-                <HeroStat
-                  label={pluralize(sets, SET_FORMS, { withCount: false })}
-                  value={sets}
                 />
               </HeroStats>
               <SoftLink

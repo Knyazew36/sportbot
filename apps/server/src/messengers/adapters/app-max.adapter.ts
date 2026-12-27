@@ -10,6 +10,7 @@ import {
   BotSender,
   BotUser,
 } from '@/bot';
+import { openPageUrl } from '@/common/utils';
 import { MessengerMessage, MessengerUser, plainText } from '@/messengers';
 import {
   MaxAppAdapter,
@@ -85,6 +86,12 @@ export class AppMaxAdapter
 
   public welcomeLinks(): MaxLinkButton[] {
     return welcomeLinks();
+  }
+
+  // Вход через бота начинают только из мобильного приложения — в вебе его нет
+  public loginReturnLink(): MaxLinkButton | null {
+    const url = openPageUrl();
+    return url ? { text: '📱 Открыть мобильное приложение', url } : null;
   }
 
   // ── События бота ────────────────────────────────────────────────────────

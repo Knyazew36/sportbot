@@ -18,6 +18,10 @@ const version = process.env.APP_VERSION || pkg.version
 const [major, minor, patch] = version.split('.').map(Number)
 const versionCode = major * 1_000_000 + minor * 1_000 + patch
 
+// App Links: https-ссылки развилки `/api/open` открывают приложение. Домен — тот же, что у API; подпись
+// проверяется по apps/frontend/public/.well-known/assetlinks.json
+const linkHost = /^https:\/\/([^/:]+)/.exec(process.env.EXPO_PUBLIC_API_URL ?? '')?.[1]
+
 // EXPO_PUBLIC_API_URL подставляется Expo из .env автоматически.
 // APP_VARIANT задаётся в eas.json (профили) или перед запуском: APP_VARIANT=preview npx expo start.
 export default ({ config }: ConfigContext): ExpoConfig => {
@@ -57,6 +61,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         backgroundColor: '#d1ffca',
       },
       predictiveBackGestureEnabled: false,
+      intentFilters: linkHost
+        ? [
+            {
+              action: 'VIEW',
+              autoVerify: true,
+              data: [{ scheme: 'https', host: linkHost, path: '/api/open' }],
+              category: ['BROWSABLE', 'DEFAULT'],
+            },
+          ]
+        : [],
       // Чтение пульса и калорий с часов (features/health-connect)
       permissions: [
         'android.permission.health.READ_HEART_RATE',

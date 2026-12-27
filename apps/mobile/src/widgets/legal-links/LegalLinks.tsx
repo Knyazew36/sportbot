@@ -8,6 +8,6 @@ export const LegalLinks = () => (
   <RowGroup>
     <Row to={routeHref(ROUTES.LEGAL, { doc: 'privacy' })} icon={ShieldCheck} title="Политика данных" />
     <Row to={routeHref(ROUTES.LEGAL, { doc: 'consent' })} icon={FileText} title="Согласие" />
-    <Row to={routeHref(ROUTES.LEGAL, { doc: 'rules' })} icon={ScrollText} title="Правила" />
+    <Row to={routeHref(ROUTES.LEGAL, { doc: 'rules' })} icon={ScrollText} title="Соглашение" />
   </RowGroup>
 );

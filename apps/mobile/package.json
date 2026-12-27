@@ -1,6 +1,6 @@
 {
   "name": "@sportbot/mobile",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/golos-text": "^0.4.2",
@@ -66,6 +66,7 @@
     "react-native-nitro-modules": "^0.37.1",
     "react-native-pager-view": "9.0.7",
     "react-native-reanimated": "4.7.1",
+    "react-native-rustore-update": "https://codeload.github.com/rustore-dev/react-native-rustore-update-sdk/tar.gz/9fd466c00d5b728aa8f3099086bc6b8a4984e6c0",
     "react-native-safe-area-context": "~5.10.1",
     "react-native-screens": "~4.30.0",
     "react-native-svg": "15.16.0",

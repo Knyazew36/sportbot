@@ -1,15 +1,14 @@
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
-import { ArrowUpRight, Send } from 'lucide-react-native';
+import { ArrowUpRight } from 'lucide-react-native';
 
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { Tile } from '@/shared/ui/kit/Tile';
 import { Text, Title } from '@/shared/ui/kit/Typography';
 
-import { KM_TEAM_URL, TELEGRAM_HANDLE, TELEGRAM_URL } from '../model/developer';
+import { KM_TEAM_URL } from '../model/developer';
 
-// Главное действие страницы — написать напрямую; сайт команды — для тех, кто хочет сначала посмотреть работы.
-// Telegram — системой, чтобы открылось приложение; сайт — во встроенном браузере
+// Связь — через сайт команды, во встроенном браузере. Ссылки на мессенджер в приложении нет
 export const ContactPanel = () => (
   <View className="px-gutter">
     <Tile tone="accent" className="gap-4">
@@ -18,10 +17,7 @@ export const ContactPanel = () => (
         <Text size="sm">Есть идея или задача? Предложим решение, сроки и бюджет.</Text>
       </View>
       <View className="gap-2">
-        <SoftButton variant="primary" size="lg" iconRight={Send} onPress={() => void Linking.openURL(TELEGRAM_URL)}>
-          {TELEGRAM_HANDLE}
-        </SoftButton>
-        <SoftButton iconRight={ArrowUpRight} onPress={() => void WebBrowser.openBrowserAsync(KM_TEAM_URL)}>
+        <SoftButton variant="primary" size="lg" iconRight={ArrowUpRight} onPress={() => void WebBrowser.openBrowserAsync(KM_TEAM_URL)}>
           km-team.ru
         </SoftButton>
       </View>

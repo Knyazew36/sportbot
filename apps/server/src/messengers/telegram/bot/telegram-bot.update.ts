@@ -318,10 +318,12 @@ export class TelegramBotUpdate {
       this.toUserInfo(ctx),
     );
     await this.loginService.confirm(token, user);
+    const link = this.adapter.loginReturnLink();
     await this.replaceMessage(
       ctx,
       'Вход подтверждён',
-      '✅ Вход подтверждён. Вернитесь в браузер — вход выполнится автоматически.',
+      '✅ Вход подтверждён. Вернитесь в приложение — вход выполнится автоматически.',
+      link ? this.botService.keyboard([[{ text: link.text, url: link.url }]]) : undefined,
     );
   }
 

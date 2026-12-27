@@ -27,14 +27,14 @@ const EDGE: Record<KeyTone, string> = {
 /** Плитка-знак: чернильная на цветной клавише, мятная на чернильной */
 export const keyCapClass: Record<KeyTone, string> = {
   mint: 'text-mint bg-[#0a0a0a]',
-  blue: 'bg-[#0a0a0a] text-[#fff8f1]',
+  blue: 'text-sb-blue bg-[#0a0a0a]',
   contrast: 'bg-sb-paper text-sb-ink',
   ink: 'bg-mint text-[#0a0a0a]',
   rest: 'bg-[#0a0a0a] text-(--sb-rest)',
   warmup: 'bg-[#0a0a0a] text-(--sb-warmup)',
 }
 
-const HEIGHT: Record<KeySize, string> = { lg: 'h-16', xl: 'h-[72px]', xxl: 'h-24' }
+const HEIGHT: Record<KeySize, string> = { lg: 'h-16', xl: 'h-[72px]', xxl: 'h-20' }
 
 // Цвета намеренно фиксированные (#0a0a0a и заливки состояний): клавиша — знак бренда и одинакова в светлой и тёмной теме.
 // flat — плоская клавиша без грани: на тренировке тень читалась как артефакт на цветных фонах

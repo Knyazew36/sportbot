@@ -5,10 +5,12 @@
  * OpenAPI spec version: 0.0.1
  */
 import type {
+  SocialControllerAcceptInvite200,
   SocialControllerCopyProgram200,
   SocialControllerFriend200,
   SocialControllerFriends200,
   SocialControllerInvite200,
+  SocialControllerInviteInfo200,
   SocialControllerUnfriend200
 } from '../model';
 
@@ -35,6 +37,28 @@ export const socialControllerInvite = (
  ) => {
       return customInstance<SocialControllerInvite200>(
       {url: `/social/invite/create`, method: 'POST'
+    },
+      );
+    }
+  /**
+ * @summary Приглашение в друзья: кто зовёт
+ */
+export const socialControllerInviteInfo = (
+    code: string,
+ ) => {
+      return customInstance<SocialControllerInviteInfo200>(
+      {url: `/social/invite/${code}`, method: 'GET'
+    },
+      );
+    }
+  /**
+ * @summary Принять приглашение в друзья
+ */
+export const socialControllerAcceptInvite = (
+    code: string,
+ ) => {
+      return customInstance<SocialControllerAcceptInvite200>(
+      {url: `/social/invite/accept/${code}`, method: 'POST'
     },
       );
     }
@@ -73,6 +97,8 @@ export const socialControllerFriend = (
     }
   export type SocialControllerFriendsResult = NonNullable<Awaited<ReturnType<typeof socialControllerFriends>>>
 export type SocialControllerInviteResult = NonNullable<Awaited<ReturnType<typeof socialControllerInvite>>>
+export type SocialControllerInviteInfoResult = NonNullable<Awaited<ReturnType<typeof socialControllerInviteInfo>>>
+export type SocialControllerAcceptInviteResult = NonNullable<Awaited<ReturnType<typeof socialControllerAcceptInvite>>>
 export type SocialControllerUnfriendResult = NonNullable<Awaited<ReturnType<typeof socialControllerUnfriend>>>
 export type SocialControllerCopyProgramResult = NonNullable<Awaited<ReturnType<typeof socialControllerCopyProgram>>>
 export type SocialControllerFriendResult = NonNullable<Awaited<ReturnType<typeof socialControllerFriend>>>

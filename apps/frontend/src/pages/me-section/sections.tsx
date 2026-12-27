@@ -10,6 +10,7 @@ import { DataExportSection } from './components/DataExportSection'
 import { DeleteDataSection } from './components/DeleteDataSection'
 import { ExcludedStretchesSection } from './components/ExcludedStretchesSection'
 import { FriendsSection } from './components/FriendsSection'
+import { LegalSection } from './components/LegalSection'
 import { LimitsSection } from './components/LimitsSection'
 import { PauseSection } from './components/PauseSection'
 import { PhotoSection } from './components/PhotoSection'
@@ -57,6 +58,7 @@ export const SECTION_ITEMS: Partial<Record<MeSectionSlug, MeItem[]>> = {
       <PhotoSection profile={p} title={title} />
     ) },
     { title: 'Способы входа', render: (_, title) => <SignInMethodsSection title={title} /> },
+    { title: 'Документы', render: (_, title) => <LegalSection title={title} /> },
     { title: 'Удаление данных', render: (_, title) => <DeleteDataSection title={title} /> },
   ],
   app: [{ title: 'Оформление', render: (_, title) => <ThemeSection title={title} /> }],

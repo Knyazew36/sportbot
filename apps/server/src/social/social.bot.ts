@@ -10,6 +10,7 @@ import {
   msg,
   hint,
 } from '@/bot';
+import { openPageUrl } from '@/common/utils';
 import { link, MessengerMessage } from '@/messengers';
 import { StatsBot } from '@/stats/stats.bot';
 import { StatsService } from '@/stats/stats.service';
@@ -70,6 +71,7 @@ export class SocialBot implements BotFeature {
         return ctx.edit(await this.menu(ctx));
       case 'inv': {
         const links = await this.social.createInvite(userId);
+        const page = openPageUrl(`fr_${links.code}`);
         return ctx.edit(
           msg(
             [
@@ -78,6 +80,7 @@ export class SocialBot implements BotFeature {
                 ? [`✈️ Telegram: ${link('ссылка', links.telegram)}`]
                 : []),
               ...(links.max ? [`💬 MAX: ${link('ссылка', links.max)}`] : []),
+              ...(page ? [`📱 Мобильное приложение: ${link('ссылка', page)}`] : []),
               hint('⏳ Ссылка одноразовая и живёт 7 дней.'),
             ].join('\n\n'),
             [BACK],

@@ -29,3 +29,4 @@ export {
   useShareProgram,
   useUnpublishProgram,
 } from './online';
+export { useLocalTemplates, useTakeLocalTemplate } from './templates';

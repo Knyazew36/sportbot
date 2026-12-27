@@ -1,0 +1,55 @@
+import { router } from 'expo-router';
+import { MessageCircle, Send } from 'lucide-react-native';
+import { View } from 'react-native';
+
+import type { MessengerProvider } from '@sportbot/api/entities/session';
+
+import { ROUTES } from '@/shared/config/routes';
+import { IS_RUSTORE } from '@/shared/config/store';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { LegalNotice } from '@/widgets/legal-links/LegalNotice';
+
+import { AuthDivider } from './AuthDivider';
+import { setPendingLogin } from './pending-login';
+import { useOpenMessengerLogin } from './use-open-messenger-login';
+
+// Вход и регистрация через бота — одно действие: аккаунта нет, он заведётся сам
+export const MessengerButtons = () => {
+  const messenger = useOpenMessengerLogin();
+
+  // Один тап: ссылка → сразу мессенджер, а этот стек уже ждёт подтверждения на экране статуса
+  const openMessenger = (provider: MessengerProvider) =>
+    messenger.open(provider, (data) => {
+      setPendingLogin(provider, data);
+      router.push({ pathname: ROUTES.MESSENGER_LOGIN, params: { provider } });
+    });
+
+  return (
+    <>
+      <AuthDivider>или через бота</AuthDivider>
+      <View className="flex-row gap-2">
+        {IS_RUSTORE ? null : (
+          <SoftButton
+            icon={Send}
+            className="flex-1"
+            loading={messenger.pendingProvider === 'telegram'}
+            disabled={!!messenger.pendingProvider}
+            onPress={() => openMessenger('telegram')}
+          >
+            Telegram
+          </SoftButton>
+        )}
+        <SoftButton
+          icon={MessageCircle}
+          className="flex-1"
+          loading={messenger.pendingProvider === 'max'}
+          disabled={!!messenger.pendingProvider}
+          onPress={() => openMessenger('max')}
+        >
+          MAX
+        </SoftButton>
+      </View>
+      <LegalNotice lead="Входя через бота, я даю согласие на" />
+    </>
+  );
+};

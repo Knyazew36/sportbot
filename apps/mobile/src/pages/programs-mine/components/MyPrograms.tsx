@@ -56,22 +56,11 @@ export const MyPrograms = ({ programs, deletable }: MyProgramsProps) => {
               title={p.name}
               meta={[pluralize(p.complexCount, WORKOUT_FORMS), source].filter(Boolean).join(', ')}
               onPress={() => setOpenedId(p.id)}
-            >
-              <View className="flex-row flex-wrap items-center gap-2 self-stretch">
-                {p.active ? (
-                  <Text size="xs" className="font-sans-bold text-sb-blue">
-                    активная
-                  </Text>
-                ) : (
-                  <SoftButton size="sm" disabled={activate.isPending} onPress={() => activate.mutate(p.id)}>
-                    Сделать активной
-                  </SoftButton>
-                )}
-                {deletable && (
+              // Удаление — справа по центру строки, на месте шеврона: под текстом оно висело в углу рядом с ним
+              trail={
+                deletable ? (
                   <ConfirmAction
-                    trigger={
-                      <SoftButton variant="danger" size="icon-sm" className="ml-auto" accessibilityLabel={`Удалить «${p.name}»`} />
-                    }
+                    trigger={<SoftButton variant="danger" size="icon-sm" accessibilityLabel={`Удалить «${p.name}»`} />}
                     title="Удалить программу?"
                     description={`«${p.name}» и её тренировки пропадут. История тренировок сохранится.`}
                     confirmLabel="Удалить"
@@ -79,8 +68,19 @@ export const MyPrograms = ({ programs, deletable }: MyProgramsProps) => {
                   >
                     <Icon as={Trash2} className="size-4 text-sb-danger" />
                   </ConfirmAction>
-                )}
-              </View>
+                ) : undefined
+              }
+              chevron={!deletable}
+            >
+              {p.active ? (
+                <Text size="xs" className="font-sans-bold text-sb-blue">
+                  активная
+                </Text>
+              ) : (
+                <SoftButton size="sm" disabled={activate.isPending} onPress={() => activate.mutate(p.id)}>
+                  Сделать активной
+                </SoftButton>
+              )}
             </Row>
           );
         })}

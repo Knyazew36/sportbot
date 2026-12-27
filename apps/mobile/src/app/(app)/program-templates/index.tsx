@@ -1,10 +1,7 @@
+import GuestTemplatesPage from '@/pages/program-templates/GuestTemplatesPage';
 import TemplatesPage from '@/pages/program-templates/TemplatesPage';
-import { AccountOnlyScreen } from '@/widgets/account-required/AccountRequired';
+import { useIsGuest } from '@/shared/api';
 
 export default function Route() {
-  return (
-    <AccountOnlyScreen title="Каталог" reason="Каталог программ загружается с сервера.">
-      <TemplatesPage />
-    </AccountOnlyScreen>
-  );
+  return useIsGuest() ? <GuestTemplatesPage /> : <TemplatesPage />;
 }

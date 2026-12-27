@@ -10,6 +10,7 @@ import { PrismaService } from 'prisma/prisma.service';
 import { AvatarService } from '@/avatar/avatar.service';
 import { APP_SCREEN, BotChannelKey, botAppLink } from '@/bot';
 import { normalizeName } from '@/catalog/catalog.service';
+import { openPageUrl } from '@/common/utils';
 import { Prisma } from '@/generated/prisma/client';
 import { PublishProgramDto } from '@/program-publication/dto/publish-program.dto';
 import { ProgramPublicationService } from '@/program-publication/program-publication.service';
@@ -398,17 +399,17 @@ export class ProgramAppService {
   ): Promise<ProgramShareLinkResponseDto> {
     const program = await this.programs.shareToken(userId, programId);
     const screen = APP_SCREEN.sharedProgram(program.shareToken);
-    const url =
+    const bot =
       botAppLink(channel ?? 'TELEGRAM', screen) ??
       botAppLink('TELEGRAM', screen) ??
       botAppLink('MAX', screen);
-    if (!url)
+    if (!bot)
       throw new BadRequestException('Бот не подключён ни в одном мессенджере.');
     this.logger.log(
       `Ссылка на программу: programId=${programId}, userId=${userId}, ${channel ?? 'TELEGRAM'}`,
     );
     return {
-      url,
+      url: (!channel && openPageUrl(screen)) || bot,
       text: `Программа «${program.name}» в Спортботе — забери себе`,
     };
   }

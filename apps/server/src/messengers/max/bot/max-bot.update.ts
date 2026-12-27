@@ -240,10 +240,12 @@ export class MaxBotUpdate {
     // Вход создаёт MAX-аккаунт, если его ещё нет, — так же, как первый заход в мини-приложение
     const user = await this.dialogService.markStarted(maxUserId);
     await this.loginService.confirm(token, user);
+    const link = this.adapter.loginReturnLink();
     await this.replaceMessage(
       ctx,
       'Вход подтверждён',
-      '✅ Вход подтверждён. Вернитесь в браузер — вход выполнится автоматически.',
+      '✅ Вход подтверждён. Вернитесь в приложение — вход выполнится автоматически.',
+      link ? this.botService.keyboard([[{ type: 'link', text: link.text, url: link.url }]]) : undefined,
     );
   }
 

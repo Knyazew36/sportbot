@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated as NativeAnimated, View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-
-import { cn } from '@/shared/lib/utils';
+import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Glass } from './Glass';
 import { Icon } from './Icon';
@@ -26,32 +24,72 @@ type TabBarProps = {
   activeIndex: number;
   onSelect: (key: string) => void;
   bottomInset: number;
+  /** Дробный индекс пейджера: с ним пилюля идёт за пальцем, не дожидаясь конца свайпа */
+  position?: NativeAnimated.AnimatedInterpolation<number>;
   /** Контент под островом — его размывает стекло */
   target?: BlurTarget | null;
 };
 
-// Меню-остров: парит над контентом, подпись только у активного раздела. Пилюля едет transform-ом,
-// пункты раздвигаются той же кривой — в каждом кадре они сходятся сами
-export const TabBar = ({ items, activeIndex, onSelect, bottomInset, target }: TabBarProps) => {
+// Меню-остров: парит над контентом, подпись только у активного раздела. Пилюля и пункты считаются из одного
+// перехода from → to с долей t: при свайпе долю задаёт пейджер, при тапе — анимация
+export const TabBar = ({ items, activeIndex, onSelect, bottomInset, position, target }: TabBarProps) => {
   // Натуральные ширины подписей меряем невидимыми копиями: внутри свёрнутого пункта подпись обрезана
   const [widths, setWidths] = useState<Record<string, number>>({});
-  const measured = items.every((item) => widths[item.key] !== undefined);
-  const active = items[activeIndex];
-  const activeWidth = TAB.item + (active ? (widths[active.key] ?? 0) : 0);
-  const x = TAB.inset + activeIndex * (TAB.item + TAB.gap);
+  // Раздел, под которым пилюля сейчас: при свайпе меняется на середине пути, раньше activeIndex
+  const [shown, setShown] = useState(activeIndex);
+  const last = useRef(activeIndex);
+  const lastIndex = items.length - 1;
 
-  const pillX = useSharedValue(x);
-  const pillWidth = useSharedValue(activeWidth);
-  const placed = useRef(false);
+  const from = useSharedValue(activeIndex);
+  const to = useSharedValue(activeIndex);
+  const t = useSharedValue(0);
+
+  const move = useCallback(
+    (raw: number) => {
+      const value = Math.min(Math.max(raw, 0), lastIndex);
+      const prev = last.current;
+      if (value === prev) return;
+      last.current = value;
+      setShown(Math.round(value));
+
+      // Скачок на целый раздел — это тап или «назад», а не кадр свайпа: едем анимацией
+      if (Math.abs(value - prev) >= 0.99) {
+        from.set(Math.round(prev));
+        to.set(value);
+        t.set(0);
+        t.set(withTiming(1, SLIDE));
+        return;
+      }
+
+      const start = Math.floor(value);
+      from.set(start);
+      to.set(Math.min(start + 1, lastIndex));
+      t.set(value - start);
+    },
+    [lastIndex, from, to, t],
+  );
 
   useEffect(() => {
-    // Первый замер ставит пилюлю на место без езды: иначе при запуске меню разъезжается на глазах
-    pillX.set(placed.current ? withTiming(x, SLIDE) : x);
-    pillWidth.set(placed.current ? withTiming(activeWidth, SLIDE) : activeWidth);
-    if (measured) placed.current = true;
-  }, [x, activeWidth, measured, pillX, pillWidth]);
+    if (!position) return;
+    const id = position.addListener(({ value }) => move(value));
+    return () => position.removeListener(id);
+  }, [position, move]);
 
-  const pill = useAnimatedStyle(() => ({ width: pillWidth.value, transform: [{ translateX: pillX.value }] }));
+  useEffect(() => {
+    // Пейджер объявляет раздел выбранным ещё на доезде: там пилюлю ведёт position, сюда берём только скачки
+    if (!position || Math.abs(activeIndex - last.current) >= 0.99) move(activeIndex);
+  }, [activeIndex, position, move]);
+
+  const labelWidths = items.map((item) => widths[item.key] ?? 0);
+
+  const pill = useAnimatedStyle(() => {
+    const start = labelWidths[from.value] ?? 0;
+    const end = labelWidths[to.value] ?? 0;
+    return {
+      width: TAB.item + start + (end - start) * t.value,
+      transform: [{ translateX: TAB.inset + (from.value + (to.value - from.value) * t.value) * (TAB.item + TAB.gap) }],
+    };
+  });
 
   return (
     <View
@@ -60,6 +98,8 @@ export const TabBar = ({ items, activeIndex, onSelect, bottomInset, target }: Ta
       style={{ paddingTop: TAB.top, paddingBottom: tabBarBottom(bottomInset) }}
     >
       <View pointerEvents="none" className="absolute top-0 left-0 w-[600px] items-start opacity-0" aria-hidden>
+        {/* Без привязки к вьюхе position не становится нативным узлом и слушатель молчит */}
+        {position ? <NativeAnimated.View style={{ transform: [{ translateX: position }] }} /> : null}
         {items.map((item) => (
           <Text
             key={item.key}
@@ -80,7 +120,7 @@ export const TabBar = ({ items, activeIndex, onSelect, bottomInset, target }: Ta
 
       <Glass target={target} tone="bg-sb-sheet/90" className="border-sb-ink/10 overflow-hidden rounded-full border">
         <View accessibilityRole="tablist" className="flex-row" style={{ padding: TAB.inset, gap: TAB.gap }}>
-          {active ? (
+          {items[activeIndex] ? (
             <Animated.View className="absolute left-0" style={[{ top: TAB.inset, height: TAB.height }, pill]}>
               <View className="bg-sb-ink flex-1 rounded-full" />
             </Animated.View>
@@ -89,8 +129,11 @@ export const TabBar = ({ items, activeIndex, onSelect, bottomInset, target }: Ta
             <Tab
               key={item.key}
               item={item}
-              active={index === activeIndex}
-              width={index === activeIndex ? activeWidth : TAB.item}
+              index={index}
+              active={index === shown}
+              from={from}
+              to={to}
+              t={t}
               labelWidth={widths[item.key] ?? 0}
               onPress={() => onSelect(item.key)}
             />
@@ -103,29 +146,34 @@ export const TabBar = ({ items, activeIndex, onSelect, bottomInset, target }: Ta
 
 type TabProps = {
   item: TabBarItem;
+  index: number;
   active: boolean;
-  width: number;
+  from: SharedValue<number>;
+  to: SharedValue<number>;
+  t: SharedValue<number>;
   labelWidth: number;
   onPress: () => void;
 };
 
-const Tab = ({ item, active, width, labelWidth, onPress }: TabProps) => {
-  const itemWidth = useSharedValue(width);
-  const label = useSharedValue(active ? 1 : 0);
-  const measured = useRef(false);
-
-  useEffect(() => {
-    itemWidth.set(measured.current ? withTiming(width, SLIDE) : width);
-    if (labelWidth > 0) measured.current = true;
-  }, [width, labelWidth, itemWidth]);
-
-  useEffect(() => {
-    // Подпись проявляется, пока пункт раздвигается, и гаснет быстрее — до того, как её обрежет
-    label.set(withTiming(active ? 1 : 0, { ...SLIDE, duration: active ? 300 : 120 }));
-  }, [active, label]);
-
-  const box = useAnimatedStyle(() => ({ width: itemWidth.value }));
-  const fade = useAnimatedStyle(() => ({ opacity: label.value }));
+const Tab = ({ item, index, active, from, to, t, labelWidth, onPress }: TabProps) => {
+  const box = useAnimatedStyle(() => {
+    const open = index === to.value ? (from.value === to.value ? 1 : t.value) : index === from.value ? 1 - t.value : 0;
+    return { width: TAB.item + labelWidth * open };
+  });
+  // Цвет значка идёт за пилюлей, а не за выбором: перекрашенный сразу, он пропадал на тёмном фоне до её приезда
+  const lit = useAnimatedStyle(() => {
+    const pill = from.value + (to.value - from.value) * t.value;
+    return { opacity: Math.max(0, 1 - Math.abs(pill - index)) };
+  });
+  const dim = useAnimatedStyle(() => {
+    const pill = from.value + (to.value - from.value) * t.value;
+    return { opacity: Math.min(1, Math.abs(pill - index)) };
+  });
+  // Подпись гаснет быстрее, чем сужается пункт, — до того, как её обрежет
+  const fade = useAnimatedStyle(() => {
+    if (index === to.value) return { opacity: from.value === to.value ? 1 : t.value };
+    return { opacity: index === from.value ? Math.max(0, 1 - 2.5 * t.value) : 0 };
+  });
 
   return (
     <Animated.View style={box}>
@@ -133,12 +181,20 @@ const Tab = ({ item, active, width, labelWidth, onPress }: TabProps) => {
         accessibilityRole="tab"
         accessibilityState={{ selected: active }}
         accessibilityLabel={item.badge ? `${item.label}, ждут: ${item.badge}` : item.label}
+        // Без сжатия: отклик — сама пилюля, вместе с ним выходило две анимации подряд
         unstable_pressDelay={0}
         onPress={onPress}
-        className="flex-row items-center overflow-hidden rounded-full px-[11px] active:scale-95"
+        className="flex-row items-center overflow-hidden rounded-full px-[11px]"
         style={{ height: TAB.height }}
       >
-        <Icon as={item.icon} strokeWidth={active ? 2.2 : 1.8} className={cn('size-[22px]', active ? 'text-sb-paper' : 'text-sb-ink/55')} />
+        <View className="size-[22px]">
+          <Animated.View className="absolute" style={dim}>
+            <Icon as={item.icon} strokeWidth={1.8} className="text-sb-ink/55 size-[22px]" />
+          </Animated.View>
+          <Animated.View className="absolute" style={lit}>
+            <Icon as={item.icon} strokeWidth={2.2} className="text-sb-paper size-[22px]" />
+          </Animated.View>
+        </View>
         <Animated.View className="overflow-hidden" style={[{ width: labelWidth }, fade]}>
           <Text
             size="xs"

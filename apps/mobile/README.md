@@ -155,6 +155,13 @@ yarn mobile:apk rustore   # → dist/apk/sportbot-rustore-<версия>-<дат
 - Документы: текст в `src/shared/config/legal-docs.json`, после правки — `node apps/mobile/scripts/build-legal.mjs` (страницы для ссылки в карточке).
 - Карточка и чек-лист — [store/rustore/card.md](./store/rustore/card.md).
 
+## Обновление у людей
+
+Работает только в сборке `rustore` (OTA не используем).
+
+- **Обычный релиз.** Опубликовали новую версию в RuStore — приложение при запуске само предложит её скачать (SDK обновлений RuStore, `src/features/app-update`). Сервер менять не надо. Нужны установленный RuStore с авторизацией; без них приложение молчит.
+- **Обязательный релиз** (ломающее изменение API, критичный баг). Дождаться публикации в RuStore, затем поднять `MOBILE_MIN_VERSION` в `apps/server/src/app-version/app-version.constants.ts` и задеплоить: версии ниже увидят экран «Обновите приложение».
+
 ## Варианты приложения
 
 `APP_VARIANT` (по умолчанию `development`) задаёт имя и id пакета, см. `app.config.ts`:

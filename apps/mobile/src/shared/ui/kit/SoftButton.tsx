@@ -67,10 +67,10 @@ export const SoftButton = ({
         {loading ? (
           <ActivityIndicator size="small" colorClassName={colors.spinner ?? 'accent-sb-ink'} />
         ) : icon ? (
-          <Icon as={icon} className="size-[18px]" />
+          <Icon as={icon} strokeWidth={box.stroke} className="size-[18px]" />
         ) : null}
         <Label className={cn('shrink text-center', box.text)}>{children}</Label>
-        {iconRight ? <Icon as={iconRight} className="size-[18px]" /> : null}
+        {iconRight ? <Icon as={iconRight} strokeWidth={box.stroke} className="size-[18px]" /> : null}
       </Pressable>
     </TextClassContext.Provider>
   );

@@ -7,7 +7,7 @@ import type { FeedbackValues } from './model/schemas'
 export const useSendFeedback = () =>
   useMutation({
     mutationFn: (values: FeedbackValues) => feedbackControllerCreate(values),
-    meta: { successMessage: 'Спасибо! Если что, напишем тебе в мессенджер', inlineFieldErrors: true },
+    meta: { successMessage: 'Спасибо! Прочитаем', inlineFieldErrors: true },
   })
 
 /** Жалоба на чужой контент: тот же канал, что и обращения, но со своим тостом */

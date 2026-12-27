@@ -12,6 +12,13 @@ import { Response } from 'express';
 import { RequestWithOrganization } from '../types/request-with-organization';
 import { isDevEnv, resolveEntityEmoji } from '../utils';
 
+// Код приглашения и цель развилки открывают чужое — в лог и ответ не пишем
+const maskSecrets = (url: string): string =>
+  url.replace(
+    /(\/social\/invite\/(?:accept\/)?(?!create\b)|[?&]to=)[^/?&]+/g,
+    '$1***',
+  );
+
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(`🚨 ${AllExceptionsFilter.name}`);
@@ -34,8 +41,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
       typeof message === 'object' && message !== null ? message : {};
 
     const request = ctx.getRequest<RequestWithOrganization>();
-    const emoji = resolveEntityEmoji(request.url);
-    const line = `${emoji} ${request.method} ${request.url} → ${status}`;
+    const url = maskSecrets(request.url);
+    const emoji = resolveEntityEmoji(url);
+    const line = `${emoji} ${request.method} ${url} → ${status}`;
     if (status >= 500) {
       Sentry.captureException(exception);
       this.logger.error(
@@ -55,7 +63,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       exception:
         isDevEnv() && exception instanceof Error ? exception.stack : undefined,
       timestamp: new Date().toISOString(),
-      path: request.url,
+      path: url,
       status,
     });
   }

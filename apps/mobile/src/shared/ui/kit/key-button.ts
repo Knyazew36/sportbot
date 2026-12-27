@@ -6,7 +6,7 @@ export type KeySize = 'lg' | 'xl' | 'xxl';
 export const KEY_TONE: Record<KeyTone, { key: string; text: string; cap: string; capIcon: string; spinner?: string }> = {
   mint: { key: 'bg-mint', text: 'text-black', cap: 'bg-[#0a0a0a]', capIcon: 'text-mint' },
   /** Действие «по плану»: начать подход, записать */
-  blue: { key: 'bg-sb-blue', text: 'text-sb-paper', cap: 'bg-[#0a0a0a]', capIcon: 'text-[#fff8f1]' },
+  blue: { key: 'bg-sb-blue', text: 'text-sb-paper', cap: 'bg-[#0a0a0a]', capIcon: 'text-sb-blue' },
   /** Переход дальше на бумаге экрана: чернильная клавиша в тёмной теме сливалась бы с фоном */
   contrast: { key: 'bg-sb-ink', text: 'text-sb-paper', cap: 'bg-sb-paper', capIcon: 'text-sb-ink', spinner: 'accent-sb-ink' },
   ink: { key: 'bg-[#0a0a0a]', text: 'text-[#fff8f1]', cap: 'bg-mint', capIcon: 'text-[#0a0a0a]', spinner: 'accent-black' },
@@ -14,8 +14,8 @@ export const KEY_TONE: Record<KeyTone, { key: string; text: string; cap: string;
   warmup: { key: 'bg-warmup', text: 'text-black', cap: 'bg-[#0a0a0a]', capIcon: 'text-warmup' },
 };
 
-export const KEY_SIZE: Record<KeySize, { key: string; cap: string; icon: string; title: 'md' | 'lg' | '2xl' }> = {
+export const KEY_SIZE: Record<KeySize, { key: string; cap: string; icon: string; title: 'md' | 'lg' | 'xl' }> = {
   lg: { key: 'min-h-16', cap: 'size-12', icon: 'size-5', title: 'md' },
   xl: { key: 'min-h-[72px]', cap: 'size-14', icon: 'size-5', title: 'lg' },
-  xxl: { key: 'min-h-24', cap: 'size-[72px]', icon: 'size-7', title: '2xl' },
+  xxl: { key: 'min-h-20', cap: 'size-16', icon: 'size-7', title: 'xl' },
 };

@@ -1,14 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, MessageCircle, Send } from 'lucide-react-native';
+import { ArrowRight } from 'lucide-react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
-import { setPendingLogin } from '@/features/messenger-login/pending-login';
-import { useOpenMessengerLogin } from '@/features/messenger-login/use-open-messenger-login';
+import { MessengerButtons } from '@/features/messenger-login/MessengerButtons';
 import { getApiErrorMessage, getApiErrorStatus, useIsGuest } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
-import { IS_RUSTORE } from '@/shared/config/store';
 import { LayoutSign } from '@/shared/layouts/layout-sign/LayoutSign';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
 import { KeyButton } from '@/shared/ui/kit/KeyButton';
@@ -21,24 +19,13 @@ import {
   loginSchema,
   useLogin,
   type LoginValues,
-  type MessengerProvider,
 } from '@sportbot/api/entities/session';
-
-import { AuthDivider } from './components/AuthDivider';
 
 // Вход по email — порт pages/login. После успеха токен сохранён — гвард (auth) сам уводит на «Сегодня»
 const LoginPage = () => {
   const { email: paramEmail } = useLocalSearchParams<{ email?: string }>();
   const login = useLogin();
   const guest = useIsGuest();
-  const messenger = useOpenMessengerLogin();
-
-  // Один тап: ссылка → сразу мессенджер, а этот стек уже ждёт подтверждения на экране статуса
-  const openMessenger = (provider: MessengerProvider) =>
-    messenger.open(provider, (data) => {
-      setPendingLogin(provider, data);
-      router.push({ pathname: ROUTES.MESSENGER_LOGIN, params: { provider } });
-    });
 
   const {
     control,
@@ -105,30 +92,7 @@ const LoginPage = () => {
           Войти
         </KeyButton>
 
-        <AuthDivider>или через бота</AuthDivider>
-        <View className="flex-row gap-2">
-          {IS_RUSTORE ? null : (
-            <SoftButton
-              icon={Send}
-              className="flex-1"
-              loading={messenger.pendingProvider === 'telegram'}
-              disabled={!!messenger.pendingProvider}
-              onPress={() => openMessenger('telegram')}
-            >
-              Telegram
-            </SoftButton>
-          )}
-          <SoftButton
-            icon={MessageCircle}
-            className="flex-1"
-            loading={messenger.pendingProvider === 'max'}
-            disabled={!!messenger.pendingProvider}
-            onPress={() => openMessenger('max')}
-          >
-            MAX
-          </SoftButton>
-        </View>
-        <LegalNotice lead="Входя через бота, я даю согласие на" />
+        <MessengerButtons />
 
         {guest && (
           <SoftButton variant="ghost" className="self-center" onPress={() => router.dismissTo(ROUTES.TODAY)}>

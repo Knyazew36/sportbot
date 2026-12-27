@@ -11,7 +11,7 @@ import { PublishSheet } from '@/features/publish-program/PublishSheet';
 import { ShowOthers } from '@/features/publish-program/ShowOthers';
 import { useIsGuest } from '@/shared/api';
 import { routeHref, ROUTES } from '@/shared/config/routes';
-import { EXERCISE_FORMS, SET_FORMS, WORKOUT_FORMS } from '@/shared/lib/plural-forms';
+import { EXERCISE_FORMS, WORKOUT_FORMS } from '@/shared/lib/plural-forms';
 import { HeroCard, HeroChip, HeroStat, HeroStats } from '@/shared/ui/kit/HeroCard';
 import { SoftLink } from '@/shared/ui/kit/SoftButton';
 import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
@@ -32,7 +32,6 @@ export const ActiveProgram = ({ programId }: { programId: number }) => {
     <SoftQueryState query={program} rows={3}>
       {(p) => {
         const exercises = p.complexes.reduce((sum, c) => sum + c.exercises.length, 0);
-        const sets = p.complexes.reduce((sum, c) => sum + c.exercises.reduce((s, e) => s + e.sets, 0), 0);
         const publishable = !guest && isPublishable(p);
 
         return (
@@ -58,7 +57,6 @@ export const ActiveProgram = ({ programId }: { programId: number }) => {
                   value={p.complexes.length}
                 />
                 <HeroStat label={pluralize(exercises, EXERCISE_FORMS, { withCount: false })} value={exercises} />
-                <HeroStat label={pluralize(sets, SET_FORMS, { withCount: false })} value={sets} />
               </HeroStats>
               <SoftLink to={routeHref(ROUTES.PROGRAM, { programId: p.id })} variant="paper" icon={Pencil}>
                 Редактировать

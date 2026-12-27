@@ -17,6 +17,8 @@ export type MeSection = {
   slug: MeSectionSlug
   title: string
   icon: LucideIcon
+  /** Показываем только админам */
+  adminOnly?: boolean
   /** Свой экран вместо общего экрана раздела */
   to?: string
 }
@@ -27,7 +29,7 @@ export const ME_SECTIONS: MeSection[] = [
   { slug: 'training', title: 'Тренировки', icon: BellRingIcon },
   { slug: 'body', title: 'Тело', icon: HeartPulseIcon },
   { slug: 'friends', title: 'Друзья', icon: UsersRoundIcon },
-  { slug: 'data', title: 'Данные', icon: FileJsonIcon },
+  { slug: 'data', title: 'Данные', icon: FileJsonIcon, adminOnly: true },
   { slug: 'account', title: 'Аккаунт', icon: UserRoundIcon },
   { slug: 'app', title: 'Оформление', icon: PaletteIcon },
   { slug: 'editor', title: 'Редактор', icon: ClapperboardIcon, to: ROUTES.ME_EDITOR },

@@ -69,6 +69,11 @@ export abstract class TelegramAppAdapter {
     return [];
   }
 
+  /** Кнопка возврата туда, откуда начали вход; null — кнопки нет. */
+  public loginReturnLink(): TelegramLinkButton | null {
+    return null;
+  }
+
   /**
    * Callback-кнопки проекта в приветствии (по одной в ряд); нажатие придёт в onCallback с этим payload.
    * user — кому показываем (null — аккаунта ещё нет): кнопки могут зависеть от прав.

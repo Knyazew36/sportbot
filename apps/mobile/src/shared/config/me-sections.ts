@@ -6,6 +6,8 @@ export type MeSection = {
   slug: MeSectionSlug;
   title: string;
   icon: LucideIcon;
+  /** Показываем только админам */
+  adminOnly?: boolean;
 };
 
 // Разделы профиля — порт shared/config/me-sections.ts: меню (/me) показывает кнопки, экран раздела
@@ -15,7 +17,7 @@ export const ME_SECTIONS: MeSection[] = [
   { slug: 'training', title: 'Тренировки', icon: BellRing },
   { slug: 'body', title: 'Тело', icon: HeartPulse },
   { slug: 'friends', title: 'Друзья', icon: UsersRound },
-  { slug: 'data', title: 'Данные', icon: FileJson },
+  { slug: 'data', title: 'Данные', icon: FileJson, adminOnly: true },
   { slug: 'account', title: 'Аккаунт', icon: UserRound },
   { slug: 'offline', title: 'Офлайн', icon: CloudDownload },
   { slug: 'app', title: 'Оформление', icon: Palette },

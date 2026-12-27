@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 
+import { useSportUser } from '@sportbot/api/entities/sport-user';
 import { useProfile } from '@/shared/local/entities/profile';
 
 import { useIsGuest } from '@/shared/api';
@@ -22,9 +23,10 @@ const MeSectionPage = () => {
   const all = section ? SECTION_ITEMS[section.slug] : [];
   const items = guest ? all.filter((item) => item.guest !== 'hide') : all;
   const profile = useProfile();
+  const me = useSportUser({ enabled: !guest });
 
   // Старая или выдуманная ссылка — в меню профиля, а не на пустой экран
-  if (!section) return <Redirect href={ROUTES.ME} />;
+  if (!section || (section.adminOnly && !me.isLoading && !me.data?.isAdmin)) return <Redirect href={ROUTES.ME} />;
 
   // Пункт один — его заголовок заменяет шапка экрана
   const titled = items.length > 1;

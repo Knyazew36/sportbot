@@ -25,7 +25,7 @@ const KeyFace = ({ tone = 'mint', size = 'lg', icon: Icon = PlayIcon, children }
     <span
       className={cn(
         'rounded-key-cap flex shrink-0 items-center justify-center',
-        size === 'xxl' ? 'size-18' : size === 'xl' ? 'size-14' : 'size-12',
+        size === 'xxl' ? 'size-16' : size === 'xl' ? 'size-14' : 'size-12',
         keyCapClass[tone],
       )}
     >
@@ -39,13 +39,14 @@ const KeyFace = ({ tone = 'mint', size = 'lg', icon: Icon = PlayIcon, children }
       ) : (
         <Icon
           className={size === 'xxl' ? 'size-7' : 'size-5'}
+          strokeWidth={2.5}
           aria-hidden
         />
       )}
     </span>
     <Title
       as='span'
-      size={size === 'xxl' ? '2xl' : size === 'xl' ? 'lg' : 'md'}
+      size={size === 'xxl' ? 'xl' : size === 'xl' ? 'lg' : 'md'}
       className='min-w-0'
     >
       {children}

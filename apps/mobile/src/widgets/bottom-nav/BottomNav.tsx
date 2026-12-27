@@ -8,7 +8,7 @@ import { TabBar } from '@/shared/ui/kit/TabBar';
 import { NAV_ITEMS } from './nav';
 
 // Нижнее меню приложения: разделы поверх меню-острова из kit, связка с пейджером табов
-export const BottomNav = ({ state, emitter, navigateToTab, insets }: MaterialTopTabBarProps) => {
+export const BottomNav = ({ state, position, emitter, navigateToTab, insets }: MaterialTopTabBarProps) => {
   const keyboardShown = useKeyboardShown();
   const { navTarget } = useScreenChrome();
 
@@ -33,6 +33,7 @@ export const BottomNav = ({ state, emitter, navigateToTab, insets }: MaterialTop
       activeIndex={NAV_ITEMS.findIndex((item) => item.name === focusedName)}
       onSelect={press}
       bottomInset={insets.bottom}
+      position={position}
       target={navTarget}
     />
   );

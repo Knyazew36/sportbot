@@ -4,6 +4,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 
+import { MessengerButtons } from '@/features/messenger-login/MessengerButtons';
 import { getApiErrorMessage } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
 import { LayoutSign } from '@/shared/layouts/layout-sign/LayoutSign';
@@ -109,6 +110,7 @@ const RegisterPage = () => {
         <KeyButton icon={ArrowRight} loading={registration.isPending} onPress={onSubmit}>
           Создать аккаунт
         </KeyButton>
+        <MessengerButtons />
       </View>
     </LayoutSign>
   );

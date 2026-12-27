@@ -19,5 +19,5 @@ const AccountDoor = () => {
   return <Door summary={count ? `${pluralize(count, PROGRAM_FORMS)}, поиск и фильтры` : 'каталог с поиском и фильтрами'} />;
 };
 
-// Каталог живёт на сервере: гостю дверь ведёт на «Нужен аккаунт», а запрос не уходит
-export const CatalogDoor = () => (useIsGuest() ? <Door summary="нужен аккаунт" /> : <AccountDoor />);
+// Общий каталог живёт на сервере: гостю видны только шаблоны из телефона, запрос не уходит
+export const CatalogDoor = () => (useIsGuest() ? <Door summary="шаблоны тренировок" /> : <AccountDoor />);

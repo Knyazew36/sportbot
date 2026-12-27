@@ -1,6 +1,4 @@
 export const KM_TEAM_URL = 'https://km-team.ru/';
-export const TELEGRAM_HANDLE = '@Knyaz_sv';
-export const TELEGRAM_URL = 'https://t.me/Knyaz_sv';
 
 export const SERVICES = [
   {

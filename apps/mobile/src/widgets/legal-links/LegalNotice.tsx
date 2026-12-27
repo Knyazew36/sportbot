@@ -19,6 +19,6 @@ const DocLink = ({ doc, children }: { doc: 'privacy' | 'consent' | 'rules'; chil
 export const LegalNotice = ({ lead, className }: { lead: string; className?: string }) => (
   <Text size="xs" className={cn('text-sb-ink/55', className)}>
     {lead} <DocLink doc="consent">обработку данных</DocLink> по <DocLink doc="privacy">политике</DocLink> и принимаю{' '}
-    <DocLink doc="rules">правила</DocLink>
+    <DocLink doc="rules">соглашение</DocLink>
   </Text>
 );

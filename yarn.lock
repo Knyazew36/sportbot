@@ -14632,6 +14632,10 @@ react-native-reanimated@4.7.1:
     react-native-is-edge-to-edge "^1.3.1"
     semver "^7.7.3"
 
+"react-native-rustore-update@https://codeload.github.com/rustore-dev/react-native-rustore-update-sdk/tar.gz/9fd466c00d5b728aa8f3099086bc6b8a4984e6c0":
+  version "10.5.1"
+  resolved "https://codeload.github.com/rustore-dev/react-native-rustore-update-sdk/tar.gz/9fd466c00d5b728aa8f3099086bc6b8a4984e6c0#5b5f6d91be9ad60b88087839b23266698476a202"
+
 react-native-safe-area-context@~5.10.1:
   version "5.10.1"
   resolved "https://registry.npmjs.org/react-native-safe-area-context/-/react-native-safe-area-context-5.10.1.tgz"

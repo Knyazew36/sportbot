@@ -1,4 +1,5 @@
 import type { Profile } from '@sportbot/api/entities/profile'
+import { useSportUser } from '@sportbot/api/entities/sport-user'
 import { FeedbackButton } from '@/features/send-feedback/FeedbackButton'
 import { ME_SECTIONS } from '@/shared/config/me-sections'
 import { buildPath, ROUTES } from '@/shared/config/paths'
@@ -11,12 +12,13 @@ import { useSectionMeta } from '../model/use-section-meta'
 export const SectionList = ({ profile }: { profile: Profile }) => {
   const meta = useSectionMeta(profile)
   const paused = !!profile.pause && !profile.pause.expired
+  const isAdmin = !!useSportUser().data?.isAdmin
 
   return (
     <>
       <FeedbackButton />
       <RowGroup>
-        {ME_SECTIONS.map(({ slug, title, icon, to }) => (
+        {ME_SECTIONS.filter(section => isAdmin || !section.adminOnly).map(({ slug, title, icon, to }) => (
           <Row
             key={slug}
             to={to ?? buildPath(ROUTES.ME_SECTION, { section: slug })}

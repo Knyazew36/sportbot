@@ -1,6 +1,7 @@
 import { Navigate, useParams } from 'react-router'
 
 import { useProfile } from '@sportbot/api/entities/profile'
+import { useSportUser } from '@sportbot/api/entities/sport-user'
 import { findMeSection } from '@/shared/config/me-sections'
 import { ROUTES } from '@/shared/config/paths'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
@@ -14,9 +15,10 @@ const MeSectionPage = () => {
   const section = findMeSection(useParams().section)
   const items = section ? (SECTION_ITEMS[section.slug] ?? []) : []
   const profile = useProfile()
+  const me = useSportUser()
 
   // Старая или выдуманная ссылка — в меню профиля, а не на 404
-  if (!section || !items.length)
+  if (!section || !items.length || (section.adminOnly && !me.isLoading && !me.data?.isAdmin))
     return (
       <Navigate
         to={ROUTES.ME}

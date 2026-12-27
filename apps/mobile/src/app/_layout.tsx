@@ -22,6 +22,7 @@ import { ThemeProvider } from '@/shared/theme/ThemeProvider';
 import { fontSources } from '@/shared/theme/fonts';
 import { Toaster } from '@/shared/ui/kit/Toaster';
 import { IntroPoster } from '@/widgets/intro-splash/IntroPoster';
+import { UpdateGate } from '@/widgets/update-gate/UpdateGate';
 
 // Ошибка рендера в любом экране: без границы пользователь увидел бы белый экран
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
@@ -77,6 +78,8 @@ function LayoutRoot() {
           <BottomSheetModalProvider>
             <Stack screenOptions={{ headerShown: false }} />
           </BottomSheetModalProvider>
+          {/* Старую версию закрывает целиком; под тостами, чтобы их было видно */}
+          <UpdateGate />
           <Toaster />
           {/* Диалоги подтверждения (AlertDialog) — последним, поверх всего */}
           <PortalHost />

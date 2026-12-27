@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { Stack, usePathname, useRouter } from 'expo-router';
 
@@ -15,6 +16,7 @@ import { TransferGate } from '@/features/guest-transfer/TransferGate';
 import { HealthImporter } from '@/features/health-connect/HealthImporter';
 import { useOnboardedLocally } from '@/shared/local/entities/onboarding';
 import { SyncRunner } from '@/shared/sync';
+import OnboardingPage from '@/pages/onboarding/OnboardingPage';
 import { Screen } from '@/shared/ui/kit/Screen';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
@@ -24,14 +26,22 @@ import { isTabPath } from '@/widgets/bottom-nav/nav';
 import { CurrentWorkoutBar } from '@/widgets/live-workout-bar/CurrentWorkoutBar';
 
 /**
- * Не пройден онбординг — на настройку, пройден — с настройки на «Сегодня». Под базой: настройку,
- * законченную офлайн, сервер узнает только синком, а пускать дальше надо сразу
+ * Не пройден онбординг — вместо приложения настройка, стек не монтируется: «Сегодня» не мелькает и мимо не пройти.
+ * Под базой: настройку, законченную офлайн, сервер узнает только синком, а пускать дальше надо сразу
  */
-const OnboardingRedirect = ({ serverOnboarded, paused }: { serverOnboarded: boolean | undefined; paused: boolean }) => {
+const OnboardingGate = ({
+  serverOnboarded,
+  serverPending,
+  paused,
+  children,
+}: {
+  serverOnboarded: boolean | undefined;
+  serverPending: boolean;
+  paused: boolean;
+  children: ReactNode;
+}) => {
   const local = useOnboardedLocally();
   const db = useLocalDb();
-  const pathname = usePathname();
-  const router = useRouter();
   // Закончил хоть где-то — пройдено: в боте (телефон ещё не синкался) или на телефоне (сервер ещё не знает)
   const onboarded = serverOnboarded || !!local.data?.done;
   // Без сети сервер молчит, а база ещё открывается или пуста: на настройку не уводим, пока не знаем
@@ -39,14 +49,17 @@ const OnboardingRedirect = ({ serverOnboarded, paused }: { serverOnboarded: bool
   const undecided =
     serverOnboarded === undefined ? local.data?.done == null : !serverOnboarded && (!db || local.data === undefined);
 
-  useEffect(() => {
-    if (undecided || paused) return;
-    const onOnboardingScreen = pathname === ROUTES.ONBOARDING;
-    if (!onboarded && !onOnboardingScreen) router.replace(ROUTES.ONBOARDING);
-    if (onboarded && onOnboardingScreen) router.replace(ROUTES.TODAY);
-  }, [onboarded, undecided, paused, pathname, router]);
-
-  return null;
+  if (paused || onboarded) return children;
+  // База прочитана, сервер не грузится и всё равно неизвестно (офлайн, пустая база) — пускаем, а не крутим вечно
+  if (!undecided) return <OnboardingPage />;
+  if (!db || local.data === undefined || serverPending) {
+    return (
+      <View className="bg-background flex-1 items-center justify-center">
+        <ActivityIndicator colorClassName="accent-primary" size="large" />
+      </View>
+    );
+  }
+  return children;
 };
 
 /** После входа в аккаунте уже есть данные — показать экран выбора и держать на нём */
@@ -61,7 +74,7 @@ const TransferRedirect = ({ choose }: { choose: boolean }) => {
   return null;
 };
 
-// Гвард приложения: без аккаунта и не гостем — на приветствие, онбординг — OnboardingRedirect.
+// Гвард приложения: без аккаунта и не гостем — на приветствие, онбординг — OnboardingGate.
 // Гость — тоже вошедший: его база на телефоне, сервер не спрашиваем, онбординг решает только база.
 // Протухший токен — не выход: профиль сохранён на телефоне, работаем офлайн, синк ждёт входа (SessionExpiredBanner)
 const AppGuard = () => {
@@ -77,7 +90,7 @@ const AppGuard = () => {
   const insets = useSafeAreaInsets();
 
   // Смотрим на данные, а не на isSuccess: после неудачного обновления без сети статус error,
-  // но сохранённый профиль остаётся. Нет и его — онбординг решает база телефона (OnboardingRedirect)
+  // но сохранённый профиль остаётся. Нет и его — онбординг решает база телефона (OnboardingGate)
   const onboarded = me.data?.onboarded;
   const serverUserId = me.data?.userId;
   const userId = serverUserId ?? knownUserId;
@@ -125,24 +138,26 @@ const AppGuard = () => {
       <SyncRunner />
       <HealthImporter />
       {typeof dbKey === 'number' && <KeptCopyWatcher userId={dbKey} />}
-      <OnboardingRedirect
-        serverOnboarded={onboarded}
-        paused={transfer === 'choose' || pathname === ROUTES.GUEST_TRANSFER}
-      />
       <TransferRedirect choose={transfer === 'choose'} />
       {/* Свой хост шторок под базой: портал gorhom не переносит контекст, и в шторках корневого хоста
           useLocalDb() был null — правки из шторок падали с «база ещё открывается» */}
       <BottomSheetModalProvider>
-        {/* Живая полоса — над всем стеком, одна на приложение: переходы между экранами её не перерисовывают */}
-        <CurrentWorkoutBar>
-          <Stack screenOptions={{ headerShown: false }}>
-            {/* Тренировка — поверх табов целиком: меню на ней не нужно. Жестом не закрывается: уход спрашивает LeaveDialog */}
-            <Stack.Screen name="workout" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
-            {/* Свайпом назад выбор не обходят — только «Решу позже» */}
-            <Stack.Screen name="guest-transfer" options={{ gestureEnabled: false }} />
-          </Stack>
-          <UndoBar bottom={undoBottom} />
-        </CurrentWorkoutBar>
+        <OnboardingGate
+          serverOnboarded={onboarded}
+          serverPending={me.isLoading}
+          paused={transfer === 'choose' || pathname === ROUTES.GUEST_TRANSFER}
+        >
+          {/* Живая полоса — над всем стеком, одна на приложение: переходы между экранами её не перерисовывают */}
+          <CurrentWorkoutBar>
+            <Stack screenOptions={{ headerShown: false }}>
+              {/* Тренировка — поверх табов целиком: меню на ней не нужно. Жестом не закрывается: уход спрашивает LeaveDialog */}
+              <Stack.Screen name="workout" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+              {/* Свайпом назад выбор не обходят — только «Решу позже» */}
+              <Stack.Screen name="guest-transfer" options={{ gestureEnabled: false }} />
+            </Stack>
+            <UndoBar bottom={undoBottom} />
+          </CurrentWorkoutBar>
+        </OnboardingGate>
       </BottomSheetModalProvider>
     </DbProvider>
   );

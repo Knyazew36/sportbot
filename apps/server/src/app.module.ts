@@ -7,6 +7,7 @@ import { WinstonModule } from 'nest-winston';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AppVersionModule } from './app-version/app-version.module';
 import { AuditLogModule } from './audit-log/audit-log.module';
 import { AuthModule } from './auth/auth.module';
 import {
@@ -52,6 +53,7 @@ import { ProgramModule } from './program/program.module';
 import { ProgramTagModule } from './program-tag/program-tag.module';
 import { RenderDeliveryModule } from './render-delivery/render-delivery.module';
 import { RenderModule } from './render/render.module';
+import { OpenModule } from './open/open.module';
 import { SocialModule } from './social/social.module';
 import { StarsModule } from './stars/stars.module';
 import { StatsModule } from './stats/stats.module';
@@ -92,6 +94,7 @@ import { WorkoutModule } from './workout/workout.module';
     JoinRequestModule,
     NotificationsModule,
     AuditLogModule,
+    AppVersionModule,
 
     // Спортбот (business-tz.md, раздел 23.1)
     ProfileModule,
@@ -116,6 +119,7 @@ import { WorkoutModule } from './workout/workout.module';
     StatsModule,
     SyncModule,
     SocialModule,
+    OpenModule,
     UserBlockModule,
     LinkModule,
     AdminModule,

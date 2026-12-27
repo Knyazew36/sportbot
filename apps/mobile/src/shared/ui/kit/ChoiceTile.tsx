@@ -70,7 +70,7 @@ export const ChoiceTile = ({ selected, onSelect, title, description, icon, lead,
         className={cn(
           'rounded-tile bg-sb-sheet min-h-16 grow gap-3 border-2 px-4 py-3',
           stacked ? 'items-start justify-end' : 'flex-row items-center',
-          selected ? 'border-sb-ink' : 'border-transparent',
+          selected ? 'border-sb-ink' : 'border-sb-ink/15',
           PRESS,
           disabled && 'opacity-40',
           className,

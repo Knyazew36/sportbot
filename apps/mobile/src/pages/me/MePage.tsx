@@ -15,7 +15,8 @@ import { GuestCard } from './components/GuestCard';
 import { GuestRecordsCard } from './components/GuestRecordsCard';
 import { RejectedCopyCard } from './components/RejectedCopyCard';
 import { LogoutButton } from '@/features/logout/LogoutButton';
-// import { Creators } from './components/Creators';
+import { FeedbackButton } from '@/features/send-feedback/FeedbackButton';
+import { Creators } from './components/Creators';
 import { AppVersion } from './components/AppVersion';
 import { SectionList } from './components/SectionList';
 
@@ -36,9 +37,10 @@ const MePage = () => {
         {(p) => (
           <>
             {guest ? <GuestCard /> : <AccountCard profile={p} />}
+            {/* Гостю слать нечем: обращение принимается только от аккаунта */}
+            {!guest && <FeedbackButton />}
             <SectionList profile={p} />
-            {/* Блок разработчика временно скрыт */}
-            {/* <Creators /> */}
+            <Creators />
             <View className="px-gutter mt-3">{guest ? <EraseGuestButton /> : <LogoutButton />}</View>
             <AppVersion />
           </>

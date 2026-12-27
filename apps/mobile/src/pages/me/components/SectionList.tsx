@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import type { Profile } from '@sportbot/api/entities/profile';
+import { useSportUser } from '@sportbot/api/entities/sport-user';
 
 import { useIsGuest } from '@/shared/api';
 import { ME_SECTIONS } from '@/shared/config/me-sections';
@@ -15,11 +16,13 @@ type ListProps = { profile: Profile; meta: ReturnType<typeof useSectionMeta> };
 // На паузе строка тренировок синяя — это состояние, о котором стоит помнить
 const Rows = ({ profile, meta }: ListProps) => {
   const paused = !!profile.pause && !profile.pause.expired;
+  // Гость на сервер не ходит
+  const isAdmin = !!useSportUser({ enabled: !useIsGuest() }).data?.isAdmin;
 
   return (
     <View className="px-gutter">
       <RowGroup>
-        {ME_SECTIONS.map(({ slug, title, icon }) => (
+        {ME_SECTIONS.filter((section) => isAdmin || !section.adminOnly).map(({ slug, title, icon }) => (
           <Row
             key={slug}
             to={{ pathname: ROUTES.ME_SECTION, params: { section: slug } }}

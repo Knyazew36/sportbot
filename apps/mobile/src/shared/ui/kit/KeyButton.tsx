@@ -66,7 +66,7 @@ export const KeyButton = ({
             // «Старт» залитый, как в логотипе; остальные иконки — обычным контуром
             <FilledIcon as={Play} className={cn('ml-0.5', box.icon, colors.capIcon)} />
           ) : (
-            <Icon as={icon} className={cn(box.icon, colors.capIcon)} />
+            <Icon as={icon} strokeWidth={2.5} className={cn(box.icon, colors.capIcon)} />
           )}
         </View>
         <Title size={box.title} className="min-w-0 flex-1">

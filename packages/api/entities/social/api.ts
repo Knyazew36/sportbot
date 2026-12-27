@@ -3,10 +3,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { programKeys } from '../program'
 import type { FriendProfileResponseDto, FriendResponseDto } from '../../generated/model'
 import {
+  socialControllerAcceptInvite,
   socialControllerCopyProgram,
   socialControllerFriend,
   socialControllerFriends,
   socialControllerInvite,
+  socialControllerInviteInfo,
   socialControllerUnfriend,
 } from '../../generated/social/social'
 
@@ -17,6 +19,7 @@ export const socialKeys = {
   all: ['social'] as const,
   friends: ['social', 'friends'] as const,
   friend: (id: number) => ['social', 'friend', id] as const,
+  invite: (code: string) => ['social', 'invite', code] as const,
 }
 
 /** Друзья: имя, серия, тренировался ли сегодня */
@@ -63,5 +66,23 @@ export const useCopyFriendProgram = () => {
     mutationFn: (programId: number) => socialControllerCopyProgram(programId),
     meta: { successMessage: 'Программа у тебя в списке' },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: programKeys.list }),
+  })
+}
+
+/** Кто зовёт по ссылке-приглашению */
+export const useInvite = (code: string) =>
+  useQuery({
+    queryKey: socialKeys.invite(code),
+    queryFn: () => socialControllerInviteInfo(code),
+    // 404 — приглашение использовано: повторять нечего
+    retry: false,
+  })
+
+export const useAcceptInvite = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (code: string) => socialControllerAcceptInvite(code),
+    meta: { successMessage: 'Теперь вы друзья' },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: socialKeys.friends }),
   })
 }

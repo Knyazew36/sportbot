@@ -1,0 +1,26 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ru.sportbot.app",
+      "sha256_cert_fingerprints": [
+        "3F:0E:27:6C:B3:64:6F:D4:14:8A:06:8F:F0:DC:D6:0D:B4:3D:7D:48:6D:8D:F7:A0:20:FD:5E:5B:A5:24:9B:2A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ru.sportbot.app.preview",
+      "sha256_cert_fingerprints": [
+        "3F:0E:27:6C:B3:64:6F:D4:14:8A:06:8F:F0:DC:D6:0D:B4:3D:7D:48:6D:8D:F7:A0:20:FD:5E:5B:A5:24:9B:2A"
+      ]
+    }
+  }
+]
