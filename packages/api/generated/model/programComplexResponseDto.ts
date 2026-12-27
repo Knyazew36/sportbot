@@ -19,6 +19,11 @@ export interface ProgramComplexResponseDto {
      * @nullable
      */
   warmupMinutes: number | null;
+  /**
+     * Основной комплекс, чьим вариантом является этот; null — основной, стоит в очереди
+     * @nullable
+     */
+  variantOfId: number | null;
   /** Следующий по очереди */
   isNext: boolean;
   exercises: ProgramExerciseResponseDto[];

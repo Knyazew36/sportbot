@@ -1,93 +1,52 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
-import { GripVertical, Link2, Trash2 } from 'lucide-react-native';
 
-import type { ComplexExerciseValues, ProgramExercise } from '@sportbot/api/entities/program';
+import { planText, type ProgramExercise } from '@sportbot/api/entities/program';
 
-import { haptic } from '@/shared/lib/haptics';
-import { Badge } from '@/shared/ui/kit/Badge';
-import { Button } from '@/shared/ui/kit/Button';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { Icon } from '@/shared/ui/kit/Icon';
 import { Text } from '@/shared/ui/kit/Typography';
 
-import { ExercisePlanForm } from './ExercisePlanForm';
-import { Pressable } from '@/shared/ui/kit/Pressable';
+import { SortRow } from './SortRow';
 
 type ComplexExerciseRowProps = {
   exercise: ProgramExercise;
-  /** Обёртка ручки от Sortable: тянется только за неё */
+  /** Обёртка ручки от Sortable */
   handle: (child: ReactNode) => ReactNode;
-  onPlanChange: (plan: ComplexExerciseValues) => Promise<unknown>;
-  onRemove: () => void;
-  /** Открыть карточку упражнения: фото, мышцы, техника */
-  onView: () => void;
-  /** Подбор упражнений, которые встанут с этим в суперсет */
-  supersetTo: string;
+  /** «A1» у участника суперсета */
+  label?: string;
+  /** Шторка упражнения: план, техника, действия */
+  onOpen: () => void;
+  className?: string;
 };
 
-/** Ручка перетаскивания — общая у строк, суперсетов и тренировок программы */
-export const Grip = ({ label, className = 'h-10 w-8' }: { label: string; className?: string }) => (
-  <View accessibilityLabel={label} accessibilityHint="Удерживай и тяни" className={`items-center justify-center ${className}`}>
-    <Icon as={GripVertical} className="text-foreground/50 size-5" />
-  </View>
-);
+// Упражнение в редакторе комплекса: в строке план «3 × 8–12», правится он в шторке
+export const ComplexExerciseRow = ({ exercise, handle, label, onOpen, className }: ComplexExerciseRowProps) => {
+  const { sets, repsMin, repsMax, measure, targetWeight, weightMode } = exercise;
+  const goal = targetWeight ? `, цель ${targetWeight} кг${weightMode === 'PAIR' ? ' на руку' : ''}` : '';
+  const note = [exercise.muscles, exercise.draft ? 'не проверено' : ''].filter(Boolean).join(', ');
 
-// Одиночное упражнение комплекса — порт widgets/program-editor/ComplexExerciseRow.tsx:
-// план «3 × 8–12» правится на месте и сохраняется, когда фокус уходит из полей плана
-export const ComplexExerciseRow = ({
-  exercise,
-  handle,
-  onPlanChange,
-  onRemove,
-  onView,
-  supersetTo,
-}: ComplexExerciseRowProps) => (
-  <View className="bg-background border-border flex-row items-start gap-x-2 border-b-[1.5px] py-3.5">
-    {handle(<Grip label={`Перетащить «${exercise.name}»`} />)}
-    <View className="min-w-0 flex-1">
-      {/* Тап по названию открывает карточку, как в ленте суперсета: отдельная кнопка не влезала в ряд плана */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Посмотреть «${exercise.name}»`}
-        onPress={() => {
-          haptic.tap();
-          onView();
-        }}
-        className="active:opacity-70"
-      >
-        <Text size="lg" className="leading-[20px]">
-          {exercise.name}
+  return (
+    <SortRow
+      handle={handle}
+      handleLabel={`Перетащить «${exercise.name}»`}
+      onPress={onOpen}
+      className={className}
+      title={exercise.name}
+      lead={
+        label ? (
+          <Text size="sm" className="font-sans-bold text-sb-blue">
+            {label}
+          </Text>
+        ) : undefined
+      }
+    >
+      <Text size="sm" className="font-sans-bold text-sb-ink tabular-nums">
+        {planText(sets, repsMin, repsMax, measure)}
+        {goal}
+      </Text>
+      {note ? (
+        <Text size="xs" className="text-sb-ink/55">
+          {note}
         </Text>
-        <Text size="xs" tone="muted" className="mt-1">
-          {exercise.muscles}
-        </Text>
-      </Pressable>
-      {exercise.draft ? (
-        <Badge variant="outline" className="mt-2">
-          не проверено
-        </Badge>
       ) : null}
-      <ExercisePlanForm exercise={exercise} onPlanChange={onPlanChange} className="mt-2">
-        <View className="ml-auto flex-row gap-1.5">
-          <ButtonLink
-            href={supersetTo}
-            variant="outline"
-            size="icon-sm"
-            accessibilityLabel={`Собрать суперсет с «${exercise.name}»`}
-          >
-            <Icon as={Link2} className="size-4" />
-          </ButtonLink>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            accessibilityLabel={`Удалить «${exercise.name}» из тренировки`}
-            onPress={onRemove}
-          >
-            <Icon as={Trash2} className="text-destructive size-4" />
-          </Button>
-        </View>
-      </ExercisePlanForm>
-    </View>
-  </View>
-);
+    </SortRow>
+  );
+};

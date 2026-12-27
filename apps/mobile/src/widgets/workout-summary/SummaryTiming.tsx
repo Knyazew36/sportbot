@@ -1,8 +1,8 @@
 import type { WorkoutSummary } from '@sportbot/api/entities/workout'
 
 import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
 import { Poster } from '@/shared/ui/kit/Typography'
 
 type Timing = NonNullable<WorkoutSummary['timing']>
@@ -12,7 +12,7 @@ const restMeta = (timing: Timing): string | undefined => {
   const average = `в среднем ${formatSeconds(Math.round(timing.restSeconds / timing.restCount))}`
   if (!timing.restTargetSeconds) return average
   const over = timing.restPlannedActualSeconds - timing.restTargetSeconds
-  return `${average} · ${over > 0 ? `сверх плана ${formatSeconds(over)}` : 'в рамках плана'}`
+  return `${average}, ${over > 0 ? `сверх плана ${formatSeconds(over)}` : 'в рамках плана'}`
 }
 
 // Куда ушло время: разминка до первого подхода, дальше только работа и отдых — третьего на тренировке нет.
@@ -26,10 +26,10 @@ export const SummaryTiming = ({ timing }: { timing: Timing }) => {
   ].filter(r => r.show)
 
   return (
-    <ScreenSection title='Время'>
-      <List>
+    <SoftSection title='Время'>
+      <RowGroup>
         {rows.map(r => (
-          <ListRow
+          <Row
             key={r.title}
             title={r.title}
             meta={r.meta}
@@ -43,7 +43,7 @@ export const SummaryTiming = ({ timing }: { timing: Timing }) => {
             }
           />
         ))}
-      </List>
-    </ScreenSection>
+      </RowGroup>
+    </SoftSection>
   )
 }

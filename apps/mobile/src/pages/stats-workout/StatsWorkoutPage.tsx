@@ -4,12 +4,10 @@ import { useWorkout, useWorkoutSummary } from '@/shared/local/entities/workout';
 
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { formatDate } from '@/shared/lib/format';
-import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Rise } from '@/shared/ui/kit/Reveal';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { Lead, Title } from '@/shared/ui/kit/Typography';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { WorkoutRecords } from '@/widgets/workout-records/WorkoutRecords';
 import { SummaryHealth } from '@/widgets/workout-summary/SummaryHealth';
 import { SummaryTiming } from '@/widgets/workout-summary/SummaryTiming';
@@ -33,39 +31,33 @@ const StatsWorkoutPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={() => router.dismissTo(back)}
+        <SoftTopBar
+          onBack={() => router.dismissTo(back)}
           title={summary.data?.complexName ?? 'Тренировка'}
           subtitle={workout.data ? formatDate(workout.data.date, 'EEEE, d MMMM') : undefined}
         />
       }
       footer={summary.data && <WorkoutStatsFooter workoutId={workoutId} back={back} />}
-      className="gap-8 pb-10"
+      className="gap-6 pt-4 pb-10"
     >
-      <QueryState query={summary}>
+      <SoftQueryState query={summary}>
         {(data) => (
           <>
-            <Rise className="px-gutter">
-              <Lead>тренировка</Lead>
-              <Title size="3xl">
-                {workout.data ? formatDate(workout.data.date, 'd MMMM') : data.complexName}
-              </Title>
-            </Rise>
             <WorkoutFacts
               summary={data}
               editTo={routeHref(ROUTES.WORKOUT_EDIT, { workoutId, day: params.day, month: params.month })}
             />
             {data.records.length > 0 && (
-              <ScreenSection title="Рекорды" aside={data.records.length}>
+              <SoftSection title="Рекорды" aside={data.records.length}>
                 <WorkoutRecords records={data.records} />
-              </ScreenSection>
+              </SoftSection>
             )}
             {data.timing && <SummaryTiming timing={data.timing} />}
             <SummaryHealth health={data.health} />
             <WorkoutProtocol workoutId={workoutId} />
           </>
         )}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

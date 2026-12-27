@@ -1,8 +1,10 @@
 import { useState } from 'react';
 
 import type { CatalogKind } from '@sportbot/api/entities/catalog';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { ROUTES } from '@/shared/config/routes';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { ExerciseCreateSheet } from '@/widgets/catalog/ExerciseCreateSheet';
 import { NewEntryButton } from '@/widgets/catalog/NewEntryButton';
 import { StretchCreateSheet } from '@/widgets/catalog/StretchCreateSheet';
@@ -17,13 +19,13 @@ const MyEntriesPage = () => {
     <Screen
       fullscreen
       scroll={false}
-      header={<TopBar title="Мои записи" />}
+      header={<SoftTopBar title="Мои записи" backTo={ROUTES.LIBRARY} />}
       footer={
-        <StickyFooter>
+        <SoftStickyFooter>
           <NewEntryButton onCreate={setCreating} />
-        </StickyFooter>
+        </SoftStickyFooter>
       }
-      className="gap-5 pt-4"
+      className="gap-4 pt-2"
     >
       <MyEntries />
       <ExerciseCreateSheet open={creating === 'exercise'} onOpenChange={(open) => !open && setCreating(null)} />

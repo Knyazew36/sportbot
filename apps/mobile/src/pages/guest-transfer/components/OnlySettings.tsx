@@ -1,28 +1,31 @@
-import { View } from 'react-native';
+import { Trash2 } from 'lucide-react-native';
 
-import { Button } from '@/shared/ui/kit/Button';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { Poster, Text } from '@/shared/ui/kit/Typography';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
 
 type OnlySettingsProps = { onDiscard: () => void; onLater: () => void };
 
 export const OnlySettings = ({ onDiscard, onLater }: OnlySettingsProps) => (
   <Screen
     fullscreen
+    className="pt-6 pb-8"
     footer={
-      <StickyFooter className="flex-col items-stretch">
-        <Button size="lg" block onPress={onDiscard}>
+      <SoftStickyFooter>
+        <KeyButton icon={Trash2} onPress={onDiscard}>
           Убрать с телефона
-        </Button>
-        <Button variant="ghost" block onPress={onLater}>
+        </KeyButton>
+        <SoftButton variant="ghost" onPress={onLater}>
           Решу позже
-        </Button>
-      </StickyFooter>
+        </SoftButton>
+      </SoftStickyFooter>
     }
   >
-    <View className="px-gutter gap-3">
-      <Poster size="2xl">На телефоне только настройки</Poster>
-      <Text tone="soft">Тренировок и программ без аккаунта нет. Аккаунт останется как есть.</Text>
-    </View>
+    <ScreenTitle
+      title="На телефоне только настройки"
+      description="Тренировок и программ без аккаунта нет. Аккаунт останется как есть."
+    />
   </Screen>
 );

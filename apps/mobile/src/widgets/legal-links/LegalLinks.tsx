@@ -1,19 +1,13 @@
-import { View } from 'react-native';
+import { FileText, ScrollText, ShieldCheck } from 'lucide-react-native';
 
 import { routeHref, ROUTES } from '@/shared/config/routes';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
 
-// Ссылки на документы: регистрация, вход и раздел аккаунта
+// Ссылки на документы в разделе аккаунта
 export const LegalLinks = () => (
-  <View className="flex-row flex-wrap justify-center gap-x-4">
-    <ButtonLink href={routeHref(ROUTES.LEGAL, { doc: 'privacy' })} variant="link" size="xs">
-      Политика данных
-    </ButtonLink>
-    <ButtonLink href={routeHref(ROUTES.LEGAL, { doc: 'consent' })} variant="link" size="xs">
-      Согласие
-    </ButtonLink>
-    <ButtonLink href={routeHref(ROUTES.LEGAL, { doc: 'rules' })} variant="link" size="xs">
-      Правила
-    </ButtonLink>
-  </View>
+  <RowGroup>
+    <Row to={routeHref(ROUTES.LEGAL, { doc: 'privacy' })} icon={ShieldCheck} title="Политика данных" />
+    <Row to={routeHref(ROUTES.LEGAL, { doc: 'consent' })} icon={FileText} title="Согласие" />
+    <Row to={routeHref(ROUTES.LEGAL, { doc: 'rules' })} icon={ScrollText} title="Правила" />
+  </RowGroup>
 );

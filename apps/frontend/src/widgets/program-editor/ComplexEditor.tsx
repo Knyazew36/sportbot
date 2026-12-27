@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Link2Icon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 
 import {
   type ComplexExerciseValues,
@@ -44,6 +44,10 @@ type ComplexEditorProps = {
   actions: ComplexActions
   /** Страница подбора упражнений в этот комплекс */
   addExerciseTo: string
+  /** Блок страницы между упражнениями и удалением: варианты тренировки */
+  extra?: ReactNode
+  /** Строка над названием: чей это вариант */
+  intro?: ReactNode
 }
 
 type ComplexNameFormProps = { complex: ProgramComplex; onRename: ComplexActions['renameComplex'] }
@@ -104,7 +108,7 @@ const ComplexWarmup = ({ complex, onChange }: ComplexWarmupProps) => (
 )
 
 // Комплекс целиком: название, упражнения с планом, добавление и удаление. Каждая правка сразу уходит на сервер
-export const ComplexEditor = ({ complex, actions, addExerciseTo }: ComplexEditorProps) => {
+export const ComplexEditor = ({ complex, actions, addExerciseTo, extra, intro }: ComplexEditorProps) => {
   // Порядок блоков под пальцем: на сервер уходит один раз, когда блок отпустили.
   // Суперсет тянется целиком, поэтому двигаем блоки, а серверу отдаём плоский список
   const [dragOrder, setDragOrder] = useState<string[] | null>(null)
@@ -133,6 +137,7 @@ export const ComplexEditor = ({ complex, actions, addExerciseTo }: ComplexEditor
   return (
     <>
       <div className='px-gutter flex flex-col gap-4'>
+        {intro}
         <ComplexNameForm
           complex={complex}
           onRename={actions.renameComplex}
@@ -215,6 +220,8 @@ export const ComplexEditor = ({ complex, actions, addExerciseTo }: ComplexEditor
         </div>
       </section>
 
+      {extra}
+
       <div className='px-gutter'>
         <ConfirmAction
           trigger={
@@ -224,7 +231,11 @@ export const ComplexEditor = ({ complex, actions, addExerciseTo }: ComplexEditor
             />
           }
           title={`Удалить «${complex.name}»?`}
-          description='Тренировка пропадёт из очереди. История по ней сохранится.'
+          description={
+            complex.variantOfId === null
+              ? 'Тренировка пропадёт из очереди, её варианты встанут в очередь сами. История сохранится.'
+              : 'Вариант пропадёт, основная тренировка останется. История сохранится.'
+          }
           confirmLabel='Удалить'
           onConfirm={() => actions.deleteComplex(complex.id)}
         >

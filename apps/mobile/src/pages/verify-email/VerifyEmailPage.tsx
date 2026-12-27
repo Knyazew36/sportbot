@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Check, MailCheck } from 'lucide-react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -6,11 +7,12 @@ import { toast } from '@/shared/ui/kit/toast';
 
 import { getApiErrorMessage } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
-import { AuthLink, LayoutAuth } from '@/shared/layouts/layout-auth/LayoutAuth';
-import { Button } from '@/shared/ui/kit/Button';
-import { CodeField } from '@/shared/ui/kit/CodeField';
+import { LayoutAuth } from '@/shared/layouts/layout-auth/LayoutAuth';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { TextField } from '@/shared/ui/kit/TextField';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField';
+import { CodeInput } from '@/widgets/code-input/CodeInput';
 
 import {
   CODE_LENGTH,
@@ -51,13 +53,13 @@ const VerifyEmailPage = () => {
   return (
     <LayoutAuth
       title="Подтверждение почты"
-      hero="verify"
-      lead="последний шаг —"
+      icon={MailCheck}
+      lead="Последний шаг"
       description="Мы отправили письмо с 6-значным кодом. Введите его, чтобы войти."
       footer={
-        <Button variant="link" size="sm" onPress={() => router.push(ROUTES.LOGIN)}>
+        <SoftButton variant="ghost" onPress={() => router.push(ROUTES.LOGIN)}>
           Вернуться ко входу
-        </Button>
+        </SoftButton>
       }
     >
       <View className="gap-4">
@@ -66,31 +68,33 @@ const VerifyEmailPage = () => {
           control={control}
           name="email"
           render={({ field: { value, onChange, onBlur } }) => (
-            <TextField
-              label="Email"
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              editable={!paramEmail}
-              autoComplete="email"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              error={errors.email}
-            />
+            <SoftFieldBox label="Email" error={errors.email?.message}>
+              <SoftInput
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                editable={!paramEmail}
+                autoComplete="email"
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </SoftFieldBox>
           )}
         />
         <Controller
           control={control}
           name="code"
-          render={() => <CodeField control={control} name="code" length={CODE_LENGTH} error={errors.code} />}
+          render={({ field: { value, onChange, onBlur } }) => (
+            <CodeInput value={value} onChange={onChange} onBlur={onBlur} length={CODE_LENGTH} error={errors.code} />
+          )}
         />
         {verify.isError && <ErrorText>{getApiErrorMessage(verify.error)}</ErrorText>}
-        <Button loading={verify.isPending} onPress={onSubmit}>
+        <KeyButton icon={Check} loading={verify.isPending} onPress={onSubmit}>
           Подтвердить
-        </Button>
-        <Button variant="ghost" loading={resend.isPending} onPress={() => void onResend()}>
+        </KeyButton>
+        <SoftButton variant="tonal" loading={resend.isPending} onPress={() => void onResend()}>
           Отправить код ещё раз
-        </Button>
+        </SoftButton>
       </View>
     </LayoutAuth>
   );

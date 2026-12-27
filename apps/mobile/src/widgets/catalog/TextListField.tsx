@@ -3,10 +3,9 @@ import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
 import { Plus, X } from 'lucide-react-native';
 
 import { TEXT_LIST_MAX, type TextListInput } from '@sportbot/api/entities/catalog';
-import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { Input } from '@/shared/ui/kit/Input';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftTextarea } from '@/shared/ui/kit/SoftField';
 import { Poster, Text } from '@/shared/ui/kit/Typography';
 
 type ListForm = { steps: TextListInput; mistakes: TextListInput };
@@ -30,12 +29,12 @@ export const TextListField = ({ name, label, placeholder, addLabel }: TextListFi
 
   return (
     <View className="gap-2">
-      <Text size="sm" tone="soft">
+      <Text size="sm" medium className="px-1 text-sb-ink">
         {label}
       </Text>
       {fields.map((field, i) => (
         <View key={field.id} className="flex-row items-start gap-2">
-          <Poster size="sm" tone="primary" numeric className="w-6 pt-3">
+          <Poster size="sm" numeric className="w-6 pt-4 text-sb-blue">
             {String(i + 1)}
           </Poster>
           <View className="min-w-0 flex-1 gap-1">
@@ -43,42 +42,40 @@ export const TextListField = ({ name, label, placeholder, addLabel }: TextListFi
               control={control}
               name={`${name}.${i}.value`}
               render={({ field: input }) => (
-                <Input
-                  multiline
-                  textAlignVertical="top"
+                <SoftTextarea
                   placeholder={placeholder}
                   accessibilityLabel={`${label}: пункт ${i + 1}`}
                   invalid={!!listErrors?.[i]?.value}
                   value={input.value}
                   onChangeText={input.onChange}
                   onBlur={input.onBlur}
-                  className="h-auto min-h-12 py-3"
+                  className="min-h-14"
                 />
               )}
             />
             <ErrorText errors={listErrors?.[i]?.value} />
           </View>
-          <Button
-            variant="outline"
+          <SoftButton
+            variant="tonal"
             size="icon-sm"
-            className="mt-1.5"
+            icon={X}
+            className="mt-2.5"
             accessibilityLabel={`Убрать пункт ${i + 1}`}
             onPress={() => remove(i)}
-          >
-            <Icon as={X} strokeWidth={2.5} className="size-4" />
-          </Button>
+          />
         </View>
       ))}
       <ErrorText errors={listErrors?.root ?? listErrors} />
-      <Button
-        variant="outline"
+      <SoftButton
+        variant="tonal"
         size="sm"
         icon={Plus}
+        className="min-h-11 self-start"
         disabled={fields.length >= TEXT_LIST_MAX}
         onPress={() => append({ value: '' })}
       >
         {addLabel}
-      </Button>
+      </SoftButton>
     </View>
   );
 };

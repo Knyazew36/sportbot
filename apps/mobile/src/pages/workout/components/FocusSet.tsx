@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { Check, Pause, Play, TimerReset, X } from 'lucide-react-native';
 
 import { type Measure, rangeText } from '@sportbot/api/lib/measure';
@@ -7,9 +7,11 @@ import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer';
 import type { useStopwatch } from '@/shared/lib/hooks/use-stopwatch';
 import { cn } from '@/shared/lib/utils';
 import { haptic } from '@/shared/lib/haptics';
-import { Button } from '@/shared/ui/kit/Button';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { timerFontSize } from '@/shared/ui/kit/timer-size';
 import { Icon } from '@/shared/ui/kit/Icon';
-import { Clock, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Clock, Text, Title } from '@/shared/ui/kit/Typography';
 import { Ring } from '@/shared/ui/kit/Ring';
 
 import { useFocusSizes } from '../model/use-focus-sizes';
@@ -34,6 +36,7 @@ type FocusSetProps = {
 // Идёт подход: секундомер на весь экран. Пауза — если отвлекли посреди подхода, её время в подход не идёт
 export const FocusSet = ({ stopwatch, title, startedAt, setNumber, plannedSets, onDone, onCancel, target, onTarget }: FocusSetProps) => {
   const sizes = useFocusSizes();
+  const { width } = useWindowDimensions();
   // Сигнал один раз за подход: «Сначала» обнуляет секундомер — сигнал снова ждёт цели
   const signalled = useRef(false);
   const reached = !!target && stopwatch.elapsed >= target.min;
@@ -52,6 +55,7 @@ export const FocusSet = ({ stopwatch, title, startedAt, setNumber, plannedSets, 
   // Кнопка паузы внутри кольца с отступом 14% от стороны — inset-[14%] фронта
   const inset = Math.round(ring * 0.14);
   const paused = stopwatch.paused;
+  const time = formatSeconds(stopwatch.elapsed);
 
   return (
     <FocusShell
@@ -61,29 +65,26 @@ export const FocusSet = ({ stopwatch, title, startedAt, setNumber, plannedSets, 
       dim={paused}
       actions={
         <>
-          <Button variant="success" size="xl" block className="h-24" onPress={onDone}>
-            <Icon as={Check} className="size-8" strokeWidth={3} />
+          <KeyButton tone="mint" size="xxl" icon={Check} onPress={onDone}>
             Закончил подход
-          </Button>
-          <View className="flex-row gap-3">
-            <Button variant="outline" className="flex-1" onPress={stopwatch.start}>
-              <Icon as={TimerReset} className="size-5" />
+          </KeyButton>
+          <View className="flex-row gap-2">
+            <SoftButton variant="paper" size="lg" className="flex-1" icon={TimerReset} onPress={stopwatch.start}>
               Сначала
-            </Button>
-            <Button variant="outline" className="flex-1" onPress={onCancel}>
-              <Icon as={X} className="size-5" />
+            </SoftButton>
+            <SoftButton variant="paper" size="lg" className="flex-1" icon={X} onPress={onCancel}>
               Отменить
-            </Button>
+            </SoftButton>
           </View>
         </>
       }
     >
-      <Clock fontSize={sizes.setClock} style={sizes.setClockStyle} className={cn(paused && 'opacity-10')}>
-        {formatSeconds(stopwatch.elapsed)}
+      <Clock fontSize={timerFontSize(time, sizes.setClock, width - 40)} className={cn(paused && 'opacity-10')}>
+        {time}
       </Clock>
       {target && (
         <Text size="sm" tone={reached ? 'primary' : 'muted'} className={cn(paused && 'opacity-10')}>
-          {reached ? 'цель есть' : 'цель'} · {rangeText(target.measure, target.min, target.max)}
+          {reached ? 'цель есть' : 'цель'}, {rangeText(target.measure, target.min, target.max)}
         </Text>
       )}
       {/* Кольцо делает оборот за минуту — как секундная стрелка; в центре пауза, палец и взгляд в одной точке */}
@@ -106,7 +107,7 @@ export const FocusSet = ({ stopwatch, title, startedAt, setNumber, plannedSets, 
           accessibilityRole="button"
           accessibilityLabel={paused ? 'Продолжить подход' : 'Поставить подход на паузу'}
           style={{ position: 'absolute', top: inset, left: inset, right: inset, bottom: inset }}
-          className={cn('items-center justify-center rounded-full active:scale-95', paused ? 'bg-rest' : 'bg-foreground')}
+          className={cn('items-center justify-center rounded-full active:scale-95', paused ? 'bg-rest' : 'bg-sb-ink')}
         >
           {/* Цвет явно: в RN он не наследуется от круга, и подпись выходила цвета самого круга */}
           <Icon
@@ -114,9 +115,9 @@ export const FocusSet = ({ stopwatch, title, startedAt, setNumber, plannedSets, 
             className={cn('size-7', paused ? 'text-black' : 'text-background')}
             fill="currentColor"
           />
-          <Poster size="xs" className={cn('mt-1.5', paused ? 'text-black' : 'text-background')}>
+          <Title size="sm" className={cn('mt-1.5', paused ? 'text-black' : 'text-background')}>
             {paused ? 'дальше' : 'пауза'}
-          </Poster>
+          </Title>
         </Pressable>
       </View>
     </FocusShell>

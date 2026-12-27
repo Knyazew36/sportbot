@@ -6,9 +6,9 @@ import { useFriend } from '@sportbot/api/entities/social';
 import { BlockUserButton } from '@/features/block-user/BlockUserButton';
 import { ReportButton } from '@/features/report-content/ReportButton';
 import { routeHref, ROUTES } from '@/shared/config/routes';
-import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { AttendanceSection } from '@/widgets/stats/AttendanceSection';
 import { CalendarSection } from '@/widgets/stats/CalendarSection';
 import { MuscleLoadSection } from '@/widgets/stats/MuscleLoadSection';
@@ -33,10 +33,10 @@ const FriendPage = () => {
 
   return (
     <Screen
-      header={<TopBar back={() => router.dismissTo(BACK)} title={friend.data?.displayName ?? 'Друг'} />}
-      className="gap-10"
+      header={<SoftTopBar onBack={() => router.dismissTo(BACK)} title="Друг" />}
+      className="gap-8 pt-3"
     >
-      <QueryState query={friend}>
+      <SoftQueryState query={friend}>
         {(f) => (
           <>
             <FriendHero friend={f} />
@@ -49,13 +49,13 @@ const FriendPage = () => {
             <AttendanceSection period={period} userId={f.id} />
             <CalendarSection userId={f.id} />
             <UnfriendButton friend={f} onDone={() => router.dismissTo(BACK)} />
-            <View className="px-gutter gap-3 pb-6">
+            <View className="px-gutter -mt-6 gap-2 pb-6">
               <ReportButton subject={`Пользователь #${f.id} «${f.displayName}»`} />
               <BlockUserButton userId={f.id} name={f.displayName} onDone={() => router.dismissTo(BACK)} />
             </View>
           </>
         )}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

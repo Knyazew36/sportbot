@@ -1,4 +1,3 @@
-import { View } from 'react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
@@ -9,10 +8,9 @@ import { sportUserKeys } from '@sportbot/api/entities/sport-user';
 
 import { applyFieldErrors } from '@/shared/lib/form';
 import { useTheme } from '@/shared/theme/ThemeProvider';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { Segmented } from '@/shared/ui/kit/Segmented';
-import { TextField } from '@/shared/ui/kit/TextField';
-import { Text } from '@/shared/ui/kit/Typography';
+import { ChoiceGroup, ChoiceTile } from '@/shared/ui/kit/ChoiceTile';
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
 
 // Имя, которое видят друзья: сохраняется при уходе из поля
 const NameForm = ({ profile }: { profile: Profile }) => {
@@ -41,18 +39,18 @@ const NameForm = ({ profile }: { profile: Profile }) => {
       control={control}
       name="displayName"
       render={({ field: { value, onChange, onBlur } }) => (
-        <TextField
-          label="Имя для друзей"
-          value={value}
-          onChangeText={onChange}
-          onBlur={() => {
-            onBlur();
-            void save();
-          }}
-          returnKeyType="done"
-          autoComplete="name"
-          error={errors.displayName}
-        />
+        <SoftFieldBox label="Имя для друзей" error={errors.displayName?.message}>
+          <SoftInput
+            value={value}
+            onChangeText={onChange}
+            onBlur={() => {
+              onBlur();
+              void save();
+            }}
+            returnKeyType="done"
+            autoComplete="name"
+          />
+        </SoftFieldBox>
       )}
     />
   );
@@ -64,26 +62,27 @@ const GenderField = ({ profile }: { profile: Profile }) => {
   const { setPalette } = useTheme();
   const update = useUpdateProfile();
 
+  const changeGender = (gender: Gender) => {
+    if (gender === profile.gender) return;
+    update.mutate({ gender }, { onSuccess: () => setPalette(paletteForGender(gender)) });
+  };
+
   return (
-    <View className="gap-1.5">
-      <Text size="sm" tone="soft">
-        Пол
-      </Text>
-      <Segmented
-        options={GENDERS}
-        // Старые пользователи пол не выбирали — тогда ни один сегмент не нажат
-        value={(profile.gender ?? '') as Gender}
-        onValueChange={(gender) => update.mutate({ gender }, { onSuccess: () => setPalette(paletteForGender(gender)) })}
-        stretch
-      />
-    </View>
+    <SoftFieldBox label="Пол">
+      {/* Старые пользователи пол не выбирали — тогда ни один вариант не отмечен */}
+      <ChoiceGroup accessibilityLabel="Пол" columns={2}>
+        {GENDERS.map((g) => (
+          <ChoiceTile key={g.value} title={g.label} selected={g.value === profile.gender} onSelect={() => changeGender(g.value)} />
+        ))}
+      </ChoiceGroup>
+    </SoftFieldBox>
   );
 };
 
 // Имя и пол — порт pages/me-section/components/AboutSection.tsx: имя видят друзья, пол заодно подбирает расцветку
-export const AboutSection = ({ profile }: { profile: Profile }) => (
-  <ScreenSection className="gap-5">
+export const AboutSection = ({ profile, title }: { profile: Profile; title?: string }) => (
+  <SoftSection title={title}>
     <NameForm profile={profile} />
     <GenderField profile={profile} />
-  </ScreenSection>
+  </SoftSection>
 );

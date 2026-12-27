@@ -6,7 +6,10 @@ import { haptic } from '@/shared/lib/haptics';
 import { Icon } from '@/shared/ui/kit/Icon';
 import { Pressable } from '@/shared/ui/kit/Pressable';
 import { Rise } from '@/shared/ui/kit/Reveal';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Text } from '@/shared/ui/kit/Typography';
+import { cn } from '@/shared/lib/utils';
+import { Num } from '@/widgets/workout/Num';
 
 import type { ExerciseView } from '../model/use-exercise-view';
 
@@ -30,11 +33,12 @@ type ExerciseNowProps = {
 export const ExerciseNow = ({ item, view, compact, onHistory, onWhy }: ExerciseNowProps) => {
   const { done, number, planDone } = view;
   const planned = item.plannedSets;
-  const caption = planDone ? `план выполнен · ${done} из ${planned}` : setCaption(number, planned);
+  const caption = planDone ? `план выполнен, ${done} из ${planned}` : setCaption(number, planned);
 
   return (
-    <Rise>
-      <View className="gap-2.5 pb-3">
+    <Rise className="gap-2">
+      {/* В карточке суперсета блок тише: он уже внутри плитки */}
+      <View className={cn('gap-3', compact ? 'bg-sb-ink/4 rounded-inner p-3' : 'bg-sb-sheet rounded-tile p-4')}>
         <BlockTitle
           title={caption}
           right={
@@ -46,55 +50,54 @@ export const ExerciseNow = ({ item, view, compact, onHistory, onWhy }: ExerciseN
         />
         {/* План выполнен — показываем сделанное, а не «следующий подход» */}
         {planDone && view.today ? (
-          <Poster size={compact ? 'md' : 'lg'}>{view.today}</Poster>
+          <Num size={compact ? 'md' : 'lg'}>{view.today}</Num>
         ) : view.target ? (
           // Расчётная цель — кнопка: по ней видно, из чего она посчитана. Подчёркнутая причина — намёк на нажатие
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Цель ${view.now.text}: почему такая`}
-            className="gap-2.5"
+            className="gap-2"
             onPress={() => {
               haptic.tap();
               onWhy();
             }}
           >
-            <Poster size={compact ? 'xl' : '3xl'} tone="primary" fit>
+            <Num size={compact ? 'xl' : '3xl'} tone="primary" fit>
               {view.now.text}
-            </Poster>
-            <Text size="xs" tone="muted" className="underline decoration-dotted">
+            </Num>
+            <Text size="sm" tone="muted" className="underline">
               {view.now.note}
             </Text>
           </Pressable>
         ) : (
-          <>
-            <Poster size={compact ? 'xl' : '3xl'} tone="primary" fit>
+          <View className="gap-2">
+            <Num size={compact ? 'xl' : '3xl'} tone="primary" fit>
               {view.now.text}
-            </Poster>
-            <Text size="xs" tone="muted">
+            </Num>
+            <Text size="sm" tone="muted">
               {view.now.note}
             </Text>
-          </>
+          </View>
         )}
       </View>
       {/* Упражнение раньше не делали — сравнивать не с чем, строки нет.
-          Строка — кнопка: по ней вся история упражнения, не уходя с тренировки */}
+          Плитка — кнопка: по ней вся история упражнения, не уходя с тренировки */}
       {view.last ? (
-        <Pressable
-          accessibilityRole="button"
-          className="border-border active:bg-mist flex-row items-center justify-between gap-2 border-y-[1.5px] py-2.5"
+        <Tile
+          className="min-h-14 flex-row items-center justify-between gap-2"
           onPress={() => {
             haptic.tap();
             onHistory();
           }}
         >
           <View className="min-w-0 flex-1 gap-0.5">
-            <Eyebrow>{`прошлый раз · ${view.last.date}`}</Eyebrow>
-            <Text size="sm" className="tabular-nums">
+            <Text size="xs" tone="muted">{`Прошлый раз, ${view.last.date}`}</Text>
+            <Text size="sm" className="text-sb-ink tabular-nums">
               {view.last.text}
             </Text>
           </View>
-          <Icon as={ChevronRight} className="text-foreground/40 size-5" />
-        </Pressable>
+          <Icon as={ChevronRight} className="text-sb-ink/35 size-5" />
+        </Tile>
       ) : null}
     </Rise>
   );

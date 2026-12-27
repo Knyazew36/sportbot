@@ -7,17 +7,18 @@ import { useProgress } from '@/shared/local/entities/stats';
 import { durationText } from '@sportbot/api/lib/measure';
 
 import { formatDate } from '@/shared/lib/format';
-import { Button } from '@/shared/ui/kit/Button';
-import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { StepChart } from '@/shared/ui/kit/StepChart';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
+import { Tile } from '@/shared/ui/kit/Tile';
 import { Text } from '@/shared/ui/kit/Typography';
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet';
 import { statsHome } from '@/widgets/stats/links';
 import { PeriodBar } from '@/widgets/stats/PeriodBar';
 import { periodDays, PERIOD_TEXT, usePeriod } from '@/widgets/stats/periods';
+import { SoftStepChart } from '@/widgets/stats/SoftStepChart';
 
 import { E1rmCard } from './components/E1rmCard';
 import { E1rmSheet } from './components/E1rmSheet';
@@ -38,16 +39,16 @@ const StatsExercisePage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={() => router.dismissTo(statsHome(userId, period))}
+        <SoftTopBar
+          onBack={() => router.dismissTo(statsHome(userId, period))}
           title={progress.data?.name ?? 'Упражнение'}
           subtitle="прогресс"
         />
       }
-      className="gap-8 pb-10"
+      className="gap-6 pt-4 pb-10"
     >
       <PeriodBar />
-      <QueryState
+      <SoftQueryState
         query={progress}
         isEmpty={(data) => !data.summary}
         empty={{
@@ -77,9 +78,10 @@ const StatsExercisePage = () => {
                   {!userId && <RelativeStrength e1rm={e1rm.value} />}
                 </View>
               )}
-              <ScreenSection title="График" aside={PROGRESS_UNIT[data.unit].aside}>
+              <SoftSection title="График" aside={PROGRESS_UNIT[data.unit].aside}>
+                <Tile>
                 {days.length > 1 ? (
-                  <StepChart
+                  <SoftStepChart
                     data={days.map((point) => ({
                       label: formatDate(point.date, 'd MMM'),
                       title: formatDate(point.date, 'd MMMM'),
@@ -90,16 +92,17 @@ const StatsExercisePage = () => {
                     className="-mx-2"
                   />
                 ) : (
-                  <Text size="sm" tone="muted">
+                  <Text size="sm" className="text-sb-ink/55">
                     За этот период тренировок мало для графика.
                   </Text>
                 )}
-              </ScreenSection>
+                </Tile>
+              </SoftSection>
               <SessionsSection exerciseId={exerciseId} unit={data.unit} weightMode={data.weightMode} userId={userId} />
               <View className="px-gutter">
-                <Button variant="outline" block onPress={() => setTechniqueOpen(true)}>
+                <SoftButton variant="tonal" size="lg" onPress={() => setTechniqueOpen(true)}>
                   Техника выполнения
-                </Button>
+                </SoftButton>
               </View>
               <ExerciseSheet
                 exercise={techniqueOpen ? { id: exerciseId, name: data.name } : null}
@@ -116,7 +119,7 @@ const StatsExercisePage = () => {
             </>
           );
         }}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

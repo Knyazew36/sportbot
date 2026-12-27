@@ -6,8 +6,8 @@ import { useProfile } from '@/shared/local/entities/profile';
 import { complexLetter, type ProgramComplex } from '@sportbot/api/entities/program';
 
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms';
-import { Button } from '@/shared/ui/kit/Button';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { Text } from '@/shared/ui/kit/Typography';
 import { ComplexPlanList } from '@/widgets/program-preview/ComplexPlanList';
 
@@ -44,9 +44,9 @@ export const ComplexSheet = ({
     c && action
       ? action(c, onClose)
       : c && onPick && c.id !== activeId && (
-          <Button
+          <SoftButton
+            variant="primary"
             size="lg"
-            block
             icon={CalendarCheck}
             onPress={() => {
               onPick(c.id);
@@ -54,21 +54,24 @@ export const ComplexSheet = ({
             }}
           >
             {pickLabel}
-          </Button>
+          </SoftButton>
         );
 
   return (
     <Sheet
       open={complex !== null}
       onOpenChange={(open) => !open && onClose()}
-      kicker={complex && `Тренировка ${complexLetter(complex.index)}`}
       title={c?.name}
-      description={c && `${pluralize(c.exercises.length, EXERCISE_FORMS)}${c.isNext ? ' · на очереди' : ''}`}
+      description={
+        c && complex
+          ? `Тренировка ${complexLetter(complex.index)}, ${pluralize(c.exercises.length, EXERCISE_FORMS)}${c.isNext ? ', на очереди' : ''}`
+          : undefined
+      }
       footer={footer || undefined}
     >
       {c &&
         (c.exercises.length === 0 && !c.cardioName ? (
-          <Text tone="soft">В тренировке пока нет упражнений — добавь их в редакторе программы.</Text>
+          <Text className="px-1 text-sb-ink/70">В тренировке пока нет упражнений — добавь их в редакторе программы.</Text>
         ) : (
           <ComplexPlanList complex={c} warmupMinutes={warmup} numbered />
         ))}

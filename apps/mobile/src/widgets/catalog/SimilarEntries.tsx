@@ -1,11 +1,10 @@
-import { View } from 'react-native';
-
 import { type CatalogKind, useSimilar } from '@sportbot/api/entities/catalog';
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value';
-import { List } from '@/shared/ui/kit/ListRow';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
+import { RowGroup } from '@/shared/ui/kit/RowGroup';
+import { Text } from '@/shared/ui/kit/Typography';
 
 import { CatalogRow } from './CatalogRow';
+import { FieldSection } from './FieldSection';
 
 type SimilarEntriesProps = {
   kind: CatalogKind;
@@ -21,12 +20,8 @@ export const SimilarEntries = ({ kind, name, onPick, hint = 'Не то? Жми �
   const similar = useSimilar(kind, useDebouncedValue(name.trim(), 400));
   if (!similar.data?.length) return null;
   return (
-    <View className="gap-3">
-      <View className="flex-row items-end justify-between gap-3">
-        <Eyebrow tone="primary">Возможно, ты искал…</Eyebrow>
-        <Eyebrow>уже есть в справочнике</Eyebrow>
-      </View>
-      <List>
+    <FieldSection title="Возможно, ты искал…" hint="уже есть в справочнике">
+      <RowGroup>
         {similar.data.map((m) => (
           <CatalogRow
             key={m.id}
@@ -36,10 +31,10 @@ export const SimilarEntries = ({ kind, name, onPick, hint = 'Не то? Жми �
             onPress={() => onPick({ id: m.id, name: m.name })}
           />
         ))}
-      </List>
-      <Text size="xs" tone="muted">
+      </RowGroup>
+      <Text size="xs" className="px-1 text-sb-ink/55">
         {hint}
       </Text>
-    </View>
+    </FieldSection>
   );
 };

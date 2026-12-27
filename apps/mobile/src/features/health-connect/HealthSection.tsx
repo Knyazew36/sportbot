@@ -1,51 +1,67 @@
 import { View } from 'react-native';
+import { Download, HeartPulse } from 'lucide-react-native';
 
-import { Button } from '@/shared/ui/kit/Button';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { SettingRow } from '@/shared/ui/kit/SettingRow';
-import { Switch } from '@/shared/ui/kit/Switch';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { SoftSwitch } from '@/shared/ui/kit/SoftSwitch';
+import { Tile } from '@/shared/ui/kit/Tile';
 import { Text } from '@/shared/ui/kit/Typography';
 
 import { installHealthConnect } from './health-connect';
 import { useHealthConnection, useHealthStatus } from './use-health-connection';
 
-export const HealthSection = () => {
+export const HealthSection = ({ title }: { title?: string }) => {
   const status = useHealthStatus();
   const { enabled, connect, disconnect } = useHealthConnection();
+  const pending = connect.isPending || disconnect.isPending;
+  const toggle = (on: boolean) => (on ? connect.mutate() : disconnect.mutate());
 
   return (
-    <ScreenSection className="gap-4">
+    <SoftSection title={title}>
       {status.data === 'update' && (
-        <View className="gap-2">
-          <Text size="sm" tone="soft">
+        <Tile className="gap-3">
+          <Text size="sm" className="text-sb-ink/70">
             Нужно приложение Health Connect: поставьте или обновите его.
           </Text>
-          <Button variant="outline" onPress={() => void installHealthConnect()}>
+          <SoftButton variant="tonal" icon={Download} onPress={() => void installHealthConnect()}>
             Открыть Google Play
-          </Button>
-        </View>
+          </SoftButton>
+        </Tile>
       )}
       {status.data === 'unavailable' && (
-        <Text size="sm" tone="soft">
-          На этом телефоне нет Health Connect — пульс с часов прочитать нечем.
-        </Text>
+        <Tile>
+          <Text size="sm" className="text-sb-ink/55">
+            На этом телефоне нет Health Connect — пульс с часов прочитать нечем.
+          </Text>
+        </Tile>
       )}
       {status.data === 'available' && (
         <>
-          <SettingRow title="Пульс и калории с часов" hint="Через Health Connect" className="border-t-[1.5px]">
-            <Switch
-              accessibilityLabel="Пульс и калории с часов"
-              value={enabled}
-              disabled={connect.isPending || disconnect.isPending}
-              onValueChange={(on) => (on ? connect.mutate() : disconnect.mutate())}
+          <RowGroup>
+            <Row
+              icon={HeartPulse}
+              title="Пульс и калории с часов"
+              meta="Через Health Connect"
+              onPress={pending ? undefined : () => toggle(!enabled)}
+              trail={
+                <SoftSwitch
+                  accessibilityLabel="Пульс и калории с часов"
+                  checked={enabled}
+                  disabled={pending}
+                  onCheckedChange={toggle}
+                />
+              }
             />
-          </SettingRow>
-          <Text size="sm" tone="soft">
-            В Samsung Health включите: Настройки → Health Connect → разрешить передачу пульса и тренировок. Пульс
-            появится в итоге тренировки, когда часы передадут его на телефон.
-          </Text>
+          </RowGroup>
+          <View className="px-2">
+            <Text size="xs" className="text-sb-ink/55">
+              В Samsung Health включите: Настройки → Health Connect → разрешить передачу пульса и тренировок. Пульс
+              появится в итоге тренировки, когда часы передадут его на телефон.
+            </Text>
+          </View>
         </>
       )}
-    </ScreenSection>
+    </SoftSection>
   );
 };

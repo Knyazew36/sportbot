@@ -27,6 +27,7 @@ import {
 import { limitedZonesOf, uiIdOf } from '../../read-common';
 import { readProfileRow } from '../profile/read-profile';
 import { complexesOf, exerciseLookup, nextComplexOf, orNull } from '../program/read-program';
+import { variantOfUiId } from '../program/queue';
 
 type WorkoutRow = typeof workouts.$inferSelect;
 
@@ -180,6 +181,7 @@ export const readToday = (db: LocalDb): DayToday | null =>
         id: uiIdOf(c),
         name: c.name,
         exerciseCount: c.items.length,
+        variantOfId: variantOfUiId(complexes, c, uiIdOf),
         isNext: c.clientId === next?.clientId,
       })),
       complex: state === 'TRAINING' || state === 'REST' ? complexView() : null,

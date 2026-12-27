@@ -5,10 +5,9 @@ import { Trash2 } from 'lucide-react-native';
 import { useDeleteWorkout } from '@/shared/local/entities/workout';
 
 import { ShareWorkoutButton } from '@/features/share-workout/ShareWorkoutButton';
-import { Button } from '@/shared/ui/kit/Button';
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { StickyFooter } from '@/shared/ui/kit/Screen';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
 
 type WorkoutStatsFooterProps = {
   workoutId: number;
@@ -19,19 +18,20 @@ export const WorkoutStatsFooter = ({ workoutId, back }: WorkoutStatsFooterProps)
   const remove = useDeleteWorkout();
 
   return (
-    <StickyFooter>
+    <SoftStickyFooter className="flex-row">
+      {/* У гостя «Поделиться» нет — пустая обёртка оставляет «Удалить» у правого края */}
       <View className="flex-1">
-        <ShareWorkoutButton workoutId={workoutId} size="lg" block />
+        <ShareWorkoutButton workoutId={workoutId} />
       </View>
       <ConfirmAction
-        trigger={<Button variant="outline" size="lg" accessibilityLabel="Удалить тренировку" />}
+        trigger={<SoftButton variant="danger" size="lg" icon={Trash2} accessibilityLabel="Удалить тренировку" />}
         title="Удалить тренировку?"
         description="Подходы пропадут из статистики, а день в календаре станет пропуском."
         confirmLabel="Удалить"
         onConfirm={() => remove.mutateAsync(workoutId).then(() => router.dismissTo(back))}
       >
-        <Icon as={Trash2} />
+        {null}
       </ConfirmAction>
-    </StickyFooter>
+    </SoftStickyFooter>
   );
 };

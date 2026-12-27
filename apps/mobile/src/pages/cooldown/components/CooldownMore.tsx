@@ -1,20 +1,20 @@
-import { ArrowRight } from 'lucide-react-native';
+import { ArrowRight, Check } from 'lucide-react-native';
 import { pluralize } from '@front-cmdt/utils/pluralize';
 
 import { toAssetUrl } from '@/shared/api';
 import { STRETCH_FORMS } from '@/shared/lib/plural-forms';
-import { Button } from '@/shared/ui/kit/Button';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { List } from '@/shared/ui/kit/ListRow';
-import { Rise } from '@/shared/ui/kit/Reveal';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { Lead, Poster } from '@/shared/ui/kit/Typography';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { RowGroup } from '@/shared/ui/kit/RowGroup';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { CatalogRow } from '@/widgets/catalog/CatalogRow';
 
 import type { CooldownFlow } from '../model/use-cooldown-flow';
 import { CooldownAdd } from './CooldownAdd';
+import { CooldownHero } from './CooldownHero';
 import { CooldownDetailSheet } from './CooldownSheets';
 
 // Развилка после основного блока и в самом конце: продолжить, добавить ещё или закончить
@@ -28,51 +28,54 @@ export const CooldownMore = ({ flow }: { flow: CooldownFlow }) => {
     <Screen
       fullscreen
       header={
-        <TopBar
-          back={flow.finish}
+        <SoftTopBar
+          onBack={flow.finish}
           title="Заминка"
           subtitle={mainLeft ? 'есть пропущенные' : hasMore ? 'основной блок пройден' : 'все растяжки пройдены'}
         />
       }
       footer={
-        <StickyFooter>
-          <Button variant={hasMore ? 'outline' : 'default'} size="lg" onPress={flow.finish}>
-            Завершить
-          </Button>
-          {hasMore && (
-            <Button size="lg" onPress={flow.resume}>
-              Продолжить
-              <Icon as={ArrowRight} className="size-7" strokeWidth={2.5} />
-            </Button>
+        <SoftStickyFooter>
+          {hasMore ? (
+            <>
+              <KeyButton tone="blue" icon={ArrowRight} onPress={flow.resume}>
+                Продолжить
+              </KeyButton>
+              <SoftButton size="lg" onPress={flow.finish}>
+                Завершить
+              </SoftButton>
+            </>
+          ) : (
+            <KeyButton tone="blue" icon={Check} onPress={flow.finish}>
+              Завершить
+            </KeyButton>
           )}
-        </StickyFooter>
+        </SoftStickyFooter>
       }
-      className="px-gutter"
+      className="gap-6 pt-4"
     >
-      <Rise>
-        <Lead>{hasMore ? 'есть время ещё —' : 'заминка пройдена —'}</Lead>
-        <Poster size="display" tone="primary" className="mt-1">
-          {hasMore ? `на ~${remainingMinutes} мин?` : 'ещё?'}
-        </Poster>
-      </Rise>
+      <CooldownHero
+        caption={hasMore ? 'Есть время ещё' : 'Заминка пройдена'}
+        value={hasMore ? `на ~${remainingMinutes} мин?` : 'Ещё?'}
+      />
       {hasMore && (
-        <ScreenSection title="Дальше" aside={pluralize(remaining.length, STRETCH_FORMS)}>
-          <List>
+        <SoftSection title="Дальше" aside={pluralize(remaining.length, STRETCH_FORMS)}>
+          <RowGroup>
             {remaining.map((s) => (
               <CatalogRow
                 key={s.id}
                 name={s.name}
                 imageUrl={toAssetUrl(s.imageUrl) ?? null}
-                meta={`${s.muscles} · ${s.holdSeconds} с${s.perSide ? ' × 2' : ''}`}
+                meta={`${s.muscles}, ${s.holdSeconds} с${s.perSide ? ' × 2' : ''}`}
                 onPress={() => flow.open(s)}
               />
             ))}
-          </List>
-        </ScreenSection>
+          </RowGroup>
+        </SoftSection>
       )}
-      <ScreenSection title="Добавить растяжку">
+      <SoftSection title="Добавить растяжку">
         <CooldownAdd flow={flow} />
-      </ScreenSection>
+      </SoftSection>
       <CooldownDetailSheet flow={flow} />
     </Screen>
   );

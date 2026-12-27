@@ -1,16 +1,15 @@
 import { View } from 'react-native';
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 
 import { useProfile } from '@/shared/local/entities/profile';
 
 import { useIsGuest } from '@/shared/api';
 import { findMeSection } from '@/shared/config/me-sections';
 import { ROUTES } from '@/shared/config/routes';
-import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Rise } from '@/shared/ui/kit/Reveal';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { BlockHeading } from '@/shared/ui/kit/ScreenSection';
+import { SectionHead } from '@/shared/ui/kit/SectionHead';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { AccountRequired } from '@/widgets/account-required/AccountRequired';
 
 import { SECTION_ITEMS } from './sections';
@@ -27,27 +26,30 @@ const MeSectionPage = () => {
   // Старая или выдуманная ссылка — в меню профиля, а не на пустой экран
   if (!section) return <Redirect href={ROUTES.ME} />;
 
-  // Пункт один — его шапку заменяет заголовок экрана
-  const numbered = items.length > 1;
+  // Пункт один — его заголовок заменяет шапка экрана
+  const titled = items.length > 1;
 
   return (
-    <Screen header={<TopBar title={section.title} />} className="gap-12">
-      <QueryState query={profile}>
+    <Screen header={<SoftTopBar onBack={() => router.back()} title={section.title} />} className="gap-8 pt-3">
+      <SoftQueryState query={profile}>
         {(p) =>
-          items.map((item, i) => (
-            <View key={item.title} className="gap-4">
-              {numbered && (
-                <Rise className="px-gutter">
-                  <View className="border-foreground border-t-[3px] pt-3">
-                    <BlockHeading index={i + 1} title={item.title} />
+          items.map((item) => {
+            const title = titled ? item.title : undefined;
+            return (
+              <View key={item.title}>
+                {guest && typeof item.guest === 'object' ? (
+                  <View className="gap-2.5">
+                    {title ? <SectionHead title={title} /> : null}
+                    <AccountRequired reason={item.guest.reason} />
                   </View>
-                </Rise>
-              )}
-              {guest && typeof item.guest === 'object' ? <AccountRequired reason={item.guest.reason} /> : item.render(p)}
-            </View>
-          ))
+                ) : (
+                  item.render(p, title)
+                )}
+              </View>
+            );
+          })
         }
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

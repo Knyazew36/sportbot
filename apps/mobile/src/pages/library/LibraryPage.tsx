@@ -6,29 +6,21 @@ import type { CatalogKind } from '@sportbot/api/entities/catalog';
 import { DownloadMediaButton } from '@/features/download-catalog-media/DownloadMediaButton';
 import { useIsGuest } from '@/shared/api';
 import { routeHref, ROUTES } from '@/shared/config/routes';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { PosterTabs } from '@/shared/ui/kit/PosterTabs';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader';
+import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { CatalogBrowser } from '@/widgets/catalog/CatalogBrowser';
 import { type CatalogFilterState, EMPTY_CATALOG_FILTER } from '@/widgets/catalog/catalog-filter';
 import { ExerciseCreateSheet } from '@/widgets/catalog/ExerciseCreateSheet';
 import { NewEntryLinks } from '@/widgets/catalog/NewEntryLinks';
 import { StretchCreateSheet } from '@/widgets/catalog/StretchCreateSheet';
 
-import { MineButton } from './components/MineButton';
-
-type Tab = 'exercises' | 'stretches';
-
-const TABS = [
-  { value: 'exercises' as const, label: 'Упражнения' },
-  { value: 'stretches' as const, label: 'Растяжки' },
-] as const;
+import { LibraryTabs, type LibraryTab } from './components/LibraryTabs';
 
 // Справочник (frontend-tz, 11): упражнения и растяжки с поиском и фильтрами.
-// «Мои» — отдельный экран со своими записями, кнопка перехода — в шапке экрана
+// «Мои» — отдельный экран со своими записями, вкладка в ряду разделов ведёт на него
 const LibraryPage = () => {
-  const [tab, setTab] = useState<Tab>('exercises');
+  const [tab, setTab] = useState<LibraryTab>('exercises');
   const guest = useIsGuest();
   const [filter, setFilter] = useState<CatalogFilterState>(EMPTY_CATALOG_FILTER);
   // Какую запись создаём: шторки живут здесь, а не в кнопках — кнопки из пустого состояния пропадают с первой записью
@@ -37,34 +29,33 @@ const LibraryPage = () => {
   return (
     <Screen
       header={
-        <>
-          <ScreenHeader
+        <View className="gap-4 pt-4 pb-3">
+          <ScreenTitle
             title="Справочник"
             action={
-              <>
-                <DownloadMediaButton />
-                {tab === 'stretches' && (
-                  <ButtonLink
-                    href={routeHref(ROUTES.STRETCH_ROUTINES)}
-                    variant="outline"
-                    size="sm"
-                    contentClassName="min-h-11 px-2.5"
-                    accessibilityLabel="Готовые комплексы"
-                  >
-                    Комплексы
-                  </ButtonLink>
-                )}
-                {!guest && <MineButton onPress={() => router.push(routeHref(ROUTES.LIBRARY_MINE))} />}
-              </>
+              tab === 'stretches' && (
+                <SoftButton
+                  to={routeHref(ROUTES.STRETCH_ROUTINES)}
+                  size="sm"
+                  className="min-h-11"
+                  accessibilityLabel="Готовые комплексы"
+                >
+                  Комплексы
+                </SoftButton>
+              )
             }
           />
-          <View className="px-gutter pt-4">
-            <PosterTabs tabs={TABS} value={tab} onValueChange={setTab} />
-          </View>
-        </>
+          <LibraryTabs
+            value={tab}
+            withMine={!guest}
+            onValueChange={setTab}
+            onMine={() => router.push(routeHref(ROUTES.LIBRARY_MINE))}
+          />
+        </View>
       }
-      className="gap-5 pt-4"
+      className="gap-4 pt-4"
     >
+      <DownloadMediaButton />
       <CatalogBrowser
         kind={tab === 'exercises' ? 'exercise' : 'stretch'}
         filter={filter}

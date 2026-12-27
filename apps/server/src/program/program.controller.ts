@@ -372,9 +372,24 @@ export class ProgramController {
     );
   }
 
+  @Post('complex/variant/:id')
+  @Swagger({
+    title:
+      'Создать вариант тренировки: копия комплекса вне очереди, привязанная к основному',
+    param: ID_PARAM,
+    response: ProgramResponseDto,
+    bearerAuth: true,
+  })
+  public addVariant(
+    @CurrentUser('id') userId: number,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.programAppService.addVariant(userId, id);
+  }
+
   @Post('complex/update/:id')
   @Swagger({
-    title: 'Комплекс: название',
+    title: 'Комплекс: название, разминка, привязка варианта к основному',
     param: ID_PARAM,
     body: UpdateComplexDto,
     response: ProgramResponseDto,

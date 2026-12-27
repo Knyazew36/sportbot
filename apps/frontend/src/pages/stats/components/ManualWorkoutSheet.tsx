@@ -3,7 +3,7 @@ import { format } from 'date-fns'
 import { Controller, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 
-import { complexLetter, type Program, usePrograms, useProgram } from '@sportbot/api/entities/program'
+import { complexLetter, type Program, usePrograms, useProgram, queueIndexOf } from '@sportbot/api/entities/program'
 import {
   type ManualWorkoutInput,
   manualWorkoutSchema,
@@ -99,7 +99,7 @@ const ManualWorkoutForm = ({ program }: { program: Program | null }) => {
                 {complexes.map(c => (
                   <ChoiceTile
                     key={c.id}
-                    lead={<LetterMark>{complexLetter(program!.complexes.indexOf(c))}</LetterMark>}
+                    lead={<LetterMark>{complexLetter(queueIndexOf(program!.complexes, c.id))}</LetterMark>}
                     title={c.name}
                     description={pluralize(c.exercises.length, EXERCISE_FORMS)}
                     selected={c.id === field.value}

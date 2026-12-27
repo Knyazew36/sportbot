@@ -1,7 +1,8 @@
 import { View } from 'react-native';
 
-import { PosterTabs } from '@/shared/ui/kit/PosterTabs';
 import { Screen } from '@/shared/ui/kit/Screen';
+import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle';
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs';
 import { AttendanceSection } from '@/widgets/stats/AttendanceSection';
 import { CalendarSection } from '@/widgets/stats/CalendarSection';
 import { DurationSection } from '@/widgets/stats/DurationSection';
@@ -22,10 +23,17 @@ const StatsPage = () => {
   const [period] = usePeriod();
 
   return (
-    <Screen className="gap-8 pb-10">
-      <View className="px-gutter">
-        <PosterTabs tabs={TABS} value={tab} onValueChange={setTab} />
-      </View>
+    <Screen
+      header={
+        <View className="gap-3 pb-2">
+          <ScreenTitle title="Статистика" />
+          <View className="px-gutter">
+            <SoftTabs stretch ariaLabel="Разделы статистики" options={TABS} value={tab} onValueChange={setTab} />
+          </View>
+        </View>
+      }
+      className="gap-6 pt-4 pb-10"
+    >
       {tab === 'progress' && (
         <>
           <PeriodBar />

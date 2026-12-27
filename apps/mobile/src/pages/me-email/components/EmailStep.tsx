@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Mail } from 'lucide-react-native';
 import { Controller, useForm } from 'react-hook-form';
 
 import { linkEmailSchema, type LinkEmailValues } from '@sportbot/api/entities/link';
 
 import { applyFieldErrors } from '@/shared/lib/form';
-import { Button } from '@/shared/ui/kit/Button';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { TextField } from '@/shared/ui/kit/TextField';
-import { Text } from '@/shared/ui/kit/Typography';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
 
 type EmailStepProps = {
   defaultEmail: string;
@@ -28,27 +28,26 @@ export const EmailStep = ({ defaultEmail, pending, secondsLeft, onSubmit }: Emai
   const submit = handleSubmit(({ email }) => onSubmit(email).catch((error) => applyFieldErrors(error, setError)));
 
   return (
-    <ScreenSection className="gap-4">
-      <Text tone="soft">Пришлём на адрес код из шести цифр.</Text>
+    <SoftSection note="Пришлём на адрес код из шести цифр." className="gap-4">
       <Controller
         control={control}
         name="email"
         render={({ field: { value, onChange, onBlur } }) => (
-          <TextField
-            label="Почта"
-            value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
-            autoComplete="email"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            error={errors.email}
-          />
+          <SoftFieldBox label="Почта" error={errors.email?.message}>
+            <SoftInput
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              autoComplete="email"
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+          </SoftFieldBox>
         )}
       />
-      <Button size="lg" block loading={pending} disabled={secondsLeft > 0} onPress={() => void submit()}>
+      <KeyButton icon={Mail} loading={pending} disabled={secondsLeft > 0} onPress={() => void submit()}>
         {secondsLeft > 0 ? `Получить код через ${secondsLeft} с` : 'Получить код'}
-      </Button>
-    </ScreenSection>
+      </KeyButton>
+    </SoftSection>
   );
 };

@@ -15,7 +15,7 @@ export const AppVersion = () => {
 
   return (
     <View className="items-center">
-      <Text size="xs" tone="muted">
+      <Text size="xs" className="text-sb-ink/55">
         Версия {version}
         {variant ? ` · ${variant}` : ''}
       </Text>

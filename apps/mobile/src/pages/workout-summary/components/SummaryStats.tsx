@@ -1,16 +1,16 @@
+import { View } from 'react-native';
 import { pluralize } from '@front-cmdt/utils/pluralize';
 
 import { type WorkoutSummary } from '@sportbot/api/entities/workout';
+
 import { EXERCISE_FORMS, SET_FORMS } from '@/shared/lib/plural-forms';
-import { Rise } from '@/shared/ui/kit/Reveal';
-import { StatGrid } from '@/shared/ui/kit/StatGrid';
+import { StatTiles } from '@/shared/ui/kit/StatTiles';
 import { Text } from '@/shared/ui/kit/Typography';
 
-// Объём тренировки строкой между линейками. Серия ушла в плашку с медалью — здесь не повторяется,
-// а тоннаж стал полноценной цифрой вместо подписи мелким шрифтом
+// Объём тренировки. Серия — в шапке, здесь не повторяется
 export const SummaryStats = ({ summary }: { summary: WorkoutSummary }) => (
-  <Rise className="px-gutter">
-    <StatGrid
+  <View className="px-gutter gap-3">
+    <StatTiles
       items={[
         { label: pluralize(summary.sets, SET_FORMS, { withCount: false }), value: summary.sets },
         {
@@ -21,10 +21,10 @@ export const SummaryStats = ({ summary }: { summary: WorkoutSummary }) => (
       ]}
     />
     {summary.cardioName && (
-      <Text size="sm" tone="soft" className="mt-3">
+      <Text size="sm" className="px-2 text-sb-ink/55">
         Кардио в конце: {summary.cardioName}
         {summary.cardioMinutes ? `, ${summary.cardioMinutes} мин` : ''}
       </Text>
     )}
-  </Rise>
+  </View>
 );

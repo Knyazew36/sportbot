@@ -4,13 +4,11 @@ import { ChevronRight } from 'lucide-react-native';
 import { useStatsDay } from '@/shared/local/entities/stats';
 
 import { ShareWorkoutButton } from '@/features/share-workout/ShareWorkoutButton';
-import { ROUTES } from '@/shared/config/routes';
-import { formatDate } from '@/shared/lib/format';
-import { cn } from '@/shared/lib/utils';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { QueryState } from '@/shared/ui/kit/QueryState';
+import { routeHref, ROUTES } from '@/shared/config/routes';
+import { capitalize, formatDate } from '@/shared/lib/format';
 import { Sheet } from '@/shared/ui/kit/Sheet';
-import { Eyebrow } from '@/shared/ui/kit/Typography';
+import { SoftLink } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { DayWorkout } from '@/widgets/stats/DayWorkout';
 
 type StreakDaySheetProps = {
@@ -20,7 +18,7 @@ type StreakDaySheetProps = {
   date: string | null;
 };
 
-// Тренировки дня из серии — порт StreakDaySheet.tsx: что делали, поделиться и перейти к полной странице
+// Тренировки дня из серии: что делали, поделиться карточкой и перейти к полной странице с рекордами и правкой
 export const StreakDaySheet = ({ open, onOpenChange, date }: StreakDaySheetProps) => {
   const day = useStatsDay(date);
 
@@ -30,39 +28,32 @@ export const StreakDaySheet = ({ open, onOpenChange, date }: StreakDaySheetProps
       open={open}
       onOpenChange={onOpenChange}
       title={formatDate(date, 'd MMMM')}
-      description={<Eyebrow tone="primary">{formatDate(date, 'EEEE')}</Eyebrow>}
+      description={capitalize(formatDate(date, 'EEEE'))}
     >
-      <QueryState query={day}>
+      <SoftQueryState query={day} rows={3} className="">
         {(d) => (
-          <View>
-            {d.workouts.map((w, i) => (
-              <View
-                key={w.id}
-                className={cn('border-border gap-3 pb-4', i > 0 && 'border-t-[1.5px] pt-4')}
-              >
+          <View className="gap-8">
+            {d.workouts.map((w) => (
+              <View key={w.id} className="gap-3">
                 <DayWorkout workout={w} />
                 <View className="flex-row gap-2">
-                  <View className="flex-1">
-                    <ShareWorkoutButton workoutId={w.id} size="sm" block />
-                  </View>
-                  <View className="flex-1">
-                    <ButtonLink
-                      href={{ pathname: ROUTES.STATS_WORKOUT, params: { workoutId: String(w.id) } }}
-                      variant="outline"
-                      size="sm"
-                      block
-                      iconRight={ChevronRight}
-                      onNavigate={() => onOpenChange(false)}
-                    >
-                      Подробнее
-                    </ButtonLink>
-                  </View>
+                  <ShareWorkoutButton workoutId={w.id} className="flex-1" />
+                  <SoftLink
+                    to={routeHref(ROUTES.STATS_WORKOUT, { workoutId: w.id })}
+                    onPress={() => onOpenChange(false)}
+                    variant="tonal"
+                    size="lg"
+                    className="flex-1"
+                    iconRight={ChevronRight}
+                  >
+                    Подробнее
+                  </SoftLink>
                 </View>
               </View>
             ))}
           </View>
         )}
-      </QueryState>
+      </SoftQueryState>
     </Sheet>
   );
 };

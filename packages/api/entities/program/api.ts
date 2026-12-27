@@ -13,6 +13,7 @@ import type {
 import {
   programControllerActivate,
   programControllerAddComplex,
+  programControllerAddVariant,
   programControllerAddExercises,
   programControllerCopyComplex,
   programControllerCreate,
@@ -360,6 +361,37 @@ export const useSetComplexWarmup = () => {
     mutationFn: ({ id, warmupMinutes }: { id: number; warmupMinutes: number | null }) =>
       programControllerUpdateComplex(id, { warmupMinutes }),
     meta: { successMessage: 'Разминка сохранена' },
+    onSuccess: apply,
+  })
+}
+
+/** Вариант тренировки: копия комплекса вне очереди, привязанная к основному */
+export const useAddComplexVariant = () => {
+  const apply = useApplyProgram()
+  return useMutation({
+    mutationFn: (complexId: number) => programControllerAddVariant(complexId),
+    meta: { successMessage: 'Вариант добавлен' },
+    onSuccess: apply,
+  })
+}
+
+/** Сделать тренировку вариантом другой: из очереди она уходит */
+export const useAttachComplexVariant = () => {
+  const apply = useApplyProgram()
+  return useMutation({
+    mutationFn: ({ id, baseId }: { id: number; baseId: number }) =>
+      programControllerUpdateComplex(id, { variantOfId: baseId }),
+    meta: { successMessage: 'Тренировка стала вариантом' },
+    onSuccess: apply,
+  })
+}
+
+/** Вернуть вариант в очередь отдельной тренировкой */
+export const useDetachComplexVariant = () => {
+  const apply = useApplyProgram()
+  return useMutation({
+    mutationFn: (id: number) => programControllerUpdateComplex(id, { variantOfId: null }),
+    meta: { successMessage: 'Тренировка вернулась в очередь' },
     onSuccess: apply,
   })
 }

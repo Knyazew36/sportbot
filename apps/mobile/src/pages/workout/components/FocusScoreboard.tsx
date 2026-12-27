@@ -1,8 +1,11 @@
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { useWorkoutElapsed } from '@/shared/lib/hooks/use-workout-elapsed';
 import { LiveDot } from '@/shared/ui/kit/LiveDot';
-import { Clock, Eyebrow, Poster } from '@/shared/ui/kit/Typography';
+import { timerFontSize } from '@/shared/ui/kit/timer-size';
+import { Clock, Text } from '@/shared/ui/kit/Typography';
+import { Num } from '@/widgets/workout/Num';
+import { upperFirst } from '@/widgets/workout/upper-first';
 
 import { MAX_PIPS } from './set-pips';
 import { SetPips } from './SetPips';
@@ -17,39 +20,44 @@ export type FocusSets = {
 };
 
 // Табло шапки: подход и общее время на равных ячейках — оба читаются с вытянутой руки.
-// Разделитель — левой рамкой второй ячейки: divide-* в Uniwind нет
 export const FocusScoreboard = ({ sets, startedAt }: { sets: FocusSets; startedAt: string }) => {
   const elapsed = useWorkoutElapsed(startedAt);
+  const { width } = useWindowDimensions();
   const over = sets.planned > 0 && sets.number > sets.planned;
   const unit = sets.unit ?? 'подход';
   return (
-    <View className="border-border flex-row border-[1.5px]">
+    <View className="flex-row gap-2">
       <View
         accessible
         accessibilityLabel={`${unit} ${sets.number}${sets.planned > 0 ? ` из ${sets.planned}` : ''}`}
-        className="flex-1 gap-1.5 px-3 py-2"
+        className="bg-sb-sheet rounded-inner flex-1 gap-1.5 p-3"
       >
-        <View className="h-3 flex-row items-center justify-between gap-2">
-          <Eyebrow tone={over ? 'primary' : 'muted'}>{over ? 'сверх плана' : unit}</Eyebrow>
+        <View className="h-4 flex-row items-center justify-between gap-2">
+          <Text size="xs" tone={over ? 'primary' : 'muted'}>
+            {over ? 'Сверх плана' : upperFirst(unit)}
+          </Text>
           {!over && sets.planned > 0 && sets.planned <= MAX_PIPS && <SetPips {...sets} />}
         </View>
-        <Poster size="lg" tone={over ? 'primary' : 'inherit'}>
+        <Num size="lg" tone={over ? 'primary' : 'inherit'}>
           {sets.number}
           {/* Знак плана мельче цифры — 0.5em от кегля lg */}
-          {sets.planned > 0 && <Poster className="text-muted-foreground text-[14px] leading-[14px]">{`/${sets.planned}`}</Poster>}
-        </Poster>
+          {sets.planned > 0 && <Num className="text-muted-foreground text-[14px] leading-[14px]">{`/${sets.planned}`}</Num>}
+        </Num>
       </View>
       <View
         accessible
         accessibilityRole="timer"
         accessibilityLabel={`Время тренировки ${elapsed}`}
-        className="border-border flex-1 gap-1.5 border-l-[1.5px] px-3 py-2"
+        className="bg-sb-sheet rounded-inner flex-1 gap-1.5 p-3"
       >
-        <View className="h-3 flex-row items-center gap-1.5">
+        <View className="h-4 flex-row items-center gap-1.5">
           <LiveDot />
-          <Eyebrow>всего</Eyebrow>
+          <Text size="xs" tone="muted">
+            Всего
+          </Text>
         </View>
-        <Clock size="md">{elapsed}</Clock>
+        {/* Половина экрана без полей: час с лишним должен умещаться в ячейку */}
+        <Clock fontSize={timerFontSize(elapsed, 34, width / 2 - 48)}>{elapsed}</Clock>
       </View>
     </View>
   );

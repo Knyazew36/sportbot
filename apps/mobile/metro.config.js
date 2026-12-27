@@ -21,6 +21,12 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName === 'expo-sqlite' || moduleName.startsWith('expo-sqlite/')) {
     return resolve({ ...context, originModulePath: ownPackage }, moduleName, platform);
   }
+  // В корневом node_modules под @sentry/react (10.x) лежат browser, feedback и replay версии 11.x от веба, хотя
+  // yarn.lock требует 10.x: они не сходятся с соседним @sentry/core 10.x. Берём корневые копии нужной версии.
+  // Станет не нужно, когда чистая установка зависимостей уберёт вложенные 11.x
+  if (/^@sentry\/(browser|feedback|replay|replay-canvas)$/.test(moduleName) && /@sentry[\\/]react[\\/]/.test(context.originModulePath)) {
+    return resolve({ ...context, originModulePath: ownPackage }, moduleName, platform);
+  }
   return resolve(context, moduleName, platform);
 };
 

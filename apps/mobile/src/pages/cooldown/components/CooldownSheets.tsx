@@ -1,7 +1,7 @@
 import { Ban } from 'lucide-react-native';
 
-import { Button } from '@/shared/ui/kit/Button';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { VideoLink } from '@/widgets/catalog/VideoLink';
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet';
 
@@ -50,16 +50,9 @@ export const CooldownDetailSheet = ({ flow }: { flow: CooldownFlow }) => {
         stretch && (
           <>
             <VideoLink name={stretch.name} videoUrl={stretch.videoUrl} />
-            <Button
-              variant="outline"
-              size="lg"
-              block
-              icon={Ban}
-              disabled={flow.excludePending}
-              onPress={() => flow.excludeStretch(stretch.id)}
-            >
+            <SoftButton size="lg" icon={Ban} disabled={flow.excludePending} onPress={() => flow.excludeStretch(stretch.id)}>
               Не предлагать
-            </Button>
+            </SoftButton>
           </>
         )
       }

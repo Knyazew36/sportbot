@@ -1,13 +1,17 @@
 import { useState } from 'react';
+import { router } from 'expo-router';
 import { Check, Plus } from 'lucide-react-native';
 
 import { EQUIPMENT_LABEL } from '@sportbot/api/entities/catalog';
 import type { SupersetTarget } from '@sportbot/api/entities/program';
 import { toAssetUrl } from '@/shared/api';
-import { Button } from '@/shared/ui/kit/Button';
+import { ROUTES } from '@/shared/config/routes';
 import { Icon } from '@/shared/ui/kit/Icon';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { CatalogBrowser } from '@/widgets/catalog/CatalogBrowser';
 import { type CatalogFilterState, EMPTY_CATALOG_FILTER } from '@/widgets/catalog/catalog-filter';
 import { CatalogRow } from '@/widgets/catalog/CatalogRow';
@@ -55,14 +59,20 @@ export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, ins
     <Screen
       fullscreen
       header={
-        <TopBar
-          back={back}
+        <SoftTopBar
+          backTo={ROUTES.PROGRAMS}
+          onBack={back ?? (() => (router.canGoBack() ? router.back() : router.replace(ROUTES.PROGRAMS)))}
           title="Добавить упражнение"
           subtitle={subtitle}
           action={
-            <Button size="sm" icon={Plus} onPress={() => setCreateOpen(true)}>
-              Новое
-            </Button>
+            // Без подписи: со словом «Новое» заголовок экрана обрезался на 375px
+            <SoftButton
+              variant="tonal"
+              size="icon"
+              icon={Plus}
+              accessibilityLabel="Новое упражнение"
+              onPress={() => setCreateOpen(true)}
+            />
           }
         />
       }
@@ -70,15 +80,21 @@ export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, ins
         // Пока печатаем в поиске, футер прячем: клавиатура и так съедает пол-экрана
         !instant &&
         !typing && (
-          <StickyFooter>
-            <Button size="lg" block loading={adding} disabled={picked.length < minPicked} onPress={() => onAdd(picked)}>
+          <SoftStickyFooter>
+            <KeyButton
+              tone="blue"
+              icon={picked.length < minPicked ? Plus : Check}
+              loading={adding}
+              disabled={picked.length < minPicked}
+              onPress={() => onAdd(picked)}
+            >
               {picked.length === 0
                 ? 'Выбери упражнения'
                 : picked.length < minPicked
                   ? 'Для суперсета нужно хотя бы два'
-                  : `Добавить · ${picked.length}`}
-            </Button>
-          </StickyFooter>
+                  : `Добавить: ${picked.length}`}
+            </KeyButton>
+          </SoftStickyFooter>
         )
       }
       className="gap-5 pt-4"
@@ -89,9 +105,9 @@ export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, ins
         onFilterChange={(patch) => setFilter((prev) => ({ ...prev, ...patch }))}
         onSearchFocusChange={setTyping}
         emptyAction={
-          <Button variant="outline" icon={Plus} onPress={() => setCreateOpen(true)}>
+          <SoftButton variant="tonal" icon={Plus} onPress={() => setCreateOpen(true)}>
             Добавить своё
-          </Button>
+          </SoftButton>
         }
         renderItem={(e) => {
           const on = picked.includes(e.id);
@@ -102,19 +118,20 @@ export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, ins
               imageUrl={toAssetUrl(e.imageUrl) ?? null}
               meta={[e.muscles, e.equipment && EQUIPMENT_LABEL[e.equipment], present.has(e.id) && 'уже в тренировке']
                 .filter(Boolean)
-                .join(' · ')}
+                .join(', ')}
               draft={e.draft}
               onPress={() => setPreview(e)}
               selected={on}
               trail={
-                <Button
-                  variant={on ? 'default' : 'outline'}
-                  size="icon-sm"
+                <SoftButton
+                  variant={on ? 'primary' : 'tonal'}
+                  size="icon"
+                  pressed={on}
                   accessibilityLabel={on ? `Убрать «${e.name}»` : `${instant ? 'Добавить' : 'Выбрать'} «${e.name}»`}
                   onPress={() => toggle(e.id)}
                 >
-                  <Icon as={on ? Check : Plus} strokeWidth={on ? 3 : 2.5} className="size-4" />
-                </Button>
+                  <Icon as={on ? Check : Plus} className={on ? 'size-5 text-sb-paper' : 'size-5 text-sb-ink'} />
+                </SoftButton>
               }
             />
           );
@@ -126,10 +143,9 @@ export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, ins
         onOpenChange={(open) => !open && setPreview(null)}
         action={
           preview && (
-            <Button
+            <SoftButton
               size="lg"
-              block
-              variant={picked.includes(preview.id) ? 'outline' : 'default'}
+              variant={picked.includes(preview.id) ? 'outline' : 'primary'}
               onPress={() => {
                 toggle(preview.id);
                 setPreview(null);
@@ -138,7 +154,7 @@ export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, ins
               {picked.includes(preview.id)
                 ? 'Убрать из выбора'
                 : `${instant ? 'Добавить' : 'Выбрать'}${present.has(preview.id) ? ' ещё раз' : ''}`}
-            </Button>
+            </SoftButton>
           )
         }
       />

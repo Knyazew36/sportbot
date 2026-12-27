@@ -1,12 +1,12 @@
 import { pluralize } from '@front-cmdt/utils/pluralize'
-import { View } from 'react-native'
 
 import { WORKOUT_FORMS } from '@/shared/lib/plural-forms'
 import { useTonnageWeeks } from '@/shared/local/entities/stats'
-import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography'
+import { BigStat } from '@/shared/ui/kit/BigStat'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
 
 import { type Period, PERIOD_BEFORE_TEXT, PERIOD_TEXT, PERIOD_WEEKS } from './periods'
-import { StatsSection } from './StatsSection'
 import { changeText, splitPeriods, sumOf } from './week-points'
 
 const hoursText = (minutes: number) => {
@@ -33,31 +33,20 @@ export const DurationSection = ({ period, userId }: { period: Period; userId?: n
   )
 
   return (
-    <StatsSection
+    <SoftSection
       title='Время'
       aside={PERIOD_TEXT[period]}
       note='От начала до конца тренировки. Внесённые вручную и закрытые автоматически не считаются — у них время не засечено.'
     >
-      <View>
-        <Poster
-          size='3xl'
-          numeric
+      <Tile>
+        <BigStat
+          value={Math.round(average)}
+          unit='мин'
+          caption={`в среднем на тренировку, всего ${hoursText(minutes)} за ${pluralize(timed, WORKOUT_FORMS)}`}
         >
-          {String(Math.round(average))}
-          <Unit>мин</Unit>
-        </Poster>
-        <Eyebrow className='mt-3'>
-          {`в среднем на тренировку · всего ${hoursText(minutes)} за ${pluralize(timed, WORKOUT_FORMS)}`}
-        </Eyebrow>
-        {change ? (
-          <Text
-            size='sm'
-            className='mt-2'
-          >
-            {`Тренировка ${change.replace('больше', 'длиннее').replace('меньше', 'короче')}.`}
-          </Text>
-        ) : null}
-      </View>
-    </StatsSection>
+          {change ? `Тренировка ${change.replace('больше', 'длиннее').replace('меньше', 'короче')}.` : null}
+        </BigStat>
+      </Tile>
+    </SoftSection>
   )
 }

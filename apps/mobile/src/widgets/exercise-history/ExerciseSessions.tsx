@@ -6,10 +6,10 @@ import { useProgressSessions } from '@/shared/local/entities/stats';
 
 import { formatDate } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/utils';
-import { List, ListRow } from '@/shared/ui/kit/ListRow';
-import { LoadMore } from '@/shared/ui/kit/LoadMore';
-import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { Text } from '@/shared/ui/kit/Typography';
 
 type ExerciseSessionsProps = { exerciseId: number; unit: ProgressUnit; weightMode: WeightMode; userId?: number };
 
@@ -19,51 +19,57 @@ export const ExerciseSessions = ({ exerciseId, unit, weightMode, userId }: Exerc
   const sessions = useProgressSessions(exerciseId, userId);
 
   return (
-    <>
-      <QueryState query={sessions}>
+    <View className="gap-2">
+      <SoftQueryState query={sessions} className="">
         {(data) => (
-          <List>
+          <RowGroup>
             {data.pages
               .flatMap((page) => page.items ?? [])
               .map((session) => {
                 const rests = sessionRestsText(session.sets);
                 return (
-                  <ListRow
+                  <Row
                     key={session.id}
                     title={formatDate(session.date, 'd MMMM')}
                     trail={
-                      session.isRecord && (
-                        <Eyebrow size="sm" tone="primary">
+                      session.isRecord ? (
+                        <Text size="xs" className="font-sans-bold text-sb-gold">
                           рекорд
-                        </Eyebrow>
-                      )
-                    }
-                  >
-                    <View className="mt-1 flex-row flex-wrap gap-x-3">
-                      {session.sets.map((set, index) => (
-                        <Text
-                          key={index}
-                          size="sm"
-                          tone="muted"
-                          medium={index === session.bestIndex}
-                          className={cn(index === session.bestIndex && 'text-foreground')}
-                        >
-                          {sessionSetText(set, unit, weightMode)}
                         </Text>
-                      ))}
-                    </View>
-                    {rests ? (
-                      <Text size="xs" tone="muted" className="mt-1 tabular-nums">
-                        {rests}
-                      </Text>
-                    ) : null}
-                  </ListRow>
+                      ) : undefined
+                    }
+                    meta={
+                      <View className="gap-1">
+                        <View className="flex-row flex-wrap gap-x-3">
+                          {session.sets.map((set, index) => (
+                            <Text
+                              key={index}
+                              size="sm"
+                              medium={index === session.bestIndex}
+                              className={cn('tabular-nums', index === session.bestIndex ? 'text-sb-ink' : 'text-sb-ink/55')}
+                            >
+                              {sessionSetText(set, unit, weightMode)}
+                            </Text>
+                          ))}
+                        </View>
+                        {rests ? (
+                          <Text size="xs" className="text-sb-ink/55 tabular-nums">
+                            {rests}
+                          </Text>
+                        ) : null}
+                      </View>
+                    }
+                  />
                 );
               })}
-          </List>
+          </RowGroup>
         )}
-      </QueryState>
-      <LoadMore query={sessions} />
-    </>
+      </SoftQueryState>
+      {sessions.hasNextPage ? (
+        <SoftButton variant="tonal" size="lg" loading={sessions.isFetchingNextPage} onPress={() => void sessions.fetchNextPage()}>
+          Показать ещё
+        </SoftButton>
+      ) : null}
+    </View>
   );
 };

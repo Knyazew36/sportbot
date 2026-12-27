@@ -1,30 +1,18 @@
 import type { ReactNode } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
 import { type StretchFormInput } from '@sportbot/api/entities/catalog';
 import { useMuscles } from '@/shared/local/entities/catalog';
 
-import { useTheme } from '@/shared/theme/ThemeProvider';
-import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Grid } from '@/shared/ui/kit/Grid';
-import { Input } from '@/shared/ui/kit/Input';
-import { SettingRow } from '@/shared/ui/kit/SettingRow';
-import { TextField } from '@/shared/ui/kit/TextField';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
+import { MultiChoice } from '@/shared/ui/kit/MultiChoice';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
+import { SoftFieldBox, SoftInput, SoftTextarea } from '@/shared/ui/kit/SoftField';
+import { SoftSwitch } from '@/shared/ui/kit/SoftSwitch';
 
+import { FieldSection } from './FieldSection';
 import { TextListField } from './TextListField';
-
-const Section = ({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) => (
-  <View className="gap-3">
-    <View className="flex-row items-end justify-between gap-3">
-      <Eyebrow tone="primary">{title}</Eyebrow>
-      {aside ? <Eyebrow>{aside}</Eyebrow> : null}
-    </View>
-    {children}
-  </View>
-);
 
 type StretchFieldsProps = {
   /** Под названием: при создании — «Возможно, ты искал…». Получает введённое название */
@@ -37,7 +25,6 @@ type StretchFieldsProps = {
 // Тип «заминка / разминка» и фото финиша — поля админа, админку в мобилку не переносим
 export const StretchFields = ({ afterName }: StretchFieldsProps) => {
   const muscles = useMuscles();
-  const { colors } = useTheme();
   const {
     control,
     formState: { errors },
@@ -45,111 +32,84 @@ export const StretchFields = ({ afterName }: StretchFieldsProps) => {
   const name = useWatch({ control, name: 'name' });
 
   return (
-    <View className="gap-6">
+    <View className="gap-4">
       <Controller
         control={control}
         name="name"
         render={({ field }) => (
-          <TextField
-            label="Название"
-            error={errors.name}
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-          />
+          <SoftFieldBox label="Название" error={errors.name?.message}>
+            <SoftInput value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} />
+          </SoftFieldBox>
         )}
       />
       {afterName?.(name)}
 
-      <Section title="Какие мышцы тянет" aside="хотя бы одна">
-        <Text size="sm" tone="muted">
-          По ним бот подбирает растяжку в заминку после тренировки.
-        </Text>
+      <FieldSection
+        title="Какие мышцы тянет"
+        hint="Хотя бы одна. По ним бот подбирает растяжку в заминку после тренировки."
+      >
         <Controller
           control={control}
           name="muscles"
           render={({ field }) => (
-            <Grid items={muscles.data ?? []} columns={2} keyOf={(m) => m.id}>
-              {(m) => {
-                const on = field.value.includes(m.id);
-                return (
-                  <Button
-                    variant={on ? 'default' : 'outline'}
-                    size="sm"
-                    block
-                    contentClassName="min-h-11 justify-start px-3"
-                    onPress={() => field.onChange(on ? field.value.filter((id) => id !== m.id) : [...field.value, m.id])}
-                  >
-                    {m.name}
-                  </Button>
-                );
-              }}
-            </Grid>
+            <MultiChoice
+              accessibilityLabel="Какие мышцы тянет"
+              columns={2}
+              options={(muscles.data ?? []).map((m) => ({ value: m.id, label: m.name }))}
+              value={field.value}
+              onChange={field.onChange}
+            />
           )}
         />
         <ErrorText errors={errors.muscles} />
-      </Section>
+      </FieldSection>
 
-      <Section title="Удержание">
+      <FieldSection title="Удержание">
         <Controller
           control={control}
           name="holdSeconds"
           render={({ field }) => (
-            <TextField
-              label="Время, секунд"
-              keyboardType="number-pad"
-              description="От 5 до 300 секунд."
-              error={errors.holdSeconds}
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-            />
+            <SoftFieldBox label="Время, секунд" hint="От 5 до 300 секунд." error={errors.holdSeconds?.message}>
+              <SoftInput keyboardType="number-pad" value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} />
+            </SoftFieldBox>
           )}
         />
-        <SettingRow title="На каждую сторону" hint="Время удваивается" className="border-t-[1.5px]">
+        <RowGroup>
           <Controller
             control={control}
             name="perSide"
             render={({ field }) => (
-              <Switch
-                accessibilityLabel="На каждую сторону"
-                value={field.value}
-                onValueChange={field.onChange}
-                trackColor={{ true: colors.blue, false: colors.hatch }}
-                thumbColor={colors.paper}
+              <Row
+                title="На каждую сторону"
+                meta="Время удваивается"
+                onPress={() => field.onChange(!field.value)}
+                trail={
+                  <SoftSwitch accessibilityLabel="На каждую сторону" checked={field.value} onCheckedChange={field.onChange} />
+                }
               />
             )}
           />
-        </SettingRow>
-      </Section>
+        </RowGroup>
+      </FieldSection>
 
-      <Section title="Как делать">
+      <FieldSection title="Как делать">
         <Controller
           control={control}
           name="howTo"
           render={({ field }) => (
-            <View className="gap-1.5">
-              <Text size="sm" tone="soft">
-                Описание
-              </Text>
-              <Input
-                multiline
-                textAlignVertical="top"
+            <SoftFieldBox label="Описание" error={errors.howTo?.message}>
+              <SoftTextarea
                 placeholder="Исходное положение и что должно тянуть"
-                accessibilityLabel="Как делать"
-                invalid={!!errors.howTo}
                 value={field.value ?? ''}
                 onChangeText={field.onChange}
                 onBlur={field.onBlur}
-                className="h-auto min-h-24 py-3"
               />
-              <ErrorText errors={errors.howTo} />
-            </View>
+            </SoftFieldBox>
           )}
         />
         <TextListField name="steps" label="Шаги" placeholder="Одно действие" addLabel="Добавить шаг" />
         <TextListField name="mistakes" label="Ошибки" placeholder="Ошибка — как исправить" addLabel="Добавить ошибку" />
-      </Section>
+      </FieldSection>
     </View>
   );
 };

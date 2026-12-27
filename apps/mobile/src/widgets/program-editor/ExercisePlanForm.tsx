@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -7,33 +7,18 @@ import { type ComplexExerciseInput, complexExerciseMinutesSchema, complexExercis
 import { isTimed, timeInput } from '@sportbot/api/lib/measure';
 
 import { applyFieldErrors } from '@/shared/lib/form';
-import { cn } from '@/shared/lib/utils';
-import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Input } from '@/shared/ui/kit/Input';
-import { Poster, Text } from '@/shared/ui/kit/Typography';
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField';
 
-const CELL = 'font-display h-9 px-1 text-center text-[20px] leading-[22px]';
-
-// Мелкая подпись под полем плана: без неё «3 × 8–12» читается не всеми
-const Caption = ({ children }: { children: string }) => (
-  <Text size="2xs" tone="muted" numberOfLines={1} className="text-center">
-    {children}
-  </Text>
-);
+type Field = keyof ComplexExerciseInput;
 
 type ExercisePlanFormProps = {
   exercise: ProgramExercise;
   onPlanChange: (plan: ComplexExerciseValues) => Promise<unknown>;
-  /** Кнопки в конце ряда полей: посмотреть, удалить */
-  children?: ReactNode;
-  className?: string;
 };
 
-type Field = keyof ComplexExerciseInput;
-
-// План «3 × 8–12» правится на месте — порт widgets/program-editor/ExercisePlanForm.tsx. Сохраняется, когда фокус
+// План «3 × 8–12» — порт widgets/program-editor/ExercisePlanForm.tsx. Сохраняется, когда фокус
 // ушёл из всех полей плана. У удержания вместо повторов — секунды «30–60», у кардио — одно число минут «20»
-export const ExercisePlanForm = ({ exercise, onPlanChange, children, className }: ExercisePlanFormProps) => {
+export const ExercisePlanForm = ({ exercise, onPlanChange }: ExercisePlanFormProps) => {
   const { measure } = exercise;
   const timed = isTimed(measure);
   const single = measure === 'MINUTES';
@@ -79,77 +64,67 @@ export const ExercisePlanForm = ({ exercise, onPlanChange, children, className }
     }, 0);
   };
 
-  const cell = (
+  // Шторку смахнули с полем в фокусе — поле исчезает без blur, и правка пропала бы
+  const saveRef = useRef(save);
+  useEffect(() => {
+    saveRef.current = save;
+  });
+  useEffect(
+    () => () => {
+      if (!focused.current) return;
+      focused.current = null;
+      void saveRef.current();
+    },
+    [],
+  );
+
+  const input = (
     name: Field,
     label: string,
-    width: string,
     keyboard: 'number-pad' | 'numbers-and-punctuation' | 'decimal-pad',
     placeholder?: string,
   ) => (
-    <Controller
-      control={control}
-      name={name}
-      render={({ field }) => (
-        <Input
-          value={field.value ?? ''}
-          placeholder={placeholder}
-          onChangeText={field.onChange}
-          onFocus={() => focus(name)}
-          onBlur={() => {
-            field.onBlur();
-            blur(name);
-          }}
-          onSubmitEditing={() => void save()}
-          // Двоеточие для «мм:сс» есть только на клавиатуре со знаками; минуты и повторы — числа
-          keyboardType={keyboard}
-          selectTextOnFocus
-          accessibilityLabel={label}
-          invalid={!!errors[name]}
-          className={cn(CELL, width)}
+    <View className="min-w-0 flex-1">
+      <SoftFieldBox label={label} error={errors[name]?.message}>
+        <Controller
+          control={control}
+          name={name}
+          render={({ field }) => (
+            <SoftInput
+              value={field.value ?? ''}
+              placeholder={placeholder}
+              onChangeText={field.onChange}
+              onFocus={() => focus(name)}
+              onBlur={() => {
+                field.onBlur();
+                blur(name);
+              }}
+              onSubmitEditing={() => void save()}
+              // Двоеточие для «мм:сс» есть только на клавиатуре со знаками; минуты и повторы — числа
+              keyboardType={keyboard}
+              selectTextOnFocus
+            />
+          )}
         />
-      )}
-    />
+      </SoftFieldBox>
+    </View>
   );
 
   const timeKeyboard = measure === 'TIME' ? 'numbers-and-punctuation' : 'number-pad';
 
   return (
-    <View className={className}>
-      <View className="flex-row flex-wrap items-start gap-1.5">
-        <View className="items-center gap-1">
-          {cell('sets', 'Подходов', 'w-11', 'number-pad')}
-          <Caption>подх.</Caption>
-        </View>
-        <Poster size="sm" className="leading-9">
-          ×
-        </Poster>
-        <View className="items-center gap-1">
-          <View className="flex-row items-center gap-1.5">
-            {cell(
-              'repsMin',
-              single ? 'Минут' : timed ? 'Время от' : 'Повторов от',
-              measure === 'TIME' ? 'w-16' : 'w-12',
-              timeKeyboard,
-            )}
-            {!single && (
-              <>
-                <Poster size="sm">–</Poster>
-                {cell('repsMax', timed ? 'Время до' : 'Повторов до', timed ? 'w-16' : 'w-12', timeKeyboard)}
-              </>
-            )}
-          </View>
-          <Caption>{single ? 'мин' : timed ? 'сек' : 'повт.'}</Caption>
-        </View>
-        {!timed && (
-          <View className="ml-1.5 items-center gap-1">
-            {cell('targetWeight', exercise.weightMode === 'PAIR' ? 'Целевой вес на одну руку, кг' : 'Целевой вес, кг', 'w-14', 'decimal-pad', '—')}
-            <Caption>{exercise.weightMode === 'PAIR' ? 'на руку, кг' : 'цель, кг'}</Caption>
-          </View>
+    <View className="gap-3">
+      <View className="flex-row items-start gap-2.5">
+        {input('sets', 'Подходов', 'number-pad')}
+        {timed ? (
+          <View className="flex-1" />
+        ) : (
+          input('targetWeight', exercise.weightMode === 'PAIR' ? 'На руку, кг' : 'Цель, кг', 'decimal-pad', '—')
         )}
-        {children}
       </View>
-      <View className="mt-2">
-        <ErrorText errors={[errors.sets, errors.repsMin, errors.repsMax, errors.targetWeight]} />
+      <View className="flex-row items-start gap-2.5">
+        {input('repsMin', single ? 'Минут' : timed ? 'Время от' : 'Повторов от', timeKeyboard)}
+        {single ? <View className="flex-1" /> : input('repsMax', timed ? 'Время до' : 'Повторов до', timeKeyboard)}
       </View>
     </View>
   );

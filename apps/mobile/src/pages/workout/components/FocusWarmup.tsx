@@ -5,9 +5,10 @@ import { formatSeconds, type useDeadlineTimer } from '@/shared/lib/hooks/use-dea
 import { cn } from '@/shared/lib/utils';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Ring } from '@/shared/ui/kit/Ring';
-import { Clock, Eyebrow, Poster } from '@/shared/ui/kit/Typography';
-import { Button } from '@/shared/ui/kit/Button';
-import { Icon } from '@/shared/ui/kit/Icon';
+import { Clock, Text, Title } from '@/shared/ui/kit/Typography';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { timerFontSize } from '@/shared/ui/kit/timer-size';
 
 import { useFocusSizes } from '../model/use-focus-sizes';
 import { FocusShell } from './FocusShell';
@@ -28,6 +29,7 @@ export const FocusWarmup = ({ timer, onClose }: FocusWarmupProps) => {
   const { colors } = useTheme();
   const over = timer.status === 'running' && timer.left <= 0;
   const bumps = useTimeBumps();
+  const time = formatSeconds(timer.left);
   const addMinute = () => {
     timer.add(60);
     bumps.bump();
@@ -38,41 +40,39 @@ export const FocusWarmup = ({ timer, onClose }: FocusWarmupProps) => {
       lanes={over ? colors.ink : colors.warmupInk}
       actions={
         <>
-          <Button variant={over ? 'success' : 'warmup'} size="xl" block className="h-24" onPress={onClose}>
+          <KeyButton tone={over ? 'mint' : 'warmup'} size="xxl" icon={ArrowRight} onPress={onClose}>
             К упражнениям
-            <Icon as={ArrowRight} className="size-7" strokeWidth={2.5} />
-          </Button>
-          <Button variant="outline" block disabled={over} onPress={addMinute}>
-            <Icon as={Plus} strokeWidth={3} />1 мин
-          </Button>
+          </KeyButton>
+          <SoftButton variant="paper" size="lg" icon={Plus} disabled={over} onPress={addMinute}>
+            1 мин
+          </SoftButton>
         </>
       }
     >
       {/* Заголовок по центру над кольцом, как «Отдых»: высота постоянная, кольцо не прыгает */}
       <View className="w-full justify-center" style={{ height: sizes.headline }}>
-        <Poster
+        <Title
           size="3xl"
           tone={over ? 'muted' : 'inherit'}
-          fit
+          numberOfLines={1}
+          adjustsFontSizeToFit
           className={cn('w-full text-center', !over && 'text-warmup-ink')}
         >
           {over ? 'Разминка окончена' : 'Разминка'}
-        </Poster>
+        </Title>
       </View>
       <View className="items-center justify-center">
         <Ring value={timer.fraction} sweep={timer.sweep} size={sizes.timerRing} stroke={6} bar={colors.warmupInk} />
         <View className="absolute inset-0 items-center justify-center">
           {over ? (
-            <Poster size="3xl">Вперёд</Poster>
+            <Title size="3xl">Вперёд</Title>
           ) : (
             // Подпись под цифрами вне потока, чтобы цифры стояли ровно по центру кольца
             <View>
               <TimeBumps {...bumps} label="+1 мин" className="text-warmup-ink" />
-              <Clock fontSize={sizes.countdown} style={sizes.countdownStyle}>
-                {formatSeconds(timer.left)}
-              </Clock>
+              <Clock fontSize={timerFontSize(time, sizes.countdown, sizes.timerRing * 0.8)}>{time}</Clock>
               <UnderClock>
-                <Eyebrow className="tabular-nums">из {formatSeconds(timer.total)}</Eyebrow>
+                <Text size="sm" tone="muted" className="tabular-nums">из {formatSeconds(timer.total)}</Text>
               </UnderClock>
             </View>
           )}

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { relativeStrength } from '@sportbot/api/lib/strength';
 import { useBodyWeightStats } from '@/shared/local/entities/stats';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Poster, Text } from '@/shared/ui/kit/Typography';
 
 /** Вес тела за год: последняя запись нужна, даже если взвешивались давно */
 const WEIGHT_DAYS = 365;
@@ -18,12 +18,14 @@ export const RelativeStrength = ({ e1rm }: { e1rm: number }) => {
   if (ratio == null || bodyWeight == null) return null;
 
   return (
-    <View className="mt-3 flex-row flex-wrap items-baseline gap-1.5">
-      <Eyebrow>Относительно веса тела</Eyebrow>
-      <Poster size="sm" tone="primary" className="leading-[30px]">
+    <View className="flex-row flex-wrap items-baseline gap-1.5 px-2 pt-3">
+      <Text size="sm" className="text-sb-ink/55">
+        Относительно веса тела
+      </Text>
+      <Poster size="xs" className="text-sb-ink">
         {`×${ratioText(ratio)}`}
       </Poster>
-      <Text size="sm" tone="muted">
+      <Text size="sm" className="text-sb-ink/55">
         {`— при ${ratioText(bodyWeight)} кг`}
       </Text>
     </View>

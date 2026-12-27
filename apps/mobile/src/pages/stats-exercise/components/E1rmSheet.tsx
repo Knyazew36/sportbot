@@ -4,8 +4,9 @@ import type { StatsE1rmResponseDto, StatsE1rmSetResponseDto } from '@sportbot/ap
 
 import { formatDate } from '@/shared/lib/format';
 import { Sheet } from '@/shared/ui/kit/Sheet';
-import { StepChart } from '@/shared/ui/kit/StepChart';
-import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Poster, Text, Title, Unit } from '@/shared/ui/kit/Typography';
+import { SoftStepChart } from '@/widgets/stats/SoftStepChart';
 
 import { kg, ROUGH_REPS } from '../model/e1rm';
 
@@ -17,20 +18,19 @@ type E1rmSheetProps = {
 };
 
 const Estimate = ({ label, set }: { label: string; set: StatsE1rmSetResponseDto }) => (
-  <View>
-    <Eyebrow>{label}</Eyebrow>
-    <Poster size="2xl" numeric fit className="mt-1">
-      <Poster size="2xl" tone="primary">
-        ≈
-      </Poster>
-      {kg(set.value)}
+  <Tile>
+    <Text size="sm" className="text-sb-ink/55">
+      {label}
+    </Text>
+    <Poster size="2xl" numeric fit className="mt-2 py-1">
+      ≈{kg(set.value)}
       <Unit>кг</Unit>
     </Poster>
-    <Text size="xs" tone="muted" className="mt-1">
+    <Text size="xs" className="mt-1 text-sb-ink/55">
       по подходу {kg(set.weight)} кг × {set.reps}
       {set.reps > ROUGH_REPS && ' — много повторов, оценка грубая'}
     </Text>
-  </View>
+  </Tile>
 );
 
 const ACCURACY = [
@@ -42,29 +42,31 @@ const ACCURACY = [
 ];
 
 export const E1rmSheet = ({ open, onOpenChange, e1rm, periodText }: E1rmSheetProps) => (
-  <Sheet open={open} onOpenChange={onOpenChange} title="Расчётный 1ПМ" kicker="оценка, не замер">
+  <Sheet open={open} onOpenChange={onOpenChange} title="Расчётный 1ПМ" description="Оценка, не замер">
     <View className="gap-5 pb-5">
-      <View className="gap-4">
+      <View className="gap-2">
         {e1rm.best && <Estimate label={`Лучший ${periodText}`} set={e1rm.best} />}
         {e1rm.current && <Estimate label="Последняя тренировка" set={e1rm.current} />}
       </View>
       {e1rm.points.length > 1 && (
-        <StepChart
-          data={e1rm.points.map((point) => ({ label: formatDate(point.date, 'd MMM'), value: point.value }))}
-          unit="кг"
-          curve="line"
-          className="-mx-2"
-        />
+        <Tile>
+          <SoftStepChart
+            data={e1rm.points.map((point) => ({ label: formatDate(point.date, 'd MMM'), value: point.value }))}
+            unit="кг"
+            curve="line"
+            className="-mx-2"
+          />
+        </Tile>
       )}
       <View className="gap-2">
-        <Eyebrow>Как считается</Eyebrow>
+        <Title size="sm">Как считается</Title>
         <Text size="sm">
           1ПМ — вес, который можно поднять один раз. Здесь он не измерен, а оценён по формуле Эпли: вес × (1 + повторы /
           30). Из подходов тренировки берётся самая высокая оценка.
         </Text>
       </View>
       <View className="gap-2">
-        <Eyebrow>Насколько точно</Eyebrow>
+        <Title size="sm">Насколько точно</Title>
         {ACCURACY.map((item) => (
           <View key={item} className="flex-row gap-2">
             <Text size="sm">•</Text>

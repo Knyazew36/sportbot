@@ -1,6 +1,7 @@
 import { musclesLine, WORKOUT_LEVEL_LABELS, workoutBodyItems, type WorkoutMuscle } from '@sportbot/api/lib/muscle-body'
 
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
 import { Text } from '@/shared/ui/kit/Typography'
 import { MuscleMap3D } from '@/widgets/muscle-body/MuscleMap3D'
 
@@ -9,10 +10,11 @@ export const SummaryMuscles = ({ muscles }: { muscles: WorkoutMuscle[] }) => {
   const line = musclesLine(muscles)
 
   return (
-    <ScreenSection
+    <SoftSection
       title='Мышцы'
       aside='подходов'
     >
+      <Tile className='gap-3'>
       <MuscleMap3D
         items={workoutBodyItems(muscles)}
         legend={WORKOUT_LEVEL_LABELS}
@@ -21,10 +23,11 @@ export const SummaryMuscles = ({ muscles }: { muscles: WorkoutMuscle[] }) => {
       />
       <Text
         size='sm'
-        tone='soft'
+        className='text-sb-ink/55'
       >
         {line}
       </Text>
-    </ScreenSection>
+      </Tile>
+    </SoftSection>
   )
 }

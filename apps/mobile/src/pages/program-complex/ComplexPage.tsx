@@ -4,10 +4,10 @@ import { type Program } from '@sportbot/api/entities/program';
 import { useProgram } from '@/shared/local/entities/program';
 
 import { routeHref, routePath, ROUTES } from '@/shared/config/routes';
-import { Button } from '@/shared/ui/kit/Button';
-import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { ComplexEditor } from '@/widgets/program-editor/ComplexEditor';
 
 import { useComplexActions } from './model/use-complex-actions';
@@ -31,19 +31,20 @@ const ComplexPage = () => {
     <Screen
       fullscreen
       header={
-        <TopBar
-          back={back}
+        <SoftTopBar
+          onBack={back}
           title={program.data?.complexes.find((c) => c.id === complexId)?.name ?? 'Тренировка'}
           action={
             // Правки уже ушли на сервер по ходу; кнопка подтверждает и возвращает в программу
-            <Button variant="success" size="sm" onPress={back}>
+            <SoftButton variant="success" size="sm" onPress={back}>
               Сохранить
-            </Button>
+            </SoftButton>
           }
         />
       }
+      className="gap-6 pt-4"
     >
-      <QueryState
+      <SoftQueryState
         query={program}
         isEmpty={(p) => !pick(p)}
         empty={{ title: 'Тренировки нет', description: 'Её уже удалили. Вернись в программу.' }}
@@ -60,7 +61,7 @@ const ComplexPage = () => {
             )
           );
         }}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

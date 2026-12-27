@@ -45,6 +45,38 @@ const COMPLEX_LETTERS = 'АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ'
 /** Буква комплекса по месту в очереди: А, Б, В… */
 export const complexLetter = (index: number): string => COMPLEX_LETTERS.charAt(index % COMPLEX_LETTERS.length)
 
+type VariantLink = { id: number; variantOfId: number | null }
+
+/** Очередь программы: основные комплексы по порядку. Варианты в очереди не стоят — их выбирают вручную на день */
+export const queueOf = <T extends VariantLink>(complexes: T[]): T[] => complexes.filter(c => c.variantOfId === null)
+
+/** Варианты основного комплекса по порядку */
+export const variantsOf = <T extends VariantLink>(complexes: T[], baseId: number): T[] =>
+  complexes.filter(c => c.variantOfId === baseId)
+
+/** Основной комплекс и его варианты одним рядом — из него выбирают, что делать сегодня */
+export const variantGroupOf = <T extends VariantLink>(complexes: T[], id: number): T[] => {
+  const baseId = complexes.find(c => c.id === id)?.variantOfId ?? id
+  return complexes.filter(c => c.id === baseId || c.variantOfId === baseId)
+}
+
+/** Место комплекса в очереди; у варианта — место его основного. -1 — комплекса в программе нет */
+export const queueIndexOf = (complexes: VariantLink[], id: number): number => {
+  const baseId = complexes.find(c => c.id === id)?.variantOfId ?? id
+  return queueOf(complexes).findIndex(c => c.id === baseId)
+}
+
+/** Подпись в переключателе вариантов: «Основная», у варианта — название без повтора названия основной */
+export const variantLabel = (complex: { name: string; variantOfId: number | null }, baseName: string): string => {
+  if (complex.variantOfId === null) return 'Основная'
+  const prefix = `${baseName} · `
+  return complex.name.startsWith(prefix) ? complex.name.slice(prefix.length) : complex.name
+}
+
+/** Порядок всех комплексов по новой очереди основных: варианты встают сразу за своим основным */
+export const withVariantsOrder = (complexes: VariantLink[], queueIds: number[]): number[] =>
+  queueIds.flatMap(id => [id, ...variantsOf(complexes, id).map(c => c.id)])
+
 /** Куда добавить выбранные упражнения: к суперсету упражнения или новым суперсетом */
 export type SupersetTarget = { joinItemId?: number; newSuperset?: boolean }
 

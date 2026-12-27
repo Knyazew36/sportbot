@@ -7,13 +7,15 @@ import { router } from 'expo-router';
 import { getApiErrorMessage } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
 import { LayoutSign } from '@/shared/layouts/layout-sign/LayoutSign';
-import { Button } from '@/shared/ui/kit/Button';
-import { CheckRow } from '@/shared/ui/kit/CheckRow';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { FormCell, FormRow, FormSheet } from '@/shared/ui/kit/FormSheet';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField';
 import { LegalNotice } from '@/widgets/legal-links/LegalNotice';
+import { PasswordInput } from '@/widgets/password-input/PasswordInput';
 
 import { registerSchema, useRegister, type RegisterValues } from '@sportbot/api/entities/session';
+
+import { ConsentRow } from './components/ConsentRow';
 
 // Регистрация — порт pages/register. Токен выдаётся только после подтверждения почты — дальше ввод кода
 const RegisterPage = () => {
@@ -41,71 +43,54 @@ const RegisterPage = () => {
   );
 
   return (
-    <LayoutSign tab="register" lead="первый подход —" title="Старт">
-      <FormSheet>
-        <FormRow>
+    <LayoutSign tab="register" lead="Первый подход" title="Старт">
+      <View className="gap-4">
+        <View className="flex-row gap-2">
           <Controller
             control={control}
             name="name"
             render={({ field: { value, onChange, onBlur } }) => (
-              <FormCell
-                label="Имя"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                autoComplete="given-name"
-                error={errors.name}
-              />
+              <SoftFieldBox label="Имя" error={errors.name?.message} className="min-w-0 flex-1">
+                <SoftInput value={value} onChangeText={onChange} onBlur={onBlur} autoComplete="given-name" />
+              </SoftFieldBox>
             )}
           />
           <Controller
             control={control}
             name="lastName"
             render={({ field: { value, onChange, onBlur } }) => (
-              <FormCell
-                label="Фамилия"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                autoComplete="family-name"
-                error={errors.lastName}
-              />
+              <SoftFieldBox label="Фамилия" error={errors.lastName?.message} className="min-w-0 flex-1">
+                <SoftInput value={value} onChangeText={onChange} onBlur={onBlur} autoComplete="family-name" />
+              </SoftFieldBox>
             )}
           />
-        </FormRow>
+        </View>
         <Controller
           control={control}
           name="email"
           render={({ field: { value, onChange, onBlur } }) => (
-            <FormCell
-              label="Email"
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              autoComplete="email"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              error={errors.email}
-            />
+            <SoftFieldBox label="Email" error={errors.email?.message}>
+              <SoftInput
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                autoComplete="email"
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </SoftFieldBox>
           )}
         />
         <Controller
           control={control}
           name="password"
           render={({ field: { value, onChange, onBlur } }) => (
-            <FormCell
-              label="Пароль · от 8 символов"
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              secureTextEntry
-              autoComplete="new-password"
-              autoCapitalize="none"
-              error={errors.password}
-            />
+            <SoftFieldBox label="Пароль" hint="От 8 символов" error={errors.password?.message}>
+              <PasswordInput value={value} onChangeText={onChange} onBlur={onBlur} autoComplete="new-password" />
+            </SoftFieldBox>
           )}
         />
-      </FormSheet>
+      </View>
 
       <View className="mt-5 gap-4">
         <Controller
@@ -113,22 +98,17 @@ const RegisterPage = () => {
           name="consent"
           render={({ field: { value, onChange } }) => (
             <View className="gap-2">
-              <CheckRow
-                value={value}
-                onValueChange={onChange}
-                invalid={!!errors.consent}
-                accessibilityLabel="Согласие на обработку данных и правила"
-              >
+              <ConsentRow value={value} onValueChange={onChange} invalid={!!errors.consent}>
                 <LegalNotice lead="Даю согласие на" />
-              </CheckRow>
+              </ConsentRow>
               <ErrorText errors={errors.consent} />
             </View>
           )}
         />
         {registration.isError && <ErrorText>{getApiErrorMessage(registration.error)}</ErrorText>}
-        <Button size="lg" block spread iconRight={ArrowRight} loading={registration.isPending} onPress={onSubmit}>
+        <KeyButton icon={ArrowRight} loading={registration.isPending} onPress={onSubmit}>
           Создать аккаунт
-        </Button>
+        </KeyButton>
       </View>
     </LayoutSign>
   );

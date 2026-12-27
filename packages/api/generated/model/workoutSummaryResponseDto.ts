@@ -29,10 +29,10 @@ export interface WorkoutSummaryResponseDto {
   cardioName: string | null;
   /** @nullable */
   cardioMinutes: number | null;
-  /** Личные рекорды этой тренировки */
-  records: WorkoutRecordResponseDto[];
   /** Нагрузка по мышцам за эту тренировку; только нагруженные */
   muscles: WorkoutMuscleResponseDto[];
+  /** Личные рекорды этой тренировки */
+  records: WorkoutRecordResponseDto[];
   /**
      * Рекорд тоннажа: больше, чем в любой прежней тренировке; null — не рекорд или сравнивать не с чем
      * @nullable

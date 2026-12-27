@@ -1,9 +1,9 @@
-import { View } from 'react-native';
 import { Send } from 'lucide-react-native';
 
 import { type CatalogKind, usePublishEntry } from '@sportbot/api/entities/catalog';
 
-import { Button } from '@/shared/ui/kit/Button';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { Tile } from '@/shared/ui/kit/Tile';
 import { Text } from '@/shared/ui/kit/Typography';
 
 type PublishEntryProps = {
@@ -18,24 +18,24 @@ export const PublishEntry = ({ kind, entry }: PublishEntryProps) => {
   if (!entry.mine) return null;
   if (entry.pendingReview)
     return (
-      <Text size="sm" tone="muted">
+      <Text size="sm" className="px-1 text-sb-ink/55">
         На проверке у администратора — бот напишет исход.
       </Text>
     );
   if (!entry.canPublish) return null;
   return (
-    <View className="gap-2">
-      <Text size="sm" tone="muted">
-        Видна только тебе. Опубликуй — после проверки появится в общем справочнике.
-      </Text>
-      <Button
-        variant="share"
+    <Tile tone="accent" className="items-start gap-3">
+      <Text size="sm">Видна только тебе. Опубликуй — после проверки появится в общем справочнике.</Text>
+      <SoftButton
+        variant="primary"
+        size="sm"
         icon={Send}
+        className="min-h-11"
         loading={publish.isPending}
         onPress={() => publish.mutate({ kind, id: entry.id })}
       >
         Опубликовать
-      </Button>
-    </View>
+      </SoftButton>
+    </Tile>
   );
 };

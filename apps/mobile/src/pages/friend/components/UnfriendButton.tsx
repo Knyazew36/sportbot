@@ -1,10 +1,10 @@
+import { View } from 'react-native';
 import { UserMinus } from 'lucide-react-native';
 
 import { type FriendProfile, useUnfriend } from '@sportbot/api/entities/social';
 
-import { Button } from '@/shared/ui/kit/Button';
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction';
-import { Rise } from '@/shared/ui/kit/Reveal';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 type UnfriendButtonProps = {
   friend: FriendProfile;
@@ -15,9 +15,9 @@ type UnfriendButtonProps = {
 export const UnfriendButton = ({ friend, onDone }: UnfriendButtonProps) => {
   const unfriend = useUnfriend();
   return (
-    <Rise className="px-gutter pb-6">
+    <View className="px-gutter">
       <ConfirmAction
-        trigger={<Button variant="destructive" block icon={UserMinus} />}
+        trigger={<SoftButton variant="danger" icon={UserMinus} />}
         title={`Удалить ${friend.displayName} из друзей?`}
         description="Уведомление не придёт. Статистика пропадёт у вас обоих, копии программ останутся."
         confirmLabel="Удалить"
@@ -25,6 +25,6 @@ export const UnfriendButton = ({ friend, onDone }: UnfriendButtonProps) => {
       >
         Удалить из друзей
       </ConfirmAction>
-    </Rise>
+    </View>
   );
 };

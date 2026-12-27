@@ -6,11 +6,13 @@ import { useCooldown } from '@/shared/local/entities/workout';
 
 import { ROUTES } from '@/shared/config/routes';
 import { STRETCH_FORMS } from '@/shared/lib/plural-forms';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { InkPanel } from '@/shared/ui/kit/InkPanel';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { HeroCard } from '@/shared/ui/kit/HeroCard';
+import { KeyLink } from '@/shared/ui/kit/KeyButton';
+import { Text } from '@/shared/ui/kit/Typography';
 
-// Заминка — следующий шаг после финиша — порт widgets/workout/CooldownOffer.tsx: главной плашкой, а не ссылкой.
+import { Num } from './Num';
+
+// Заминка — следующий шаг после финиша, поэтому предлагаем её главной плашкой, а не ссылкой в журнале.
 // Набор с сервера тот же, что откроется в заминке; растяжек под эти мышцы нет — нечего и предлагать
 export const CooldownOffer = ({ workoutId }: { workoutId: number }) => {
   const cooldown = useCooldown(workoutId);
@@ -18,26 +20,25 @@ export const CooldownOffer = ({ workoutId }: { workoutId: number }) => {
   if (!c || c.main.length + c.optional.length === 0) return null;
 
   return (
-    <InkPanel shadow className="gap-4 p-5">
+    <HeroCard tone="done">
       <View className="gap-2">
-        <Eyebrow tone="inverseMuted">Следующий шаг</Eyebrow>
-        <Poster size="xl" numeric tone="inverse">
+        <Text size="sm" className="opacity-60">
+          Следующий шаг
+        </Text>
+        <Num size="xl" numeric>
           {`Заминка ~${c.minutes} мин`}
-        </Poster>
-        <Text tone="inverseMuted">
+        </Num>
+        <Text size="sm" className="opacity-70">
           {pluralize(c.main.length, STRETCH_FORMS)} на мышцы, которые работали. Таймер запускаешь сам.
         </Text>
       </View>
-      <ButtonLink
-        href={{ pathname: ROUTES.COOLDOWN, params: { workoutId: String(workoutId) } }}
-        variant="paper"
-        size="lg"
-        block
-        spread
-        iconRight={ArrowRight}
+      <KeyLink
+        to={{ pathname: ROUTES.COOLDOWN, params: { workoutId: String(workoutId) } }}
+        tone="blue"
+        icon={ArrowRight}
       >
         Начать заминку
-      </ButtonLink>
-    </InkPanel>
+      </KeyLink>
+    </HeroCard>
   );
 };

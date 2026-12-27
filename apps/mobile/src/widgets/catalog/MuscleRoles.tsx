@@ -1,9 +1,6 @@
-import { View } from 'react-native';
-
 import type { CatalogRef } from '@sportbot/api/entities/catalog';
-import { Button } from '@/shared/ui/kit/Button';
+import { CycleTile } from '@/shared/ui/kit/CycleTile';
 import { Grid } from '@/shared/ui/kit/Grid';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
 
 type MuscleRolesProps = {
   muscles: CatalogRef[];
@@ -28,26 +25,15 @@ export const MuscleRoles = ({ muscles, primary, secondary, onChange }: MuscleRol
       {(m) => {
         const role = primary.includes(m.id) ? 'PRIMARY' : secondary.includes(m.id) ? 'SECONDARY' : null;
         return (
-          <Button
-            variant={role === 'PRIMARY' ? 'default' : role === 'SECONDARY' ? 'alert' : 'outline'}
-            size="sm"
-            block
-            accessibilityLabel={`${m.name}: ${role ? ROLE_LABEL[role] : 'не участвует'}`}
-            onPress={() => cycle(m.id)}
+          <CycleTile
+            label={m.name}
             // Роль — второй строкой: в одну строку с ней длинное название мышцы обрезалось
-            contentClassName="min-h-11 flex-col items-start justify-center gap-0 px-3 py-1.5"
-          >
-            <View>
-              <Text size="sm" medium numberOfLines={1} className={role ? undefined : 'text-foreground/60'}>
-                {m.name}
-              </Text>
-              {role && (
-                <Eyebrow size="sm" tone="inherit">
-                  {ROLE_LABEL[role]}
-                </Eyebrow>
-              )}
-            </View>
-          </Button>
+            caption={role ? ROLE_LABEL[role] : undefined}
+            state={role === 'PRIMARY' ? 'on' : role === 'SECONDARY' ? 'half' : 'off'}
+            onPress={() => cycle(m.id)}
+            accessibilityLabel={`${m.name}: ${role ? ROLE_LABEL[role] : 'не участвует'}`}
+            className="grow"
+          />
         );
       }}
     </Grid>

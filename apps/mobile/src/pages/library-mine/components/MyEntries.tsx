@@ -15,12 +15,12 @@ import {
 } from '@sportbot/api/entities/catalog';
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { formatDate } from '@/shared/lib/format';
-import { Button } from '@/shared/ui/kit/Button';
-import { List, ListRow } from '@/shared/ui/kit/ListRow';
-import { LoadMore } from '@/shared/ui/kit/LoadMore';
-import { PosterTabs } from '@/shared/ui/kit/PosterTabs';
-import { QueryState } from '@/shared/ui/kit/QueryState';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs';
 import { Text } from '@/shared/ui/kit/Typography';
+import { SoftLoadMore } from '@/widgets/catalog/SoftLoadMore';
 
 const KIND_OPTIONS = [
   { value: 'exercise' as const, label: 'Упражнения' },
@@ -49,62 +49,59 @@ const EntriesList = ({ kind }: { kind: CatalogKind }) => {
 
   return (
     <ScrollView className="flex-1" contentContainerClassName="px-gutter gap-4 pt-4 pb-8">
-      <QueryState
+      <SoftQueryState
         query={entries}
+        className=""
         isEmpty={(data) => !data.pages[0]?.items?.length}
         empty={{
           title: kind === 'exercise' ? 'Своих упражнений нет' : 'Своих растяжек нет',
+          // Кнопка добавления — в подвале экрана, здесь её не дублируем
           description: 'Не нашёл нужное в справочнике — добавь своё кнопкой ниже. Оно сразу доступно тебе.',
         }}
       >
         {(data) => (
           <View className="gap-4">
-            <List>
+            <RowGroup>
               {data.pages
                 .flatMap((page) => page.items ?? [])
                 .map((e) => {
                   const state = entryState(e);
-                  const hint = STATE_HINT[state];
+                  const reason = state !== 'PUBLISHED' ? e.reason : null;
+                  const canPublish = CAN_PUBLISH.includes(state);
                   return (
-                    <ListRow
+                    <Row
                       key={e.id}
                       title={e.name}
-                      meta={`${ENTRY_STATE_LABEL[state]}${hint ? ` · ${hint}` : ''} · ${formatDate(e.createdAt, 'd MMMM')}`}
+                      meta={[ENTRY_STATE_LABEL[state], STATE_HINT[state], formatDate(e.createdAt, 'd MMMM')]
+                        .filter(Boolean)
+                        .join(', ')}
+                      onPress={() => router.push(entryPath(e))}
                     >
-                      {e.reason && state !== 'PUBLISHED' && (
-                        <Text size="sm" tone="soft" className="mt-2">
-                          «{e.reason}»
-                        </Text>
-                      )}
-                      <View className="mt-2 flex-row flex-wrap items-center gap-3">
-                        <Button
-                          variant="link"
-                          size="sm"
-                          onPress={() => router.push(entryPath(e))}
-                          accessibilityLabel="Открыть"
-                        >
-                          Открыть
-                        </Button>
-                        {CAN_PUBLISH.includes(state) && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            icon={Send}
-                            loading={publish.isPending}
-                            onPress={() => publish.mutate({ kind: e.kind, id: e.id })}
-                          >
-                            Опубликовать
-                          </Button>
-                        )}
-                      </View>
-                    </ListRow>
+                      {reason || canPublish ? (
+                        <View className="items-start gap-2">
+                          {reason ? <Text size="sm">«{reason}»</Text> : null}
+                          {canPublish && (
+                            <SoftButton
+                              variant="tonal"
+                              size="sm"
+                              icon={Send}
+                              className="min-h-11"
+                              loading={publish.isPending}
+                              onPress={() => publish.mutate({ kind: e.kind, id: e.id })}
+                            >
+                              Опубликовать
+                            </SoftButton>
+                          )}
+                        </View>
+                      ) : null}
+                    </Row>
                   );
                 })}
-            </List>
-            <LoadMore query={entries} />
+            </RowGroup>
+            <SoftLoadMore query={entries} />
           </View>
         )}
-      </QueryState>
+      </SoftQueryState>
     </ScrollView>
   );
 };
@@ -125,7 +122,14 @@ export const MyEntries = () => {
       renderScene={({ route }) => <EntriesList kind={route.key as CatalogKind} />}
       renderTabBar={() => (
         <View className="px-gutter">
-          <PosterTabs tabs={KIND_OPTIONS} value={kind} onValueChange={(k) => setIndex(k === 'exercise' ? 0 : 1)} />
+          <SoftTabs<CatalogKind>
+            ariaLabel="Мои записи"
+            options={KIND_OPTIONS}
+            value={kind}
+            onValueChange={(k) => setIndex(k === 'exercise' ? 0 : 1)}
+            size="sm"
+            stretch
+          />
         </View>
       )}
     />

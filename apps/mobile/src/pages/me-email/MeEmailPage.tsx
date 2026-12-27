@@ -1,8 +1,8 @@
 import { useLinkState } from '@sportbot/api/entities/link';
 
-import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 
 import { EmailContent } from './components/EmailContent';
 import { leave } from './lib/leave';
@@ -20,11 +20,11 @@ const MeEmailPage = () => {
   };
 
   return (
-    <Screen header={<TopBar title="Почта" back={back} />}>
+    <Screen header={<SoftTopBar title="Почта" onBack={back} />} className="gap-4 pt-3">
       {mode && state.data ? (
         <EmailContent mode={mode} canUnlink={state.data.canUnlink.email} onDone={leave} />
       ) : (
-        <QueryState query={pending}>{() => null}</QueryState>
+        <SoftQueryState query={pending}>{() => null}</SoftQueryState>
       )}
     </Screen>
   );

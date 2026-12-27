@@ -30,6 +30,7 @@ export const toComplexesDto = (
     cardioName: c.cardioName,
     cardioMinutes: c.cardioMinutes,
     warmupMinutes: c.warmupMinutes,
+    variantOfId: c.variantOfId,
     isNext: c.id === nextComplexId,
     exercises: c.exercises.map((item) => ({
       id: item.id,

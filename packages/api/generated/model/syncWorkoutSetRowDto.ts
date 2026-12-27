@@ -21,7 +21,6 @@ export interface SyncWorkoutSetRowDto {
   workSeconds: number | null;
   /** @nullable */
   restTargetSeconds: number | null;
-  /** @nullable */
   reserve: RepsReserve | null;
   updatedAt: string;
 }

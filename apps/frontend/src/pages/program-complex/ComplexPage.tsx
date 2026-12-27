@@ -22,6 +22,9 @@ import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { ComplexEditor } from '@/widgets/program-editor/ComplexEditor'
 import { useComplexEditing } from '@/widgets/program-editor/use-complex-editing'
 
+import { ComplexVariants } from './components/ComplexVariants'
+import { VariantHint } from './components/VariantHint'
+
 // Правки уходят на сервер по очереди; удаление упражнения и разборку суперсета можно отменить 3 секунды
 const useComplexActions = (programId: number, complexId: number, onDeleted: () => void) => {
   const queryClient = useQueryClient()
@@ -94,12 +97,20 @@ const ComplexPage = () => {
       >
         {p => {
           const complex = pick(p)
+          const base = p.complexes.find(c => c.id === complex?.variantOfId)
           return (
             complex && (
               <ComplexEditor
                 complex={complex}
                 actions={actions(complex)}
                 addExerciseTo={buildPath(ROUTES.PROGRAM_ADD_EXERCISE, { programId, complexId })}
+                intro={base && <VariantHint baseName={base.name} />}
+                extra={
+                  <ComplexVariants
+                    program={p}
+                    complex={complex}
+                  />
+                }
               />
             )
           )

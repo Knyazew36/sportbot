@@ -5,13 +5,15 @@ import { exerciseGuide, stretchGuide, type CatalogKind } from '@sportbot/api/ent
 import { useCatalogExercise, useCatalogStretch } from '@/shared/local/entities/catalog';
 
 import { toAssetUrl } from '@/shared/api';
-import { Badge } from '@/shared/ui/kit/Badge';
-import { PhotoPair } from '@/shared/ui/kit/CatalogImage';
-import { QueryState } from '@/shared/ui/kit/QueryState';
+import { FactList, FactRow } from '@/shared/ui/kit/FactRow';
 import { Sheet } from '@/shared/ui/kit/Sheet';
-import { MistakeList, StepList } from '@/shared/ui/kit/StepList';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
+import { SheetSection } from '@/shared/ui/kit/SheetSection';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftMistakeList, SoftStepList } from '@/shared/ui/kit/SoftStepList';
+import { Tile } from '@/shared/ui/kit/Tile';
 import { ImageCredit } from '@/widgets/catalog/ImageCredit';
+
+import { SoftPhotoPair } from './SoftPhotoPair';
 
 type ExerciseSheetProps = {
   /** Открытое упражнение; null — шторка закрыта. Название сразу в заголовке, пока карточка грузится */
@@ -25,48 +27,50 @@ type ExerciseSheetProps = {
   action?: ReactNode;
 };
 
-const Block = ({ title, children }: { title: string; children: ReactNode }) => (
-  <View className="gap-2">
-    <Eyebrow>{title}</Eyebrow>
-    {children}
-  </View>
+const names = (muscles: { name: string }[]) => muscles.map((m) => m.name).join(', ');
+
+// Шаги и ошибки — по тихой плитке на блок
+const Guide = ({ title, steps, mistakes }: { title: string; steps: string[]; mistakes: string[] }) => (
+  <>
+    {steps.length > 0 && (
+      <SheetSection title={title}>
+        <Tile>
+          <SoftStepList items={steps} />
+        </Tile>
+      </SheetSection>
+    )}
+    {mistakes.length > 0 && (
+      <SheetSection title="Ошибки">
+        <Tile>
+          <SoftMistakeList items={mistakes} />
+        </Tile>
+      </SheetSection>
+    )}
+  </>
 );
 
 // Карточка упражнения: фото, мышцы, техника
 const ExerciseDetails = ({ id }: { id: number }) => {
   const exercise = useCatalogExercise(id);
   return (
-    <QueryState query={exercise}>
+    <SoftQueryState query={exercise} className="">
       {(e) => {
         const { steps, mistakes } = exerciseGuide(e);
         return (
-          <View className="gap-4">
-            <PhotoPair start={toAssetUrl(e.imageUrl) ?? null} end={toAssetUrl(e.imageEndUrl) ?? null} alt={e.name} />
-            <ImageCredit credit={e.imageCredit} />
-            <View className="flex-row flex-wrap gap-1.5">
-              {e.primaryMuscles.map((m) => (
-                <Badge key={m.id}>{m.name}</Badge>
-              ))}
-              {e.secondaryMuscles.map((m) => (
-                <Badge key={m.id} variant="outline">
-                  {m.name}
-                </Badge>
-              ))}
-            </View>
-            {steps.length > 0 && (
-              <Block title="Техника">
-                <StepList items={steps} />
-              </Block>
-            )}
-            {mistakes.length > 0 && (
-              <Block title="Ошибки">
-                <MistakeList items={mistakes} />
-              </Block>
-            )}
+          <View>
+            <SheetSection>
+              <SoftPhotoPair start={toAssetUrl(e.imageUrl) ?? null} end={toAssetUrl(e.imageEndUrl) ?? null} alt={e.name} />
+              <ImageCredit credit={e.imageCredit} />
+              <FactList>
+                <FactRow label="Основные" value={names(e.primaryMuscles)} />
+                {e.secondaryMuscles.length > 0 && <FactRow label="Помогают" value={names(e.secondaryMuscles)} />}
+              </FactList>
+            </SheetSection>
+            <Guide title="Техника" steps={steps} mistakes={mistakes} />
           </View>
         );
       }}
-    </QueryState>
+    </SoftQueryState>
   );
 };
 
@@ -74,37 +78,24 @@ const ExerciseDetails = ({ id }: { id: number }) => {
 const StretchDetails = ({ id }: { id: number }) => {
   const stretch = useCatalogStretch(id);
   return (
-    <QueryState query={stretch}>
+    <SoftQueryState query={stretch} className="">
       {(s) => {
         const guide = stretchGuide(s);
         return (
-          <View className="gap-4">
-            <PhotoPair start={toAssetUrl(s.imageUrl) ?? null} end={toAssetUrl(s.imageEndUrl) ?? null} alt={s.name} />
-            <ImageCredit credit={s.imageCredit} />
-            <View className="flex-row flex-wrap gap-1.5">
-              {s.muscles.map((m) => (
-                <Badge key={m.id}>{m.name}</Badge>
-              ))}
-            </View>
-            <Block title="Удержание">
-              <Text>
-                {s.holdSeconds} с{s.perSide ? ', на каждую сторону' : ''}
-              </Text>
-            </Block>
-            {guide.steps.length > 0 && (
-              <Block title="Как делать">
-                <StepList items={guide.steps} />
-              </Block>
-            )}
-            {guide.mistakes.length > 0 && (
-              <Block title="Ошибки">
-                <MistakeList items={guide.mistakes} />
-              </Block>
-            )}
+          <View>
+            <SheetSection>
+              <SoftPhotoPair start={toAssetUrl(s.imageUrl) ?? null} end={toAssetUrl(s.imageEndUrl) ?? null} alt={s.name} />
+              <ImageCredit credit={s.imageCredit} />
+              <FactList>
+                <FactRow label="Мышцы" value={names(s.muscles)} />
+                <FactRow label="Удержание" value={`${s.holdSeconds} с${s.perSide ? ', на каждую сторону' : ''}`} />
+              </FactList>
+            </SheetSection>
+            <Guide title="Как делать" steps={guide.steps} mistakes={guide.mistakes} />
           </View>
         );
       }}
-    </QueryState>
+    </SoftQueryState>
   );
 };
 

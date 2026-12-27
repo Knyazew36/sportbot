@@ -4,15 +4,14 @@ import { Share2 } from 'lucide-react-native';
 import { useShareProgram } from '@/shared/local/entities/program';
 
 import { useOnlineAction } from '@/shared/lib/hooks/use-online-action';
-import { Button, type ButtonSize, type ButtonVariant } from '@/shared/ui/kit/Button';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 type ShareProgramButtonProps = {
   programId: number;
-  size?: ButtonSize;
-  variant?: ButtonVariant;
+  size?: 'md' | 'lg';
+  variant?: 'primary' | 'outline';
   /** Короткая подпись, где рядом уже сказано, что делимся программой */
   label?: string;
-  block?: boolean;
   className?: string;
 };
 
@@ -23,18 +22,16 @@ const LABEL = 'Поделиться с другом';
 export const ShareProgramButton = ({
   programId,
   size,
-  variant = 'share',
+  variant = 'primary',
   label = LABEL,
-  block,
   className,
 }: ShareProgramButtonProps) => {
   const share = useShareProgram();
   const net = useOnlineAction();
   return (
-    <Button
+    <SoftButton
       variant={variant}
       size={size}
-      block={block}
       className={className}
       icon={Share2}
       loading={share.isPending}
@@ -46,6 +43,6 @@ export const ShareProgramButton = ({
       }
     >
       {net.label(label)}
-    </Button>
+    </SoftButton>
   );
 };

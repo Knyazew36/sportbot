@@ -1,5 +1,7 @@
+import { View } from 'react-native';
+
 import type { WorkoutItem } from '@sportbot/api/entities/workout';
-import { Eyebrow } from '@/shared/ui/kit/Typography';
+import { Text } from '@/shared/ui/kit/Typography';
 import type { EditingSet } from '@/widgets/workout/EditSetSheet';
 import { SetList } from '@/widgets/workout/SetList';
 
@@ -37,7 +39,14 @@ export const ExerciseScreen = ({ item, onEdit, onAdd, label }: ExerciseScreenPro
         onEdit={onEdit}
         onAdd={onAdd}
         heading={
-          <BlockTitle title="Подходы" right={<Eyebrow>{`${item.sets.length} из ${item.plannedSets}`}</Eyebrow>} />
+          <View className="px-2">
+            <BlockTitle
+              title="Подходы"
+              right={
+                <Text size="sm" tone="muted" className="tabular-nums">{`${item.sets.length} из ${item.plannedSets}`}</Text>
+              }
+            />
+          </View>
         }
       />
       <ExerciseSheets item={item} sheets={sheets} target={view.target} />

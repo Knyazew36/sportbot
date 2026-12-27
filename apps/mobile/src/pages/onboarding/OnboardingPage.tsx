@@ -1,5 +1,5 @@
 import { useOnboarding } from '@/shared/local/entities/onboarding';
-import { QueryState } from '@/shared/ui/kit/QueryState';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 
 import { Wizard } from './components/Wizard';
 
@@ -7,7 +7,7 @@ import { Wizard } from './components/Wizard';
 const OnboardingPage = () => {
   const onboarding = useOnboarding();
 
-  return <QueryState query={onboarding}>{(state) => <Wizard state={state} />}</QueryState>;
+  return <SoftQueryState query={onboarding}>{(state) => <Wizard state={state} />}</SoftQueryState>;
 };
 
 export default OnboardingPage;

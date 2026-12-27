@@ -487,7 +487,16 @@ export class ProgramAppService {
         dto.warmupMinutes,
         at,
       );
+    // Варианты есть только в личных программах: у шаблонов поле не трогаем
+    if (dto.variantOfId !== undefined && owner !== TEMPLATES)
+      await this.programs.setVariantOf(owner, complexId, dto.variantOfId, at);
     return this.view(owner, complex.programId);
+  }
+
+  /** Вариант тренировки: копия комплекса, привязанная к основному. */
+  public async addVariant(userId: number, complexId: number) {
+    const programId = await this.programs.addVariant(userId, complexId);
+    return this.view(userId, programId);
   }
 
   public async removeComplex(owner: ProgramOwner, complexId: number) {

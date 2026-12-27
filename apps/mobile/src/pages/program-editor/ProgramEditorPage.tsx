@@ -7,12 +7,12 @@ import { useActivateProgram, useDeleteProgram, useProgram } from '@/shared/local
 
 import { routePath, ROUTES } from '@/shared/config/routes';
 import { WORKOUT_FORMS } from '@/shared/lib/plural-forms';
-import { Button } from '@/shared/ui/kit/Button';
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction';
-import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Rise } from '@/shared/ui/kit/Reveal';
+import { Icon } from '@/shared/ui/kit/Icon';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { AccountOnly } from '@/widgets/account-required/AccountRequired';
 import { ProgramComplexList } from '@/widgets/program-editor/ProgramComplexList';
 
@@ -23,9 +23,8 @@ import { useListActions } from './model/use-list-actions';
 // В редактор попадают и из каталога после «Взять себе» — «Назад» ведёт к программам, а не в каталог
 const toPrograms = () => router.dismissTo(ROUTES.PROGRAMS);
 
-// Редактор программы (frontend-tz, 10.3): шапка (название и активность), затем нумерованные блоки — тренировки
-// и каталог; удаление тихой кнопкой в самом низу, чтобы не спорило с основными действиями.
-// Упражнения правятся на экране тренировки
+// Редактор программы (frontend-tz, 10.3): название и активность, тренировки и каталог;
+// удаление в самом низу, чтобы не спорило с основными действиями. Упражнения правятся на экране тренировки
 const ProgramEditorPage = () => {
   const params = useLocalSearchParams<{ programId: string }>();
   const programId = Number(params.programId);
@@ -38,39 +37,43 @@ const ProgramEditorPage = () => {
     <Screen
       fullscreen
       header={
-        <TopBar
-          back={toPrograms}
+        <SoftTopBar
+          onBack={toPrograms}
           title={program.data?.name ?? 'Программа'}
           subtitle={
             program.data
-              ? `${pluralize(program.data.complexes.length, WORKOUT_FORMS)}${program.data.active ? ' · активная' : ''}`
+              ? `${pluralize(program.data.complexes.length, WORKOUT_FORMS)}${program.data.active ? ', активная' : ''}`
               : undefined
           }
           action={
-            <Button variant="success" size="sm" onPress={toPrograms}>
+            <SoftButton variant="success" size="sm" onPress={toPrograms}>
               Готово
-            </Button>
+            </SoftButton>
           }
         />
       }
+      className="gap-6 pt-4"
     >
-      <QueryState query={program}>
+      <SoftQueryState query={program}>
         {(p) => (
           <>
-            <Rise className="px-gutter gap-3">
+            <View className="px-gutter gap-3">
               <ProgramNameForm program={p} />
               {/* Активную видно по подзаголовку шапки — отдельная строка дублировала бы его */}
               {!p.active && (
-                <View className="items-end">
-                  <Button variant="success" size="sm" loading={activate.isPending} onPress={() => activate.mutate(p.id)}>
-                    Сделать активной
-                  </Button>
-                </View>
+                <SoftButton
+                  variant="success"
+                  size="sm"
+                  className="self-end"
+                  loading={activate.isPending}
+                  onPress={() => activate.mutate(p.id)}
+                >
+                  Сделать активной
+                </SoftButton>
               )}
-            </Rise>
+            </View>
 
             <ProgramComplexList
-              index={1}
               complexes={arrange(p)}
               actions={actions}
               adding={adding}
@@ -78,12 +81,12 @@ const ProgramEditorPage = () => {
             />
 
             <AccountOnly reason="Каталог и ссылку другу даёт сервер.">
-              <PublishBlock program={p} index={2} />
+              <PublishBlock program={p} />
             </AccountOnly>
 
-            <Rise className="px-gutter">
+            <View className="px-gutter">
               <ConfirmAction
-                trigger={<Button variant="ghost" block icon={Trash2} />}
+                trigger={<SoftButton variant="danger" />}
                 title="Удалить программу?"
                 description={
                   p.publication === 'DRAFT'
@@ -93,12 +96,13 @@ const ProgramEditorPage = () => {
                 confirmLabel="Удалить"
                 onConfirm={() => remove.mutateAsync(p.id).then(toPrograms)}
               >
+                <Icon as={Trash2} className="size-[18px] text-sb-danger" />
                 Удалить программу
               </ConfirmAction>
-            </Rise>
+            </View>
           </>
         )}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

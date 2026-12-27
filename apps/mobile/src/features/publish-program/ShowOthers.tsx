@@ -5,17 +5,17 @@ import { isPublishable, type Program } from '@sportbot/api/entities/program';
 
 import { ShareProgramButton } from '@/features/share-program/ShareProgramButton';
 import { cn } from '@/shared/lib/utils';
-import { Button, type ButtonSize } from '@/shared/ui/kit/Button';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 type ShowOthersProps = {
   program: Program;
   onPublish: () => void;
-  size?: ButtonSize;
+  size?: 'md' | 'lg';
   className?: string;
 };
 
-// Оба пути наружу рядом — порт features/publish-program/ShowOthers.tsx: всем — в каталог, другу — ссылкой.
-// «Медаль» всегда одна: черновик зовёт в каталог, а уже отправленную остаётся только раздавать друзьям
+// Оба пути наружу рядом: всем — в каталог, другу — ссылкой. Залитая кнопка всегда одна:
+// черновик зовёт в каталог, а уже отправленную остаётся только раздавать друзьям
 export const ShowOthers = ({ program: p, onPublish, size, className }: ShowOthersProps) => {
   const publishable = isPublishable(p);
   const toCatalog = publishable && (p.publication === 'DRAFT' || p.publication === 'REJECTED');
@@ -23,23 +23,22 @@ export const ShowOthers = ({ program: p, onPublish, size, className }: ShowOther
   return (
     <View className={cn('flex-row gap-2', className)}>
       {publishable && (
-        <Button
-          variant={toCatalog ? 'share' : 'outline'}
+        <SoftButton
+          variant={toCatalog ? 'primary' : 'outline'}
           size={size}
           icon={toCatalog ? Globe : Pencil}
-          className="min-w-0 flex-1"
-          contentClassName="px-3"
+          className="min-w-0 flex-1 px-3"
           onPress={onPublish}
         >
           {p.publication === 'DRAFT' ? 'В каталог' : p.publication === 'REJECTED' ? 'Исправить' : 'Описание'}
-        </Button>
+        </SoftButton>
       )}
       <ShareProgramButton
         programId={p.id}
         size={size}
-        variant={toCatalog ? 'outline' : 'share'}
+        variant={toCatalog ? 'outline' : 'primary'}
         label={publishable ? 'Другу' : 'Поделиться с другом'}
-        className={publishable ? 'min-w-0 flex-1' : 'flex-1'}
+        className="min-w-0 flex-1 px-3"
       />
     </View>
   );

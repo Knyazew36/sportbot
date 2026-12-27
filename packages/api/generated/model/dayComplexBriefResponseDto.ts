@@ -9,6 +9,11 @@ export interface DayComplexBriefResponseDto {
   id: number;
   name: string;
   exerciseCount: number;
+  /**
+     * Основной комплекс, чьим вариантом является этот; null — основной
+     * @nullable
+     */
+  variantOfId: number | null;
   /** Следующий по очереди */
   isNext: boolean;
 }

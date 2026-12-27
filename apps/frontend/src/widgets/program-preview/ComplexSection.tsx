@@ -32,7 +32,8 @@ export const ComplexSection = ({ complex, index, numbered, onSelect }: ComplexSe
           size='xs'
           className='text-sb-ink/55'
         >
-          Тренировка {complexLetter(index)}, {pluralize(sets, SET_FORMS)}
+          {complex.variantOfId == null ? 'Тренировка' : 'Вариант тренировки'} {complexLetter(index)},{' '}
+          {pluralize(sets, SET_FORMS)}
         </Text>
       </header>
       <ComplexPlanList

@@ -4,13 +4,14 @@ import { SlidersHorizontal } from 'lucide-react-native';
 
 import type { ProgramTagGroup, TagSelection } from '@sportbot/api/entities/program';
 
-import { Button } from '@/shared/ui/kit/Button';
-import { CHIP_ALL, ChipFilter } from '@/shared/ui/kit/ChipFilter';
-import { CountBadge } from '@/shared/ui/kit/CountBadge';
+import { cn } from '@/shared/lib/utils';
 import { Icon } from '@/shared/ui/kit/Icon';
-import { SearchField } from '@/shared/ui/kit/SearchField';
+import { Chip, ChipRow } from '@/shared/ui/kit/Chip';
+import { CountDot } from '@/shared/ui/kit/CountDot';
 import { Sheet } from '@/shared/ui/kit/Sheet';
-import { Eyebrow } from '@/shared/ui/kit/Typography';
+import { SheetSection } from '@/shared/ui/kit/SheetSection';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftSearchField } from '@/shared/ui/kit/SoftSearchField';
 
 type TemplateFilterProps = {
   groups: ProgramTagGroup[];
@@ -30,7 +31,7 @@ type TemplateFilterProps = {
 
 // Подбор программы — порт widgets/template-filter/TemplateFilter.tsx: поиск и один ряд быстрых чипов первой группы —
 // список сразу под ними, а не под стеной фильтров. Остальные группы и доп. фильтры — в шторке, счётчик на кнопке
-// говорит, что там что-то включено. Внутри группы — один чип, между группами — все сразу
+// говорит, что там что-то включено. Внутри группы — один чип, между группами — все сразу. Поля по краям задаёт сам виджет
 export const TemplateFilter = ({
   groups,
   selection,
@@ -47,23 +48,26 @@ export const TemplateFilter = ({
   const hidden = rest.filter((g) => selection[g.code]).length + moreActive;
   const withSheet = rest.length > 0 || more != null;
 
-  const pick = (groupCode: string, tagCode: string) => {
+  const pick = (groupCode: string, tagCode: string | null) => {
     const { [groupCode]: _, ...others } = selection;
-    onSelectionChange(tagCode === CHIP_ALL ? others : { ...others, [groupCode]: tagCode });
+    onSelectionChange(tagCode === null ? others : { ...others, [groupCode]: tagCode });
   };
 
-  const chips = (g: ProgramTagGroup) => (
-    <ChipFilter
-      options={g.tags.map((t) => ({ value: t.code, label: t.name }))}
-      value={selection[g.code] ?? CHIP_ALL}
-      onValueChange={(next) => pick(g.code, next)}
-    />
-  );
+  const chips = (g: ProgramTagGroup) => [
+    <Chip key="all" selected={!selection[g.code]} onPress={() => pick(g.code, null)}>
+      Все
+    </Chip>,
+    ...g.tags.map((t) => (
+      <Chip key={t.code} selected={selection[g.code] === t.code} onPress={() => pick(g.code, t.code)}>
+        {t.name}
+      </Chip>
+    )),
+  ];
 
   return (
     <View className="gap-2.5">
-      <View className="flex-row gap-2">
-        <SearchField
+      <View className="px-gutter flex-row gap-2">
+        <SoftSearchField
           value={search}
           onValueChange={onSearchChange}
           placeholder="Название или для кого"
@@ -71,21 +75,19 @@ export const TemplateFilter = ({
         />
         {withSheet && (
           // Высота поля поиска — кнопка стоит с ним в одну строку
-          <View>
-            <Button
-              variant={hidden ? 'default' : 'outline'}
-              size="icon"
-              contentClassName="size-12"
-              accessibilityLabel={hidden ? `Фильтры, включено ${hidden}` : 'Фильтры'}
-              onPress={() => setOpen(true)}
-            >
-              <Icon as={SlidersHorizontal} className="size-5" />
-            </Button>
-            <CountBadge count={hidden} />
-          </View>
+          <SoftButton
+            variant={hidden ? 'primary' : 'tonal'}
+            size="icon"
+            className="size-12"
+            accessibilityLabel={hidden ? `Фильтры, включено ${hidden}` : 'Фильтры'}
+            onPress={() => setOpen(true)}
+          >
+            <Icon as={SlidersHorizontal} className={cn('size-5', hidden ? 'text-sb-paper' : 'text-sb-ink')} />
+            <CountDot count={hidden} className="absolute -top-1 -right-1" />
+          </SoftButton>
         )}
       </View>
-      {quick && chips(quick)}
+      {quick && quick.tags.length > 0 && <ChipRow>{chips(quick)}</ChipRow>}
 
       {withSheet && (
         <Sheet
@@ -95,8 +97,8 @@ export const TemplateFilter = ({
           footer={
             <View className="flex-row gap-2">
               {onReset && (
-                <Button
-                  variant="outline"
+                <SoftButton
+                  size="lg"
                   className="shrink-0"
                   onPress={() => {
                     onReset();
@@ -104,23 +106,20 @@ export const TemplateFilter = ({
                   }}
                 >
                   Сбросить
-                </Button>
+                </SoftButton>
               )}
-              <Button block className="min-w-0 flex-1" onPress={() => setOpen(false)}>
+              <SoftButton variant="primary" size="lg" className="min-w-0 flex-1" onPress={() => setOpen(false)}>
                 {showLabel}
-              </Button>
+              </SoftButton>
             </View>
           }
         >
-          <View className="gap-5 pt-2">
-            {more}
-            {groups.map((g) => (
-              <View key={g.id} className="gap-1.5">
-                <Eyebrow>{g.name}</Eyebrow>
-                {chips(g)}
-              </View>
-            ))}
-          </View>
+          {more}
+          {groups.map((g) => (
+            <SheetSection key={g.id} title={g.name}>
+              <View className="flex-row flex-wrap gap-2">{chips(g)}</View>
+            </SheetSection>
+          ))}
         </Sheet>
       )}
     </View>

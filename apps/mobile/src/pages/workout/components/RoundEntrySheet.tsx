@@ -8,12 +8,13 @@ import { useAddSet } from '@/shared/local/entities/workout';
 import { timeInput, timeLabel } from '@sportbot/api/lib/measure';
 import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode';
 import { cn } from '@/shared/lib/utils';
-import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Icon } from '@/shared/ui/kit/Icon';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { Sheet } from '@/shared/ui/kit/Sheet';
-import { BoxInput } from '@/shared/ui/kit/BoxInput';
-import { Poster, Text } from '@/shared/ui/kit/Typography';
+import { SoftBoxInput } from '@/shared/ui/kit/SoftBoxInput';
+import { Text } from '@/shared/ui/kit/Typography';
+import { Num } from '@/widgets/workout/Num';
 
 type RoundEntryFormProps = {
   round: SupersetRound;
@@ -42,7 +43,7 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
 
   return (
     <View className="gap-3">
-      <View className="border-border max-h-[50vh] border-t-[1.5px]">
+      <View className="gap-2">
         {fields.map((field, i) => {
           const item = round.round.find((e) => e.id === field.itemId)!;
           const row = rows[i]!;
@@ -50,22 +51,21 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
           const about = row.skip || row.measure !== 'REPS' || (item.bodyweight && item.weightMode === 'PAIR') ? null : weightHint(item.weightMode);
           const pair = !item.bodyweight && row.measure === 'REPS';
           return (
-            <View key={field.id} className="border-border gap-2 border-b-[1.5px] py-3">
+            <View key={field.id} className="bg-sb-sheet rounded-inner gap-2 p-3">
               <View className="flex-row items-center gap-2">
-                <Poster size="xs" tone="primary">
+                <Num size="xs" tone="primary">
                   {label(item.id)}
-                </Poster>
+                </Num>
                 <Text size="sm" className={cn('min-w-0 flex-1', row.skip && 'text-muted-foreground line-through')} numberOfLines={1}>
                   {item.name}
                 </Text>
-                <Button
-                  variant={row.skip ? 'default' : 'outline'}
-                  size="xs"
+                <SoftButton
+                  variant={row.skip ? 'primary' : 'tonal'}
+                  icon={row.skip ? Undo2 : undefined}
                   onPress={() => setValue(`rows.${i}.skip`, !row.skip, { shouldValidate: false })}
                 >
-                  {row.skip ? <Icon as={Undo2} className="size-3.5" /> : null}
                   {row.skip ? 'делал' : 'не делал'}
-                </Button>
+                </SoftButton>
               </View>
               {!row.skip && (
                 // Два поля в ряд только у упражнения с весом: flex-1 в столбце схлопнул бы поле до нуля
@@ -75,15 +75,16 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
                       control={control}
                       name={`rows.${i}.weight`}
                       render={({ field }) => (
-                        <BoxInput
+                        <SoftBoxInput
                           label={weightLabel(item.weightMode)}
                           placeholder="?"
                           keyboardType="decimal-pad"
                           {...field}
                           onChangeText={field.onChange}
                           value={field.value}
-                          // Вес пустой — рамка акцентом: без веса круг не записать
-                          className={cn('flex-1 py-1.5', !row.weight.trim() && 'border-primary')}
+                          // Вес пустой — поле подсвечено: без веса круг не записать
+                          invalid={!row.weight.trim()}
+                          className="flex-1"
                         />
                       )}
                     />
@@ -92,14 +93,14 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
                     control={control}
                     name={`rows.${i}.reps`}
                     render={({ field }) => (
-                      <BoxInput
+                      <SoftBoxInput
                         label={row.measure === 'REPS' ? repsLabel(item.weightMode) : `время, ${timeLabel(row.measure)}`}
                         keyboardType={row.measure === 'TIME' ? 'default' : 'number-pad'}
                         placeholder={row.measure === 'REPS' ? String(item.repsMin) : timeInput(row.measure, item.repsMin)}
                         {...field}
                         onChangeText={field.onChange}
                         value={field.value}
-                        className={cn('py-1.5', pair && 'flex-1')}
+                        className={cn(pair && 'flex-1')}
                       />
                     )}
                   />
@@ -116,10 +117,9 @@ const RoundEntryForm = ({ round, onSubmit }: RoundEntryFormProps) => {
         })}
       </View>
       <ErrorText errors={[formState.errors.rows?.root ?? formState.errors.rows]} />
-      <Button size="xl" block disabled={blocked} onPress={handleSubmit(onSubmit)}>
-        <Icon as={Check} className="size-7" strokeWidth={3} />
+      <KeyButton tone="blue" size="xl" icon={Check} disabled={blocked} onPress={handleSubmit(onSubmit)}>
         Записать круг
-      </Button>
+      </KeyButton>
     </View>
   );
 };
@@ -155,7 +155,7 @@ export const RoundEntrySheet = ({ open, round, timing, onClose, onSaved }: Round
     <Sheet
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title={`Круг ${round?.number} · суперсет ${round?.letter}`}
+      title={`Круг ${round?.number}, суперсет ${round?.letter}`}
       description="Проверь вес и повторы — подставлены с прошлого раза"
     >
       {open && round && <RoundEntryForm key={`${round.superset}-${round.number}`} round={round} onSubmit={submit} />}

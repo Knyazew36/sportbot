@@ -2,38 +2,36 @@ import { useIsGuest } from '@/shared/api';
 import { usePrograms } from '@/shared/local/entities/program';
 
 import { BlankProgramButton } from '@/features/create-program/BlankProgramButton';
-import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Rise } from '@/shared/ui/kit/Reveal';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { Lead } from '@/shared/ui/kit/Typography';
+import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle';
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 
 import { ActiveProgram } from './components/ActiveProgram';
 import { CatalogPicks } from './components/CatalogPicks';
 import { SourceUpdate } from './components/SourceUpdate';
 import { SwitchProgram } from './components/SwitchProgram';
 
+// Программы пользователя (frontend-tz, 10.1): карточка активной с очередью, под ней три пути к другой программе.
+// Своих программ нет — главное на экране сборка с нуля и лента каталога
 const ProgramsPage = () => {
   const programs = usePrograms();
   const guest = useIsGuest();
 
   return (
-    <Screen>
-      <QueryState query={programs}>
+    <Screen className="gap-6 pt-4">
+      <ScreenTitle title="Программы" />
+      <SoftQueryState query={programs}>
         {(list) => {
           if (!list.length) {
             return (
               <>
-                <Rise className="px-gutter">
-                  <Lead>
-                    {guest
-                      ? 'Программ пока нет. Собери свою с нуля.'
-                      : 'Программ пока нет. Подбери готовую под себя или собери свою с нуля.'}
-                  </Lead>
-                </Rise>
+                <SoftEmpty
+                  title="Программ пока нет"
+                  description={guest ? 'Собери свою с нуля.' : 'Подбери готовую под себя или собери свою с нуля.'}
+                  action={<BlankProgramButton />}
+                />
                 {!guest && <CatalogPicks title="Подобрать программу" />}
-                <Rise className="px-gutter">
-                  <BlankProgramButton />
-                </Rise>
               </>
             );
           }
@@ -51,7 +49,7 @@ const ProgramsPage = () => {
             </>
           );
         }}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

@@ -10,9 +10,6 @@ import type { WorkoutLastSetResponseDto } from './workoutLastSetResponseDto';
 export interface WorkoutLastResultResponseDto {
   date: string;
   sets: WorkoutLastSetResponseDto[];
-  /**
-     * Запас повторов в прошлый раз (последний ответ за упражнение); null — не отвечал
-     * @nullable
-     */
+  /** Запас повторов в прошлый раз (последний ответ за упражнение); null — не отвечал */
   reserve: RepsReserve | null;
 }

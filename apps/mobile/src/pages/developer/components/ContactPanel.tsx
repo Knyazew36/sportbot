@@ -1,32 +1,30 @@
 import { Linking, View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
 import { ArrowUpRight, Send } from 'lucide-react-native';
 
-import { Button } from '@/shared/ui/kit/Button';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { InkPanel } from '@/shared/ui/kit/InkPanel';
-import { Rise } from '@/shared/ui/kit/Reveal';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Text, Title } from '@/shared/ui/kit/Typography';
 
 import { KM_TEAM_URL, TELEGRAM_HANDLE, TELEGRAM_URL } from '../model/developer';
 
 // Главное действие страницы — написать напрямую; сайт команды — для тех, кто хочет сначала посмотреть работы.
 // Telegram — системой, чтобы открылось приложение; сайт — во встроенном браузере
 export const ContactPanel = () => (
-  <Rise className="px-gutter">
-    <InkPanel shadow className="gap-5 p-5">
+  <View className="px-gutter">
+    <Tile tone="accent" className="gap-4">
+      <View className="gap-1.5">
+        <Title size="xl">Напишите — обсудим</Title>
+        <Text size="sm">Есть идея или задача? Предложим решение, сроки и бюджет.</Text>
+      </View>
       <View className="gap-2">
-        <Eyebrow tone="inverseMuted">Есть идея или задача?</Eyebrow>
-        <Poster size="xl">Напишите — обсудим</Poster>
-        <Text tone="inverseMuted">Предложим решение, сроки и бюджет.</Text>
-      </View>
-      <View className="gap-3">
-        <Button variant="paper" block spread iconRight={Send} onPress={() => void Linking.openURL(TELEGRAM_URL)}>
+        <SoftButton variant="primary" size="lg" iconRight={Send} onPress={() => void Linking.openURL(TELEGRAM_URL)}>
           {TELEGRAM_HANDLE}
-        </Button>
-        <ButtonLink href={KM_TEAM_URL} variant="paper" block spread iconRight={ArrowUpRight}>
+        </SoftButton>
+        <SoftButton iconRight={ArrowUpRight} onPress={() => void WebBrowser.openBrowserAsync(KM_TEAM_URL)}>
           km-team.ru
-        </ButtonLink>
+        </SoftButton>
       </View>
-    </InkPanel>
-  </Rise>
+    </Tile>
+  </View>
 );

@@ -107,6 +107,12 @@ const visibleExercise = (owner: ProgramOwner): Prisma.ExerciseWhereInput =>
 const NAME_MAX = 60;
 const SETS_MAX = 20;
 
+/** Название нового варианта: «Спина · вариант 2»; основное название режется под общий лимит. */
+const variantName = (baseName: string, number: number): string => {
+  const suffix = ` · вариант ${number}`;
+  return `${baseName.slice(0, NAME_MAX - suffix.length).trimEnd()}${suffix}`;
+};
+
 function cleanName(name: string): string {
   const trimmed = name.trim().replace(/\s+/g, ' ');
   if (!trimmed) throw new BadRequestException('Название не может быть пустым.');
@@ -534,6 +540,108 @@ export class ProgramService {
     return programId;
   }
 
+  /**
+   * Вариант тренировки: копия комплекса в той же программе, привязанная к основному. В очереди
+   * вариант не стоит — его выбирают вручную на день. Копия варианта встаёт к тому же основному:
+   * вариантов у варианта нет. Возвращает id программы.
+   */
+  public async addVariant(userId: number, complexId: number): Promise<number> {
+    const source = await this.prisma.complex.findFirst({
+      where: { id: complexId, program: { ownerId: userId } },
+      include: {
+        ...PROGRAM_INCLUDE.complexes.include,
+        variantOf: { select: { name: true } },
+      },
+    });
+    if (!source) throw new NotFoundException('Тренировка не найдена.');
+    const baseId = source.variantOfId ?? source.id;
+    const baseName = source.variantOf?.name ?? source.name;
+    const created = await this.prisma.$transaction(async (tx) => {
+      const [last, siblings] = await Promise.all([
+        tx.complex.aggregate({
+          where: { programId: source.programId },
+          _max: { position: true },
+        }),
+        tx.complex.count({ where: { variantOfId: baseId } }),
+      ]);
+      const copy = await this.copyComplexInto(
+        tx,
+        source.programId,
+        source,
+        (last._max.position ?? 0) + 1,
+        userId,
+        undefined,
+        undefined,
+        // Копия своя: целевые веса остаются
+        true,
+      );
+      return tx.complex.update({
+        where: { id: copy.id },
+        // Основной — вариант 1, первая копия — вариант 2
+        data: { variantOfId: baseId, name: variantName(baseName, siblings + 2) },
+      });
+    });
+    await this.touch(source.programId);
+    this.logger.log(
+      `Вариант тренировки создан: complexId=${created.id}, основной=${baseId}, userId=${userId}`,
+    );
+    return source.programId;
+  }
+
+  /**
+   * Сделать комплекс вариантом другого или вернуть в очередь (baseId = null). Основной — из той же
+   * программы и сам не вариант: это проверяет where самой мутации. Возвращает id программы.
+   */
+  public async setVariantOf(
+    userId: number,
+    complexId: number,
+    baseId: number | null,
+    at?: Date,
+  ): Promise<number> {
+    if (baseId === complexId)
+      throw new BadRequestException(
+        'Тренировка не может быть вариантом самой себя.',
+      );
+    try {
+      const complex = await this.prisma.complex.update({
+        where: {
+          id: complexId,
+          program: {
+            ownerId: userId,
+            ...(baseId === null
+              ? {}
+              : { complexes: { some: { id: baseId, variantOfId: null } } }),
+          },
+          // Вариантов у варианта нет: комплекс со своими вариантами остаётся основным
+          ...(baseId === null ? {} : { variants: { none: {} } }),
+        },
+        data: { variantOfId: baseId },
+        select: { programId: true },
+      });
+      await stampFields(this.prisma, 'complex', complexId, ['variantOfId'], at);
+      await this.touch(complex.programId);
+      // Указатель очереди мог стоять на комплексе, ставшем вариантом
+      await this.repairPointer(userId);
+      this.logger.log(
+        `Вариант тренировки: complexId=${complexId}, основной=${baseId ?? 'нет, в очереди'}, userId=${userId}`,
+      );
+      return complex.programId;
+    } catch (e) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2025'
+      ) {
+        this.logger.warn(
+          `Вариант тренировки не привязан: complexId=${complexId}, основной=${baseId}, userId=${userId}`,
+        );
+        throw new BadRequestException(
+          'Вариантом можно сделать тренировку без своих вариантов, а основной — тренировку той же программы из очереди.',
+        );
+      }
+      throw e;
+    }
+  }
+
   private async activeProgramId(userId: number): Promise<number | null> {
     const profile = await this.prisma.sportProfile.findUnique({
       where: { userId },
@@ -585,6 +693,12 @@ export class ProgramService {
     complexId: number,
   ): Promise<number> {
     const complex = await this.findComplex(owner, complexId);
+    // Варианты удалённого основного возвращаются в очередь. Отвязываем сами, а не через SetNull
+    // базы: телефон узнаёт о правке строки по updatedAt
+    await this.prisma.complex.updateMany({
+      where: { variantOfId: complexId },
+      data: { variantOfId: null },
+    });
     await this.prisma.complex.delete({ where: { id: complexId } });
     await this.touch(complex.programId);
     // Указатель ротации на удалённом комплексе обнулился (SetNull) — ставим на первый
@@ -1032,6 +1146,8 @@ export class ProgramService {
         },
         data: { suggestedComplexId: complexId },
       });
+      // Выбран вариант: в очереди встаёт его основной, а сам вариант остаётся выбором на сегодня
+      await this.repairPointer(userId);
       this.logger.log(
         `Следующий комплекс выбран вручную: userId=${userId}, nextComplexId=${complexId}, деньСегодня=${count ? 'обновлён' : 'нет'}`,
       );
@@ -1051,7 +1167,8 @@ export class ProgramService {
 
   /**
    * Сдвиг ротации после засчитанной тренировки: следующий по position после выполненного,
-   * после последнего — первый. Считается от выполненного, а не от указателя.
+   * после последнего — первый. Считается от выполненного, а не от указателя. Вариант засчитывается
+   * как его основной комплекс: в очереди стоят только основные.
    */
   public async advance(
     tx: Tx,
@@ -1066,12 +1183,16 @@ export class ProgramService {
     const complexes = await tx.complex.findMany({
       where: { programId: profile.activeProgramId },
       orderBy: { position: 'asc' },
-      select: { id: true },
+      select: { id: true, variantOfId: true },
     });
-    const index = complexes.findIndex((c) => c.id === doneComplexId);
+    const done = complexes.find((c) => c.id === doneComplexId);
+    const queue = complexes.filter((c) => c.variantOfId === null);
+    const index = queue.findIndex(
+      (c) => c.id === (done?.variantOfId ?? done?.id),
+    );
     // Выполнен комплекс не из активной программы — указатель не трогаем
     if (index < 0) return;
-    const next = complexes[(index + 1) % complexes.length];
+    const next = queue[(index + 1) % queue.length];
     await tx.sportProfile.update({
       where: { userId },
       data: { nextComplexId: next.id },
@@ -1154,15 +1275,24 @@ export class ProgramService {
         nextComplexId: true,
         activeProgram: {
           select: {
-            complexes: { orderBy: { position: 'asc' }, select: { id: true } },
+            complexes: {
+              orderBy: { position: 'asc' },
+              select: { id: true, variantOfId: true },
+            },
           },
         },
       },
     });
-    const ids = profile?.activeProgram?.complexes.map((c) => c.id) ?? [];
+    const complexes = profile?.activeProgram?.complexes ?? [];
+    const queue = complexes
+      .filter((c) => c.variantOfId === null)
+      .map((c) => c.id);
     const current = profile?.nextComplexId ?? null;
-    const valid = !reset && current !== null && ids.includes(current);
-    const next = valid ? current : (ids[0] ?? null);
+    // Указатель на варианте встаёт на его основной: варианты в очереди не стоят
+    const base =
+      complexes.find((c) => c.id === current)?.variantOfId ?? current;
+    const valid = !reset && base !== null && queue.includes(base);
+    const next = valid ? base : (queue[0] ?? null);
     if (next !== current) {
       await this.prisma.sportProfile.update({
         where: { userId },
@@ -1185,8 +1315,10 @@ export class ProgramService {
   ): Promise<void> {
     /** Черновик автора → черновик получателя: одна копия на оригинал, даже в нескольких комплексах. */
     const draftCopies = new Map<number, number>();
-    for (const complex of source.complexes)
-      await this.copyComplexInto(
+    /** id комплекса источника → id копии: по нему варианты привязываются к копии основного */
+    const copies = new Map<number, number>();
+    for (const complex of source.complexes) {
+      const copy = await this.copyComplexInto(
         tx,
         programId,
         complex,
@@ -1196,6 +1328,16 @@ export class ProgramService {
         clientIds,
         keepTargets,
       );
+      copies.set(complex.id, copy.id);
+    }
+    for (const complex of source.complexes) {
+      const baseId = complex.variantOfId && copies.get(complex.variantOfId);
+      if (baseId)
+        await tx.complex.update({
+          where: { id: copies.get(complex.id) },
+          data: { variantOfId: baseId },
+        });
+    }
   }
 
   /** Копия одного комплекса со всеми упражнениями в программу programId на позицию position. */

@@ -1,5 +1,5 @@
-import { DateTimeField } from '@/shared/ui/kit/DateTimeField';
-import { Segmented } from '@/shared/ui/kit/Segmented';
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs';
+import { SoftDateTimeField } from '@/widgets/soft-date-field/SoftDateTimeField';
 
 export type Term = 'date' | 'forever';
 
@@ -13,20 +13,17 @@ type TermFieldsProps = {
   dateLabel: string;
 };
 
+const TERMS = [
+  { value: 'date', label: 'До даты' },
+  { value: 'forever', label: 'До отмены' },
+] as const;
+
 // Срок «до даты» / «до отмены» — общий для паузы и ограничения по суставу. Дата не раньше сегодняшней
 export const TermFields = ({ term, onTermChange, endDate, onEndDateChange, error, dateLabel }: TermFieldsProps) => (
   <>
-    <Segmented
-      options={[
-        { value: 'date', label: 'До даты' },
-        { value: 'forever', label: 'До отмены' },
-      ]}
-      value={term}
-      onValueChange={onTermChange}
-      stretch
-    />
+    <SoftTabs<Term> ariaLabel="Срок" options={TERMS} value={term} onValueChange={onTermChange} stretch />
     {term === 'date' && (
-      <DateTimeField
+      <SoftDateTimeField
         mode="date"
         value={endDate}
         onChange={onEndDateChange}

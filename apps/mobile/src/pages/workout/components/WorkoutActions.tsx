@@ -1,15 +1,13 @@
 import { View } from 'react-native';
-import { ArrowRight, ClipboardPen, Flame, Play, Plus, SkipForward, Timer } from 'lucide-react-native';
+import { ArrowRight, ClipboardPen, Flame, Plus, SkipForward, Timer } from 'lucide-react-native';
 
 import { ROUTES } from '@/shared/config/routes';
 import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer';
-import { Button } from '@/shared/ui/kit/Button';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { StickyFooter } from '@/shared/ui/kit/Screen';
-import { Clock } from '@/shared/ui/kit/Typography';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftButton, SoftLink } from '@/shared/ui/kit/SoftButton';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
 
-import { BUTTON_LG_FONT } from './workout-actions.const';
+import { TimedKey } from './TimedKey';
 
 export type NextMode = 'skip' | 'next' | 'finish';
 
@@ -35,6 +33,8 @@ export const NEXT_LABEL: Record<NextMode, string> = {
   finish: 'Завершить тренировку',
 };
 
+// Низ экрана: одна главная клавиша (подход, разминка, отдых — одна и та же KeyButton, отличается тоном),
+// остальное — тихие пилюли
 export const WorkoutActions = ({
   planDone,
   next,
@@ -51,102 +51,99 @@ export const WorkoutActions = ({
   onNext,
 }: WorkoutActionsProps) => {
   const superset = round !== undefined;
-  const resting = restLeft !== null && restLeft > 0;
 
-  // Свёрнутый отдых ещё идёт — вместо подхода кнопка отдыха с остатком, тап разворачивает его.
-  // Время — Clock с цифровыми ячейками: строкой оно прыгало бы по ширине каждую секунду («1» уже «0»)
-  const restBack = resting && (
-    <Button variant="rest" size="lg" block onPress={onRestOpen}>
-      <Icon as={Timer} className="size-6" />
-      Отдых
-      <Clock fontSize={BUTTON_LG_FONT}>{formatSeconds(restLeft)}</Clock>
-    </Button>
+  // Свёрнутый отдых ещё идёт — вместо подхода клавиша отдыха с остатком, тап разворачивает его
+  const restBack = restLeft !== null && restLeft > 0 && onRestOpen && (
+    <TimedKey tone="rest" icon={Timer} label="Отдых" seconds={restLeft} accessibilityLabel="Вернуться к отдыху" onPress={onRestOpen} />
   );
 
   const restButton = restLeft === null && restSeconds !== null && (
-    <Button variant="outline" size="lg" block onPress={onRest} accessibilityLabel="Начать отдых">
-      <Icon as={Timer} className="size-6" />
+    <SoftButton size="lg" icon={Timer} onPress={onRest} accessibilityLabel="Начать отдых">
       Отдых {formatSeconds(restSeconds)}
-    </Button>
+    </SoftButton>
   );
 
-  const warmupBack = warmupLeft !== null && (
-    <Button variant="warmup" size="lg" block onPress={onWarmupOpen} accessibilityLabel="Вернуться к разминке">
-      <Icon as={Flame} className="size-6" />
-      Разминка
-      <Clock fontSize={BUTTON_LG_FONT}>{formatSeconds(warmupLeft)}</Clock>
-    </Button>
+  const warmupBack = warmupLeft !== null && onWarmupOpen && (
+    <TimedKey
+      tone="warmup"
+      icon={Flame}
+      label="Разминка"
+      seconds={warmupLeft}
+      accessibilityLabel="Вернуться к разминке"
+      onPress={onWarmupOpen}
+    />
   );
 
   const start = superset ? (
     round !== null && (
-      <View className="flex-col gap-3">
-        {restBack || (
-          <Button size="lg" block onPress={onStartSet}>
-            <Icon as={Play} className="size-6" />
-            Начать круг {round}
-          </Button>
-        )}
-        <Button
-          variant="outline"
-          size="lg"
-          block
-          onPress={onRecordRound}
-          accessibilityLabel="Записать круг без секундомера"
-        >
-          <Icon as={ClipboardPen} className="size-5" />
-          Записать круг
-        </Button>
+      <View className="gap-2">
+        <View className="flex-row items-stretch gap-2">
+          <View className="min-w-0 flex-1">
+            {restBack || (
+              <KeyButton tone="blue" onPress={onStartSet}>
+                Начать круг {round}
+              </KeyButton>
+            )}
+          </View>
+          {/* Круг без секундомера — запасной путь: квадратная кнопка рядом с клавишей */}
+          <SoftButton
+            variant="tonal"
+            size="icon"
+            className="rounded-key size-16"
+            icon={ClipboardPen}
+            accessibilityLabel="Записать круг без секундомера"
+            onPress={onRecordRound}
+          />
+        </View>
         {restButton}
       </View>
     )
   ) : (
-    <View className="flex-col gap-3">
-      {restBack || (
-        <Button variant={planDone ? 'outline' : 'default'} size="lg" block onPress={onStartSet}>
-          {planDone ? <Icon as={Plus} strokeWidth={3} /> : <Icon as={Play} className="size-6" />}
-          {planDone ? 'Ещё подход' : 'Начать подход'}
-        </Button>
-      )}
+    <View className="gap-2">
+      {restBack ||
+        (planDone ? (
+          <SoftButton size="lg" icon={Plus} onPress={onStartSet}>
+            Ещё подход
+          </SoftButton>
+        ) : (
+          <KeyButton tone="blue" onPress={onStartSet}>
+            Начать подход
+          </KeyButton>
+        ))}
       {restButton}
     </View>
   );
 
-  const forward = next && (
-    <Button
-      variant={next === 'finish' ? 'success' : next === 'next' && planDone ? 'ink' : 'outline'}
-      size="lg"
-      block
-      // Капсом «Следующее упражнение» шире узкого экрана — подпись переносится на вторую строку, а не режется
-      spread
-      // Без отступов две строки укладываются в min-h: кнопка той же высоты, что отдых и подход
-      contentClassName="py-0"
-      onPress={onNext}
-      disabled={nextPending}
-    >
-      {NEXT_LABEL[next]}
-      {next === 'skip' ? (
-        <Icon as={SkipForward} className="size-6" />
-      ) : (
-        <Icon as={ArrowRight} className="size-6" strokeWidth={2.5} />
-      )}
-    </Button>
-  );
+  const forward =
+    next &&
+    (planDone || next === 'finish' ? (
+      <KeyButton
+        tone={next === 'finish' ? 'mint' : 'contrast'}
+        icon={next === 'skip' ? SkipForward : ArrowRight}
+        onPress={onNext}
+        disabled={nextPending}
+      >
+        {NEXT_LABEL[next]}
+      </KeyButton>
+    ) : (
+      <SoftButton size="lg" iconRight={next === 'skip' ? SkipForward : ArrowRight} onPress={onNext} disabled={nextPending}>
+        {NEXT_LABEL[next]}
+      </SoftButton>
+    ));
 
   const more = next === 'finish' && (
-    <ButtonLink href={ROUTES.WORKOUT_ADD} variant="outline" size="lg" block>
-      <Icon as={Plus} strokeWidth={3} />
+    <SoftLink to={ROUTES.WORKOUT_ADD} variant="tonal" size="lg" icon={Plus}>
       Ещё упражнение
-    </ButtonLink>
+    </SoftLink>
   );
 
   return (
-    <StickyFooter className="flex-col items-stretch gap-3">
+    <SoftStickyFooter>
       {planDone ? forward : start}
       {!planDone && warmupBack}
       {planDone ? start : forward}
       {planDone && warmupBack}
       {more}
-    </StickyFooter>
+    </SoftStickyFooter>
   );
 };

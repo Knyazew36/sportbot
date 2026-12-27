@@ -13,9 +13,9 @@ import {
 } from '@sportbot/api/entities/catalog';
 import { ROUTES } from '@/shared/config/routes';
 import { applyFieldErrors } from '@/shared/lib/form';
-import { Button } from '@/shared/ui/kit/Button';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { AccountOnly } from '@/widgets/account-required/AccountRequired';
 
 import { ExerciseFields } from './ExerciseFields';
@@ -68,7 +68,7 @@ const CreateForm = ({ onCreated }: CreateFormProps) => {
 
   return (
     <FormProvider {...form}>
-      <View className="gap-6 pt-1">
+      <View className="gap-4 pt-1">
         <ExerciseFields
           isNew
           afterName={(name) => (
@@ -80,9 +80,9 @@ const CreateForm = ({ onCreated }: CreateFormProps) => {
             />
           )}
         />
-        <Button size="lg" block icon={Plus} loading={createDraft.isPending} onPress={() => void submit()}>
+        <KeyButton icon={Plus} loading={createDraft.isPending} onPress={() => void submit()}>
           Сохранить
-        </Button>
+        </KeyButton>
       </View>
     </FormProvider>
   );
@@ -134,12 +134,19 @@ export const ExerciseCreateSheet = ({ open, onOpenChange, onCreated }: ExerciseC
     >
       {created ? (
         <View className="gap-3">
-          <ButtonLink href={exerciseHref(created.id)} variant="outline" block onNavigate={() => close(false)}>
+          <SoftButton
+            size="lg"
+            onPress={() => {
+              // Шторка рисуется поверх всего стека — сперва закрываем
+              close(false);
+              router.push(exerciseHref(created.id));
+            }}
+          >
             Открыть карточку
-          </ButtonLink>
-          <Button block icon={Check} onPress={() => close(false)}>
+          </SoftButton>
+          <KeyButton icon={Check} onPress={() => close(false)}>
             Готово
-          </Button>
+          </KeyButton>
         </View>
       ) : (
         open && (

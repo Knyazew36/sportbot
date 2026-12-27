@@ -2,6 +2,7 @@ import { pluralize } from '@front-cmdt/utils/pluralize'
 import { DumbbellIcon, LayersIcon, ShuffleIcon, TimerIcon } from 'lucide-react'
 
 import type { DayToday } from '@sportbot/api/entities/day'
+import { queueIndexOf, queueOf } from '@sportbot/api/entities/program'
 import { EXERCISE_FORMS, SET_FORMS } from '@/shared/lib/plural-forms'
 import { HeroCard, HeroChip, HeroFacts, HeroIconButton } from '@/shared/ui/kit/HeroCard'
 import { KeyLink } from '@/shared/ui/kit/KeyButton'
@@ -12,7 +13,10 @@ import { complexTitleSize, dayCta, mainMuscles } from '../../model/day-summary'
 // Тренировочный день, тренировки ещё не было: тренировка по очереди и «Начать»
 export const PlanCard = ({ day, onOpenOther }: { day: DayToday; onOpenOther: () => void }) => {
   const complex = day.complex!
-  const index = day.complexes.findIndex(c => c.id === complex.id)
+  const queue = queueOf(day.complexes)
+  const index = queueIndexOf(day.complexes, complex.id)
+  const isVariant = day.complexes.some(c => c.id === complex.id && c.variantOfId !== null)
+  const place = `${index + 1} из ${queue.length}`
   const sets = complex.exercises.reduce((sum, e) => sum + e.sets, 0)
   const muscles = mainMuscles(complex.exercises)
   const cta = dayCta(day)
@@ -29,7 +33,7 @@ export const PlanCard = ({ day, onOpenOther }: { day: DayToday; onOpenOther: () 
     >
       <div className='flex items-center justify-between gap-3'>
         <HeroChip>
-          {complex.byQueue ? `По очереди, ${index + 1} из ${day.complexes.length}` : 'Вне очереди'}
+          {complex.byQueue ? `По очереди, ${place}` : isVariant ? `Вариант, ${place}` : 'Вне очереди'}
         </HeroChip>
         <HeroIconButton
           icon={ShuffleIcon}

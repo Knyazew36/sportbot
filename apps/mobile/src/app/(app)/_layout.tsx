@@ -19,7 +19,8 @@ import { Button } from '@/shared/ui/kit/Button';
 import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen } from '@/shared/ui/kit/Screen';
 import { UndoBar } from '@/shared/ui/kit/UndoBar';
-import { isTabPath, NAV_ROW } from '@/widgets/bottom-nav/nav';
+import { tabBarHeight } from '@/shared/ui/kit/tab-bar';
+import { isTabPath } from '@/widgets/bottom-nav/nav';
 import { CurrentWorkoutBar } from '@/widgets/live-workout-bar/CurrentWorkoutBar';
 
 /**
@@ -116,7 +117,7 @@ const AppGuard = () => {
 
   // Плашка отмены — над всем стеком: правят и на экранах поверх табов (редактор программы).
   // Над меню, если открыт раздел, иначе над жестовой полосой — как navVisible у UndoBar фронта
-  const undoBottom = isTabPath(pathname) ? NAV_ROW + Math.max(8, insets.bottom) + 12 : Math.max(16, insets.bottom + 8);
+  const undoBottom = isTabPath(pathname) ? tabBarHeight(insets.bottom) + 12 : Math.max(16, insets.bottom + 8);
 
   return (
     // Локальная база — своя на пользователя: key пересоздаёт всё под ней при смене аккаунта

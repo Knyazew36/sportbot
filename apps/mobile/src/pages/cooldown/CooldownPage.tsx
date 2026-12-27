@@ -1,7 +1,8 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import { useCooldown } from '@/shared/local/entities/workout';
-import { QueryScreen } from '@/shared/ui/kit/QueryScreen';
+import { SoftQueryScreen } from '@/shared/ui/kit/SoftQueryScreen';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 
 import { CooldownView } from './components/CooldownView';
 
@@ -9,9 +10,11 @@ const CooldownPage = () => {
   const { workoutId, start } = useLocalSearchParams<{ workoutId: string; start?: string }>();
   const cooldown = useCooldown(Number(workoutId));
   return (
-    <QueryScreen query={cooldown} fullscreen>
+    <SoftQueryScreen
+      header={<SoftTopBar onBack={() => router.back()} title="Заминка" />}
+      query={cooldown} fullscreen>
       {(data) => <CooldownView cooldown={data} start={start === '1'} />}
-    </QueryScreen>
+    </SoftQueryScreen>
   );
 };
 

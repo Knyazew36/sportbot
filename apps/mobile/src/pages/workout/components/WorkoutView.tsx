@@ -1,13 +1,12 @@
 import { supersetLabels } from '@sportbot/api/entities/workout'
 import { useKeepAwake } from 'expo-keep-awake'
+import { ArrowRight } from 'lucide-react-native'
 import { View } from 'react-native'
 
 import { useRestNotification } from '@/shared/lib/hooks/use-rest-notification'
-import { Button } from '@/shared/ui/kit/Button'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { Stamp } from '@/shared/ui/kit/Stamp'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet'
 import { useWorkoutScreenBar } from '@/widgets/live-workout-bar/workout-screen-bar'
 import { EditSetSheet } from '@/widgets/workout/EditSetSheet'
@@ -15,18 +14,18 @@ import { EditSetSheet } from '@/widgets/workout/EditSetSheet'
 import { useLeaveGuard } from '../model/use-leave-guard'
 import { useWorkoutFlow } from '../model/use-workout-flow'
 
-import { ElapsedInline } from './ElapsedInline'
 import { EmptyWorkout } from './EmptyWorkout'
 import { ExerciseScreen } from './ExerciseScreen'
 import { FinishPending } from './FinishPending'
 import { LeaveDialog } from './LeaveDialog'
+import { RoundStamp } from './RoundStamp'
 import { RoundEntrySheet } from './RoundEntrySheet'
 import { SetEntrySheet } from './SetEntrySheet'
 import { SupersetScreen } from './SupersetScreen'
 import { SyncStatus } from './SyncStatus'
 import { WorkoutActions } from './WorkoutActions'
 import { WorkoutFocus } from './WorkoutFocus'
-import { WorkoutLanes } from './WorkoutLanes'
+import { WorkoutHeader } from './WorkoutHeader'
 
 export const WorkoutView = ({ workout: saved }: { workout: import('@sportbot/api/entities/workout').Workout }) => {
   // Activity может исчезнуть раньше, чем размонтируется экран: снимать блокировку уже не с чего, ошибку глушим
@@ -62,27 +61,16 @@ export const WorkoutView = ({ workout: saved }: { workout: import('@sportbot/api
         footerTone='bg-background/50'
         header={
           <>
-            <TopBar
-              // Уход — только через окно «Завершить / Свернуть»: случайный тап по стрелке выкидывал из тренировки
-              back={null}
+            <WorkoutHeader
               title={workout.complexName}
-              subtitle={<ElapsedInline startedAt={workout.startedAt} />}
-              action={
-                <Button
-                  variant='success'
-                  size='sm'
-                  onPress={flow.openLeave}
-                >
-                  Завершить
-                </Button>
-              }
+              startedAt={workout.startedAt}
+              items={items}
+              shownId={item.id}
+              onPick={active.pickLane}
+              // Уход — только через окно «Завершить / Свернуть»: случайный тап выкидывал из тренировки
+              onFinish={flow.openLeave}
             />
             <SyncStatus />
-            <WorkoutLanes
-              items={items}
-              currentId={item.id}
-              onPick={active.pickLane}
-            />
           </>
         }
         footer={
@@ -147,7 +135,7 @@ export const WorkoutView = ({ workout: saved }: { workout: import('@sportbot/api
         onOpenChange={open => !open && active.closePreview()}
         top={
           active.previewMembers.length > 1 && (
-            <Segmented
+            <SoftTabs
               stretch
               options={supersetLabels(active.previewMembers).map((label, i) => ({
                 value: String(active.previewMembers[i]!.id),
@@ -160,13 +148,13 @@ export const WorkoutView = ({ workout: saved }: { workout: import('@sportbot/api
         }
         action={
           active.preview && (
-            <Button
-              size='lg'
-              block
+            <KeyButton
+              tone='blue'
+              icon={ArrowRight}
               onPress={active.goToPreview}
             >
               Перейти к упражнению
-            </Button>
+            </KeyButton>
           )
         }
       />
@@ -181,7 +169,7 @@ export const WorkoutView = ({ workout: saved }: { workout: import('@sportbot/api
         onFinish={flow.onFinish}
         onDiscard={flow.onDiscard}
       />
-      <Stamp text={flow.stamp} />
+      <RoundStamp text={flow.stamp} />
       <EditSetSheet
         editing={flow.editing}
         onClose={() => flow.setEditing(null)}

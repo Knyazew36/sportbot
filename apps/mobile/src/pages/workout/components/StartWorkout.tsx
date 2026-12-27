@@ -2,17 +2,17 @@ import { errorCatch } from '@front-cmdt/utils/error-catch';
 import { router } from 'expo-router';
 
 import { ROUTES } from '@/shared/config/routes';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
 import { PageLoader } from '@/shared/ui/kit/PageLoader';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { ScreenState } from '@/shared/ui/kit/ScreenState';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftScreenState } from '@/shared/ui/kit/SoftScreenState';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 
 import { useStartWorkout } from '../model/use-start-workout';
 import { EmptyComplex } from './EmptyComplex';
 import { WarmupStart } from './WarmupStart';
 
-const header = <TopBar back={() => router.replace(ROUTES.TODAY)} title="Тренировка" />;
+const header = <SoftTopBar onBack={() => router.replace(ROUTES.TODAY)} title="Тренировка" />;
 
 /** Начать тренировку, если её ещё нет: «Начать» с «Сегодня» ведёт сюда с complexId */
 export const StartWorkout = ({ complexId }: { complexId?: number }) => {
@@ -24,14 +24,14 @@ export const StartWorkout = ({ complexId }: { complexId?: number }) => {
   if (start.isError)
     return (
       <Screen fullscreen header={header} className="px-gutter">
-        <ScreenState
+        <SoftScreenState
           state="empty"
           title="Не получилось начать"
           description={String(errorCatch(start.error) || 'Проверь, что в активной программе есть тренировка с упражнениями.')}
           action={
-            <ButtonLink href={ROUTES.TODAY} replace variant="outline">
+            <SoftButton variant="tonal" size="lg" onPress={() => router.replace(ROUTES.TODAY)}>
               На «Сегодня»
-            </ButtonLink>
+            </SoftButton>
           }
         />
       </Screen>

@@ -8,22 +8,21 @@ import { useAddSet } from '@/shared/local/entities/workout';
 import { isTimed, timeLabel } from '@sportbot/api/lib/measure';
 import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode';
 import { applyFieldErrors } from '@/shared/lib/form';
-import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { TextField } from '@/shared/ui/kit/TextField';
+import { SoftBoxInput } from '@/shared/ui/kit/SoftBoxInput';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { Text } from '@/shared/ui/kit/Typography';
 
 const AddButton = ({ item, pending, onPress }: { item: WorkoutItem; pending: boolean; onPress: () => void }) => (
-  <Button
-    size="icon-lg"
-    className="self-end"
+  <SoftButton
+    variant="primary"
+    size="icon"
+    className="rounded-field h-auto min-h-14 w-14"
+    icon={Plus}
     loading={pending}
     accessibilityLabel={`Добавить подход в «${item.name}»`}
     onPress={onPress}
-  >
-    <Icon as={Plus} className="size-6" />
-  </Button>
+  />
 );
 
 // Подход на время: одно поле — секунды или мм:сс
@@ -43,13 +42,13 @@ const TimeAddForm = ({ item }: { item: WorkoutItem }) => {
 
   return (
     <View className="mt-3 gap-2">
-      <View className="flex-row gap-2">
+      <View className="flex-row items-stretch gap-2">
         <Controller
           control={control}
           name="time"
           render={({ field }) => (
             <View className="flex-1">
-              <TextField
+              <SoftBoxInput
                 label={`время, ${timeLabel(item.measure)}`}
                 keyboardType={item.measure === 'TIME' ? 'numbers-and-punctuation' : 'number-pad'}
                 invalid={!!formState.errors.time}
@@ -84,13 +83,13 @@ const RepsAddForm = ({ item }: { item: WorkoutItem }) => {
 
   return (
     <View className="mt-3 gap-2">
-      <View className="flex-row gap-2">
+      <View className="flex-row items-stretch gap-2">
         <Controller
           control={control}
           name="weight"
           render={({ field }) => (
             <View className="flex-1">
-              <TextField
+              <SoftBoxInput
                 label={weightLabel(item.weightMode)}
                 placeholder="свой"
                 keyboardType="decimal-pad"
@@ -107,7 +106,7 @@ const RepsAddForm = ({ item }: { item: WorkoutItem }) => {
           name="reps"
           render={({ field }) => (
             <View className="flex-1">
-              <TextField
+              <SoftBoxInput
                 label={repsLabel(item.weightMode)}
                 keyboardType="number-pad"
                 invalid={!!formState.errors.reps}
@@ -121,7 +120,7 @@ const RepsAddForm = ({ item }: { item: WorkoutItem }) => {
         <AddButton item={item} pending={add.isPending} onPress={() => void submit()} />
       </View>
       {about ? (
-        <Text size="2xs" tone="muted">
+        <Text size="2xs" tone="muted" className="px-1">
           {about}
         </Text>
       ) : null}

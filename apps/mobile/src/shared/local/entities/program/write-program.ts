@@ -22,6 +22,7 @@ import { enqueue, type LocalTx, nextLocalId } from '@/shared/sync/outbox';
 
 import { byUiId, uiIdOf } from '../../read-common';
 import { profileOf } from '../workout/write-workout';
+import { baseClientIdOf, queueClientIds } from './queue';
 
 // Редактор своих программ на телефоне — порт ProgramService: те же проверки названий и плана,
 // те же правила суперсетов (normalizeSupersets) и указателя очереди. На сервер — операциями по clientId
@@ -80,10 +81,12 @@ const programOfComplex = (tx: LocalTx, complex: ComplexRow) =>
  */
 const repairPointer = (tx: LocalTx, reset = false) => {
   const settings = profileOf(tx);
-  const ordered = settings.activeProgramClientId
-    ? complexesOfProgram(tx, settings.activeProgramClientId).map((c) => c.clientId)
-    : [];
-  const next = reset ? (ordered[0] ?? null) : nextInQueue(settings.nextComplexClientId, ordered);
+  const rows = settings.activeProgramClientId ? complexesOfProgram(tx, settings.activeProgramClientId) : [];
+  // В очереди только основные комплексы; указатель на варианте встаёт на его основной
+  const ordered = queueClientIds(rows);
+  const next = reset
+    ? (ordered[0] ?? null)
+    : nextInQueue(baseClientIdOf(rows, settings.nextComplexClientId), ordered);
   if (next !== settings.nextComplexClientId) tx.update(profile).set({ nextComplexClientId: next }).run();
 };
 
@@ -240,7 +243,7 @@ export const activateProgram = (db: LocalDb, id: number): number =>
     tx.update(profile)
       .set({
         activeProgramClientId: program.clientId,
-        nextComplexClientId: complexesOfProgram(tx, program.clientId)[0]?.clientId ?? null,
+        nextComplexClientId: queueClientIds(complexesOfProgram(tx, program.clientId))[0] ?? null,
       })
       .run();
     enqueue(tx, { type: 'program.activate', entity: 'Program', clientId: program.clientId, payload: {} });
@@ -292,6 +295,8 @@ export const deleteComplex = (db: LocalDb, id: number): number =>
     const program = programOfComplex(tx, complex);
     tx.delete(complexExercises).where(eq(complexExercises.complexClientId, complex.clientId)).run();
     tx.delete(complexes).where(eq(complexes.clientId, complex.clientId)).run();
+    // Варианты удалённого основного возвращаются в очередь — как removeComplex на сервере
+    tx.update(complexes).set({ variantOfClientId: null }).where(eq(complexes.variantOfClientId, complex.clientId)).run();
     // Указатель очереди на удалённом комплексе — встаёт на первый
     repairPointer(tx);
     enqueue(tx, { type: 'complex.delete', entity: 'Complex', clientId: complex.clientId, payload: {} });
@@ -328,7 +333,8 @@ export const makeNextComplex = (db: LocalDb, id: number): number =>
     const settings = profileOf(tx);
     if (complex.programClientId !== settings.activeProgramClientId)
       throw new Error('Этого комплекса нет в активной программе.');
-    tx.update(profile).set({ nextComplexClientId: complex.clientId }).run();
+    // Выбран вариант: в очереди встаёт его основной, сам вариант — выбор на сегодня
+    tx.update(profile).set({ nextComplexClientId: complex.variantOfClientId ?? complex.clientId }).run();
     tx.update(planDays)
       .set({ suggestedComplexClientId: complex.clientId })
       .where(and(eq(planDays.date, localToday(settings.timeZone)), eq(planDays.status, 'PENDING')))

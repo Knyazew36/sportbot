@@ -1,13 +1,15 @@
-import { ArrowRight } from 'lucide-react-native';
+import { View } from 'react-native';
+import { router } from 'expo-router';
+import { House } from 'lucide-react-native';
 
 import { type WorkoutSummary } from '@sportbot/api/entities/workout';
 import { ShareWorkoutButton } from '@/features/share-workout/ShareWorkoutButton';
 import { ROUTES } from '@/shared/config/routes';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { ScreenHeader } from '@/shared/ui/kit/ScreenHeader';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { WorkoutRecords } from '@/widgets/workout-records/WorkoutRecords';
 import { SummaryHealth } from '@/widgets/workout-summary/SummaryHealth';
 import { SummaryMuscles } from '@/widgets/workout-summary/SummaryMuscles';
@@ -28,35 +30,30 @@ export const SummaryView = ({ summary }: { summary: WorkoutSummary }) => {
 
   return (
     <Screen
-      header={<ScreenHeader title="Финиш" aside={summary.complexName} />}
+      header={<SoftTopBar title="Финиш" subtitle={summary.complexName} />}
       footer={
-        // Поделиться — главное действие итога: карточка уходит из бота в любой чат
         // «Поделиться» — квадрат без подписи, «Домой» забирает всё остальное место
-        <StickyFooter className="flex-nowrap">
-          {counted && <ShareWorkoutButton workoutId={summary.workoutId} iconOnly />}
-          <ButtonLink
-            href={ROUTES.TODAY}
-            replace
-            variant="outline"
-            size="lg"
-            className="min-w-0 flex-1"
-          >
-            Домой
-            <Icon as={ArrowRight} className="size-6" strokeWidth={2.5} />
-          </ButtonLink>
-        </StickyFooter>
+        <SoftStickyFooter className="flex-row items-center">
+          {counted && <ShareWorkoutButton workoutId={summary.workoutId} iconOnly className="size-16 rounded-key" />}
+          <View className="min-w-0 flex-1">
+            <KeyButton tone="contrast" icon={House} onPress={() => router.replace(ROUTES.TODAY)}>
+              Домой
+            </KeyButton>
+          </View>
+        </SoftStickyFooter>
       }
+      className="gap-6 pt-2"
     >
       <SummaryHero summary={summary} />
 
       {/* Рекорды — пик экрана, сразу за серией, а не после сухих цифр */}
       {recordsCount > 0 && (
-        <ScreenSection title="Рекорды" aside={recordsCount}>
+        <SoftSection title="Рекорды" aside={recordsCount}>
           <WorkoutRecords
             records={summary.records}
             tonnageRecord={summary.tonnageRecord && { tonnage: summary.tonnage, previous: summary.tonnageRecord.previous }}
           />
-        </ScreenSection>
+        </SoftSection>
       )}
 
       <SummaryStats summary={summary} />

@@ -2,7 +2,7 @@ import { PencilIcon } from 'lucide-react'
 
 import { useState } from 'react'
 
-import { isPublishable, useMakeNextComplex, useProgram } from '@sportbot/api/entities/program'
+import { isPublishable, useMakeNextComplex, useProgram, queueOf } from '@sportbot/api/entities/program'
 import { PUBLICATION_STATUS } from '@/features/publish-program/publication-status'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { HeroCard, HeroChip, HeroStat, HeroStats } from '@/shared/ui/kit/HeroCard'
@@ -68,8 +68,8 @@ export const ActiveProgram = ({ programId }: { programId: number }) => {
               </div>
               <HeroStats>
                 <HeroStat
-                  label={pluralize(p.complexes.length, WORKOUT_FORMS, { withCount: false })}
-                  value={p.complexes.length}
+                  label={pluralize(queueOf(p.complexes).length, WORKOUT_FORMS, { withCount: false })}
+                  value={queueOf(p.complexes).length}
                 />
                 <HeroStat
                   label={pluralize(exercises, EXERCISE_FORMS, { withCount: false })}
@@ -98,7 +98,7 @@ export const ActiveProgram = ({ programId }: { programId: number }) => {
               trailing={
                 <AddComplexTicket
                   programId={p.id}
-                  count={p.complexes.length}
+                  count={queueOf(p.complexes).length}
                 />
               }
             />

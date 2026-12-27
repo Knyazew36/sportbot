@@ -5,35 +5,35 @@ import { pluralize } from '@front-cmdt/utils/pluralize';
 import { complexLetter, type ProgramComplex } from '@sportbot/api/entities/program';
 
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms';
-import { GUTTER } from '@/shared/theme/tokens';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { Ticket } from '@/shared/ui/kit/Ticket';
-import { Eyebrow } from '@/shared/ui/kit/Typography';
+import { SectionHead } from '@/shared/ui/kit/SectionHead';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Text, Title } from '@/shared/ui/kit/Typography';
 
 import { ComplexSheet } from './ComplexSheet';
+import { QUEUE_PADDING, TILE_GAP, TILE_WIDTH } from './queue-size';
 
 type ComplexQueueProps = {
   complexes: ProgramComplex[];
-  /** Какой билет подсвечен: следующий по очереди или выбранный на сегодня */
+  /** Какая плитка подсвечена: следующая по очереди или выбранная на сегодня */
   activeId: number | undefined;
+  /** Подпись подсвеченной плитки: «следующая» */
+  activeLabel?: string;
   aside?: string;
   /** Выбор комплекса из шторки; без него шторка только показывает состав */
   onPick?: (id: number) => void;
   pickLabel?: string;
   /** Своё действие в шторке комплекса вместо выбора */
   action?: (complex: ProgramComplex, close: () => void) => ReactNode;
-  /** Последний билет ленты, например «Добавить тренировку» */
+  /** Последняя плитка ленты, например «Добавить тренировку» */
   trailing?: ReactNode;
 };
 
-// Билет шириной 152 + зазор 8 — шаг ленты для прокрутки к активному
-const TICKET_STEP = 160;
-
-// Очередь комплексов программы билетами — порт widgets/complex-queue/ComplexQueue.tsx.
-// Билет открывает состав комплекса в шторке
+// Очередь комплексов программы лентой плиток — порт widgets/complex-queue/ComplexQueue.tsx.
+// Плитка открывает состав комплекса в шторке
 export const ComplexQueue = ({
   complexes,
   activeId,
+  activeLabel,
   aside,
   onPick,
   pickLabel,
@@ -44,36 +44,61 @@ export const ComplexQueue = ({
   const listRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(0);
 
-  // Активный билет может уехать за край ленты — прокручиваем к нему только ленту
+  // Активная плитка может уехать за край ленты — прокручиваем к ней только ленту
   const activeIndex = complexes.findIndex((c) => c.id === activeId);
   useEffect(() => {
     if (activeIndex < 0 || !width) return;
-    const x = GUTTER + activeIndex * TICKET_STEP - (width - 152) / 2;
+    const x = QUEUE_PADDING + activeIndex * (TILE_WIDTH + TILE_GAP) - (width - TILE_WIDTH) / 2;
     listRef.current?.scrollTo({ x: Math.max(x, 0), animated: true });
   }, [activeIndex, width]);
 
   return (
-    <ScreenSection title="Очередь тренировок" aside={aside} bleed>
+    <View className="gap-3">
+      <View className="gap-0.5">
+        <SectionHead title="Очередь тренировок" />
+        {aside ? (
+          <Text size="xs" className="px-5 text-sb-ink/55">
+            {aside}
+          </Text>
+        ) : null}
+      </View>
+      {/* Свой ScrollView вместо Rail: лента подъезжает к активной плитке, а Rail ref не отдаёт */}
       <ScrollView
         ref={listRef}
         horizontal
         showsHorizontalScrollIndicator={false}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-        contentContainerClassName="px-gutter gap-2"
+        contentContainerClassName="gap-2.5 px-5 py-1"
       >
         {complexes.map((c, i) => (
-          <Ticket
-            key={c.id}
-            kicker="Тренировка"
-            mark={complexLetter(i)}
-            title={c.name}
-            active={c.id === activeId}
-            onPress={() => setOpened({ complex: c, index: i })}
-          >
-            <Eyebrow>{pluralize(c.exercises.length, EXERCISE_FORMS)}</Eyebrow>
-          </Ticket>
+          <View key={c.id} className="w-[150px] shrink-0">
+            <Tile
+              tone={c.id === activeId ? 'accent' : 'sheet'}
+              className="min-h-[148px] grow justify-between gap-3"
+              onPress={() => setOpened({ complex: c, index: i })}
+            >
+              <View className="flex-row items-center justify-between gap-2">
+                <Title size="xl" className="text-sb-blue">
+                  {complexLetter(i)}
+                </Title>
+                {c.id === activeId && activeLabel ? (
+                  <Text size="2xs" className="font-sans-bold text-sb-blue">
+                    {activeLabel}
+                  </Text>
+                ) : null}
+              </View>
+              <View className="gap-1">
+                <Title size="sm" numberOfLines={3}>
+                  {c.name}
+                </Title>
+                <Text size="2xs" className="text-sb-ink/55">
+                  {pluralize(c.exercises.length, EXERCISE_FORMS)}
+                </Text>
+              </View>
+            </Tile>
+          </View>
         ))}
-        {trailing ? <View className="self-start">{trailing}</View> : null}
+        {trailing ? <View className="w-[150px] shrink-0">{trailing}</View> : null}
       </ScrollView>
       <ComplexSheet
         complex={opened}
@@ -83,6 +108,6 @@ export const ComplexQueue = ({
         pickLabel={pickLabel}
         action={action}
       />
-    </ScreenSection>
+    </View>
   );
 };

@@ -2,9 +2,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { useActiveProgram } from '@/shared/local/entities/program';
 
-import { QueryScreen } from '@/shared/ui/kit/QueryScreen';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { SoftQueryScreen } from '@/shared/ui/kit/SoftQueryScreen';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { Text } from '@/shared/ui/kit/Typography';
 
 import { WorkoutPlan } from './components/WorkoutPlan';
@@ -15,24 +15,23 @@ const TodayWorkoutPage = () => {
   const program = useActiveProgram();
 
   return (
-    <QueryScreen query={program} fullscreen>
+    <SoftQueryScreen query={program} fullscreen>
       {(data) => {
         const complex = data.complexes.find((c) => c.id === complexId);
+        const empty = complex && complex.exercises.length === 0 && !complex.cardioName;
         return (
           <Screen
             fullscreen
-            header={<TopBar back={() => router.back()} title={complex?.name ?? 'Тренировка'} />}
-            className="px-gutter"
+            header={<SoftTopBar onBack={() => router.back()} title={complex?.name ?? 'Тренировка'} />}
+            className="px-gutter gap-4 pt-4 pb-8"
           >
-            {!complex && <Text tone="muted">Тренировки нет в активной программе.</Text>}
-            {complex && complex.exercises.length === 0 && !complex.cardioName && (
-              <Text tone="muted">В тренировке пока нет упражнений.</Text>
-            )}
-            {complex && <WorkoutPlan complex={complex} />}
+            {!complex && <Text className="px-2 text-sb-ink/55">Тренировки нет в активной программе.</Text>}
+            {empty && <Text className="px-2 text-sb-ink/55">В тренировке пока нет упражнений.</Text>}
+            {complex && !empty && <WorkoutPlan complex={complex} />}
           </Screen>
         );
       }}
-    </QueryScreen>
+    </SoftQueryScreen>
   );
 };
 

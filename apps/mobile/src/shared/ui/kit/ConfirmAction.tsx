@@ -8,12 +8,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from './AlertDialog';
-import { Button, type ButtonProps } from './Button';
-import { Input } from './Input';
+import type { ButtonProps } from './Button';
+import { SoftButton } from './SoftButton';
+import { SoftInput } from './SoftField';
 
 type ConfirmActionProps = {
-  /** Кнопка-триггер, например <Button variant="destructive" block /> — подпись берётся из children */
-  trigger: ReactElement<ButtonProps>;
+  /** Кнопка-триггер, например <SoftButton variant="danger" /> — подпись берётся из children */
+  trigger: ReactElement<Pick<ButtonProps, 'onPress' | 'children'>>;
   children: ReactNode;
   title: string;
   description?: ReactNode;
@@ -71,7 +72,7 @@ export const ConfirmAction = ({
             {description ? <AlertDialogDescription>{description}</AlertDialogDescription> : null}
           </AlertDialogHeader>
           {confirmWord ? (
-            <Input
+            <SoftInput
               value={typed}
               onChangeText={setTyped}
               placeholder={`Введите «${confirmWord}»`}
@@ -81,12 +82,18 @@ export const ConfirmAction = ({
             />
           ) : null}
           <AlertDialogFooter>
-            <Button variant="outline" block onPress={() => change(false)}>
+            <SoftButton variant="tonal" size="lg" onPress={() => change(false)}>
               Отмена
-            </Button>
-            <Button variant={confirmVariant} block loading={pending} disabled={!wordMatches} onPress={() => void confirm()}>
+            </SoftButton>
+            <SoftButton
+              variant={confirmVariant === 'destructive' ? 'danger' : 'primary'}
+              size="lg"
+              loading={pending}
+              disabled={!wordMatches}
+              onPress={() => void confirm()}
+            >
               {confirmLabel}
-            </Button>
+            </SoftButton>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

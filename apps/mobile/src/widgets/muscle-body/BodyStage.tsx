@@ -5,7 +5,7 @@ import type { SharedValue } from 'react-native-reanimated'
 
 import { type ReactNode, useMemo } from 'react'
 
-import { Segmented } from '@/shared/ui/kit/Segmented'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 
 import type { BodyScene } from './scene'
 import type { Side } from './use-muscle-body'
@@ -48,7 +48,7 @@ export const BodyStage = ({ scene, picture, side, onTurn, label, height, childre
 
   return (
     <View
-      className='border-foreground bg-card border-[1.5px]'
+      className='bg-sb-sheet rounded-tile overflow-hidden'
       style={{ height }}
     >
       <GestureDetector gesture={gesture}>
@@ -68,10 +68,13 @@ export const BodyStage = ({ scene, picture, side, onTurn, label, height, childre
         pointerEvents='box-none'
         className='absolute inset-x-0 bottom-2 items-center'
       >
-        <Segmented
+        <SoftTabs
           options={SIDES}
           value={side}
           onValueChange={onTurn}
+          size='sm'
+          ariaLabel='Сторона фигуры'
+          className='self-center'
         />
       </View>
       {children}

@@ -1,16 +1,17 @@
 import { forwardRef, useImperativeHandle } from 'react';
 import { View } from 'react-native';
+import { Bell, BellOff } from 'lucide-react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 
 import { onboardingRemindSchema, type OnboardingRemindValues } from '@sportbot/api/entities/onboarding';
 import { applyFieldErrors } from '@/shared/lib/form';
+import { ChoiceGroup, ChoiceTile } from '@/shared/ui/kit/ChoiceTile';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
 
 import { REMIND_OPTIONS } from '../model/remind';
 import type { StepHandle } from '../model/steps';
 import { BotPreview } from './BotPreview';
-import { ChoiceTile } from './ChoiceTile';
 
 type StepRemindProps = {
   defaultValues: Partial<OnboardingRemindValues>;
@@ -41,20 +42,21 @@ export const StepRemind = forwardRef<StepHandle, StepRemindProps>(({ defaultValu
         render={({ field }) => (
           <>
             <BotPreview morningTime={morningTime} eveningTime={eveningTime} muted={field.value === 'no'} />
-            <View accessibilityRole="radiogroup" accessibilityLabel="Напоминания" className="flex-row gap-3">
+            <ChoiceGroup accessibilityLabel="Напоминания" columns={2}>
               {REMIND_OPTIONS.map((option) => (
                 <ChoiceTile
                   key={option.value}
                   title={option.label}
+                  icon={option.value === 'yes' ? Bell : BellOff}
                   selected={field.value === option.value}
-                  className="h-28"
-                  onPress={() => {
+                  className="min-h-28"
+                  onSelect={() => {
                     field.onChange(option.value);
                     onPick(option.value);
                   }}
                 />
               ))}
-            </View>
+            </ChoiceGroup>
           </>
         )}
       />

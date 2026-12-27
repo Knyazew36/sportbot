@@ -1,10 +1,9 @@
 import { deltaText, setText, type StatsRecord } from '@sportbot/api/entities/stats'
-import { type Href, router } from 'expo-router'
+import type { Href } from 'expo-router'
 import { Trophy } from 'lucide-react-native'
 
 import { formatDate } from '@/shared/lib/format'
-import { Icon } from '@/shared/ui/kit/Icon'
-import { ListRow } from '@/shared/ui/kit/ListRow'
+import { Row } from '@/shared/ui/kit/RowGroup'
 import { Poster } from '@/shared/ui/kit/Typography'
 
 type RecordRowProps = { record: StatsRecord; to: Href }
@@ -22,21 +21,18 @@ const gainText = ({ unit, set, previous }: StatsRecord) => {
 // Личный рекорд — порт widgets/stats/RecordRow.tsx: прирост крупно, под названием — «было → стало».
 // Строка ведёт на прогресс упражнения
 export const RecordRow = ({ record, to }: RecordRowProps) => (
-  <ListRow
-    lead={
-      <Icon
-        as={Trophy}
-        className='text-sb-gold size-4'
-      />
-    }
+  <Row
+    icon={Trophy}
+    tone='gold'
     title={record.name}
-    meta={`${formatDate(record.date, 'd MMM')} · ${setText(record.previous, record.unit, record.weightMode)} → ${setText(record.set, record.unit, record.weightMode)}`}
-    onPress={() => router.push(to)}
+    to={to}
+    meta={`${formatDate(record.date, 'd MMM')}, ${setText(record.previous, record.unit, record.weightMode)} → ${setText(record.set, record.unit, record.weightMode)}`}
     trail={
       <Poster
-        size='sm'
-        tone='primary'
+        size='xs'
         numeric
+        numberOfLines={1}
+        className='text-sb-blue normal-case'
       >
         {gainText(record)}
       </Poster>

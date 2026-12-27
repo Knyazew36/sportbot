@@ -22,5 +22,12 @@ export interface SyncComplexRowDto {
      * @nullable
      */
   warmupMinutes: number | null;
+  /**
+     * Основной комплекс, чьим вариантом является этот; null — стоит в очереди
+     * @nullable
+     */
+  variantOfId: number | null;
+  /** @nullable */
+  variantOfClientId: string | null;
   updatedAt: string;
 }

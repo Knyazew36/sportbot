@@ -1,84 +1,88 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { ArrowRight } from 'lucide-react-native';
 
 import { usePickComplex, useToday } from '@/shared/local/entities/day';
 import { useFinishQueued } from '@/shared/local/entities/workout';
 
-import { Button } from '@/shared/ui/kit/Button';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 
 import { SessionExpiredBanner } from '@/widgets/session-expired/SessionExpiredBanner';
 
-import { DayMenu } from './components/DayMenu';
-import { DoneDay } from './components/DoneDay';
-import { FinishQueuedDay } from './components/FinishQueuedDay';
-import { InProgressDay } from './components/InProgressDay';
-import { MissedDay } from './components/MissedDay';
-import { NoProgramDay } from './components/NoProgramDay';
+import { ContextTiles } from './components/ContextTiles';
+import { DayCard } from './components/day-card/DayCard';
+import { DayQuestions } from './components/DayQuestions';
+import { DoneActions } from './components/DoneActions';
+import { DoneResults } from './components/DoneResults';
+import { ExerciseRail } from './components/ExerciseRail';
+import { NextUpTile } from './components/NextUpTile';
 import { OtherComplexSheet } from './components/OtherComplexSheet';
-import { PauseDay } from './components/PauseDay';
-import { RestDay } from './components/RestDay';
-import { TrainingDay } from './components/TrainingDay';
-import { dayCta, workoutHref } from './model/cta';
+import { PlanChange } from './components/PlanChange';
+import { TodayTop } from './components/TodayTop';
+import { workoutHref } from './model/cta';
+import { useTrainingDay } from './model/use-training-day';
 
-// Главный экран (frontend-tz, 7) — порт pages/today: одно из состояний дня, серия, неделя и что дальше.
-// Баннера «бот не может писать» нет: в приложении напоминания придут push-уведомлениями (MOBILE_TZ.md, раздел 11)
+// Главный экран (frontend-tz, 7) — порт pages/today: день и неделя, карточка состояния с главным действием,
+// дальше — подсказки. Баннера «бот не может писать» нет: в приложении напоминания приходят push-уведомлениями
 const TodayPage = () => {
   const today = useToday();
   const pick = usePickComplex();
   // Три пропуска подряд — ответ на «не буду» один раз предлагает паузу
   const [suggestPause, setSuggestPause] = useState(false);
+  // Внеплановая тренировка в день отдыха или пропуска — какую именно, спрашиваем
   const [pickOpen, setPickOpen] = useState(false);
+  const training = useTrainingDay(setSuggestPause);
 
   // Завершение ждёт сети: сервер ещё говорит «идёт», но продолжать уже нечего
   const finishQueued = useFinishQueued(today.data?.workout?.id);
-  const action = today.data && !finishQueued ? dayCta(today.data) : null;
-  // Запасные действия есть только у дня, где тренировку ещё не начинали
-  const menu = today.data?.state === 'TRAINING' && !!today.data.complex;
 
   return (
-    <Screen
-      onRefresh={() => void today.refetch()}
-      refreshing={today.isRefetching}
-      footer={
-        action && (
-          <StickyFooter className={menu ? 'justify-between' : undefined}>
-            {menu && <DayMenu day={today.data!} onPickComplex={pick.mutate} onMissed={setSuggestPause} />}
-            {action.pick ? (
-              <Button variant={action.variant} size="lg" iconRight={ArrowRight} onPress={() => setPickOpen(true)}>
-                {action.label}
-              </Button>
-            ) : (
-              <ButtonLink href={action.href} variant={action.variant} size="lg" iconRight={ArrowRight}>
-                {action.label}
-              </ButtonLink>
-            )}
-          </StickyFooter>
-        )
-      }
-    >
+    <Screen onRefresh={() => void today.refetch()} refreshing={today.isRefetching} className="gap-6 pt-4">
       <SessionExpiredBanner />
-      <QueryState query={today}>
-        {(day) => (
-          <>
-            {day.state === 'TRAINING' && day.complex && (
-              <TrainingDay day={day} onPickComplex={pick.mutate} onMissed={setSuggestPause} />
-            )}
-            {day.state === 'REST' && <RestDay day={day} />}
-            {day.state === 'IN_PROGRESS' &&
-              day.workout &&
-              (finishQueued ? <FinishQueuedDay day={day} /> : <InProgressDay day={day} />)}
-            {day.state === 'DONE' && <DoneDay day={day} />}
-            {day.state === 'MISSED' && <MissedDay day={day} suggestPause={suggestPause} />}
-            {day.state === 'PAUSE' && day.pause && <PauseDay day={day} />}
-            {/* Комплекс дня не нашёлся — программа пустая */}
-            {(day.state === 'NO_PROGRAM' || (day.state === 'TRAINING' && !day.complex)) && <NoProgramDay />}
-          </>
-        )}
-      </QueryState>
+      <SoftQueryState query={today}>
+        {(day) => {
+          const complex = day.state === 'TRAINING' ? day.complex : null;
+          const empty = day.state === 'NO_PROGRAM' || (day.state === 'TRAINING' && !day.complex);
+
+          return (
+            <>
+              {!empty && <TodayTop day={day} finishQueued={finishQueued} />}
+              <DayQuestions day={day} onMissed={setSuggestPause} />
+              <DayCard
+                day={day}
+                finishQueued={finishQueued}
+                suggestPause={suggestPause}
+                onOpenOther={training.openOther}
+                onOpenPick={() => setPickOpen(true)}
+              />
+              {complex && <ExerciseRail complex={complex} />}
+              {day.state === 'DONE' && day.workout && <DoneResults workoutId={day.workout.id} />}
+              {(day.state === 'DONE' || day.state === 'MISSED' || (day.state === 'PAUSE' && !day.pause?.expired)) && (
+                <NextUpTile day={day} />
+              )}
+              {(complex || day.state === 'DONE' || day.state === 'REST') && <ContextTiles />}
+              {day.state === 'DONE' && <DoneActions day={day} />}
+              {complex && (
+                <>
+                  <PlanChange
+                    canPick={day.complexes.length >= 2}
+                    onOpenOther={training.openOther}
+                    onSkip={training.skip}
+                  />
+                  <OtherComplexSheet
+                    open={training.otherOpen}
+                    onOpenChange={training.setOtherOpen}
+                    programName={day.programName}
+                    complexes={day.complexes}
+                    currentId={complex.id}
+                    onPick={pick.mutate}
+                  />
+                </>
+              )}
+            </>
+          );
+        }}
+      </SoftQueryState>
       {today.data && (
         <OtherComplexSheet
           open={pickOpen}

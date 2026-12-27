@@ -1,10 +1,10 @@
-import { View } from 'react-native';
 import { Ban, Check, PencilLine, Play, RotateCcw, SkipForward } from 'lucide-react-native';
 
 import type { CatalogStretch } from '@sportbot/api/entities/catalog';
 import { useCreateStretchExclusion, useIsStretchExcluded } from '@/shared/local/entities/profile';
-import { Button } from '@/shared/ui/kit/Button';
-import { Icon } from '@/shared/ui/kit/Icon';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
 import { HoldControls } from '@/widgets/catalog/HoldControls';
 
 type StretchFooterProps = {
@@ -37,32 +37,22 @@ export const StretchFooter = ({ stretch: s, side, onSide, onEdit }: StretchFoote
     );
 
   return (
-    <View className="border-border bg-background px-gutter flex-row items-center gap-2 border-t-[1.5px] pt-3 pb-4">
-      <Button
-        variant="outline"
-        size="icon-lg"
-        contentClassName="size-[60px]"
-        accessibilityLabel="Предложить правку"
-        onPress={onEdit}
-      >
-        <Icon as={PencilLine} className="size-6" />
-      </Button>
-      {/* Исключённую возвращают из строки под названием — тут кнопка только «убрать» */}
+    <SoftStickyFooter className="flex-row items-start">
+      <SoftButton size="icon" className="size-16" icon={PencilLine} accessibilityLabel="Предложить правку" onPress={onEdit} />
+      {/* Исключённую возвращают из плашки под названием — тут кнопка только «убрать» */}
       {!excluded && (
-        <Button
-          variant="outline"
-          size="icon-lg"
+        <SoftButton
+          size="icon"
+          className="size-16"
+          icon={Ban}
           loading={exclude.isPending}
           onPress={() => exclude.mutate(s.id)}
-          contentClassName="size-[60px]"
           accessibilityLabel="Не предлагать в заминке"
-        >
-          <Icon as={Ban} className="size-6" />
-        </Button>
+        />
       )}
-      <Button size="lg" icon={Play} className="flex-1" onPress={() => onSide(1)}>
+      <KeyButton className="min-w-0 flex-1" onPress={() => onSide(1)}>
         Попробовать
-      </Button>
-    </View>
+      </KeyButton>
+    </SoftStickyFooter>
   );
 };

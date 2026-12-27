@@ -5,7 +5,7 @@ import { type Program, programNameSchema, type ProgramNameValues } from '@sportb
 import { useRenameProgram } from '@/shared/local/entities/program';
 
 import { applyFieldErrors } from '@/shared/lib/form';
-import { TextField } from '@/shared/ui/kit/TextField';
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField';
 
 // Название программы: сохраняется, когда поле теряет фокус или нажали «Готово» на клавиатуре
 export const ProgramNameForm = ({ program }: { program: Program }) => {
@@ -26,27 +26,28 @@ export const ProgramNameForm = ({ program }: { program: Program }) => {
   });
 
   return (
-    <Controller
-      control={control}
-      name="name"
-      render={({ field }) => (
-        <TextField
-          label="Название программы"
-          placeholder="Например, «Сила. Сплит на 3 дня»"
-          description={
-            program.publication === 'PUBLISHED' ? 'Новое название попадёт в каталог после проверки' : undefined
-          }
-          error={errors.name}
-          value={field.value}
-          onChangeText={field.onChange}
-          onBlur={() => {
-            field.onBlur();
-            void save();
-          }}
-          onSubmitEditing={() => void save()}
-          returnKeyType="done"
-        />
-      )}
-    />
+    <SoftFieldBox
+      label="Название программы"
+      hint={program.publication === 'PUBLISHED' ? 'Новое название попадёт в каталог после проверки' : undefined}
+      error={errors.name?.message}
+    >
+      <Controller
+        control={control}
+        name="name"
+        render={({ field }) => (
+          <SoftInput
+            placeholder="Например, «Сила. Сплит на 3 дня»"
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={() => {
+              field.onBlur();
+              void save();
+            }}
+            onSubmitEditing={() => void save()}
+            returnKeyType="done"
+          />
+        )}
+      />
+    </SoftFieldBox>
   );
 };

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 
 import { useCurrentWorkout, useFinishSucceeded } from '@/shared/local/entities/workout';
-import { QueryScreen } from '@/shared/ui/kit/QueryScreen';
+import { SoftQueryScreen } from '@/shared/ui/kit/SoftQueryScreen';
 import { ROUTES } from '@/shared/config/routes';
 
 import { StartWorkout } from './components/StartWorkout';
@@ -30,7 +30,7 @@ const WorkoutPage = () => {
   if (wantsStart && !current.data?.workout) return <StartWorkout complexId={complexId} />;
 
   return (
-    <QueryScreen query={current} fullscreen>
+    <SoftQueryScreen query={current} fullscreen>
       {({ workout }) => {
         if (workout) return <WorkoutView workout={workout} />;
         if (finished && shownId) {
@@ -43,7 +43,7 @@ const WorkoutPage = () => {
         }
         return <StartWorkout complexId={complexId} />;
       }}
-    </QueryScreen>
+    </SoftQueryScreen>
   );
 };
 

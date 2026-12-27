@@ -2,8 +2,8 @@ import { View } from 'react-native';
 
 import { deltaText, setText, type StatsProgress, type StatsProgressItem } from '@sportbot/api/entities/stats';
 
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Poster, Text } from '@/shared/ui/kit/Typography';
 
 const STATUS: Record<StatsProgressItem['status'], string | null> = {
   growing: null,
@@ -31,27 +31,29 @@ export const ProgressHeadline = ({ summary, points, periodText }: ProgressHeadli
   const status = STATUS[summary.status];
 
   return (
-    <ScreenSection>
-      <Eyebrow>{points.length ? `Лучший подход ${periodText}` : 'Лучший подход за всё время'}</Eyebrow>
-      <Poster size="3xl" numeric fit>
+    <Tile className="mx-gutter gap-2">
+      <Text size="sm" className="text-sb-ink/55">
+        {points.length ? `Лучший подход ${periodText}` : 'Лучший подход за всё время'}
+      </Text>
+      <Poster size="3xl" numeric fit className="py-1 normal-case">
         {setText(best, summary.unit, summary.weightMode)}
       </Poster>
       <View>
         {delta ? (
-          <Poster size="sm" tone={summary.delta > 0 ? 'primary' : 'inherit'} numeric>
+          <Text size="lg" medium className={summary.delta > 0 ? 'text-sb-blue' : 'text-sb-ink'}>
             {delta} {periodText}
-          </Poster>
+          </Text>
         ) : (
-          <Text size="sm" tone="muted">
+          <Text size="sm" className="text-sb-ink/55">
             {points.length ? `${periodText} ${status ?? 'без изменений'}` : `${periodText} не делали`}
           </Text>
         )}
         {delta && status && (
-          <Text size="sm" tone="muted">
+          <Text size="sm" className="text-sb-ink/55">
             {status}
           </Text>
         )}
       </View>
-    </ScreenSection>
+    </Tile>
   );
 };

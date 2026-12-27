@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -19,9 +19,12 @@ import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer';
 import type { useStopwatch } from '@/shared/lib/hooks/use-stopwatch';
 import { cn } from '@/shared/lib/utils';
 import { haptic } from '@/shared/lib/haptics';
-import { Button } from '@/shared/ui/kit/Button';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { timerFontSize } from '@/shared/ui/kit/timer-size';
 import { Icon } from '@/shared/ui/kit/Icon';
-import { Clock, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Clock, Text, Title } from '@/shared/ui/kit/Typography';
+import { Num } from '@/widgets/workout/Num';
 
 import { useFocusSizes } from '../model/use-focus-sizes';
 import { FocusShell } from './FocusShell';
@@ -45,6 +48,8 @@ const repsText = (min: number, max: number, measure: Measure) =>
 // а нажатие одно — в конце. Ввод — одной шторкой после круга
 export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, onRestart, onCancel }: FocusRoundProps) => {
   const sizes = useFocusSizes();
+  const { width } = useWindowDimensions();
+  const time = formatSeconds(stopwatch.elapsed);
   const still = useReducedMotion();
   const labels = supersetLabels(round.members);
   const label = (id: number) => labels[round.members.findIndex((e) => e.id === id)]!;
@@ -87,63 +92,56 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
               className="bg-rest items-center justify-center rounded-full active:scale-95"
             >
               <Icon as={Play} className="size-7 text-black" fill="currentColor" />
-              <Poster size="xs" className="mt-1.5 text-black">
+              <Title size="sm" className="mt-1.5 text-black">
                 дальше
-              </Poster>
+              </Title>
             </Pressable>
           </Animated.View>
         )
       }
       actions={
         <>
-          <Button variant="success" size="xl" block onPress={onFinish}>
-            <Icon as={Check} className="size-7" strokeWidth={3} />
+          <KeyButton tone="mint" size="xl" icon={Check} onPress={onFinish}>
             Закончил круг
-          </Button>
-          <View className="flex-row gap-3">
-            <Button
-              variant={paused ? 'rest' : 'outline'}
-              className="flex-1"
-              contentClassName="px-2"
+          </KeyButton>
+          <View className="flex-row gap-2">
+            <SoftButton
+              variant={paused ? 'rest' : 'paper'}
+              size="lg"
+              className="flex-1 px-2"
+              icon={paused ? Play : Pause}
               onPress={togglePause}
               accessibilityLabel={paused ? 'Продолжить круг' : 'Поставить круг на паузу'}
             >
-              <Icon as={paused ? Play : Pause} className="size-5" fill="currentColor" />
               {paused ? 'Дальше' : 'Пауза'}
-            </Button>
-            <Button variant="outline" className="flex-1" contentClassName="px-2" onPress={onRestart}>
-              <Icon as={TimerReset} className="size-5" />
+            </SoftButton>
+            <SoftButton variant="paper" size="lg" className="flex-1 px-2" icon={TimerReset} onPress={onRestart}>
               Сначала
-            </Button>
+            </SoftButton>
             {/* Отмена сбрасывает весь круг: ввода ещё не было, записывать нечего */}
-            <Button variant="outline" className="flex-1" contentClassName="px-2" onPress={onCancel}>
-              <Icon as={X} className="size-5" />
+            <SoftButton variant="paper" size="lg" className="flex-1 px-2" icon={X} onPress={onCancel}>
               Отмена
-            </Button>
+            </SoftButton>
           </View>
         </>
       }
     >
-      <Clock fontSize={sizes.roundClock} style={sizes.roundClockStyle} className={cn(paused && 'opacity-50')}>
-        {formatSeconds(stopwatch.elapsed)}
+      <Clock fontSize={timerFontSize(time, sizes.roundClock, width - 40)} className={cn(paused && 'opacity-50')}>
+        {time}
       </Clock>
-      {/* Весь круг списком: взгляд на экран между упражнениями — и видно, что дальше и сколько повторов.
-          Разделители — верхней рамкой строк: divide-* в Uniwind нет */}
-      <Animated.View style={burst} className="border-border w-full border-[1.5px]">
-        {round.round.map((e, i) => (
-          <View
-            key={e.id}
-            className={cn('flex-row items-center gap-3 px-3 py-2.5', i > 0 && 'border-border border-t-[1.5px]')}
-          >
-            <Poster size="xs" tone="primary" className="w-7 shrink-0">
+      {/* Весь круг списком: взгляд на экран между упражнениями — и видно, что дальше и сколько повторов */}
+      <Animated.View style={burst} className="bg-sb-sheet rounded-tile w-full px-4 py-1">
+        {round.round.map((e) => (
+          <View key={e.id} className="flex-row items-center gap-3 py-2.5">
+            <Num size="xs" tone="primary" className="w-7 shrink-0">
               {label(e.id)}
-            </Poster>
+            </Num>
             <Text size="md" className="min-w-0 flex-1" numberOfLines={1}>
               {e.name}
             </Text>
-            <Poster size="xs" numeric className="shrink-0">
+            <Num size="xs" numeric className="shrink-0">
               {repsText(e.repsMin, e.repsMax, e.measure)}
-            </Poster>
+            </Num>
           </View>
         ))}
       </Animated.View>

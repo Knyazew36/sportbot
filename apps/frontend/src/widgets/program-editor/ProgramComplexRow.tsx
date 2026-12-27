@@ -2,7 +2,7 @@ import { complexLetter, type ProgramComplex } from '@sportbot/api/entities/progr
 import { pluralize } from '@front-cmdt/utils/pluralize'
 import { SortableRow } from '@/shared/ui/kit/SortableList'
 import { Text, Title } from '@/shared/ui/kit/Typography'
-import { EXERCISE_FORMS, SET_FORMS } from '@/shared/lib/plural-forms'
+import { EXERCISE_FORMS, SET_FORMS, VARIANT_FORMS } from '@/shared/lib/plural-forms'
 
 // Сколько упражнений показать в строке: больше — строка распухает, меньше — не видно, что это тренировка
 const PREVIEW = 3
@@ -10,6 +10,8 @@ const PREVIEW = 3
 type ProgramComplexRowProps = {
   complex: ProgramComplex
   index: number
+  /** Сколько у тренировки вариантов: они на её странице, в очереди не стоят */
+  variantCount?: number
   /** Страница комплекса */
   to: string
   /** Строку отпустили после перетаскивания — сохранить новый порядок */
@@ -18,11 +20,15 @@ type ProgramComplexRowProps = {
 
 // Тренировка в очереди программы: ручка для перетаскивания и переход на её страницу.
 // Первые упражнения видны прямо в строке — так понятно, что это целое занятие, а не папка
-export const ProgramComplexRow = ({ complex, index, to, onDrop }: ProgramComplexRowProps) => {
+export const ProgramComplexRow = ({ complex, index, variantCount = 0, to, onDrop }: ProgramComplexRowProps) => {
   const names = complex.exercises.slice(0, PREVIEW).map(e => e.name)
   const more = complex.exercises.length - names.length
   const sets = complex.exercises.reduce((sum, e) => sum + e.sets, 0)
-  const counts = `${pluralize(complex.exercises.length, EXERCISE_FORMS)}, ${pluralize(sets, SET_FORMS)}`
+  const counts = [
+    pluralize(complex.exercises.length, EXERCISE_FORMS),
+    pluralize(sets, SET_FORMS),
+    ...(variantCount ? [`ещё ${pluralize(variantCount, VARIANT_FORMS)}`] : []),
+  ].join(', ')
 
   return (
     <SortableRow

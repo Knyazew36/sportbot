@@ -10,17 +10,14 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Undo2 } from 'lucide-react-native';
 
-import { useTheme } from '@/shared/theme/ThemeProvider';
-
-import { Button } from './Button';
-import { Lanes } from './Patterns';
+import { SoftButton } from './SoftButton';
 import { Text } from './Typography';
+import { SLIDE } from './motion';
 import { undoBar, type UndoItem } from './undo-bar';
 
 /** Смахнули дальше — плашка уходит без отмены */
@@ -31,7 +28,7 @@ type UndoBarProps = {
   bottom: number;
 };
 
-// Отмена последней правки — порт shared/ui/kit/UndoBar.tsx: чёрная плашка у большого пальца, над нижним меню.
+// Отмена последней правки — порт shared/ui/kit/UndoBar.tsx: чернильная плитка у большого пальца, над нижним меню.
 // Снизу тает дорожка — видно, сколько осталось до отправки. Подключается один раз в оболочке; показывают через undoBar.show
 export const UndoBar = ({ bottom }: UndoBarProps) => {
   const item = useSyncExternalStore(undoBar.subscribe, undoBar.get);
@@ -46,9 +43,8 @@ export const UndoBar = ({ bottom }: UndoBarProps) => {
           key={item.id}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
-          entering={still ? FadeIn.duration(150) : FadeInDown.springify().stiffness(520).damping(36)}
+          entering={still ? FadeIn.duration(150) : FadeInDown.duration(SLIDE.duration).easing(SLIDE.easing)}
           exiting={still ? FadeOut.duration(150) : FadeOutDown.duration(180)}
-          className="mr-[3px] mb-[3px]"
         >
           <Swipeable id={item.id} enabled={!still} swiped={swiped}>
             <Plate item={item} swiped={swiped} />
@@ -82,7 +78,7 @@ const Swipeable = ({ id, enabled, swiped, children }: SwipeableProps) => {
     })
     .onEnd((e) => {
       if (Math.abs(e.translationX) > SWIPE_AWAY) scheduleOnRN(close, id);
-      else x.set(withSpring(0));
+      else x.set(withTiming(0, SLIDE));
     });
 
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
@@ -97,7 +93,6 @@ const Swipeable = ({ id, enabled, swiped, children }: SwipeableProps) => {
 };
 
 const Plate = ({ item, swiped }: { item: UndoItem; swiped: RefObject<boolean> }) => {
-  const { colors } = useTheme();
   // Плашка могла смонтироваться не в момент показа: дорожка стартует с уже прошедшей доли
   const [lane] = useState(() => {
     const rest = Math.max(0, item.startedAt + item.timeout - Date.now());
@@ -112,22 +107,17 @@ const Plate = ({ item, swiped }: { item: UndoItem; swiped: RefObject<boolean> })
   const melt = useAnimatedStyle(() => ({ transform: [{ scaleX: progress.value }] }));
 
   return (
-    <View>
-      <View className="bg-sb-blue absolute inset-0 translate-x-[3px] translate-y-[3px]" />
-      <View className="bg-foreground flex-row items-center gap-3 overflow-hidden py-2.5 pr-2.5 pl-4">
-        <Lanes color={colors.paper} opacity={0.1} />
-        <Text size="sm" medium tone="inverse" className="min-w-0 flex-1 leading-[17px]">
-          {item.title}
-        </Text>
-        <Button variant="paper" size="sm" icon={Undo2} onPress={() => !swiped.current && undoBar.undo(item.id)}>
-          Отменить
-        </Button>
-        {/* Дорожка тает до нуля за всё время плашки */}
-        <Animated.View
-          className="bg-primary absolute inset-x-0 bottom-0 h-[3px]"
-          style={[{ transformOrigin: 'left' }, melt]}
-        />
-      </View>
+    <View className="bg-sb-ink rounded-tile flex-row items-center gap-3 overflow-hidden py-2.5 pr-2.5 pl-4">
+      <Text size="sm" medium className="min-w-0 flex-1 text-sb-paper">
+        {item.title}
+      </Text>
+      <SoftButton variant="paper" size="sm" icon={Undo2} onPress={() => !swiped.current && undoBar.undo(item.id)}>
+        Вернуть
+      </SoftButton>
+      {/* Дорожка тает до нуля за всё время плашки */}
+      <Animated.View className="absolute inset-x-5 bottom-0 h-[3px]" style={[{ transformOrigin: 'left' }, melt]}>
+        <View className="bg-sb-blue flex-1 rounded-full" />
+      </Animated.View>
     </View>
   );
 };

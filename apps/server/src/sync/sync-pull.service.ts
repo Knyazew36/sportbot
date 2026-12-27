@@ -109,7 +109,7 @@ export class SyncPullService {
       }),
       this.prisma.complex.findMany({
         where: { program: { ownerId: userId, isTemplate: false }, ...changed },
-        include: { program: clientIdOf },
+        include: { program: clientIdOf, variantOf: clientIdOf },
       }),
       this.prisma.complexExercise.findMany({
         where: {
@@ -216,6 +216,8 @@ export class SyncPullService {
         cardioName: c.cardioName,
         cardioMinutes: c.cardioMinutes,
         warmupMinutes: c.warmupMinutes,
+        variantOfId: c.variantOfId,
+        variantOfClientId: c.variantOf?.clientId ?? null,
         updatedAt: timeOf(c.updatedAt),
       })),
       complexExercises: complexExercises.map((e) => ({

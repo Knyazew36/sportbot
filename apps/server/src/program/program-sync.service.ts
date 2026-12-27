@@ -13,6 +13,7 @@ import { SyncNameDto } from './dto/sync/sync-name.dto';
 import { SyncPlanDto } from './dto/sync/sync-plan.dto';
 import { SyncReorderDto } from './dto/sync/sync-reorder.dto';
 import { SyncSupersetDto } from './dto/sync/sync-superset.dto';
+import { UpdateComplexDto } from './dto/update-complex.dto';
 import { ProgramAppService } from './program-app.service';
 import { ProgramService } from './program.service';
 
@@ -124,7 +125,24 @@ export class ProgramSyncService implements OnModuleInit {
     const dto = await parsePayload(SyncComplexUpdateDto, op.payload);
     const complex = await this.complexOf(userId, op.clientId);
     if (!complex) return gone('Тренировка удалена');
-    const fields = freshFields(dto, complex.fieldUpdatedAt, at);
+    const { variantOfClientId, ...plain } = dto;
+    const fields: UpdateComplexDto = freshFields(
+      plain,
+      complex.fieldUpdatedAt,
+      at,
+    );
+    // Привязка приходит clientId основного, а отметка правки лежит под именем колонки
+    const variantFresh =
+      variantOfClientId !== undefined &&
+      'variantOfId' in
+        freshFields({ variantOfId: 0 }, complex.fieldUpdatedAt, at);
+    if (variantFresh) {
+      const base = variantOfClientId
+        ? await this.complexOf(userId, variantOfClientId)
+        : null;
+      if (variantOfClientId && !base) return gone('Основная тренировка удалена');
+      fields.variantOfId = base?.id ?? null;
+    }
     if (!Object.keys(fields).length) return outdated();
     await this.app.updateComplex(userId, complex.id, fields, at);
     return applied();

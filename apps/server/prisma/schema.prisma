@@ -1069,6 +1069,12 @@ model Complex {
   /// Разминка перед тренировкой, мин. null — как в профиле, 0 — без разминки.
   warmupMinutes Int?
 
+  /// Основной комплекс, чьим вариантом является этот. Вариант в очереди не стоит: его выбирают
+  /// вручную на день, а засчитывается он как основной. null — основной комплекс.
+  variantOfId Int?
+  variantOf   Complex?  @relation("ComplexVariant", fields: [variantOfId], references: [id], onDelete: SetNull)
+  variants    Complex[] @relation("ComplexVariant")
+
   exercises   ComplexExercise[]
   nextFor     SportProfile[]    @relation("NextComplex")
   workouts    Workout[]
@@ -1079,6 +1085,7 @@ model Complex {
   fieldUpdatedAt Json @default("{}")
 
   @@index([programId, position])
+  @@index([variantOfId])
 }
 
 model ComplexExercise {

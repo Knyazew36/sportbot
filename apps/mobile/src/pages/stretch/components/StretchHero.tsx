@@ -1,13 +1,13 @@
 import { View } from 'react-native';
+import { Ban } from 'lucide-react-native';
 
-import type { CatalogStretch } from '@sportbot/api/entities/catalog';
+import { type CatalogStretch, muscleNames } from '@sportbot/api/entities/catalog';
 import { useDeleteStretchExclusion, useIsStretchExcluded } from '@/shared/local/entities/profile';
 import { toAssetUrl } from '@/shared/api';
-import { Badge } from '@/shared/ui/kit/Badge';
-import { Button } from '@/shared/ui/kit/Button';
-import { PhotoPair } from '@/shared/ui/kit/CatalogImage';
-import { Rise } from '@/shared/ui/kit/Reveal';
-import { Text, Title } from '@/shared/ui/kit/Typography';
+import { Banner } from '@/shared/ui/kit/Banner';
+import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle';
+import { Tag } from '@/shared/ui/kit/Tag';
+import { CatalogMedia } from '@/widgets/catalog/CatalogMedia';
 import { ImageCredit } from '@/widgets/catalog/ImageCredit';
 import { PublishEntry } from '@/widgets/catalog/PublishEntry';
 import { VideoLink } from '@/widgets/catalog/VideoLink';
@@ -18,22 +18,31 @@ export const StretchHero = ({ stretch: st }: { stretch: CatalogStretch }) => {
   const restore = useDeleteStretchExclusion();
 
   return (
-    <Rise className="px-gutter gap-4">
-      <PhotoPair start={toAssetUrl(st.imageUrl) ?? null} end={toAssetUrl(st.imageEndUrl) ?? null} alt={st.name} />
-      <ImageCredit credit={st.imageCredit} />
-      <Title size="2xl">{st.name}</Title>
-      {st.feel && <Text tone="soft">Тянет: {st.feel}</Text>}
-      {st.draft && <Badge variant="outline">не проверено</Badge>}
-      {excluded && (
-        <View className="flex-row items-center justify-between gap-3">
-          <Text tone="muted">Не предлагается в заминке</Text>
-          <Button variant="outline" size="xs" loading={restore.isPending} onPress={() => restore.mutate(st.id)}>
-            Вернуть
-          </Button>
+    <View className="gap-4">
+      <View className="px-gutter gap-2">
+        <CatalogMedia start={toAssetUrl(st.imageUrl) ?? null} end={toAssetUrl(st.imageEndUrl) ?? null} alt={st.name} />
+        <ImageCredit credit={st.imageCredit} />
+      </View>
+      <ScreenTitle title={st.name} lead={muscleNames(st.muscles)} description={st.feel ? `Тянет: ${st.feel}` : undefined} />
+      <View className="px-inset items-start gap-3">
+        {st.draft ? <Tag>не проверено</Tag> : null}
+        <VideoLink name={st.name} videoUrl={st.videoUrl} />
+      </View>
+      {excluded ? (
+        <View className="px-gutter">
+          <Banner
+            icon={Ban}
+            action={{ label: 'Вернуть', disabled: restore.isPending, onPress: () => restore.mutate(st.id) }}
+          >
+            Не предлагается в заминке
+          </Banner>
         </View>
-      )}
-      <VideoLink name={st.name} videoUrl={st.videoUrl} />
-      <PublishEntry kind="stretch" entry={st} />
-    </Rise>
+      ) : null}
+      {st.mine ? (
+        <View className="px-gutter">
+          <PublishEntry kind="stretch" entry={st} />
+        </View>
+      ) : null}
+    </View>
   );
 };

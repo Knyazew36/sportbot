@@ -1,5 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Unlink } from 'lucide-react-native';
 import { Controller, useForm } from 'react-hook-form';
+import { View } from 'react-native';
 
 import {
   type LinkState,
@@ -11,10 +13,12 @@ import {
 
 import { getAccessToken } from '@/shared/api';
 import { applyFieldErrors } from '@/shared/lib/form';
-import { Button } from '@/shared/ui/kit/Button';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { TextField } from '@/shared/ui/kit/TextField';
-import { Text } from '@/shared/ui/kit/Typography';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftFieldBox } from '@/shared/ui/kit/SoftField';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Text, Title } from '@/shared/ui/kit/Typography';
+import { PasswordInput } from '@/widgets/password-input/PasswordInput';
 
 import { clearLinkDraft } from '../lib/link-draft';
 
@@ -51,39 +55,40 @@ export const UnlinkEmail = ({ email, canUnlink, onDone }: UnlinkEmailProps) => {
 
   if (!canUnlink)
     return (
-      <ScreenSection>
-        <Text size="lg">{email.address}</Text>
-        <Text tone="soft">Это единственный способ входа. Сначала привяжи мессенджер.</Text>
-      </ScreenSection>
+      <SoftSection>
+        <Tile className="gap-2">
+          <Title size="lg">{email.address}</Title>
+          <Text size="sm" className="text-sb-ink/70">
+            Это единственный способ входа. Сначала привяжи мессенджер.
+          </Text>
+        </Tile>
+      </SoftSection>
     );
 
   return (
-    <ScreenSection className="gap-4">
-      <Text size="lg">{email.address}</Text>
-      <Text tone="soft">
-        Войти по почте больше не получится. Остальные устройства, где вход был по почте, выйдут из аккаунта.
-      </Text>
-      {needsPassword && (
-        <Controller
-          control={control}
-          name="currentPassword"
-          render={({ field: { value, onChange, onBlur } }) => (
-            <TextField
-              label="Текущий пароль"
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              secureTextEntry
-              autoComplete="current-password"
-              autoCapitalize="none"
-              error={errors.currentPassword}
-            />
-          )}
-        />
-      )}
-      <Button variant="destructive" size="lg" block loading={unlink.isPending} onPress={() => void submit()}>
-        Отвязать почту
-      </Button>
-    </ScreenSection>
+    <SoftSection>
+      <Tile className="gap-4">
+        <View className="gap-2">
+          <Title size="lg">{email.address}</Title>
+          <Text size="sm" className="text-sb-ink/70">
+            Войти по почте больше не получится. Остальные устройства, где вход был по почте, выйдут из аккаунта.
+          </Text>
+        </View>
+        {needsPassword && (
+          <Controller
+            control={control}
+            name="currentPassword"
+            render={({ field: { value, onChange, onBlur } }) => (
+              <SoftFieldBox label="Текущий пароль" error={errors.currentPassword?.message}>
+                <PasswordInput value={value} onChangeText={onChange} onBlur={onBlur} autoComplete="current-password" />
+              </SoftFieldBox>
+            )}
+          />
+        )}
+        <SoftButton variant="danger" size="lg" icon={Unlink} loading={unlink.isPending} onPress={() => void submit()}>
+          Отвязать почту
+        </SoftButton>
+      </Tile>
+    </SoftSection>
   );
 };

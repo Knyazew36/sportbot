@@ -1,10 +1,11 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
+import { Plus } from 'lucide-react-native';
 
 import { ROUTES, routePath } from '@/shared/config/routes';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
+import { KeyLink } from '@/shared/ui/kit/KeyButton';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { ScreenState } from '@/shared/ui/kit/ScreenState';
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 
 type EmptyComplexProps = {
   programId: number;
@@ -14,15 +15,14 @@ type EmptyComplexProps = {
 
 // Нажали «Начать», а в комплексе пусто: тренировку не создаём, зовём наполнить комплекс
 export const EmptyComplex = ({ programId, complexId, title }: EmptyComplexProps) => (
-  <Screen fullscreen header={<TopBar back={() => router.replace(ROUTES.TODAY)} title={title} />} className="px-gutter">
-    <ScreenState
-      state="empty"
+  <Screen fullscreen header={<SoftTopBar onBack={() => router.replace(ROUTES.TODAY)} title={title} />}>
+    <SoftEmpty
       title="В тренировке нет упражнений"
       description="Добавь упражнения — и можно начинать."
       action={
-        <ButtonLink href={routePath(ROUTES.PROGRAM_ADD_EXERCISE, { programId, complexId })}>
+        <KeyLink to={routePath(ROUTES.PROGRAM_ADD_EXERCISE, { programId, complexId }) as Href} tone="blue" icon={Plus}>
           Добавить упражнения
-        </ButtonLink>
+        </KeyLink>
       }
     />
   </Screen>

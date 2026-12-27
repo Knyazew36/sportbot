@@ -25,6 +25,14 @@ export class ProgramComplexResponseDto {
   })
   warmupMinutes: number | null;
 
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'Основной комплекс, чьим вариантом является этот; null — основной, стоит в очереди',
+  })
+  variantOfId: number | null;
+
   @ApiProperty({ description: 'Следующий по очереди' })
   isNext: boolean;
 

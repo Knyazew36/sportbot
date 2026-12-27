@@ -7,6 +7,7 @@ export const SET_FORMS: PluralForms = ['подход', 'подхода', 'под
 export const DAY_FORMS: PluralForms = ['день', 'дня', 'дней']
 export const WORKOUT_FORMS: PluralForms = ['тренировка', 'тренировки', 'тренировок']
 export const PROGRAM_FORMS: PluralForms = ['программа', 'программы', 'программ']
+export const VARIANT_FORMS: PluralForms = ['вариант', 'варианта', 'вариантов']
 
 /** После «из»: «из 1 упражнения», «из 5 упражнений» */
 export const EXERCISE_OF_FORMS: PluralForms = ['упражнения', 'упражнений', 'упражнений']

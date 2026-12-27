@@ -12,4 +12,9 @@ export interface UpdateComplexDto {
      * @nullable
      */
   warmupMinutes?: number | null;
+  /**
+     * Основной комплекс той же программы: тренировка становится его вариантом; null — вернуть в очередь
+     * @nullable
+     */
+  variantOfId?: number | null;
 }

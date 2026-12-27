@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsIn,
+  IsInt,
   IsOptional,
   IsString,
   MaxLength,
@@ -30,4 +31,14 @@ export class UpdateComplexDto {
   @IsOptional()
   @IsIn(WARMUP_MINUTES, { message: 'Разминка — 0, 5, 10 или 15 минут' })
   warmupMinutes?: number | null;
+
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description:
+      'Основной комплекс той же программы: тренировка становится его вариантом; null — вернуть в очередь',
+  })
+  @IsOptional()
+  @IsInt()
+  variantOfId?: number | null;
 }

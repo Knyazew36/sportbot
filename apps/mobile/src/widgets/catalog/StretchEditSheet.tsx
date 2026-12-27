@@ -14,14 +14,15 @@ import {
 } from '@sportbot/api/entities/catalog';
 
 import { applyFieldErrors } from '@/shared/lib/form';
-import { Button } from '@/shared/ui/kit/Button';
-import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Input } from '@/shared/ui/kit/Input';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftFieldBox, SoftTextarea } from '@/shared/ui/kit/SoftField';
 import { AccountOnly } from '@/widgets/account-required/AccountRequired';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
+import { Text } from '@/shared/ui/kit/Typography';
 
 import { StretchFields } from './StretchFields';
+import { FieldSection } from './FieldSection';
 
 type StretchEditSheetProps = {
   open: boolean;
@@ -58,41 +59,29 @@ const ProposalForm = ({ stretch, onSent }: { stretch: CatalogStretch; onSent: ()
 
   return (
     <FormProvider {...form}>
-      <View className="gap-6 pt-1">
-        <Text size="sm" tone="muted">
+      <View className="gap-4 pt-1">
+        <Text size="sm" className="text-sb-ink/55">
           Поправь, что неверно. Запись изменится после проверки администратором.
         </Text>
         <StretchFields />
-        <View className="gap-3">
-          <Eyebrow tone="primary">Комментарий</Eyebrow>
+        <FieldSection title="Комментарий">
           <Controller
             control={form.control}
             name="comment"
             render={({ field }) => (
-              <View className="gap-1.5">
-                <Text size="sm" tone="soft">
-                  Что было не так
-                </Text>
-                <Input
-                  multiline
-                  textAlignVertical="top"
+              <SoftFieldBox label="Что было не так" error={errors.comment?.message}>
+                <SoftTextarea
                   placeholder="Например: на картинке другое упражнение"
-                  accessibilityLabel="Что было не так"
                   maxLength={500}
-                  invalid={!!errors.comment}
                   value={field.value}
                   onChangeText={field.onChange}
                   onBlur={field.onBlur}
-                  className="h-auto min-h-24 py-3"
                 />
-                <ErrorText errors={errors.comment} />
-              </View>
+              </SoftFieldBox>
             )}
           />
-        </View>
-        <Button
-          size="lg"
-          block
+        </FieldSection>
+        <KeyButton
           icon={Send}
           loading={propose.isPending}
           // Один комментарий — не правка: для него есть жалоба текстом
@@ -100,7 +89,7 @@ const ProposalForm = ({ stretch, onSent }: { stretch: CatalogStretch; onSent: ()
           onPress={() => void submit()}
         >
           На модерацию
-        </Button>
+        </KeyButton>
       </View>
     </FormProvider>
   );
@@ -123,9 +112,9 @@ export const StretchEditSheet = ({ open, onOpenChange, stretch }: StretchEditShe
       description={sent ? 'Правка у администратора. Бот напишет, когда её проверят.' : `«${stretch.name}»`}
     >
       {sent ? (
-        <Button variant="outline" block icon={Check} onPress={() => close(false)}>
+        <SoftButton variant="tonal" size="lg" icon={Check} onPress={() => close(false)}>
           Готово
-        </Button>
+        </SoftButton>
       ) : (
         open && (
           <AccountOnly reason="Правки справочника проверяет администратор, им нужен автор.">

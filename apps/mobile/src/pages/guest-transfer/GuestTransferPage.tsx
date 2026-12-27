@@ -1,13 +1,15 @@
-import { View } from 'react-native';
 import { Redirect } from 'expo-router';
+import { Check } from 'lucide-react-native';
 
 import { useHasGuestRecords, useKnownUserId } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
-import { Button } from '@/shared/ui/kit/Button';
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction';
-import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { Poster, Text } from '@/shared/ui/kit/Typography';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
 
 import { OnlySettings } from './components/OnlySettings';
 import { SideChoice } from './components/SideChoice';
@@ -26,11 +28,13 @@ const GuestTransferPage = () => {
   return (
     <Screen
       fullscreen
+      className="gap-6 pt-6 pb-8"
       footer={
-        <StickyFooter className="flex-col items-stretch">
+        <SoftStickyFooter>
           {selected && phone.data && account.data ? (
             <ConfirmAction
-              trigger={<Button size="lg" block />}
+              // children подставит ConfirmAction — подпись та же, что и у самого действия
+              trigger={<KeyButton icon={Check}>Оставить выбранное</KeyButton>}
               title="Оставить выбранное?"
               description={eraseText(selected, phone.data.guest, account.data, phone.data.accountPending)}
               confirmLabel="Стереть остальное"
@@ -39,29 +43,26 @@ const GuestTransferPage = () => {
               Оставить выбранное
             </ConfirmAction>
           ) : (
-            <Button size="lg" block disabled>
+            <KeyButton icon={Check} disabled>
               Оставить выбранное
-            </Button>
+            </KeyButton>
           )}
-          <Button variant="ghost" block onPress={flow.later}>
+          <SoftButton variant="ghost" onPress={flow.later}>
             Решу позже
-          </Button>
-        </StickyFooter>
+          </SoftButton>
+        </SoftStickyFooter>
       }
     >
-      <View className="px-gutter gap-3">
-        <Poster size="2xl">В аккаунте уже есть данные</Poster>
-        <Text tone="soft">Оставить можно одно.</Text>
-      </View>
-      <QueryState query={account}>
+      <ScreenTitle title="В аккаунте уже есть данные" description="Оставить можно одно." />
+      <SoftQueryState query={account}>
         {(accountData) => (
-          <QueryState query={phone}>
+          <SoftQueryState query={phone}>
             {(phoneData) => (
               <SideChoice phone={phoneData.guest} account={accountData} selected={selected} onSelect={flow.select} />
             )}
-          </QueryState>
+          </SoftQueryState>
         )}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

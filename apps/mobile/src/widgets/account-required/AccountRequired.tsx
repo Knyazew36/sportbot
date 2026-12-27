@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
+import { View } from 'react-native';
 import { useSegments } from 'expo-router';
+import { LogIn } from 'lucide-react-native';
 
 import { useIsGuest } from '@/shared/api';
-import { Button } from '@/shared/ui/kit/Button';
-import { Notice } from '@/shared/ui/kit/Notice';
-import { Rise } from '@/shared/ui/kit/Reveal';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Text, Title } from '@/shared/ui/kit/Typography';
 
 import { back, openLogin } from './navigation';
 
@@ -14,13 +16,21 @@ import { back, openLogin } from './navigation';
 export const AccountRequired = ({ reason }: { reason: string }) => {
   const inWorkout = (useSegments() as string[]).includes('workout');
   return (
-    <Rise className="px-gutter">
-      <Notice title="Нужен аккаунт" description={reason}>
-        <Button block onPress={() => openLogin(inWorkout)}>
+    <View className="px-gutter">
+      <Tile className="gap-4">
+        <View className="gap-1.5">
+          <Title size="lg" accessibilityRole="header">
+            Нужен аккаунт
+          </Title>
+          <Text size="sm" className="text-sb-ink/70">
+            {reason}
+          </Text>
+        </View>
+        <SoftButton variant="primary" size="lg" icon={LogIn} onPress={() => openLogin(inWorkout)}>
           Войти
-        </Button>
-      </Notice>
-    </Rise>
+        </SoftButton>
+      </Tile>
+    </View>
   );
 };
 
@@ -33,7 +43,7 @@ export const AccountOnly = ({ reason, children }: AccountOnlyProps) =>
 /** То же для экрана целиком */
 export const AccountOnlyScreen = ({ title, reason, children }: AccountOnlyProps & { title: string }) =>
   useIsGuest() ? (
-    <Screen fullscreen header={<TopBar back={back} title={title} />}>
+    <Screen fullscreen header={<SoftTopBar onBack={back} title={title} />}>
       <AccountRequired reason={reason} />
     </Screen>
   ) : (

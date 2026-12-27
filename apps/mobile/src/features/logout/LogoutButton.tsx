@@ -1,3 +1,5 @@
+import { LogOut } from 'lucide-react-native';
+
 import {
   AlertDialog,
   AlertDialogContent,
@@ -6,8 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/ui/kit/AlertDialog';
-import { Button } from '@/shared/ui/kit/Button';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 import { pendingText } from './pending-text';
 import { useLogout } from './use-logout';
@@ -19,10 +20,10 @@ export const LogoutButton = () => {
   const flow = useLogout();
 
   return (
-    <ScreenSection>
-      <Button variant="outline" block onPress={flow.request}>
+    <>
+      <SoftButton variant="tonal" icon={LogOut} onPress={flow.request}>
         Выйти
-      </Button>
+      </SoftButton>
       {/* absolute — пустой корень диалога не должен добавлять отступ под кнопкой */}
       <AlertDialog open={flow.asking} onOpenChange={flow.setAsking} className="absolute">
         <AlertDialogContent>
@@ -31,20 +32,20 @@ export const LogoutButton = () => {
             <AlertDialogDescription>{pendingText(flow.pending, flow.expired)}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <Button variant="ghost" block onPress={() => flow.setAsking(false)}>
+            <SoftButton variant="ghost" onPress={() => flow.setAsking(false)}>
               Отмена
-            </Button>
-            <Button variant="outline" block disabled={flow.sending} onPress={flow.logoutNow}>
+            </SoftButton>
+            <SoftButton variant="tonal" size="lg" disabled={flow.sending} onPress={flow.logoutNow}>
               Выйти сейчас
-            </Button>
+            </SoftButton>
             {!flow.expired && (
-              <Button block loading={flow.sending} onPress={flow.sendAndLogout}>
+              <SoftButton variant="primary" size="lg" loading={flow.sending} onPress={flow.sendAndLogout}>
                 Отправить и выйти
-              </Button>
+              </SoftButton>
             )}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </ScreenSection>
+    </>
   );
 };

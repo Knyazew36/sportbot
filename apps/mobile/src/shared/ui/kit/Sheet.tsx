@@ -13,7 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cn } from '@/shared/lib/utils';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 
-import { Eyebrow, Poster, Text } from './Typography';
+import { Label } from './label';
+import { Text, TextClassContext, Title } from './Typography';
 
 type SheetProps = {
   open: boolean;
@@ -23,7 +24,7 @@ type SheetProps = {
   kicker?: ReactNode;
   /** Подпись под заголовком */
   description?: ReactNode;
-  /** Низ шторки с главным действием — над линейкой */
+  /** Низ шторки с главным действием — закреплён у края */
   footer?: ReactNode;
   /** Шторка с загрузкой данных сразу открывается на всю высоту — без скачка, когда данные подъедут */
   fullHeight?: boolean;
@@ -36,7 +37,7 @@ type SheetProps = {
 // Низ с действием закреплён у края шторки: длинное содержимое прокручивается под ним, кнопку не надо искать скроллом
 export const Sheet = ({ open, onOpenChange, title, kicker, description, footer, fullHeight, children }: SheetProps) => {
   const ref = useRef<BottomSheetModal>(null);
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Закреплённый низ лежит поверх прокрутки — столько же отступа снизу у содержимого, чтобы последняя строка не пряталась
@@ -67,7 +68,7 @@ export const Sheet = ({ open, onOpenChange, title, kicker, description, footer, 
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.5} pressBehavior="close" />
+      <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.4} pressBehavior="close" />
     ),
     [],
   );
@@ -76,7 +77,7 @@ export const Sheet = ({ open, onOpenChange, title, kicker, description, footer, 
     (props: BottomSheetFooterProps) => (
       <BottomSheetFooter {...props}>
         <View
-          className="border-border px-gutter gap-3 border-t-[1.5px] pt-3"
+          className="px-gutter gap-3 pt-3"
           style={{ paddingBottom: insets.bottom + 20, backgroundColor: colors.paper }}
           onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
         >
@@ -100,8 +101,15 @@ export const Sheet = ({ open, onOpenChange, title, kicker, description, footer, 
       onDismiss={handleDismiss}
       backdropComponent={renderBackdrop}
       footerComponent={footer ? renderFooter : undefined}
-      backgroundStyle={{ backgroundColor: colors.paper, borderRadius: 0, borderTopWidth: 2, borderColor: colors.ink }}
-      handleIndicatorStyle={{ backgroundColor: colors.smoke, width: 48, height: 6 }}
+      // Радиус — --radius-sheet. Кайма видна только в тёмной теме: там бумага шторки сливается с подложкой
+      backgroundStyle={{
+        backgroundColor: colors.paper,
+        borderTopLeftRadius: 32,
+        borderTopRightRadius: 32,
+        borderTopWidth: scheme === 'dark' ? 1 : 0,
+        borderColor: colors.rule,
+      }}
+      handleIndicatorStyle={{ backgroundColor: colors.smoke, opacity: 0.5, width: 40, height: 4 }}
     >
       <BottomSheetScrollView
         keyboardShouldPersistTaps="handled"
@@ -110,18 +118,25 @@ export const Sheet = ({ open, onOpenChange, title, kicker, description, footer, 
           paddingBottom: footer ? footerHeight + 16 : insets.bottom + 24,
         }}
       >
-        <View className="px-gutter gap-1.5 pt-3 pb-3">
-          {kicker ? <Eyebrow>{kicker}</Eyebrow> : null}
-          {title ? <Poster size="lg">{title}</Poster> : null}
-          {typeof description === 'string' ? (
-            <Text size="sm" tone="muted">
+        {/* Шторка живёт в портале: цвет текста карточки, из которой её открыли, сюда не переносим */}
+        <TextClassContext.Provider value={undefined}>
+          <View className="px-gutter gap-1.5 pt-3 pb-3">
+            {kicker ? (
+              <Text size="sm" className="text-sb-ink/55">
+                {kicker}
+              </Text>
+            ) : null}
+            {title ? (
+              <Title size="xl" accessibilityRole="header" className="text-sb-ink">
+                {title}
+              </Title>
+            ) : null}
+            <Label size="sm" className="text-sb-ink/60">
               {description}
-            </Text>
-          ) : (
-            description
-          )}
-        </View>
-        <View className={cn('px-gutter', fullHeight && 'flex-1')}>{children}</View>
+            </Label>
+          </View>
+          <View className={cn('px-gutter', fullHeight && 'flex-1')}>{children}</View>
+        </TextClassContext.Provider>
       </BottomSheetScrollView>
     </BottomSheetModal>
   );

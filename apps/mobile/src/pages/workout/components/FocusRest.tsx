@@ -5,13 +5,13 @@ import { formatSeconds, type useDeadlineTimer } from '@/shared/lib/hooks/use-dea
 import { cn } from '@/shared/lib/utils';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Ring } from '@/shared/ui/kit/Ring';
-import { Clock, Eyebrow, Poster } from '@/shared/ui/kit/Typography';
-import { Button } from '@/shared/ui/kit/Button';
-import { Icon } from '@/shared/ui/kit/Icon';
+import { Clock, Text, Title } from '@/shared/ui/kit/Typography';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { timerFontSize } from '@/shared/ui/kit/timer-size';
 
 import { useFocusSizes } from '../model/use-focus-sizes';
 import { FocusShell } from './FocusShell';
-import { RestButtonLabel } from './RestButtonLabel';
 import { RestRays } from './RestRays';
 import { TimeBumps, useTimeBumps } from './TimeBumps';
 import { UnderClock } from './UnderClock';
@@ -60,13 +60,14 @@ export const FocusRest = ({
   const over = timer.left <= 0;
   // Что ждёт после отдыха — второй строкой в главной кнопке
   const hint = round
-    ? `суперсет ${round.letter} · круг ${round.number} из ${round.rounds}`
+    ? `суперсет ${round.letter}, круг ${round.number} из ${round.rounds}`
     : (nextText ?? undefined);
   // Впереди последний подход (или круг) плана — отдых перед ним провожаем лучами
   const lastAhead = !planDone && (round ? round.number === round.rounds : nextSet === plannedSets);
   // total растёт с каждым «+30 с», поэтому прошедшее считаем от него: видно, сколько отдыхали всего, с добавками
   const rested = Math.max(0, timer.total - timer.left);
   const bumps = useTimeBumps();
+  const time = formatSeconds(timer.left);
   const addRest = () => {
     timer.add(30);
     bumps.bump();
@@ -86,45 +87,42 @@ export const FocusRest = ({
       actions={
         <>
           {planDone ? (
-            <Button
-              variant={next === 'finish' ? 'success' : 'default'}
-              size="xl"
-              block
-              className="h-24"
+            <KeyButton
+              tone={next === 'finish' ? 'mint' : 'blue'}
+              size="xxl"
+              icon={ArrowRight}
               onPress={next ? onNext : onClose}
             >
               {next ? NEXT_LABEL[next] : 'К упражнению'}
-              <Icon as={ArrowRight} className="size-7" strokeWidth={2.5} />
-            </Button>
+            </KeyButton>
           ) : (
-            <Button variant={over ? 'success' : 'default'} size="xl" block className="h-24" onPress={onToSet}>
-              <Icon as={Play} className="size-7" />
-              <RestButtonLabel label={round ? (over ? 'Начать круг' : 'К кругу') : over ? 'Начать подход' : 'К подходу'} hint={hint} />
-            </Button>
+            <KeyButton tone={over ? 'mint' : 'blue'} size="xxl" onPress={onToSet}>
+              {round ? (over ? 'Начать круг' : 'К кругу') : over ? 'Начать подход' : 'К подходу'}
+              {/* Что ждёт дальше — второй строкой той же подписи: View внутри Text в RN не работает */}
+              {hint ? <Text size="lg">{`\n${hint}`}</Text> : null}
+            </KeyButton>
           )}
-          <View className="flex-row gap-3">
+          <View className="flex-row gap-2">
             {/* Дальше только завершение: продлевать отдых незачем, а вернуться может понадобиться —
                 добить подход в другом упражнении */}
             {planDone && next === 'finish' ? (
-              <Button variant="outline" className="flex-1" onPress={onClose}>
+              <SoftButton variant="paper" size="lg" className="flex-1" onPress={onClose}>
                 К упражнению
-              </Button>
+              </SoftButton>
             ) : (
               // Отдых окончен — добавить всё равно можно: таймер снова пойдёт от текущего момента
-              <Button variant="outline" onPress={addRest}>
-                <Icon as={Plus} strokeWidth={3} />
+              <SoftButton variant="paper" size="lg" icon={Plus} onPress={addRest}>
                 30 с
-              </Button>
+              </SoftButton>
             )}
             {planDone ? (
-              <Button variant="outline" className="flex-1" onPress={onToSet}>
-                <Icon as={Plus} strokeWidth={3} />
+              <SoftButton variant="paper" size="lg" className="flex-1" icon={Plus} onPress={onToSet}>
                 Ещё подход
-              </Button>
+              </SoftButton>
             ) : (
-              <Button variant="outline" className="flex-1" onPress={onClose}>
+              <SoftButton variant="paper" size="lg" className="flex-1" onPress={onClose}>
                 К упражнению
-              </Button>
+              </SoftButton>
             )}
           </View>
         </>
@@ -133,14 +131,15 @@ export const FocusRest = ({
       {/* Заголовок не пропадает по окончании, а высота у него постоянная: «Отдых окончен» длиннее, fit ужимает кегль,
           и без рамки по высоте кольцо съезжало бы вверх */}
       <View className="w-full justify-center" style={{ height: sizes.headline }}>
-        <Poster
+        <Title
           size="3xl"
           tone={over ? 'muted' : 'inherit'}
-          fit
+          numberOfLines={1}
+          adjustsFontSizeToFit
           className={cn('w-full text-center', !over && 'text-rest-ink')}
         >
           {over ? 'Отдых окончен' : 'Отдых'}
-        </Poster>
+        </Title>
       </View>
       <View className="items-center justify-center">
         <Ring value={timer.fraction} sweep={timer.sweep} size={sizes.timerRing} stroke={6} bar={colors.restInk} />
@@ -149,23 +148,25 @@ export const FocusRest = ({
           {over ? (
             // Подпись «с назад» висит под словом, не в потоке: иначе её появление сдвигает «Вперёд» вверх
             <View>
-              <Poster size="3xl">Вперёд</Poster>
+              <Title size="3xl">Вперёд</Title>
               <UnderClock className="mt-2 gap-1">
-                <Eyebrow className="tabular-nums">всего {formatSeconds(rested)}</Eyebrow>
-                {-timer.left > 1 && <Eyebrow className="tabular-nums">{agoLabel(-timer.left)}</Eyebrow>}
+                <Text size="sm" tone="muted" className="tabular-nums">всего {formatSeconds(rested)}</Text>
+                {-timer.left > 1 && (
+                  <Text size="sm" tone="muted" className="tabular-nums">
+                    {agoLabel(-timer.left)}
+                  </Text>
+                )}
               </UnderClock>
             </View>
           ) : (
             // Подпись под цифрами тоже вне потока, чтобы цифры стояли ровно по центру кольца
             <View>
               <TimeBumps {...bumps} label="+30 с" className="text-rest-ink" />
-              <Clock fontSize={sizes.countdown} style={sizes.countdownStyle}>
-                {formatSeconds(timer.left)}
-              </Clock>
+              <Clock fontSize={timerFontSize(time, sizes.countdown, sizes.timerRing * 0.8)}>{time}</Clock>
               <UnderClock>
-                <Eyebrow className="tabular-nums">
+                <Text size="sm" tone="muted" className="tabular-nums">
                   {formatSeconds(rested)} из {formatSeconds(timer.total)}
-                </Eyebrow>
+                </Text>
               </UnderClock>
             </View>
           )}

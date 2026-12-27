@@ -9,13 +9,13 @@ import { useAddSet } from '@/shared/local/entities/workout';
 import { isTimed, timeInput, timeLabel } from '@sportbot/api/lib/measure';
 import { asksReserve } from '@sportbot/api/lib/reserve';
 import { repsLabel, weightHint, weightLabel } from '@sportbot/api/lib/weight-mode';
-import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Icon } from '@/shared/ui/kit/Icon';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { Sheet } from '@/shared/ui/kit/Sheet';
 import { cn } from '@/shared/lib/utils';
-import { BoxInput } from '@/shared/ui/kit/BoxInput';
+import { SoftBoxInput } from '@/shared/ui/kit/SoftBoxInput';
 import { Text } from '@/shared/ui/kit/Typography';
+import { upperFirst } from '@/widgets/workout/upper-first';
 
 import { exerciseNow } from '../model/exercise-now';
 
@@ -24,7 +24,7 @@ import { ReserveHelpSheet } from './ReserveHelpSheet';
 import { setCaption } from './set-caption';
 
 /** Подсказка, которую запишет кнопка: чуть тусклее введённого числа */
-const SUGGESTED = 'accent-foreground/45';
+const SUGGESTED = 'accent-sb-ink/45';
 
 type SetEntryFormProps = {
   item: WorkoutItem;
@@ -60,7 +60,7 @@ const SetEntryForm = ({ item, askReserve, onReserveHelp, onSubmit }: SetEntryFor
           control={control}
           name="weight"
           render={({ field }) => (
-            <BoxInput large
+            <SoftBoxInput large
               label={item.bodyweight ? 'вес, если есть' : weightLabel(item.weightMode)}
               placeholder={suggestedWeight || (item.bodyweight ? 'свой' : '0')}
               {...(suggestedWeight && { placeholderTextColorClassName: SUGGESTED })}
@@ -69,7 +69,7 @@ const SetEntryForm = ({ item, askReserve, onReserveHelp, onSubmit }: SetEntryFor
               {...field}
               onChangeText={field.onChange}
               value={field.value}
-              className="flex-1 py-2"
+              className="flex-1"
             />
           )}
         />
@@ -77,7 +77,7 @@ const SetEntryForm = ({ item, askReserve, onReserveHelp, onSubmit }: SetEntryFor
           control={control}
           name="reps"
           render={({ field }) => (
-            <BoxInput large
+            <SoftBoxInput large
               label={repsLabel(item.weightMode)}
               placeholder={suggestedReps}
               placeholderTextColorClassName={SUGGESTED}
@@ -86,13 +86,13 @@ const SetEntryForm = ({ item, askReserve, onReserveHelp, onSubmit }: SetEntryFor
               {...field}
               onChangeText={field.onChange}
               value={field.value}
-              className="flex-1 py-2"
+              className="flex-1"
             />
           )}
         />
       </View>
       {about ? (
-        <Text size="2xs" tone="muted">
+        <Text size="2xs" tone="muted" className="px-1">
           {about}
         </Text>
       ) : null}
@@ -104,10 +104,9 @@ const SetEntryForm = ({ item, askReserve, onReserveHelp, onSubmit }: SetEntryFor
         />
       ) : null}
       <ErrorText errors={[formState.errors.weight, formState.errors.reps]} />
-      <Button size="xl" block onPress={save}>
-        <Icon as={Check} className="size-7" strokeWidth={3} />
+      <KeyButton tone="blue" size="xl" icon={Check} onPress={save}>
         Записать подход
-      </Button>
+      </KeyButton>
     </View>
   );
 };
@@ -130,7 +129,7 @@ const TimeEntryForm = ({ item, elapsed, onSubmit }: TimeEntryFormProps) => {
         control={control}
         name="time"
         render={({ field }) => (
-          <BoxInput large
+          <SoftBoxInput large
             label={`время, ${timeLabel(item.measure)}`}
             keyboardType={item.measure === 'TIME' ? 'default' : 'number-pad'}
             placeholder={timeInput(item.measure, item.repsMax)}
@@ -138,15 +137,13 @@ const TimeEntryForm = ({ item, elapsed, onSubmit }: TimeEntryFormProps) => {
             {...field}
             onChangeText={field.onChange}
             value={field.value}
-            className="py-2"
           />
         )}
       />
       <ErrorText errors={formState.errors.time} />
-      <Button size="xl" block onPress={handleSubmit(onSubmit)}>
-        <Icon as={Check} className="size-7" strokeWidth={3} />
+      <KeyButton tone="blue" size="xl" icon={Check} onPress={handleSubmit(onSubmit)}>
         Записать подход
-      </Button>
+      </KeyButton>
     </View>
   );
 };
@@ -181,7 +178,7 @@ export const SetEntrySheet = ({ open, item, timing, askReserve, onClose, onSubmi
 
   return (
     <>
-      <Sheet open={open} onOpenChange={(next) => !next && onClose()} title={setCaption(number, item.plannedSets)}>
+      <Sheet open={open} onOpenChange={(next) => !next && onClose()} title={upperFirst(setCaption(number, item.plannedSets))}>
         {open &&
           (timed ? (
             <TimeEntryForm key={number} item={item} elapsed={timing().workSeconds ?? undefined} onSubmit={submit} />

@@ -9,6 +9,7 @@ import { complexes, pauses, planDays, profile, programs, workouts } from '@/shar
 import { enqueue, type LocalTx, nextLocalId } from '@/shared/sync/outbox';
 
 import { byUiId } from '../../read-common';
+import { baseClientIdOf, queueClientIds } from '../program/queue';
 import { completeInTx, dropWorkout, profileOf, recalcStreak } from '../workout/write-workout';
 
 // Ответы дня и пауза на телефоне — порт PollService, PlanDayService.markMissed и PauseService.
@@ -93,10 +94,7 @@ const completeFromPlan = (tx: LocalTx, settings: Settings, day: DayRow, forDay: 
     : [];
   const complexClientId =
     day.suggestedComplexClientId ??
-    nextInQueue(
-      settings.nextComplexClientId,
-      ordered.map((c) => c.clientId),
-    );
+    nextInQueue(baseClientIdOf(ordered, settings.nextComplexClientId), queueClientIds(ordered));
   const complex = ordered.find((c) => c.clientId === complexClientId);
   // Упражнения простой тренировки заведёт сервер — их строки придут pull
   const at = now();

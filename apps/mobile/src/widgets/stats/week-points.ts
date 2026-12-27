@@ -48,7 +48,7 @@ export const weekBars = <T extends Week>(
     const label = monthly ? formatDate(w.weekStart, 'LLL') : `с ${formatDate(w.weekStart, 'd MMM')}`
     const name = monthly ? formatDate(w.weekStart, 'LLLL') : `неделя ${label}`
     const { text, ...bar } = view(w)
-    return { ...bar, label, pending, title: `${pending ? `${name}, ещё идёт` : name} · ${text}` }
+    return { ...bar, label, pending, title: `${pending ? `${name}, ещё идёт` : name}, ${text}` }
   })
   return { data, initial: data.at(-1)?.pending && data.length > 1 ? data.length - 2 : undefined }
 }

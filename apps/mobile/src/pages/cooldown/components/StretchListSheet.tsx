@@ -3,10 +3,9 @@ import { Plus } from 'lucide-react-native';
 
 import type { CooldownStretch } from '@sportbot/api/entities/workout';
 import { toAssetUrl } from '@/shared/api';
-import { Button } from '@/shared/ui/kit/Button';
-import { List } from '@/shared/ui/kit/ListRow';
+import { RowGroup } from '@/shared/ui/kit/RowGroup';
 import { Sheet } from '@/shared/ui/kit/Sheet';
-import { Eyebrow } from '@/shared/ui/kit/Typography';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { CatalogRow } from '@/widgets/catalog/CatalogRow';
 
 type StretchListSheetProps = {
@@ -50,51 +49,45 @@ export const StretchListSheet = ({
       title="Вся заминка"
       kicker={`ещё ~${minutes} мин`}
       footer={
-        <View className="flex-row flex-wrap justify-end gap-2">
+        <View className="flex-row gap-2">
           {/* Заминка не влияет на засчитывание — выйти можно в любой момент без подтверждения */}
-          <Button variant="outline" onPress={onFinish}>
+          <SoftButton size="lg" className="flex-1" onPress={onFinish}>
             Завершить
-          </Button>
-          <Button icon={Plus} onPress={onAdd}>
+          </SoftButton>
+          <SoftButton variant="primary" size="lg" className="flex-1" icon={Plus} onPress={onAdd}>
             Добавить
-          </Button>
+          </SoftButton>
         </View>
       }
     >
       <View className="gap-4 pb-4">
         {blocks.map((block) => (
-          <View key={block.title}>
-            <Eyebrow className="mb-2">
-              {block.title}
-            </Eyebrow>
-            <List>
-              {block.list.map((s, i) => {
-                const index = block.offset + i;
-                return (
-                  <CatalogRow
-                    key={s.id}
-                    name={s.name}
-                    imageUrl={toAssetUrl(s.imageUrl) ?? null}
-                    meta={`${s.muscles} · ${s.holdSeconds} с${s.perSide ? ' × 2' : ''}`}
-                    selected={index === current}
-                    onPress={() => onOpen(s)}
-                    trail={
-                      <Button
-                        variant={index === current ? 'default' : 'outline'}
-                        size="xs"
-                        onPress={() => {
-                          onPick(index);
-                          onOpenChange(false);
-                        }}
-                      >
-                        {index === current ? 'Сейчас' : done.has(s.id) ? 'Ещё раз' : 'Перейти'}
-                      </Button>
-                    }
-                  />
-                );
-              })}
-            </List>
-          </View>
+          <RowGroup key={block.title} title={block.title}>
+            {block.list.map((s, i) => {
+              const index = block.offset + i;
+              return (
+                <CatalogRow
+                  key={s.id}
+                  name={s.name}
+                  imageUrl={toAssetUrl(s.imageUrl) ?? null}
+                  meta={`${s.muscles}, ${s.holdSeconds} с${s.perSide ? ' × 2' : ''}`}
+                  selected={index === current}
+                  onPress={() => onOpen(s)}
+                  trail={
+                    <SoftButton
+                      variant={index === current ? 'primary' : 'tonal'}
+                      onPress={() => {
+                        onPick(index);
+                        onOpenChange(false);
+                      }}
+                    >
+                      {index === current ? 'Сейчас' : done.has(s.id) ? 'Ещё раз' : 'Перейти'}
+                    </SoftButton>
+                  }
+                />
+              );
+            })}
+          </RowGroup>
         ))}
       </View>
     </Sheet>

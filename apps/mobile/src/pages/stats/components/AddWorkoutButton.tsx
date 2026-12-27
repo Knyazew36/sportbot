@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Plus } from 'lucide-react-native';
 
-import { Button } from '@/shared/ui/kit/Button';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 import { ManualWorkoutSheet } from './ManualWorkoutSheet';
 
@@ -11,9 +11,9 @@ export const AddWorkoutButton = () => {
   const [open, setOpen] = useState(false);
   return (
     <View className="px-gutter">
-      <Button variant="outline" block icon={Plus} onPress={() => setOpen(true)}>
+      <SoftButton variant="tonal" size="lg" icon={Plus} onPress={() => setOpen(true)}>
         Добавить тренировку вручную
-      </Button>
+      </SoftButton>
       <ManualWorkoutSheet open={open} onOpenChange={setOpen} />
     </View>
   );

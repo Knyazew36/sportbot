@@ -6,106 +6,69 @@ import type { Profile } from '@sportbot/api/entities/profile';
 import { useSportUser } from '@sportbot/api/entities/sport-user';
 
 import { toAssetUrl } from '@/shared/api';
-import { Button } from '@/shared/ui/kit/Button';
 import { Icon } from '@/shared/ui/kit/Icon';
-import { InkPanel } from '@/shared/ui/kit/InkPanel';
 import { PersonAvatar } from '@/shared/ui/kit/PersonAvatar';
-import { Rise } from '@/shared/ui/kit/Reveal';
-import { Eyebrow, Poster, Text, Title } from '@/shared/ui/kit/Typography';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Text, Title } from '@/shared/ui/kit/Typography';
 
 import { usePickAvatar } from '../model/use-pick-avatar';
 
 const ROLE = { MALE: 'спортсмен', FEMALE: 'спортсменка' } as const;
 
-// Вырез-перфорация поперёк карты — тот же корешок, что у билетов комплексов
-const Perforation = () => (
-  <View className="-mx-5 my-5 justify-center">
-    <View className="border-background/25 border-t-[1.5px] border-dashed" />
-    <View className="bg-background absolute -left-2 size-4 rounded-full" />
-    <View className="bg-background absolute -right-2 size-4 rounded-full" />
-  </View>
-);
-
-// Фото на карте: камера поверх — сменить; при первом входе фото берётся из мессенджера
+// Камера поверх фото — сменить; при первом входе фото берётся из мессенджера
 const CardPhoto = ({ profile }: { profile: Profile }) => {
   const avatar = usePickAvatar();
 
   return (
-    <View>
-      <View className="border-background/90 rounded-full border-[1.5px] p-1">
-        <PersonAvatar
-          name={profile.displayName}
-          src={toAssetUrl(profile.avatarUrl)}
-          tone="accent"
-          className="size-[84px]"
-        />
-      </View>
+    <View className="shrink-0">
+      <PersonAvatar name={profile.displayName} src={toAssetUrl(profile.avatarUrl)} tone="accent" size="xl" />
       <View className="absolute -right-2 -bottom-1">
-        <Button
+        <SoftButton
           variant="paper"
           size="icon-sm"
+          icon={Camera}
           accessibilityLabel={profile.avatarUrl ? 'Сменить фото' : 'Загрузить фото'}
           loading={avatar.pending}
           onPress={() => void avatar.pick()}
-        >
-          <Icon as={Camera} className="size-4" />
-        </Button>
+        />
       </View>
     </View>
   );
 };
 
-// Карта участника — порт pages/me/components/AccountCard.tsx: фото, имя, номер и где на связи
+// Кто ты в Спортботе одним взглядом: фото, имя и где на связи
 export const AccountCard = ({ profile }: { profile: Profile }) => {
   const me = useSportUser();
   const links = useLinkState();
   const linked = links.data?.linked ?? [];
+  const about = [profile.gender && ROLE[profile.gender], me.data && `участник № ${me.data.userId}`]
+    .filter(Boolean)
+    .join(', ');
 
   return (
-    <Rise className="px-gutter">
-      <InkPanel shadow className="p-5">
-        <View className="flex-row items-baseline justify-between gap-3">
-          <Eyebrow tone="inverseMuted">Спортбот · карта участника</Eyebrow>
-          {me.data ? (
-            <Poster size="xs" tone="inverse" numeric>
-              {`№ ${String(me.data.userId).padStart(6, '0')}`}
-            </Poster>
+    <View className="px-gutter">
+      <Tile className="flex-row items-center gap-5">
+        <CardPhoto profile={profile} />
+        <View className="min-w-0 flex-1 gap-1.5">
+          <Title size="2xl" accessibilityRole="header" className="text-sb-ink">
+            {profile.displayName}
+          </Title>
+          {about ? (
+            <Text size="xs" className="text-sb-ink/55">
+              {about}
+            </Text>
           ) : null}
-        </View>
-
-        <View className="mt-6 flex-row items-end gap-5">
-          <CardPhoto profile={profile} />
-          <View className="min-w-0 flex-1 pb-1">
-            {profile.gender ? (
-              <Eyebrow tone="inverseMuted" className="mb-1">
-                {ROLE[profile.gender]}
-              </Eyebrow>
-            ) : null}
-            <Title size="3xl" tone="inverse">
-              {profile.displayName}
-            </Title>
-          </View>
-        </View>
-
-        <Perforation />
-
-        <View className="flex-row justify-end">
-          <View className="items-end gap-1.5">
-            <Eyebrow tone="inverseMuted">на связи</Eyebrow>
-            <View className="flex-row gap-1.5">
-              {linked.map((m) => (
-                // Печать мессенджера: штамп на карте, а не бейдж — это факт, а не тег
-                <View key={m} className="border-background/70 flex-row items-center gap-1 border-[1.5px] px-1.5 py-0.5">
-                  <Icon as={Check} className="text-background size-3" />
-                  <Text size="xs" tone="inverse" className="tracking-[0.06em] uppercase">
-                    {MESSENGER_LABEL[m]}
-                  </Text>
-                </View>
-              ))}
+          {linked.length > 0 && (
+            <View className="flex-row items-center gap-1.5">
+              <Icon as={Check} className="text-sb-blue size-4 shrink-0" />
+              <Text size="xs" medium className="text-sb-ink min-w-0 flex-1">
+                на связи: {linked.map((m) => MESSENGER_LABEL[m]).join(', ')}
+              </Text>
             </View>
-          </View>
+          )}
         </View>
-      </InkPanel>
-    </Rise>
+      </Tile>
+    </View>
   );
 };

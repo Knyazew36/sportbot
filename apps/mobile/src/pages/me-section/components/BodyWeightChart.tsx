@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { View } from 'react-native';
 
 import { useBodyWeightStats } from '@/shared/local/entities/stats';
 
 import { formatDate } from '@/shared/lib/format';
-import { Segmented } from '@/shared/ui/kit/Segmented';
-import { StepChart } from '@/shared/ui/kit/StepChart';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Text } from '@/shared/ui/kit/Typography';
 import { periodDays, PERIOD_TEXT, PERIODS, type Period } from '@/widgets/stats/periods';
+import { SoftStepChart } from '@/widgets/stats/SoftStepChart';
 
 import { weightChange } from '../model/body-weight';
 
@@ -19,23 +19,25 @@ export const BodyWeightChart = () => {
   const change = weightChange(points);
 
   return (
-    <View className="gap-3">
-      <View className="flex-row flex-wrap items-center justify-between gap-2">
-        <Eyebrow>{change == null ? 'изменение' : `${change} кг ${PERIOD_TEXT[period]}`}</Eyebrow>
-        <Segmented options={PERIODS} value={period} onValueChange={setPeriod} />
-      </View>
+    <Tile className="gap-3">
+      <SoftTabs ariaLabel="Период" size="sm" options={PERIODS} value={period} onValueChange={setPeriod} stretch />
+      {change != null && (
+        <Text size="sm" medium className="px-2">
+          {`${change} кг ${PERIOD_TEXT[period]}`}
+        </Text>
+      )}
       {points.length > 1 ? (
-        <StepChart
+        <SoftStepChart
           data={points.map((p) => ({ label: formatDate(p.date, 'd MMM'), value: p.value }))}
           unit="кг"
           curve="line"
           className="-mx-2"
         />
       ) : (
-        <Text size="sm" tone="muted">
+        <Text size="sm" className="text-sb-ink/55">
           Для графика нужно хотя бы две записи веса за период.
         </Text>
       )}
-    </View>
+    </Tile>
   );
 };

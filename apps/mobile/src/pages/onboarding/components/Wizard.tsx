@@ -4,10 +4,11 @@ import Animated, { FadeInDown, FadeInLeft, FadeInRight } from 'react-native-rean
 import { ArrowRight, Check, ChevronLeft } from 'lucide-react-native';
 
 import type { OnboardingState } from '@sportbot/api/entities/onboarding';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { Lead, Poster } from '@/shared/ui/kit/Typography';
-import { Button } from '@/shared/ui/kit/Button';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
 
 import { SCREEN, type StepHandle } from '../model/steps';
 import { useOnboardingWizard } from '../model/use-onboarding-wizard';
@@ -17,7 +18,7 @@ import { StepGender } from './StepGender';
 import { StepRemind } from './StepRemind';
 import { StepTimes } from './StepTimes';
 
-// Мастер первого запуска: один вопрос на экран — «назад» с прогрессом, плакат вопроса, ответы, «Дальше».
+// Мастер первого запуска: один вопрос на экран — «назад» с прогрессом, вопрос, ответы, «Дальше».
 // Кнопка в липком низе сабмитит форму активного шага через ref
 export const Wizard = ({ state }: { state: OnboardingState }) => {
   const wizard = useOnboardingWizard(state);
@@ -26,6 +27,9 @@ export const Wizard = ({ state }: { state: OnboardingState }) => {
   // Откуда въезжает следующий шаг
   const [back, setBack] = useState(false);
   const slide = back ? FadeInLeft : FadeInRight;
+  // Тире и строчная буква в model — от прежней плакатной подачи
+  const question = current.lead.replace(' —', '');
+  const lead = question.charAt(0).toUpperCase() + question.slice(1);
 
   return (
     <Screen
@@ -36,52 +40,45 @@ export const Wizard = ({ state }: { state: OnboardingState }) => {
         <View className="px-gutter h-16 flex-row items-center gap-3">
           {/* На первом шаге возвращаться некуда */}
           {step > 0 && (
-            <Button
-              variant="outline"
+            <SoftButton
+              variant="tonal"
               size="icon"
+              icon={ChevronLeft}
               accessibilityLabel="Назад"
               disabled={pending}
               onPress={() => {
                 setBack(true);
                 wizard.back();
               }}
-            >
-              <Icon as={ChevronLeft} className="text-foreground size-5" />
-            </Button>
+            />
           )}
           <Progress total={wizard.total} current={wizard.position} />
         </View>
       }
       footer={
-        <StickyFooter className="border-t-0">
-          <Button
-            block
+        <SoftStickyFooter>
+          <KeyButton
             size="xl"
-            variant={last ? 'success' : 'default'}
             loading={pending}
-            iconRight={last ? Check : ArrowRight}
+            icon={last ? Check : ArrowRight}
             onPress={() => {
               setBack(false);
               stepRef.current?.submit();
             }}
           >
             {last ? 'Начать' : 'Дальше'}
-          </Button>
-        </StickyFooter>
+          </KeyButton>
+        </SoftStickyFooter>
       }
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         <Animated.View key={step} entering={slide.duration(300)} style={{ flexGrow: 1 }}>
-          <View className="px-gutter flex-1 gap-8">
-            <View className="gap-1">
-              <Lead>{current.lead}</Lead>
-              <Poster size="display" tone="primary" fit>
-                {current.title}
-              </Poster>
-            </View>
+          <View className="flex-1 gap-8">
+            <ScreenTitle lead={lead} title={current.title} />
 
             {/* Ответы прижаты к кнопке: всё, что нажимают, под большим пальцем */}
             <Animated.View entering={FadeInDown.delay(100).duration(300)} style={{ marginTop: 'auto' }}>
+              <View className="px-gutter">
               {step === SCREEN.gender && (
                 <StepGender
                   ref={stepRef}
@@ -110,6 +107,7 @@ export const Wizard = ({ state }: { state: OnboardingState }) => {
                   onSubmit={wizard.submitTimes}
                 />
               )}
+              </View>
             </Animated.View>
           </View>
         </Animated.View>

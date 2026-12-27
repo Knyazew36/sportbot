@@ -34,6 +34,7 @@ import {
 import { enqueue, type LocalTx, nextLocalId } from '@/shared/sync/outbox';
 
 import { byUiId, uiIdOf } from '../../read-common';
+import { baseClientIdOf, queueClientIds } from '../program/queue';
 import {
   currentWorkoutRow,
   findItemRow,
@@ -178,10 +179,7 @@ export const startWorkout = (db: LocalDb, complexId?: number): WorkoutRow =>
             (c) =>
               c.clientId ===
               (day?.suggestedComplexClientId ??
-                nextInQueue(
-                  settings.nextComplexClientId,
-                  ordered.map((o) => o.clientId),
-                )),
+                nextInQueue(baseClientIdOf(ordered, settings.nextComplexClientId), queueClientIds(ordered))),
           );
     if (!complex) throw new Error('Нет активной программы с тренировками — возьми шаблон или собери свою.');
     const startedAt = now();
@@ -736,14 +734,14 @@ export const completeInTx = (
   const settings = profileOf(tx);
   const ordered = settings.activeProgramClientId
     ? tx
-        .select({ clientId: complexes.clientId })
+        .select({ clientId: complexes.clientId, variantOfClientId: complexes.variantOfClientId })
         .from(complexes)
         .where(eq(complexes.programClientId, settings.activeProgramClientId))
         .orderBy(asc(complexes.position))
         .all()
-        .map((c) => c.clientId)
     : [];
-  const next = advanceQueue(workout.complexClientId, ordered);
+  // Вариант засчитывается как его основной комплекс: очередь идёт только по основным
+  const next = advanceQueue(baseClientIdOf(ordered, workout.complexClientId), queueClientIds(ordered));
   tx.update(profile)
     .set({ missedInRow: 0, ...(next ? { nextComplexClientId: next } : {}) })
     .run();

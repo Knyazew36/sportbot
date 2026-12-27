@@ -4,10 +4,10 @@ import { useSharedProgram, useTakeSharedProgram } from '@sportbot/api/entities/p
 
 import { getApiErrorStatus } from '@/shared/api';
 import { routeHref, ROUTES } from '@/shared/config/routes';
-import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { ScreenState } from '@/shared/ui/kit/ScreenState';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { ProgramDetails } from '@/widgets/program-details/ProgramDetails';
 import { TakeFooter } from '@/widgets/program-details/TakeFooter';
 
@@ -24,13 +24,7 @@ const SharedProgramPage = () => {
   return (
     <Screen
       fullscreen
-      header={
-        <TopBar
-          back={toPrograms}
-          title={program.data?.name ?? 'Программа'}
-          subtitle={gone ? undefined : 'поделились программой'}
-        />
-      }
+      header={<SoftTopBar onBack={toPrograms} title="Поделились программой" />}
       footer={
         program.data ? (
           <TakeFooter
@@ -42,20 +36,14 @@ const SharedProgramPage = () => {
               })
             }
           />
-        ) : (
-          <StickyFooter />
-        )
+        ) : undefined
       }
+      className="gap-6 pt-4"
     >
       {gone ? (
-        <ScreenState
-          state="empty"
-          title="Ссылка устарела"
-          description="Эту программу удалили."
-          className="mx-gutter mt-10"
-        />
+        <SoftEmpty title="Ссылка устарела" description="Эту программу удалили." className="mt-10" />
       ) : (
-        <QueryState query={program}>{(p) => <ProgramDetails program={p} shareToken={token} />}</QueryState>
+        <SoftQueryState query={program}>{(p) => <ProgramDetails program={p} shareToken={token} />}</SoftQueryState>
       )}
     </Screen>
   );

@@ -3,10 +3,9 @@ import { LogIn } from 'lucide-react-native';
 
 import { useSessionExpired } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { Rise } from '@/shared/ui/kit/Reveal';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
+import { SoftLink } from '@/shared/ui/kit/SoftButton';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Text, Title } from '@/shared/ui/kit/Typography';
 
 // Сервер перестал принимать токен, а человек тренируется дальше: записанное копится на телефоне.
 // Без плашки он не узнал бы, что на сервер ничего не уходит
@@ -15,15 +14,16 @@ export const SessionExpiredBanner = () => {
   if (!expired) return null;
 
   return (
-    <Rise className="px-gutter">
-      <View className="border-primary bg-accent gap-3 border-[1.5px] p-4">
-        <Eyebrow tone="primary">Сессия закончилась</Eyebrow>
-        <Text>Всё записанное хранится на телефоне. Войдите — и оно уйдёт на сервер.</Text>
-        <ButtonLink href={ROUTES.LOGIN} variant="alert" size="sm" className="self-start">
-          <Icon as={LogIn} className="size-3.5" />
+    <View className="px-gutter">
+      <Tile tone="accent" className="gap-3">
+        <View className="gap-1.5">
+          <Title size="md">Сессия закончилась</Title>
+          <Text size="sm">Всё записанное хранится на телефоне. Войдите — и оно уйдёт на сервер.</Text>
+        </View>
+        <SoftLink to={ROUTES.LOGIN} variant="primary" icon={LogIn}>
           Войти
-        </ButtonLink>
-      </View>
-    </Rise>
+        </SoftLink>
+      </Tile>
+    </View>
   );
 };

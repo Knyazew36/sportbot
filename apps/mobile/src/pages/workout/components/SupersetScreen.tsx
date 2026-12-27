@@ -4,13 +4,13 @@ import { Flame } from 'lucide-react-native';
 
 import { type SupersetRound, supersetLabels, type WorkoutItem } from '@sportbot/api/entities/workout';
 import { GUTTER } from '@/shared/theme/tokens';
-import { ChargeChain } from '@/shared/ui/kit/ChargeChain';
 import { Icon } from '@/shared/ui/kit/Icon';
 import { Rise } from '@/shared/ui/kit/Reveal';
-import { Eyebrow, Poster } from '@/shared/ui/kit/Typography';
+import { Text, Title } from '@/shared/ui/kit/Typography';
 import type { EditingSet } from '@/widgets/workout/EditSetSheet';
 
 import { ExerciseScreen } from './ExerciseScreen';
+import { RoundChain } from './RoundChain';
 
 type SupersetScreenProps = {
   round: SupersetRound;
@@ -54,19 +54,21 @@ export const SupersetScreen = ({ round, onEdit, onAddSet }: SupersetScreenProps)
   return (
     <>
       <Rise className="gap-3">
-        <View className="flex-row items-end justify-between gap-3">
+        <View className="flex-row items-center justify-between gap-3">
           <View className="min-w-0 flex-1 flex-row items-center gap-2">
-            <Icon as={Flame} className="text-primary size-10 shrink-0" />
-            <Poster size="2xl" className="shrink">
+            <Icon as={Flame} className="text-primary size-7 shrink-0" />
+            <Title size="2xl" className="text-sb-ink shrink">
               Суперсет {round.letter}
-            </Poster>
+            </Title>
           </View>
-          <Eyebrow tone="primary" className="mb-1.5">
+          <Text size="sm" medium tone="primary">
             {round.done ? 'готово' : `круг ${round.number} из ${round.rounds}`}
-          </Eyebrow>
+          </Text>
         </View>
-        <Eyebrow>по кругу без отдыха · отдых после круга</Eyebrow>
-        <ChargeChain
+        <Text size="sm" tone="muted">
+          По кругу без отдыха, отдых после круга
+        </Text>
+        <RoundChain
           links={round.members.map((e, i) => ({
             label: labels[i]!,
             charge: e.plannedSets ? Math.min(e.sets.length, e.plannedSets) / e.plannedSets : 0,
@@ -91,7 +93,7 @@ export const SupersetScreen = ({ round, onEdit, onAddSet }: SupersetScreenProps)
         onMomentumScrollEnd={(e) => setSelected(Math.round(e.nativeEvent.contentOffset.x / step))}
         keyExtractor={(e) => String(e.id)}
         renderItem={({ item: e, index: i }) => (
-          <View style={{ width: card }} className="border-border gap-5 border-[1.5px] p-4">
+          <View style={{ width: card }} className="bg-sb-sheet rounded-tile gap-4 p-3">
             <ExerciseScreen
               item={e}
               label={`${labels[i]} из ${round.members.length}`}

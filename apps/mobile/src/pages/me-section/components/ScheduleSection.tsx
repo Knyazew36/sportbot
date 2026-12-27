@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import { pluralize } from '@front-cmdt/utils/pluralize';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Check } from 'lucide-react-native';
 import { Controller, useForm } from 'react-hook-form';
 
 import { type Profile, scheduleSchema, type ScheduleValues } from '@sportbot/api/entities/profile';
@@ -8,15 +9,18 @@ import { useIsGuest } from '@/shared/api';
 import { useUpdateProfile } from '@/shared/local/entities/profile';
 
 import { applyFieldErrors } from '@/shared/lib/form';
-import { Button } from '@/shared/ui/kit/Button';
-import { DateTimeField } from '@/shared/ui/kit/DateTimeField';
+import { WEEKDAYS } from '@/shared/lib/weekdays';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { SettingRow } from '@/shared/ui/kit/SettingRow';
-import { Switch } from '@/shared/ui/kit/Switch';
-import { WeekdayPicker } from '@/shared/ui/kit/WeekdayPicker';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { MultiChoice } from '@/shared/ui/kit/MultiChoice';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { SoftSwitch } from '@/shared/ui/kit/SoftSwitch';
+import { SoftDateTimeField } from '@/widgets/soft-date-field/SoftDateTimeField';
 
 const DAY_FORMS: [string, string, string] = ['день', 'дня', 'дней'];
+
+const DAY_OPTIONS = WEEKDAYS.map((d) => ({ value: d.value, label: d.short }));
 
 const ScheduleForm = ({ profile }: { profile: Profile }) => {
   const update = useUpdateProfile();
@@ -42,18 +46,26 @@ const ScheduleForm = ({ profile }: { profile: Profile }) => {
       <Controller
         control={control}
         name="trainingDays"
-        render={({ field }) => <WeekdayPicker value={field.value} onValueChange={field.onChange} />}
+        render={({ field }) => (
+          <MultiChoice
+            accessibilityLabel="Тренировочные дни"
+            columns={7}
+            options={DAY_OPTIONS}
+            value={field.value}
+            onChange={(days) => field.onChange([...days].sort())}
+          />
+        )}
       />
       <ErrorText errors={errors.trainingDays} />
       {/* Время — это время напоминаний бота: гостю их слать некуда */}
       {!guest && (
-        <View className="flex-row gap-3">
+        <View className="flex-row gap-2">
           <View className="flex-1">
             <Controller
               control={control}
               name="morningTime"
               render={({ field }) => (
-                <DateTimeField
+                <SoftDateTimeField
                   mode="time"
                   label="Утром"
                   value={field.value}
@@ -68,7 +80,7 @@ const ScheduleForm = ({ profile }: { profile: Profile }) => {
               control={control}
               name="eveningTime"
               render={({ field }) => (
-                <DateTimeField
+                <SoftDateTimeField
                   mode="time"
                   label="Вечером"
                   value={field.value}
@@ -81,64 +93,71 @@ const ScheduleForm = ({ profile }: { profile: Profile }) => {
         </View>
       )}
       {isDirty && (
-        <Button block loading={update.isPending} onPress={() => void save()}>
+        <KeyButton icon={Check} loading={update.isPending} onPress={() => void save()}>
           Сохранить расписание
-        </Button>
+        </KeyButton>
       )}
     </View>
   );
 };
 
 // Переключатели сохраняются сразу, как таймеры в «Тренировке» — без кнопки формы
-const BotRemindersRows = ({ profile }: { profile: Profile }) => {
+const BotReminders = ({ profile }: { profile: Profile }) => {
   const update = useUpdateProfile();
+  const disabled = update.isPending;
+  const toggleQuestions = (questionsEnabled: boolean) => update.mutate({ questionsEnabled });
+  const toggleReminders = (remindersEnabled: boolean) => update.mutate({ remindersEnabled });
+
   return (
-    <View>
-      <SettingRow
+    <RowGroup>
+      <Row
         title="Напоминания бота"
-        hint={
+        meta={
           profile.questionsEnabled
             ? 'Утром спросит, будешь ли тренироваться, вечером — как прошло'
             : 'Выключены: бот сам не пишет. Тренировочный день без отметки здесь — пропуск'
         }
-        className="border-t-[1.5px]"
-      >
-        <Switch
-          accessibilityLabel="Напоминания бота"
-          value={profile.questionsEnabled}
-          disabled={update.isPending}
-          onValueChange={(questionsEnabled) => update.mutate({ questionsEnabled })}
-        />
-      </SettingRow>
+        onPress={disabled ? undefined : () => toggleQuestions(!profile.questionsEnabled)}
+        trail={
+          <SoftSwitch
+            accessibilityLabel="Напоминания бота"
+            checked={profile.questionsEnabled}
+            disabled={disabled}
+            onCheckedChange={toggleQuestions}
+          />
+        }
+      />
       {/* Повторять нечего, пока сами напоминания выключены */}
       {profile.questionsEnabled && (
-        <SettingRow
+        <Row
           title="Повторять"
-          hint={
+          meta={
             profile.remindersEnabled
               ? 'Нет ответа — утреннее напоминание повторю через 2 часа, вечернее наутро'
               : 'Каждое напоминание приходит один раз'
           }
-        >
-          <Switch
-            accessibilityLabel="Повторять"
-            value={profile.remindersEnabled}
-            disabled={update.isPending}
-            onValueChange={(remindersEnabled) => update.mutate({ remindersEnabled })}
-          />
-        </SettingRow>
+          onPress={disabled ? undefined : () => toggleReminders(!profile.remindersEnabled)}
+          trail={
+            <SoftSwitch
+              accessibilityLabel="Повторять"
+              checked={profile.remindersEnabled}
+              disabled={disabled}
+              onCheckedChange={toggleReminders}
+            />
+          }
+        />
       )}
-    </View>
+    </RowGroup>
   );
 };
 
 // Расписание — порт pages/me-section/components/ScheduleSection.tsx: дни, время напоминаний бота и их повтор
-export const ScheduleSection = ({ profile }: { profile: Profile }) => {
+export const ScheduleSection = ({ profile, title }: { profile: Profile; title?: string }) => {
   const guest = useIsGuest();
   return (
-    <ScreenSection aside={`${pluralize(profile.trainingDays.length, DAY_FORMS)} в неделю`} className="gap-5">
+    <SoftSection title={title} aside={`${pluralize(profile.trainingDays.length, DAY_FORMS)} в неделю`}>
       <ScheduleForm profile={profile} />
-      {!guest && <BotRemindersRows profile={profile} />}
-    </ScreenSection>
+      {!guest && <BotReminders profile={profile} />}
+    </SoftSection>
   );
 };

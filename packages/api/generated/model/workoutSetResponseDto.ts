@@ -30,10 +30,7 @@ export interface WorkoutSetResponseDto {
      * @nullable
      */
   restTargetSeconds: number | null;
-  /**
-     * Запас повторов после подхода; null — не спрашивали
-     * @nullable
-     */
+  /** Запас повторов после подхода; null — не спрашивали */
   reserve: RepsReserve | null;
   /**
      * Фактический отдых перед подходом, с; null — первый, после перехода, простоя или без времени

@@ -1,7 +1,8 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import { useWorkout } from '@/shared/local/entities/workout';
-import { QueryScreen } from '@/shared/ui/kit/QueryScreen';
+import { SoftQueryScreen } from '@/shared/ui/kit/SoftQueryScreen';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 
 import { WorkoutEditView } from './components/WorkoutEditView';
 
@@ -9,9 +10,11 @@ const WorkoutEditPage = () => {
   const { workoutId } = useLocalSearchParams<{ workoutId: string }>();
   const workout = useWorkout(Number(workoutId));
   return (
-    <QueryScreen query={workout} fullscreen>
+    <SoftQueryScreen
+      header={<SoftTopBar onBack={() => router.back()} title="Тренировка" />}
+      query={workout} fullscreen>
       {(data) => <WorkoutEditView saved={data} />}
-    </QueryScreen>
+    </SoftQueryScreen>
   );
 };
 

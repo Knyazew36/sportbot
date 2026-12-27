@@ -2,16 +2,18 @@ import { useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { PencilLine, Plus } from 'lucide-react-native';
 
-import { EQUIPMENT_LABEL, exerciseGuide } from '@sportbot/api/entities/catalog';
+import { exerciseGuide } from '@sportbot/api/entities/catalog';
 import { useCatalogExercise } from '@/shared/local/entities/catalog';
 import { complexLetter } from '@sportbot/api/entities/program';
 import { useAddComplexExercises, useActiveProgram } from '@/shared/local/entities/program';
 
-import { Button } from '@/shared/ui/kit/Button';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { ROUTES } from '@/shared/config/routes';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { AddToComplexSheet } from '@/widgets/catalog/AddToComplexSheet';
 import { ExerciseEditSheet } from '@/widgets/catalog/ExerciseEditSheet';
 import { CatalogGuide } from '@/widgets/catalog-guide/CatalogGuide';
@@ -32,38 +34,26 @@ const ExercisePage = () => {
 
   return (
     <Screen
-      header={
-        <TopBar
-          title={exercise.data?.name ?? 'Упражнение'}
-          subtitle={exercise.data?.equipment ? EQUIPMENT_LABEL[exercise.data.equipment] : undefined}
-        />
-      }
+      header={<SoftTopBar backTo={ROUTES.LIBRARY} />}
       footer={
-        <StickyFooter>
-          <Button
-            variant="outline"
-            size="icon-lg"
-            contentClassName="size-[60px]"
-            disabled={!exercise.data}
-            accessibilityLabel="Предложить правку"
-            onPress={() => setEditOpen(true)}
-          >
-            <Icon as={PencilLine} className="size-6" />
-          </Button>
-          <Button
-            size="lg"
-            icon={Plus}
-            disabled={!exercise.data || !program.data}
-            onPress={() => setAddOpen(true)}
-            className="flex-1"
-          >
-            {program.data ? 'В тренировку' : 'Нет активной программы'}
-          </Button>
-        </StickyFooter>
+        exercise.data ? (
+          <SoftStickyFooter className="flex-row items-start">
+            <SoftButton
+              size="icon"
+              className="size-16"
+              icon={PencilLine}
+              accessibilityLabel="Предложить правку"
+              onPress={() => setEditOpen(true)}
+            />
+            <KeyButton icon={Plus} className="min-w-0 flex-1" disabled={!program.data} onPress={() => setAddOpen(true)}>
+              {program.data ? 'В тренировку' : 'Нет активной программы'}
+            </KeyButton>
+          </SoftStickyFooter>
+        ) : undefined
       }
-      className="gap-7"
+      className="gap-6 pt-2"
     >
-      <QueryState query={exercise}>
+      <SoftQueryState query={exercise}>
         {(e) => (
           <>
             <ExerciseHero exercise={e} />
@@ -87,7 +77,7 @@ const ExercisePage = () => {
             <ExerciseEditSheet open={editOpen} onOpenChange={setEditOpen} exercise={e} />
           </>
         )}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

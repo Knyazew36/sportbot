@@ -2,19 +2,11 @@ import { View } from 'react-native';
 import { Trophy } from 'lucide-react-native';
 
 import type { WorkoutRecordResponseDto } from '@sportbot/api/generated/model';
-import { durationText } from '@sportbot/api/lib/measure';
 
-import { Icon } from '@/shared/ui/kit/Icon';
-import { List, ListRow } from '@/shared/ui/kit/ListRow';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
 import { Poster, Text } from '@/shared/ui/kit/Typography';
 
-// У веса рядом повторы: рекорд бывает и на том же весе — больше повторов
-const amount = (value: number, unit: WorkoutRecordResponseDto['unit'], reps: number) =>
-  unit === 'sec'
-    ? durationText(value)
-    : unit === 'kg'
-      ? `${value.toLocaleString('ru-RU')} кг × ${reps}`
-      : `${value.toLocaleString('ru-RU')} ${unit === 'min' ? 'мин' : 'повт.'}`;
+import { amount } from './amount';
 
 type WorkoutRecordsProps = {
   records: WorkoutRecordResponseDto[];
@@ -31,36 +23,38 @@ export const WorkoutRecords = ({ records, tonnageRecord, limit }: WorkoutRecords
   const rest = records.length - shown.length;
 
   return (
-    <View>
-      <List>
+    <View className="gap-2">
+      <RowGroup>
         {tonnageRecord && (
-          <ListRow
-            lead={<Icon as={Trophy} className="text-sb-gold size-4" />}
+          <Row
+            icon={Trophy}
+            tone="gold"
             title="Поднято за тренировку"
             meta={`было ${tonnageRecord.previous.toLocaleString('ru-RU')} кг`}
             trail={
-              <Poster size="lg" tone="primary" numeric numberOfLines={1}>
+              <Poster size="sm" numeric numberOfLines={1} className="text-sb-blue normal-case">
                 {tonnageRecord.tonnage.toLocaleString('ru-RU')} кг
               </Poster>
             }
           />
         )}
         {shown.map((r) => (
-          <ListRow
+          <Row
             key={r.exerciseId}
-            lead={<Icon as={Trophy} className="text-sb-gold size-4" />}
+            icon={Trophy}
+            tone="gold"
             title={r.name}
             meta={`было ${amount(r.previous, r.unit, r.previousReps)}`}
             trail={
-              <Poster size="lg" tone="primary" numeric numberOfLines={1}>
+              <Poster size="sm" numeric numberOfLines={1} className="text-sb-blue normal-case">
                 {amount(r.value, r.unit, r.reps)}
               </Poster>
             }
           />
         ))}
-      </List>
+      </RowGroup>
       {rest > 0 && (
-        <Text size="sm" tone="soft" className="mt-2">
+        <Text size="sm" className="px-2 text-sb-ink/55">
           и ещё {rest} — в итоге тренировки
         </Text>
       )}

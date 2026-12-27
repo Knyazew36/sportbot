@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Flag } from 'lucide-react-native';
+import { Flag, Send } from 'lucide-react-native';
 import { Controller, useForm } from 'react-hook-form';
 
 import { reportSchema, useSendReport, type ReportValues } from '@sportbot/api/entities/feedback';
 
-import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Input } from '@/shared/ui/kit/Input';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftTextarea } from '@/shared/ui/kit/SoftField';
 
 type ReportButtonProps = {
   /** На что жалоба: «Программа #12 «Ноги», автор #7» — команда находит по номерам */
@@ -39,35 +40,32 @@ export const ReportButton = ({ subject }: ReportButtonProps) => {
 
   return (
     <>
-      <Button variant="outline" block icon={Flag} onPress={() => setOpen(true)}>
+      <SoftButton icon={Flag} onPress={() => setOpen(true)}>
         Пожаловаться
-      </Button>
+      </SoftButton>
       <Sheet
         open={open}
         onOpenChange={setOpen}
         title="Пожаловаться"
         description="Автор не узнает, кто отправил жалобу"
         footer={
-          <Button block loading={report.isPending} onPress={submit}>
+          <KeyButton icon={Send} loading={report.isPending} onPress={submit}>
             Отправить
-          </Button>
+          </KeyButton>
         }
       >
         <Controller
           control={control}
           name="reason"
           render={({ field: { value, onChange, onBlur } }) => (
-            <Input
+            <SoftTextarea
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
               placeholder="Что не так"
               accessibilityLabel="Что не так"
               maxLength={800}
-              multiline
-              textAlignVertical="top"
               invalid={!!errors.reason}
-              className="mx-gutter h-auto min-h-24 py-2.5"
             />
           )}
         />

@@ -66,7 +66,8 @@ export const Screen = ({
   // Низ без футера и без меню упирается в жестовую полосу — отступаем от неё
   const bottom = fullscreen && !footer ? insets.bottom : 0;
   const top = header ? headerHeight : insets.top;
-  const end = bottom + (footer ? footerHeight : 0) + navHeight;
+  // Высота футера — без полей под меню и жестовой полосой: их добавляем сами
+  const end = bottom + (footer ? footerHeight + (fullscreen ? insets.bottom : 0) : 0) + navHeight;
   const content = cn('gap-8 pt-6 pb-8', className);
 
   return (
@@ -120,14 +121,14 @@ export const Screen = ({
         />
       ) : null}
       {footer ? (
+        // Меню — остров с полями по бокам: подложка футера идёт до низа, иначе вокруг него проезжал бы контент
         <Glass
           target={target}
           tone={footerTone}
-          className="absolute inset-x-0"
-          style={{ bottom: navHeight, paddingBottom: fullscreen ? insets.bottom : 0 }}
-          onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+          className="absolute inset-x-0 bottom-0"
+          style={{ paddingBottom: navHeight + (fullscreen ? insets.bottom : 0) }}
         >
-          {footer}
+          <View onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}>{footer}</View>
         </Glass>
       ) : null}
     </View>

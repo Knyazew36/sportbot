@@ -14,14 +14,15 @@ import { useCreateManualWorkout } from '@/shared/local/entities/workout';
 import { ROUTES, routeHref } from '@/shared/config/routes';
 import { applyFieldErrors } from '@/shared/lib/form';
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms';
-import { Button } from '@/shared/ui/kit/Button';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { DateTimeField } from '@/shared/ui/kit/DateTimeField';
+import { ChoiceGroup, ChoiceTile } from '@/shared/ui/kit/ChoiceTile';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { OptionButton } from '@/shared/ui/kit/OptionButton';
-import { QueryState } from '@/shared/ui/kit/QueryState';
+import { LetterMark } from '@/shared/ui/kit/LetterMark';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftLabel } from '@/shared/ui/kit/SoftField';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { Text } from '@/shared/ui/kit/Typography';
+import { SoftDateTimeField } from '@/widgets/soft-date-field/SoftDateTimeField';
 
 type ManualWorkoutSheetProps = {
   open: boolean;
@@ -62,14 +63,22 @@ const ManualWorkoutForm = ({ program, onClose }: ManualWorkoutFormProps) => {
   if (!complexes.length)
     return (
       <View className="gap-3">
-        <Text tone="soft">
+        <Text className="text-sb-ink/70">
           {program
             ? 'В активной программе нет тренировок с упражнениями — добавь их, чтобы было что отметить.'
             : 'Нет активной программы — выбери или собери её, чтобы было из чего выбрать тренировку.'}
         </Text>
-        <ButtonLink href={ROUTES.PROGRAMS} block onNavigate={onClose}>
+        {/* Шторка рисуется поверх всего стека: сначала закрыть, потом переходить */}
+        <SoftButton
+          variant="primary"
+          size="lg"
+          onPress={() => {
+            onClose();
+            router.push(ROUTES.PROGRAMS);
+          }}
+        >
           К программам
-        </ButtonLink>
+        </SoftButton>
       </View>
     );
 
@@ -79,7 +88,7 @@ const ManualWorkoutForm = ({ program, onClose }: ManualWorkoutFormProps) => {
         control={control}
         name="date"
         render={({ field }) => (
-          <DateTimeField
+          <SoftDateTimeField
             mode="date"
             value={field.value}
             onChange={field.onChange}
@@ -89,33 +98,31 @@ const ManualWorkoutForm = ({ program, onClose }: ManualWorkoutFormProps) => {
           />
         )}
       />
-      <View className="gap-1.5">
-        <Text size="sm" tone="soft">
-          Тренировка
-        </Text>
+      <View className="gap-2">
+        <SoftLabel>Тренировка</SoftLabel>
         <Controller
           control={control}
           name="complexId"
           render={({ field }) => (
-            <View className="gap-2">
+            <ChoiceGroup accessibilityLabel="Тренировка">
               {complexes.map((c) => (
-                <OptionButton
+                <ChoiceTile
                   key={c.id}
-                  mark={complexLetter(program!.complexes.indexOf(c))}
+                  lead={<LetterMark>{complexLetter(program!.complexes.indexOf(c))}</LetterMark>}
                   title={c.name}
-                  meta={pluralize(c.exercises.length, EXERCISE_FORMS)}
+                  description={pluralize(c.exercises.length, EXERCISE_FORMS)}
                   selected={c.id === field.value}
-                  onPress={() => field.onChange(c.id)}
+                  onSelect={() => field.onChange(c.id)}
                 />
               ))}
-            </View>
+            </ChoiceGroup>
           )}
         />
         <ErrorText errors={errors.complexId} />
       </View>
-      <Button block loading={create.isPending} onPress={() => void save()}>
+      <SoftButton variant="primary" size="lg" loading={create.isPending} onPress={() => void save()}>
         Добавить
-      </Button>
+      </SoftButton>
     </View>
   );
 };
@@ -136,16 +143,18 @@ export const ManualWorkoutSheet = ({ open, onOpenChange }: ManualWorkoutSheetPro
       description="Засчитается в посещения и серию. Подходы впишешь на следующем шаге — или оставишь пустой."
     >
       {open && (
-        <QueryState query={programs}>
+        <SoftQueryState query={programs} className="">
           {() =>
             // Нет активной программы — запрос её состава выключен, форма покажет подсказку
             activeId == null ? (
               <ManualWorkoutForm program={null} onClose={close} />
             ) : (
-              <QueryState query={program}>{(p) => <ManualWorkoutForm program={p} onClose={close} />}</QueryState>
+              <SoftQueryState query={program} className="">
+                {(p) => <ManualWorkoutForm program={p} onClose={close} />}
+              </SoftQueryState>
             )
           }
-        </QueryState>
+        </SoftQueryState>
       )}
     </Sheet>
   );

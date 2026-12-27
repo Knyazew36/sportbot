@@ -1,38 +1,29 @@
 import { router, type Href } from 'expo-router';
+import { ArrowRight, StretchHorizontal } from 'lucide-react-native';
 
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { Rise } from '@/shared/ui/kit/Reveal';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { Lead, Poster } from '@/shared/ui/kit/Typography';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 
 // На отработавшие мышцы растяжек не нашлось
 export const CooldownEmpty = ({ back }: { back: Href }) => (
   <Screen
     fullscreen
-    header={
-      <TopBar
-        back={() => router.replace(back)}
-        title="Заминка"
-      />
-    }
+    header={<SoftTopBar onBack={() => router.replace(back)} title="Заминка" />}
     footer={
-      <StickyFooter>
-        <ButtonLink href={back} replace size="lg">
+      <SoftStickyFooter>
+        <KeyButton tone="blue" icon={ArrowRight} onPress={() => router.replace(back)}>
           К итогу
-        </ButtonLink>
-      </StickyFooter>
+        </KeyButton>
+      </SoftStickyFooter>
     }
-    className="px-gutter"
   >
-    <Rise>
-      <Lead>растяжек под эту тренировку —</Lead>
-      <Poster size="display" tone="primary">
-        нет
-      </Poster>
-      <Lead size="md" tone="soft" className="mt-3">
-        На мышцы, которые работали, подходящих растяжек нет.
-      </Lead>
-    </Rise>
+    <SoftEmpty
+      icon={StretchHorizontal}
+      title="Растяжек под эту тренировку нет"
+      description="На мышцы, которые работали, подходящих растяжек нет."
+    />
   </Screen>
 );

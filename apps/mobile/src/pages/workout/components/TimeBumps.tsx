@@ -9,7 +9,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { Poster } from '@/shared/ui/kit/Typography';
+import { cn } from '@/shared/lib/utils';
+import { Title } from '@/shared/ui/kit/Typography';
 
 const DURATION = 1100;
 
@@ -48,9 +49,9 @@ const Bump = ({ label, className }: { label: string; className?: string }) => {
 
   return (
     <Animated.View className="absolute right-0 bottom-0 left-0 items-center" style={style}>
-      <Poster size="lg" tone="primary" numeric numberOfLines={1} className={className}>
+      <Title size="lg" tone="primary" numberOfLines={1} className={cn('tabular-nums', className)}>
         {label}
-      </Poster>
+      </Title>
     </Animated.View>
   );
 };

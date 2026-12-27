@@ -1,73 +1,47 @@
 import { View } from 'react-native';
 import { pluralize } from '@front-cmdt/utils/pluralize';
 
-import { useProfile } from '@/shared/local/entities/profile';
 import { motivationFor, type WorkoutSummary } from '@sportbot/api/entities/workout';
-import { DAY_FORMS } from '@/shared/lib/plural-forms';
-import { GUTTER } from '@/shared/theme/tokens';
-import { FinishArt } from '@/shared/ui/kit/art-skia/FinishArt';
-import { InkPanel } from '@/shared/ui/kit/InkPanel';
-import { Lanes } from '@/shared/ui/kit/Lanes';
-import { Rise } from '@/shared/ui/kit/Reveal';
-import { Eyebrow, Lead, Poster } from '@/shared/ui/kit/Typography';
 
-// Шапка итога как табло финиша: вердикт с фразой, время на финише и серия.
-// Время — главное число экрана: раньше его на итоге не было вовсе
+import { useProfile } from '@/shared/local/entities/profile';
+import { DAY_FORMS } from '@/shared/lib/plural-forms';
+import { FinishArt } from '@/shared/ui/kit/art-skia/FinishArt';
+import { HeroCard } from '@/shared/ui/kit/HeroCard';
+import { StatTiles } from '@/shared/ui/kit/StatTiles';
+import { Text, Title } from '@/shared/ui/kit/Typography';
+
+// Шапка итога: вердикт с фразой, время на финише и серия
 export const SummaryHero = ({ summary }: { summary: WorkoutSummary }) => {
   const profile = useProfile();
   const counted = summary.status !== 'IN_PROGRESS';
 
   return (
-    <>
-      <Rise className="px-gutter">
-        <Lead>тренировка</Lead>
-        {/* Мягкий перенос: «засчитана» плакатом не влезает в узкий экран целиком */}
-        <Poster size="display" tone="primary">
-          {counted ? 'засчи­тана' : 'идёт'}
-        </Poster>
+    <View className="gap-2">
+      <HeroCard tone="calm" className="mx-gutter gap-3">
+        <View className="gap-1">
+          <Text size="sm" className="text-sb-ink/55">
+            Тренировка
+          </Text>
+          {/* Мягкий перенос: «засчитана» крупно не влезает в узкий экран целиком */}
+          <Title size="3xl" accessibilityRole="header" className="text-sb-blue">
+            {counted ? 'засчи\u00adтана' : 'идёт'}
+          </Title>
+        </View>
         {/* Фраза ждёт профиль: без пола сначала мелькнула бы нейтральная и сменилась */}
         {counted && profile.data && (
-          <Lead size="sm" className="mt-3 max-w-[260px]">
-            {motivationFor(summary.workoutId, profile.data.gender)}
-          </Lead>
+          <Text className="text-sb-ink/55">{motivationFor(summary.workoutId, profile.data.gender)}</Text>
         )}
-
-        {/* Засчитана — гиря рвёт финишную ленту на всю ширину экрана; пока идёт, финиша ещё не было */}
-        {counted && (
-          <View className="mt-4" style={{ marginHorizontal: -GUTTER }}>
-            <FinishArt />
-          </View>
-        )}
-
-        {/* Финишная черта: толстая линейка, под ней время */}
-        <View className="border-foreground mt-6 flex-row items-end gap-4 border-t-[3px] pt-3">
-          <View className="min-w-0">
-            {/* От «Начать» до «Завершить»: разминка, подходы и отдых вместе */}
-            <Eyebrow>длительность</Eyebrow>
-            <View className="mt-1 flex-row items-baseline gap-2">
-              <Poster size="5xl" numeric>
-                {String(summary.minutes)}
-              </Poster>
-              <Poster size="lg" tone="soft">
-                мин
-              </Poster>
-            </View>
-          </View>
-          {/* Дорожки уходят за край — забег окончен, разметка осталась */}
-          <View className="mb-2 h-14 flex-1">
-            <Lanes className="opacity-20" />
-          </View>
-        </View>
-      </Rise>
-
-      <Rise className="px-gutter">
-        <InkPanel className="flex-row items-end justify-between gap-4 px-4 py-4">
-          <Eyebrow tone="inverseMuted" className="pb-1">
-            серия
-          </Eyebrow>
-          <Poster size="3xl">{pluralize(summary.currentStreak, DAY_FORMS)}</Poster>
-        </InkPanel>
-      </Rise>
-    </>
+        {/* Засчитана — гиря рвёт финишную ленту; пока идёт, финиша ещё не было */}
+        {counted && <FinishArt className="-mx-5" />}
+      </HeroCard>
+      {/* Длительность — от «Начать» до «Завершить»: разминка, подходы и отдых вместе */}
+      <StatTiles
+        className="px-gutter"
+        items={[
+          { value: summary.minutes, unit: 'мин', label: 'длительность' },
+          { value: pluralize(summary.currentStreak, DAY_FORMS), label: 'серия' },
+        ]}
+      />
+    </View>
   );
 };

@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { Modal, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Check } from 'lucide-react-native';
 
 import { MUSCLE_GROUPS, muscleGroupOf } from '@sportbot/api/entities/catalog';
-import { cn } from '@/shared/lib/utils';
-import { Button } from '@/shared/ui/kit/Button';
+import { Chip } from '@/shared/ui/kit/Chip';
 import { Grid } from '@/shared/ui/kit/Grid';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { MultiChoice } from '@/shared/ui/kit/MultiChoice';
+import { Screen } from '@/shared/ui/kit/Screen';
 import { ScreenChromeProvider } from '@/shared/ui/kit/screen-chrome';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
+import { Text } from '@/shared/ui/kit/Typography';
 import { MusclePicker3D } from '@/widgets/muscle-body/MusclePicker3D';
 
 type Muscle = { code: string; name: string };
@@ -67,24 +71,24 @@ const Draft = ({ muscles, value, onApply, onClose, showLabel = () => 'Показ
       fullscreen
       className="px-gutter gap-4 pt-4"
       header={
-        <TopBar
-          back={onClose}
+        <SoftTopBar
+          onBack={onClose}
           title="Какие мышцы?"
           subtitle={codes.length ? `выбрано: ${codes.length}` : 'можно несколько'}
         />
       }
       footer={
-        <StickyFooter className="flex-nowrap">
+        <SoftStickyFooter className="flex-row items-center">
           {codes.length > 0 && (
             // Сброс сразу применяется и закрывает страницу — «Показать» после него лишний шаг
-            <Button variant="outline" onPress={() => onApply([])}>
+            <SoftButton size="lg" className="h-16" onPress={() => onApply([])}>
               Сбросить
-            </Button>
+            </SoftButton>
           )}
-          <Button block className="flex-1" onPress={() => onApply(codes)}>
+          <KeyButton icon={Check} className="min-w-0 flex-1" onPress={() => onApply(codes)}>
             {showLabel(codes)}
-          </Button>
-        </StickyFooter>
+          </KeyButton>
+        </SoftStickyFooter>
       }
     >
       <MusclePicker3D
@@ -98,44 +102,40 @@ const Draft = ({ muscles, value, onApply, onClose, showLabel = () => 'Показ
           const picked = g.codes.filter((c) => codes.includes(c)).length;
           const all = picked === g.codes.length;
           return (
-            <Button
-              variant={all ? 'default' : 'outline'}
-              size="sm"
-              block
-              contentClassName={cn(
-                'min-h-11 px-2',
-                focus === g.label && !all && 'border-primary',
-                picked > 0 && !all && 'bg-sb-tint',
-              )}
+            <Chip
+              selected={all}
+              // Выбрана часть группы — показываем сколько
+              count={picked > 0 && !all ? picked : undefined}
+              className="h-11 w-full px-2"
               onPress={() => toggleGroup(g.label)}
             >
               {g.label}
-            </Button>
+            </Chip>
           );
         }}
       </Grid>
 
       {expanded.map((group) => (
         <View key={group.label} className="gap-2">
-          <Eyebrow>{group.label} — по отдельности</Eyebrow>
-          <Grid items={group.codes} columns={2} keyOf={(code) => code}>
-            {(code) => (
-              <Button
-                variant={codes.includes(code) ? 'default' : 'outline'}
-                size="sm"
-                block
-                contentClassName="min-h-11 justify-start px-3"
-                onPress={() => toggle(code)}
-              >
-                {names[code] ?? code}
-              </Button>
-            )}
-          </Grid>
+          <Text size="sm" className="px-1 text-sb-ink/55">
+            {group.label} — по отдельности
+          </Text>
+          <MultiChoice
+            accessibilityLabel={`${group.label}: мышцы по отдельности`}
+            columns={2}
+            options={group.codes.map((code) => ({ value: code, label: names[code] ?? code }))}
+            value={codes}
+            onChange={(next) => {
+              // Нажата всегда одна мышца: находим, какая изменилась, чтобы раскрыть её группу
+              const changed = group.codes.find((c) => next.includes(c) !== codes.includes(c));
+              if (changed) toggle(changed);
+            }}
+          />
         </View>
       ))}
 
       {!focus && (
-        <Text size="sm" tone="muted">
+        <Text size="sm" className="px-1 text-sb-ink/55">
           Нажимай на мышцы на фигуре или выбирай группы.
         </Text>
       )}

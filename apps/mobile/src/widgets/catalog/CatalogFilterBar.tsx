@@ -1,54 +1,15 @@
 import { useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
-import { ChevronDown, X } from 'lucide-react-native';
+import { View } from 'react-native';
+import { X } from 'lucide-react-native';
 
 import { type Equipment, EQUIPMENT_LABEL } from '@sportbot/api/entities/catalog';
-import { haptic } from '@/shared/lib/haptics';
-import { cn } from '@/shared/lib/utils';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { SearchField } from '@/shared/ui/kit/SearchField';
-import { Poster } from '@/shared/ui/kit/Typography';
+import { Chip, ChipRow } from '@/shared/ui/kit/Chip';
+import { FilterChip } from '@/shared/ui/kit/FilterChip';
+import { SoftSearchField } from '@/shared/ui/kit/SoftSearchField';
 
 import { musclesLabel } from './catalog-labels';
 import { EquipmentFilterSheet } from './EquipmentFilterSheet';
 import { MuscleFilterPage } from './MuscleFilterPage';
-import { Pressable } from '@/shared/ui/kit/Pressable';
-
-type CellProps = { label: string; active: boolean; divided?: boolean; onPress: () => void };
-
-// Ячейки фильтров делят строку поровну: длинная подпись («Передние дельты») режется многоточием, а не выталкивает
-// соседей. Выбранная залита «чернилами», как вкладка PosterTabs
-const Cell = ({ label, active, divided, onPress }: CellProps) => {
-  // На узком экране шеврон отдаёт место подписи: иначе «Инвентарь» режется рядом с ячейкой сброса
-  const narrow = useWindowDimensions().width < 360;
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      onPress={() => {
-        haptic.tap();
-        onPress();
-      }}
-      className={cn(
-        'h-12 min-w-0 flex-1 flex-row items-center justify-between gap-2 px-3.5',
-        divided && 'border-foreground border-l-[1.5px]',
-        active ? 'bg-foreground' : 'bg-background active:bg-mist',
-      )}
-    >
-      <Poster
-        numberOfLines={1}
-        className={cn(
-          'shrink text-[16px] leading-[18px] tracking-[0.16px]',
-          active ? 'text-background' : 'text-foreground',
-        )}
-      >
-        {label}
-      </Poster>
-      {!narrow && <Icon as={ChevronDown} className={cn('size-4', active ? 'text-background' : 'text-foreground')} />}
-    </Pressable>
-  );
-};
 
 type CatalogFilterBarProps = {
   query: string;
@@ -60,7 +21,7 @@ type CatalogFilterBarProps = {
   /** Фильтр инвентаря есть только у упражнений — у растяжек его не передаём */
   equipment?: Equipment | 'ALL';
   onEquipmentChange?: (equipment: Equipment | 'ALL') => void;
-  /** Крестик: снять мышцы и инвентарь одним изменением */
+  /** «Сбросить»: снять мышцы и инвентарь одним изменением */
   onReset: () => void;
   placeholder?: string;
   /** Подпись кнопки шторки мышц по черновику: «Показать 42 упражнения» */
@@ -69,8 +30,8 @@ type CatalogFilterBarProps = {
   onSearchBlur?: () => void;
 };
 
-// Поиск и фильтры над справочником одним блоком в общей рамке — порт widgets/catalog/CatalogFilterBar.tsx:
-// сверху название, под ним ячейки фильтров. Мышцы открываются страницей с объёмной фигурой, инвентарь — шторкой с подсказками
+// Поиск и лента фильтров над справочником — порт widgets/catalog/CatalogFilterBar.tsx.
+// Мышцы открываются страницей с объёмной фигурой, инвентарь — шторкой с подсказками
 export const CatalogFilterBar = ({
   query,
   onQueryChange,
@@ -92,50 +53,34 @@ export const CatalogFilterBar = ({
   const close = (open: boolean) => !open && setOpened(null);
 
   return (
-    <View>
-      <View className="mr-[3px] mb-[3px]">
-        <View className="bg-sb-ink absolute inset-0 translate-x-[3px] translate-y-[3px]" />
-        <View className="border-foreground bg-background border-[1.5px]">
-          <SearchField
-            value={query}
-            onValueChange={onQueryChange}
-            placeholder={placeholder}
-            onFocus={onSearchFocus}
-            onBlur={onSearchBlur}
-            // Рамка у блока общая, своя у поля не нужна
-            inputClassName="border-0"
+    <View className="gap-3">
+      <SoftSearchField
+        value={query}
+        onValueChange={onQueryChange}
+        placeholder={placeholder}
+        onFocus={onSearchFocus}
+        onBlur={onSearchBlur}
+      />
+      {/* Лента заезжает в поля экрана, чтобы прокрутка не обрезалась по краю контента */}
+      <ChipRow className="-mx-gutter">
+        <FilterChip
+          label="Мышцы"
+          value={muscleCodes.length ? musclesLabel(muscleCodes, names) : undefined}
+          onPress={() => setOpened('muscles')}
+        />
+        {withEquipment && (
+          <FilterChip
+            label="Инвентарь"
+            value={equipment === 'ALL' ? undefined : EQUIPMENT_LABEL[equipment]}
+            onPress={() => setOpened('equipment')}
           />
-          <View className="border-foreground flex-row border-t-[1.5px]">
-            <Cell
-              label={musclesLabel(muscleCodes, names)}
-              active={muscleCodes.length > 0}
-              onPress={() => setOpened('muscles')}
-            />
-            {withEquipment && (
-              <Cell
-                divided
-                label={equipment === 'ALL' ? 'Инвентарь' : EQUIPMENT_LABEL[equipment]}
-                active={equipment !== 'ALL'}
-                onPress={() => setOpened('equipment')}
-              />
-            )}
-            {/* Сброс — ячейкой с крестиком: со словом «Сбросить» строка не влезает в узкий экран */}
-            {active && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Сбросить фильтры"
-                onPress={() => {
-                  haptic.tap();
-                  onReset();
-                }}
-                className="border-foreground bg-background active:bg-mist h-12 w-12 items-center justify-center border-l-[1.5px]"
-              >
-                <Icon as={X} className="text-foreground size-4" />
-              </Pressable>
-            )}
-          </View>
-        </View>
-      </View>
+        )}
+        {active && (
+          <Chip icon={X} onPress={onReset}>
+            Сбросить
+          </Chip>
+        )}
+      </ChipRow>
 
       <MuscleFilterPage
         open={opened === 'muscles'}

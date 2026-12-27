@@ -4,11 +4,13 @@ import { useWindowDimensions, View } from 'react-native';
 import { stretchGuide } from '@sportbot/api/entities/catalog/lib';
 import type { CooldownStretch } from '@sportbot/api/entities/workout';
 import { toAssetUrl } from '@/shared/api';
-import { PhotoPair } from '@/shared/ui/kit/CatalogImage';
 import { Rise } from '@/shared/ui/kit/Reveal';
-import { StepList } from '@/shared/ui/kit/StepList';
-import { Eyebrow, Text, Title } from '@/shared/ui/kit/Typography';
+import { SoftStepList } from '@/shared/ui/kit/SoftStepList';
+import { Text, Title } from '@/shared/ui/kit/Typography';
 import { ImageCredit } from '@/widgets/catalog/ImageCredit';
+import { SoftPhotoPair } from '@/widgets/exercise-sheet/SoftPhotoPair';
+
+import { upperFirst } from '@/widgets/workout/upper-first';
 
 import { SideTrack } from './SideTrack';
 
@@ -32,12 +34,14 @@ export const StretchStepBody = ({ stretch, side, eyebrow, actions }: StretchStep
       {/* Старт и финиш рядом: поза читается без видео. На низком экране фото прячем ради таймера */}
       {height >= PHOTO_MIN_HEIGHT && (
         <Rise className="gap-1.5">
-          <PhotoPair start={toAssetUrl(stretch.imageUrl) ?? null} end={toAssetUrl(stretch.imageEndUrl) ?? null} alt={stretch.name} />
+          <SoftPhotoPair start={toAssetUrl(stretch.imageUrl) ?? null} end={toAssetUrl(stretch.imageEndUrl) ?? null} alt={stretch.name} />
           <ImageCredit credit={stretch.imageCredit} />
         </Rise>
       )}
       <Rise>
-        <Eyebrow tone="primary">{eyebrow}</Eyebrow>
+        <Text size="sm" medium tone="primary">
+          {upperFirst(eyebrow)}
+        </Text>
         <Title size="2xl" className="mt-2">
           {stretch.name}
         </Title>
@@ -56,7 +60,7 @@ export const StretchStepBody = ({ stretch, side, eyebrow, actions }: StretchStep
       {/* Ошибки и видео — в «Подробнее»: на полу с экрана читают только как встать */}
       {steps.length > 0 && (
         <Rise className="pb-4">
-          <StepList items={steps} size="lg" />
+          <SoftStepList items={steps} size="lg" />
         </Rise>
       )}
     </>

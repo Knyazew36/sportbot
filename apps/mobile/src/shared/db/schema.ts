@@ -106,6 +106,8 @@ export const complexes = sqliteTable(
     cardioName: text('cardioName'),
     cardioMinutes: integer('cardioMinutes'),
     warmupMinutes: integer('warmupMinutes'),
+    /** Основной комплекс, чьим вариантом является этот; null — стоит в очереди */
+    variantOfClientId: text('variantOfClientId'),
     updatedAt: text('updatedAt').notNull(),
   },
   (t) => [index('complexes_program').on(t.programClientId)],

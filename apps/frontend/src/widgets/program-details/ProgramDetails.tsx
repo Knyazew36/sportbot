@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { addedText, type Program } from '@sportbot/api/entities/program'
+import { addedText, type Program, queueIndexOf } from '@sportbot/api/entities/program'
 import { toAssetUrl } from '@/shared/api'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { EXERCISE_FORMS, WORKOUT_FORMS } from '@/shared/lib/plural-forms'
@@ -83,11 +83,11 @@ export const ProgramDetails = ({ program, shareToken }: ProgramDetailsProps) => 
       />
 
       <div className='px-gutter flex flex-col gap-6'>
-        {program.complexes.map((c, i) => (
+        {program.complexes.map(c => (
           <ComplexSection
             key={c.id}
             complex={c}
-            index={i}
+            index={queueIndexOf(program.complexes, c.id)}
             numbered
             onSelect={setOpened}
           />

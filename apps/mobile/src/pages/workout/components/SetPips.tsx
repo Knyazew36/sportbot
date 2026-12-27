@@ -9,15 +9,15 @@ type SetPipsProps = {
   number: number;
 };
 
-// Сделанные — залитые полосы, текущий — контур акцентом. Полосы, а не точки: перекликаются с дорожками фона
+// Сделанные — залитые, текущий — контур акцентом
 export const SetPips = ({ done, planned, number }: SetPipsProps) => (
-  <View className="flex-row gap-1">
+  <View className="flex-row gap-1.5">
     {Array.from({ length: planned }, (_, i) => (
       <View
         key={i}
         className={cn(
-          'h-3 w-1.5',
-          i < done ? 'bg-foreground' : i === number - 1 ? 'border-primary border-[1.5px]' : 'bg-foreground/15',
+          'h-2.5 w-4 rounded-full',
+          i < done ? 'bg-foreground' : i === number - 1 ? 'border-primary border-2' : 'bg-foreground/15',
         )}
       />
     ))}

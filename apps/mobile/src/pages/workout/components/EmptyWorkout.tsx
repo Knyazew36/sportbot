@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 
 import { ROUTES } from '@/shared/config/routes';
-import { Button } from '@/shared/ui/kit/Button';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { ScreenState } from '@/shared/ui/kit/ScreenState';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 
 type EmptyWorkoutProps = {
   title: string;
@@ -13,15 +13,14 @@ type EmptyWorkoutProps = {
 
 // В тренировке не осталось упражнений: остаётся только отменить её
 export const EmptyWorkout = ({ title, onDiscard }: EmptyWorkoutProps) => (
-  <Screen fullscreen header={<TopBar back={() => router.replace(ROUTES.TODAY)} title={title} />} className="px-gutter">
-    <ScreenState
-      state="empty"
+  <Screen fullscreen header={<SoftTopBar onBack={() => router.replace(ROUTES.TODAY)} title={title} />}>
+    <SoftEmpty
       title="В тренировке нет упражнений"
       description="Добавь упражнения в программе или отмени тренировку."
       action={
-        <Button variant="outline" onPress={onDiscard}>
+        <SoftButton variant="danger" size="lg" onPress={onDiscard}>
           Отменить тренировку
-        </Button>
+        </SoftButton>
       }
     />
   </Screen>

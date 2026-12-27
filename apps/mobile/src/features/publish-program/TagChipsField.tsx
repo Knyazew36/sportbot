@@ -7,9 +7,10 @@ import { normalizeTagName, type ProgramTagGroup } from '@sportbot/api/entities/p
 import { haptic } from '@/shared/lib/haptics';
 import { cn } from '@/shared/lib/utils';
 import { Icon } from '@/shared/ui/kit/Icon';
-import { Input } from '@/shared/ui/kit/Input';
-import { Text } from '@/shared/ui/kit/Typography';
+import { PRESS } from '@/shared/ui/kit/press';
 import { Pressable } from '@/shared/ui/kit/Pressable';
+import { SoftInput } from '@/shared/ui/kit/SoftField';
+import { Text } from '@/shared/ui/kit/Typography';
 
 /** Вариант в списке: тег справочника, свой тег автора или новый, ещё без id */
 type TagOption = { key: string; id: number | null; name: string; pending: boolean };
@@ -75,9 +76,9 @@ export const TagChipsField = ({ group, tagIds, newNames, ownLeft, invalid, onCha
   return (
     <View className="gap-2">
       {value.length > 0 && (
-        <View className="flex-row flex-wrap gap-1.5">
+        <View className="flex-row flex-wrap gap-2">
           {value.map((o) => (
-            <Chip
+            <TagChip
               key={o.key}
               label={o.name}
               pending={o.pending}
@@ -87,7 +88,7 @@ export const TagChipsField = ({ group, tagIds, newNames, ownLeft, invalid, onCha
           ))}
         </View>
       )}
-      <Input
+      <SoftInput
         value={query}
         onChangeText={(text) => {
           if (!text.includes(',')) return setQuery(text);
@@ -104,20 +105,20 @@ export const TagChipsField = ({ group, tagIds, newNames, ownLeft, invalid, onCha
         autoCorrect={false}
       />
       {(suggestions.length > 0 || creatable) && (
-        <View className="flex-row flex-wrap gap-1.5">
+        <View className="flex-row flex-wrap gap-2">
           {suggestions.map((o) => (
-            <Chip
+            <TagChip
               key={o.key}
-              label={o.pending ? `${o.name} · на проверке` : o.name}
+              label={o.pending ? `${o.name}, на проверке` : o.name}
               pending={o.pending}
               onPress={() => commit([...value, o])}
             />
           ))}
-          {creatable && <Chip label={`Создать «${typed}» — на проверку`} pending create onPress={commitTyped} />}
+          {creatable && <TagChip label={`Создать «${typed}», на проверку`} pending create onPress={commitTyped} />}
         </View>
       )}
       {hint ? (
-        <Text size="xs" tone="muted">
+        <Text size="xs" className="px-1 text-sb-ink/55">
           {hint}
         </Text>
       ) : null}
@@ -125,27 +126,29 @@ export const TagChipsField = ({ group, tagIds, newNames, ownLeft, invalid, onCha
   );
 };
 
-type ChipProps = { label: string; pending?: boolean; selected?: boolean; create?: boolean; onPress: () => void };
+type TagChipProps = { label: string; pending?: boolean; selected?: boolean; create?: boolean; onPress: () => void };
 
-// Пунктир — свой тег: попадёт в справочник после проверки. Выбранный залит и снимается крестиком
-const Chip = ({ label, pending, selected, create, onPress }: ChipProps) => (
+// Свой чип: в kit Chip нет пунктира — а это свой тег, он попадёт в справочник после проверки
+const TagChip = ({ label, pending, selected, create, onPress }: TagChipProps) => (
   <Pressable
     accessibilityRole="button"
     accessibilityLabel={selected ? `Убрать «${label}»` : label}
+    hitSlop={4}
     onPress={() => {
       haptic.tap();
       onPress();
     }}
     className={cn(
-      'h-8 flex-row items-center gap-1 border-[1.5px] px-2.5',
-      selected ? 'border-primary bg-accent' : 'border-foreground/40 bg-background active:bg-mist',
-      pending && 'border-dashed',
+      'min-h-9 flex-row items-center gap-1.5 rounded-full border-[1.5px] px-3.5 py-1',
+      selected ? 'bg-sb-tint border-transparent' : 'bg-sb-ink/6 border-transparent',
+      pending && 'border-sb-blue border-dashed',
+      PRESS,
     )}
   >
-    {create && <Icon as={Plus} className="text-primary size-3.5" />}
-    <Text size="sm" tone={selected || create ? 'primary' : 'inherit'} numberOfLines={1}>
+    {create && <Icon as={Plus} className="size-3.5 text-sb-blue" />}
+    <Text size="sm" medium numberOfLines={1} className={cn('shrink', selected || create ? 'text-sb-blue' : 'text-sb-ink')}>
       {label}
     </Text>
-    {selected && <Icon as={X} className="text-primary size-3.5" />}
+    {selected && <Icon as={X} className="size-3.5 text-sb-blue" />}
   </Pressable>
 );

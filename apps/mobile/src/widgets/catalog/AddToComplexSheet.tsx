@@ -1,8 +1,8 @@
-import { View } from 'react-native';
 import { pluralize } from '@front-cmdt/utils/pluralize';
 
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms';
-import { OptionButton } from '@/shared/ui/kit/OptionButton';
+import { LetterMark } from '@/shared/ui/kit/LetterMark';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
 import { Sheet } from '@/shared/ui/kit/Sheet';
 
 type ComplexOption = { id: number; letter: string; title: string; count: number };
@@ -20,11 +20,11 @@ type AddToComplexSheetProps = {
 // порт widgets/catalog/AddToComplexSheet.tsx. Об успехе говорит общий тост мутации, экрана «Добавлено» нет
 export const AddToComplexSheet = ({ open, onOpenChange, program, complexes, onPick }: AddToComplexSheetProps) => (
   <Sheet open={open} onOpenChange={onOpenChange} title="В какую тренировку?" description={program}>
-    <View className="gap-2">
+    <RowGroup>
       {complexes.map((c) => (
-        <OptionButton
+        <Row
           key={c.id}
-          mark={c.letter}
+          lead={<LetterMark>{c.letter}</LetterMark>}
           title={c.title}
           meta={pluralize(c.count, EXERCISE_FORMS)}
           onPress={() =>
@@ -35,6 +35,6 @@ export const AddToComplexSheet = ({ open, onOpenChange, program, complexes, onPi
           }
         />
       ))}
-    </View>
+    </RowGroup>
   </Sheet>
 );

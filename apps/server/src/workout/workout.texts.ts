@@ -241,11 +241,11 @@ const STREAK_MILESTONES = [7, 14, 30, 50, 100, 365];
 const rewardText = (result: CompleteResult): string | null => {
   const { currentStreak, bestStreak } = result;
   if (STREAK_MILESTONES.includes(currentStreak))
-    return `🏅 ${currentStreak} дней подряд — это веха.`;
+    return 'Это веха.';
   if (currentStreak === 1 && bestStreak === 1)
-    return '🎉 Серия началась — первый день есть.';
+    return 'Серия началась, первый день есть.';
   if (currentStreak > 1 && currentStreak === bestStreak)
-    return '🏆 Новый рекорд серии!';
+    return 'Это новый рекорд серии.';
   return null;
 };
 
@@ -255,10 +255,10 @@ const summaryText = (result: CompleteResult): string => {
     result.auto
       ? `Тренировку «${result.complexName}» закрыл сам в конце дня — она засчитана ✅`
       : `Тренировка «${result.complexName}» засчитана ✅`,
-    `🔥 Серия: ${result.currentStreak}`,
+    `Серия: ${result.currentStreak} ${plural(result.currentStreak, 'день', 'дня', 'дней')}`,
     ...(reward ? [reward] : []),
     ...(!result.auto && result.nextComplexName
-      ? [`➡️ Следующая по очереди: «${result.nextComplexName}»`]
+      ? [`Следующая по очереди: «${result.nextComplexName}»`]
       : []),
   ].join('\n');
 };
@@ -280,7 +280,6 @@ export function finishedMessage(result: CompleteResult): MessengerMessage {
   if (result.auto) return countedMessage(result);
   const cardio = cardioText(result);
   const parts = [
-    '🏁 Тренировка закончена!',
     summaryText(result),
     ...(cardio ? [cardio] : []),
   ];
@@ -305,11 +304,12 @@ const kg = (value: number): string => `${value.toLocaleString('ru-RU')} кг`;
 
 /**
  * Подходы одного упражнения компактно: подряд идущие на одном весе — одной группой,
- * «60 кг × 10, 10, 8 · 65 кг × 6». Без веса — «× 12, 10», на время — «45 с · 1 мин».
+ * «60 кг × 10, 10, 8; 65 кг × 6». Без веса — «× 12, 10», на время — «45 с; 1 мин».
+ * Группы через «;»: запятая уже разделяет повторы внутри группы.
  */
 const shareSetsText = (item: WorkoutExerciseFull): string => {
   if (isTimed(item.exercise.measure))
-    return item.sets.map((s) => durationText(s.reps)).join(' · ');
+    return item.sets.map((s) => durationText(s.reps)).join('; ');
   const { weightMode } = item.exercise;
   const groups: { weight: number; reps: number[] }[] = [];
   for (const s of item.sets) {
@@ -323,15 +323,15 @@ const shareSetsText = (item: WorkoutExerciseFull): string => {
       (g) =>
         `${g.weight === 0 ? '' : `${pairPrefix(weightMode)}${num(g.weight)} кг `}× ${g.reps.join(', ')}${sideSuffix(weightMode)}`,
     )
-    .join(' · ');
+    .join('; ');
 };
 
-/** Упражнение в карточке: номер-эмодзи и название, подходы строкой ниже; засчитанное без записи — без подходов. */
+/** Упражнение в карточке: номер и название, подходы строкой ниже; засчитанное без записи — без подходов. */
 const shareExerciseLines = (
   item: WorkoutExerciseFull,
   index: number,
 ): string[] => {
-  const name = `${numEmoji(index + 1)} ${item.exercise.name}`;
+  const name = `${index + 1}. ${item.exercise.name}`;
   return item.sets.length ? [name, shareSetsText(item)] : [name];
 };
 
@@ -350,44 +350,50 @@ const shareExercisesText = (items: WorkoutExerciseFull[]): string => {
       if (block.superset === null || block.items.length < 2)
         return lines.join('\n');
       return [
-        `🔥 Суперсет ${supersetLetter(block.superset)}`,
+        `Суперсет ${supersetLetter(block.superset)}`,
         ...lines.map((line) => `┃ ${line}`),
       ].join('\n');
     })
     .join('\n\n');
 };
 
+/** Время как на картинке: «48 мин», «1 ч 35 мин». */
+const spentText = (minutes: number): string =>
+  [
+    ...(minutes >= 60 ? [`${Math.floor(minutes / 60)} ч`] : []),
+    ...(minutes % 60 || minutes < 60 ? [`${minutes % 60} мин`] : []),
+  ].join(' ');
+
 /**
- * Карточка результата для пересылки — как табло финиша: заголовок, цифры одной строкой,
- * затем что именно сделано. Без имени, серии и «N из M»: карточку постят как есть.
+ * Подпись к картинке результата: название, те же числа, что на картинке, затем что сделано. Без имени, серии и «N из M»: карточку постят как есть.
  */
 export function shareCardMessage(view: ShareCardView): MessengerMessage {
   const { totals } = view;
   const cardio = cardioText(view);
-  // Каждая цифра своей строкой со своим значком — читается как табло, а не как перечисление
+  const { exercisesDone } = totals;
   const stats = [
-    `⏱ ${totals.minutes} мин`,
+    `Время: ${spentText(totals.minutes)}`,
     ...(totals.sets
       ? [
-          `🔁 ${totals.sets} ${plural(totals.sets, 'подход', 'подхода', 'подходов')}`,
+          `${totals.sets} ${plural(totals.sets, 'подход', 'подхода', 'подходов')}`,
         ]
       : []),
-    ...(totals.tonnage ? [`🏋️ ${kg(totals.tonnage)}`] : []),
-  ];
+    `${exercisesDone} ${plural(exercisesDone, 'упражнение', 'упражнения', 'упражнений')}`,
+  ].join(', ');
   const lines = [
-    // «Результат есть» уже крупно на картинке — в подписи только название
-    `🏁 ${view.complexName}`,
+    `${view.complexName}, тренировка засчитана ✅`,
     '',
-    ...stats,
+    stats,
+    ...(totals.tonnage ? [`Поднято: ${kg(totals.tonnage)}`] : []),
     '',
-    `💪 Что сделано:`,
+    'Что сделано:',
     '',
     shareExercisesText(view.exercises.filter(isDone)),
     ...(cardio ? ['', cardio] : []),
   ];
   return msg(
     lines.join('\n'),
-    view.url ? [[linkBtn('📊 Смотреть результат', view.url)]] : undefined,
+    view.url ? [[linkBtn('Смотреть результат', view.url)]] : undefined,
   );
 }
 

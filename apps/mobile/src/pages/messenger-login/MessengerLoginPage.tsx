@@ -1,11 +1,13 @@
 import { View } from 'react-native';
 import { router } from 'expo-router';
+import { RefreshCw, Send } from 'lucide-react-native';
 
 import { MESSENGER_NAME } from '@/features/messenger-login/use-open-messenger-login';
 import { getApiErrorMessage } from '@/shared/api';
 import { LayoutAuth } from '@/shared/layouts/layout-auth/LayoutAuth';
-import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { Text } from '@/shared/ui/kit/Typography';
 
 import { useMessengerLoginFlow } from './model/use-messenger-login-flow';
@@ -19,26 +21,26 @@ const MessengerLoginPage = () => {
   return (
     <LayoutAuth
       title={`Вход через ${providerName}`}
-      hero="messenger"
-      lead="без пароля —"
+      icon={Send}
+      lead="Без пароля"
       description="Подтвердите вход кнопкой в чате с ботом и вернитесь сюда — войдём автоматически."
     >
       <View className="gap-4">
         {flow.startError && <ErrorText>{getApiErrorMessage(flow.startError)}</ErrorText>}
         {flow.state === 'rejected' && <ErrorText>Вход отклонён</ErrorText>}
         {flow.state === 'expired' && <ErrorText>Ссылка устарела — запросите новую</ErrorText>}
-        <Text size="sm" tone="muted" className="text-center">
+        <Text size="sm" className="text-sb-ink/55 text-center">
           {flow.state === 'confirmed' ? 'Вход подтверждён…' : 'Ждём подтверждения в чате с ботом…'}
         </Text>
-        <Button disabled={!flow.canReopen || flow.isRefreshing} onPress={flow.reopen}>
+        <KeyButton icon={Send} disabled={!flow.canReopen || flow.isRefreshing} onPress={flow.reopen}>
           Открыть {providerName}
-        </Button>
-        <Button variant="ghost" loading={flow.isRefreshing} onPress={flow.refresh}>
+        </KeyButton>
+        <SoftButton variant="tonal" icon={RefreshCw} loading={flow.isRefreshing} onPress={flow.refresh}>
           Обновить ссылку
-        </Button>
-        <Button variant="link" size="sm" onPress={() => router.back()}>
+        </SoftButton>
+        <SoftButton variant="ghost" onPress={() => router.back()}>
           Назад
-        </Button>
+        </SoftButton>
       </View>
     </LayoutAuth>
   );

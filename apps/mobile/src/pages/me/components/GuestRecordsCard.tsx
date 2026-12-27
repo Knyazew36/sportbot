@@ -1,17 +1,22 @@
+import { View } from 'react-native';
 import { router } from 'expo-router';
 
 import { ROUTES, routeHref } from '@/shared/config/routes';
-import { Button } from '@/shared/ui/kit/Button';
-import { Notice } from '@/shared/ui/kit/Notice';
-import { Rise } from '@/shared/ui/kit/Reveal';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Text, Title } from '@/shared/ui/kit/Typography';
 
 // Вошли, а перенос отложили или он не прошёл
 export const GuestRecordsCard = () => (
-  <Rise className="px-gutter">
-    <Notice kicker="на этом телефоне" description="На телефоне остались записи без аккаунта.">
-      <Button block onPress={() => router.push(routeHref(ROUTES.GUEST_TRANSFER))}>
+  <View className="px-gutter">
+    <Tile tone="accent" className="gap-3">
+      <View className="gap-1.5">
+        <Title size="md">На этом телефоне</Title>
+        <Text size="sm">На телефоне остались записи без аккаунта.</Text>
+      </View>
+      <SoftButton variant="primary" onPress={() => router.push(routeHref(ROUTES.GUEST_TRANSFER))}>
         Разобраться
-      </Button>
-    </Notice>
-  </Rise>
+      </SoftButton>
+    </Tile>
+  </View>
 );

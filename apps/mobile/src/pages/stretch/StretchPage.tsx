@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
+import { View } from 'react-native';
 
-import { muscleNames, stretchGuide } from '@sportbot/api/entities/catalog';
+import { stretchGuide } from '@sportbot/api/entities/catalog';
 import { useCatalogStretch } from '@/shared/local/entities/catalog';
-import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Rise } from '@/shared/ui/kit/Reveal';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { StatGrid } from '@/shared/ui/kit/StatGrid';
+import { ROUTES } from '@/shared/config/routes';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
+import { StatTiles } from '@/shared/ui/kit/StatTiles';
 import { Text } from '@/shared/ui/kit/Typography';
 import { CatalogGuide } from '@/widgets/catalog-guide/CatalogGuide';
 import { StretchEditSheet } from '@/widgets/catalog/StretchEditSheet';
@@ -27,40 +28,29 @@ const StretchPage = () => {
 
   return (
     <Screen
-      header={
-        <TopBar
-          title={s?.name ?? 'Растяжка'}
-          subtitle={s ? muscleNames(s.muscles) : undefined}
-        />
-      }
-      footer={
-        s ? (
-          <StretchFooter stretch={s} side={side} onSide={setSide} onEdit={() => setEditOpen(true)} />
-        ) : (
-          <StickyFooter />
-        )
-      }
-      className="gap-7"
+      header={<SoftTopBar backTo={ROUTES.LIBRARY} />}
+      footer={s ? <StretchFooter stretch={s} side={side} onSide={setSide} onEdit={() => setEditOpen(true)} /> : undefined}
+      className="gap-6 pt-2"
     >
-      <QueryState query={stretch}>
+      <SoftQueryState query={stretch}>
         {(st) => (
           <>
             <StretchHero stretch={st} />
-            <Rise className="px-gutter">
-              <StatGrid
+            <View className="px-gutter">
+              <StatTiles
                 items={[
-                  { label: 'удержание, с', value: st.holdSeconds },
+                  { label: 'удержание', value: st.holdSeconds, unit: 'с' },
                   { label: 'стороны', value: st.perSide ? '× 2' : '—' },
-                  { label: 'всего, с', value: st.holdSeconds * (st.perSide ? 2 : 1) },
+                  { label: 'всего', value: st.holdSeconds * (st.perSide ? 2 : 1), unit: 'с' },
                 ]}
               />
-            </Rise>
+            </View>
             <CatalogGuide
               guide={stretchGuide(st)}
               title="Как делать"
               note={
                 st.perSide && (
-                  <Text size="sm" tone="muted">
+                  <Text size="sm" className="text-sb-ink/55">
                     На каждую сторону — время удваивается.
                   </Text>
                 )
@@ -69,7 +59,7 @@ const StretchPage = () => {
             <StretchEditSheet open={editOpen} onOpenChange={setEditOpen} stretch={st} />
           </>
         )}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

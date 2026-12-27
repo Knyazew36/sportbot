@@ -7,9 +7,9 @@ import { SoftLink } from '@/shared/ui/kit/SoftButton'
 import { Poster, Text } from '@/shared/ui/kit/Typography'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
-import { CheckIcon } from 'lucide-react'
+import { CheckIcon, CornerDownRightIcon } from 'lucide-react'
 
-import { complexLetter } from '@sportbot/api/entities/program'
+import { complexLetter, queueOf, variantsOf } from '@sportbot/api/entities/program'
 
 type OtherComplexSheetProps = {
   open: boolean
@@ -20,7 +20,8 @@ type OtherComplexSheetProps = {
   onPick: (id: number) => void
 }
 
-// «Другой комплекс»: до начала тренировки любой комплекс активной программы вместо предложенного (frontend-tz, 8.5)
+// «Другой комплекс»: до начала тренировки любой комплекс активной программы вместо предложенного (frontend-tz, 8.5).
+// Варианты идут сразу под своей основной тренировкой, без буквы: в очереди их нет
 export const OtherComplexSheet = ({
   open,
   onOpenChange,
@@ -61,17 +62,29 @@ export const OtherComplexSheet = ({
         )}
         {complexes.length > 0 && (
           <RowGroup>
-            {complexes.map((c, i) => (
+            {queueOf(complexes)
+              .flatMap((base, i) => [
+                { c: base, letter: complexLetter(i) },
+                ...variantsOf(complexes, base.id).map(c => ({ c, letter: null })),
+              ])
+              .map(({ c, letter }) => (
               <Row
                 key={c.id}
                 lead={
-                  <Poster
-                    as='span'
-                    size='lg'
-                    tone='primary'
-                  >
-                    {complexLetter(i)}
-                  </Poster>
+                  letter ? (
+                    <Poster
+                      as='span'
+                      size='lg'
+                      tone='primary'
+                    >
+                      {letter}
+                    </Poster>
+                  ) : (
+                    <CornerDownRightIcon
+                      className='text-sb-ink/55 size-5'
+                      aria-label='вариант'
+                    />
+                  )
                 }
                 title={c.name}
                 meta={`${pluralize(c.exerciseCount, EXERCISE_FORMS)}${c.isNext ? ', на очереди' : ''}`}

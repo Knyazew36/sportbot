@@ -2,8 +2,8 @@ import { Mail } from 'lucide-react-native';
 
 import type { LinkState } from '@sportbot/api/entities/link';
 
-import { Button } from '@/shared/ui/kit/Button';
-import { ListRow } from '@/shared/ui/kit/ListRow';
+import { Row } from '@/shared/ui/kit/RowGroup';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 import { openEmail } from '../lib/open-email';
 import { OnlyMethodNote } from './OnlyMethodNote';
@@ -13,18 +13,19 @@ export const EmailRow = ({ state }: { state: LinkState }) => {
   const email = state.email?.verified ? state.email : null;
 
   return (
-    <ListRow
+    <Row
+      icon={Mail}
       title="Почта"
       meta={email ? email.address : 'не привязана'}
       trail={
         !email ? (
-          <Button variant="outline" size="xs" icon={Mail} onPress={openEmail}>
+          <SoftButton variant="tonal" size="sm" onPress={openEmail}>
             Привязать
-          </Button>
+          </SoftButton>
         ) : state.canUnlink.email ? (
-          <Button variant="outline" size="xs" onPress={openEmail}>
+          <SoftButton variant="ghost" size="sm" onPress={openEmail}>
             Отвязать
-          </Button>
+          </SoftButton>
         ) : (
           <OnlyMethodNote />
         )

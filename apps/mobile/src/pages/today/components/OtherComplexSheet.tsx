@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { Check } from 'lucide-react-native';
 import { pluralize } from '@front-cmdt/utils/pluralize';
 
 import type { DayToday } from '@sportbot/api/entities/day';
@@ -6,9 +7,11 @@ import { complexLetter } from '@sportbot/api/entities/program';
 
 import { ROUTES } from '@/shared/config/routes';
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { OptionButton } from '@/shared/ui/kit/OptionButton';
+import { Icon } from '@/shared/ui/kit/Icon';
+import { LetterMark } from '@/shared/ui/kit/LetterMark';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { SoftLink } from '@/shared/ui/kit/SoftButton';
 import { Text } from '@/shared/ui/kit/Typography';
 
 type OtherComplexSheetProps = {
@@ -40,29 +43,41 @@ export const OtherComplexSheet = ({
       {/* Кнопку не блокируем: без объяснения непонятно, почему она не жмётся */}
       {complexes.length === 0 && (
         <>
-          <Text tone="soft">
+          <Text className="text-sb-ink/70">
             {programName
               ? 'В программе пока нет тренировок — добавь хотя бы одну, чтобы было что выбрать.'
               : 'Нет активной программы — выбери или собери её, чтобы было из чего выбрать тренировку.'}
           </Text>
-          <ButtonLink href={ROUTES.PROGRAMS} block onNavigate={() => onOpenChange(false)}>
+          <SoftLink to={ROUTES.PROGRAMS} onPress={() => onOpenChange(false)} variant="primary" size="lg">
             К программам
-          </ButtonLink>
+          </SoftLink>
         </>
       )}
-      {complexes.map((c, i) => (
-        <OptionButton
-          key={c.id}
-          mark={complexLetter(i)}
-          title={c.name}
-          meta={`${pluralize(c.exerciseCount, EXERCISE_FORMS)}${c.isNext ? ' · на очереди' : ''}`}
-          selected={c.id === currentId}
-          onPress={() => {
-            onPick(c.id);
-            onOpenChange(false);
-          }}
-        />
-      ))}
+      {complexes.length > 0 && (
+        <RowGroup>
+          {complexes.map((c, i) => (
+            <Row
+              key={c.id}
+              lead={<LetterMark>{complexLetter(i)}</LetterMark>}
+              title={c.name}
+              meta={`${pluralize(c.exerciseCount, EXERCISE_FORMS)}${c.isNext ? ', на очереди' : ''}`}
+              current={c.id === currentId}
+              trail={
+                c.id === currentId ? (
+                  <View accessible accessibilityLabel="выбрана">
+                    <Icon as={Check} className="text-sb-blue size-5" />
+                  </View>
+                ) : undefined
+              }
+              chevron={false}
+              onPress={() => {
+                onPick(c.id);
+                onOpenChange(false);
+              }}
+            />
+          ))}
+        </RowGroup>
+      )}
     </View>
   </Sheet>
 );

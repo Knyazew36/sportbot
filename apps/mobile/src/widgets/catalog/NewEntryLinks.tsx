@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import type { CatalogKind } from '@sportbot/api/entities/catalog';
 import { cn } from '@/shared/lib/utils';
-import { Button } from '@/shared/ui/kit/Button';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 type NewEntryLinksProps = {
   /** Шторки создания живут на странице справочника: кнопки бывают в пустом состоянии, которое исчезает с первой записью */
@@ -16,11 +16,23 @@ type NewEntryLinksProps = {
 // Нет нужного в справочнике — своя запись (frontend-tz, 11.4). Две кнопки в одну строку
 export const NewEntryLinks = ({ onCreate, size = 'lg', className }: NewEntryLinksProps) => (
   <View className={cn('flex-row gap-2', className)}>
-    <Button variant="outline" size={size} icon={Plus} className="flex-1" onPress={() => onCreate('exercise')}>
+    <SoftButton
+      variant="tonal"
+      size={size === 'lg' ? 'lg' : 'md'}
+      icon={Plus}
+      className="flex-1 px-3"
+      onPress={() => onCreate('exercise')}
+    >
       Упражнение
-    </Button>
-    <Button variant="outline" size={size} icon={Plus} className="flex-1" onPress={() => onCreate('stretch')}>
+    </SoftButton>
+    <SoftButton
+      variant="tonal"
+      size={size === 'lg' ? 'lg' : 'md'}
+      icon={Plus}
+      className="flex-1 px-3"
+      onPress={() => onCreate('stretch')}
+    >
       Растяжку
-    </Button>
+    </SoftButton>
   </View>
 );

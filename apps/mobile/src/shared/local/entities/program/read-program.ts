@@ -6,6 +6,7 @@ import { nextInQueue } from '@sportbot/api/lib/day';
 import type { LocalDb } from '@/shared/db';
 
 import { byUiId, uiIdOf } from '../../read-common';
+import { baseClientIdOf, queueClientIds, variantOfUiId } from './queue';
 import { complexes, complexExercises, exercises, muscles, profile, programs } from '@/shared/db/schema';
 
 type ComplexRow = typeof complexes.$inferSelect;
@@ -61,15 +62,12 @@ export const exerciseLookup = (db: Pick<LocalDb, 'select'>, ids: number[]) => {
   };
 };
 
-/** Указатель очереди активной программы с починкой, как nextComplex на сервере */
-export const nextComplexOf = <C extends Pick<ComplexRow, 'clientId'>>(
+/** Указатель очереди активной программы с починкой, как nextComplex на сервере: только основные комплексы */
+export const nextComplexOf = <C extends Pick<ComplexRow, 'clientId' | 'variantOfClientId'>>(
   ordered: C[],
   pointer: string | null | undefined,
 ): C | null => {
-  const clientId = nextInQueue(
-    pointer ?? null,
-    ordered.map((c) => c.clientId),
-  );
+  const clientId = nextInQueue(baseClientIdOf(ordered, pointer), queueClientIds(ordered));
   return ordered.find((c) => c.clientId === clientId) ?? null;
 };
 
@@ -144,6 +142,7 @@ export const readProgram = (db: LocalDb, id: number): Program | null =>
           cardioName: c.cardioName,
           cardioMinutes: c.cardioMinutes,
           warmupMinutes: c.warmupMinutes,
+          variantOfId: variantOfUiId(rows, c, uiIdOf),
           isNext: c.clientId === next?.clientId,
           exercises: c.items.map((item) => {
             const exercise = lookup.get(item.exerciseId);

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router'
 
 import {
   type Program,
+  queueOf,
   useActivateProgram,
   useAddComplex,
   useDeleteProgram,
@@ -57,7 +58,7 @@ const ProgramEditorPage = () => {
           title={program.data?.name ?? 'Программа'}
           subtitle={
             program.data
-              ? `${pluralize(program.data.complexes.length, WORKOUT_FORMS)}${program.data.active ? ', активная' : ''}`
+              ? `${pluralize(queueOf(program.data.complexes).length, WORKOUT_FORMS)}${program.data.active ? ', активная' : ''}`
               : undefined
           }
           action={

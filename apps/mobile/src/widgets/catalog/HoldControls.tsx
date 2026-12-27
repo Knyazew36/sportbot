@@ -1,14 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
-import { Play, Pause } from 'lucide-react-native';
 
-import { formatSeconds, useDeadlineTimer } from '@/shared/lib/hooks/use-deadline-timer';
-import { Button } from '@/shared/ui/kit/Button';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { Ring } from '@/shared/ui/kit/Ring';
-import { Eyebrow, Clock, Lead } from '@/shared/ui/kit/Typography';
-import { Pressable } from '@/shared/ui/kit/Pressable';
+import { useDeadlineTimer } from '@/shared/lib/hooks/use-deadline-timer';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
+import { SoftTimerButton } from '@/shared/ui/kit/SoftTimerButton';
+import { Text } from '@/shared/ui/kit/Typography';
 
 type SideAction = { label: string; icon: LucideIcon; onPress: () => void; disabled?: boolean };
 
@@ -23,6 +21,9 @@ type HoldControlsProps = {
   /** Отсчёт сразу, без нажатия: «Попробовать" в карточке растяжки — человек уже нажал старт */
   autoStart?: boolean;
 };
+
+// Боковая кнопка: иконка над подписью — в одну строку кнопки не помещались по бокам от таймера
+const SIDE_BUTTON = 'rounded-inner h-14 flex-col gap-0.5 px-3';
 
 // Низ экрана удержания растяжки: таймер вокруг кнопки паузы и два перехода по бокам.
 // В заминке отсчёт ждёт нажатия: сначала прочитать, как встать, и только потом держать
@@ -47,63 +48,34 @@ export const HoldControls = ({ holdSeconds, side, back, next, onEnd, autoStart =
     else timer.resume();
   };
 
-  const timerSize = 120;
-
   return (
-    <View className="border-border bg-background px-gutter gap-3 border-t-[1.5px] pt-3 pb-4">
+    <SoftStickyFooter className="gap-1">
       <View className="flex-row items-baseline justify-center gap-2">
-        <Eyebrow tone={over || !started ? 'primary' : 'muted'}>
+        <Text size="sm" medium={over || !started} className={over || !started ? 'text-sb-blue' : 'text-sb-ink/55'}>
           {over ? 'готово' : !started ? 'жми старт' : paused ? 'пауза' : 'держи'}
-        </Eyebrow>
+        </Text>
         {side && (
-          <Lead size="sm" tone="primary">
+          <Text size="sm" className="text-sb-blue">
             {side === 1 ? 'правая сторона' : 'левая сторона'}
-          </Lead>
+          </Text>
         )}
       </View>
-      <View className="flex-row items-center justify-between">
-        <Button
-          variant="outline"
+      <View className="flex-row items-center justify-between gap-3">
+        <SoftButton size="sm" icon={back.icon} onPress={back.onPress} disabled={back.disabled} className={SIDE_BUTTON}>
+          {back.label}
+        </SoftButton>
+        <SoftTimerButton left={started ? timer.left : holdSeconds} total={holdSeconds} paused={paused} onToggle={toggle} />
+        {/* Когда время вышло, переход дальше становится главным действием */}
+        <SoftButton
+          variant={over ? 'primary' : 'outline'}
           size="sm"
-          onPress={back.onPress}
-          disabled={back.disabled}
-          contentClassName="h-14 flex-col gap-0.5 px-3"
-        >
-          <Icon as={back.icon} strokeWidth={2.5} className="size-5" />
-          <Eyebrow>{back.label}</Eyebrow>
-        </Button>
-
-        <Pressable onPress={toggle} accessibilityRole="button" accessibilityLabel={paused ? 'Старт' : 'Пауза'}>
-          <View className="relative items-center justify-center">
-            <Ring
-              value={over || !started ? 1 : timer.fraction}
-              sweep={over ? undefined : timer.sweep}
-              size={timerSize}
-              stroke={8}
-            />
-            <View className="absolute">
-              {over ? (
-                <Clock size="xl">00</Clock>
-              ) : (
-                <View className="items-center">
-                  <Icon as={paused ? Play : Pause} strokeWidth={2.5} className="size-6" />
-                  <Clock size="sm">{formatSeconds(started ? timer.left : holdSeconds)}</Clock>
-                </View>
-              )}
-            </View>
-          </View>
-        </Pressable>
-
-        <Button
-          variant={over ? 'default' : 'outline'}
-          size="sm"
+          icon={next.icon}
           onPress={next.onPress}
-          contentClassName="h-14 flex-col gap-0.5 px-3"
+          className={SIDE_BUTTON}
         >
-          <Icon as={next.icon} strokeWidth={2.5} className="size-5" />
-          <Eyebrow>{next.label}</Eyebrow>
-        </Button>
+          {next.label}
+        </SoftButton>
       </View>
-    </View>
+    </SoftStickyFooter>
   );
 };

@@ -151,6 +151,7 @@ export class DayService {
         id: c.id,
         name: c.name,
         exerciseCount: c._count.exercises,
+        variantOfId: c.variantOfId,
         isNext: c.id === next?.id,
       })),
       complex,

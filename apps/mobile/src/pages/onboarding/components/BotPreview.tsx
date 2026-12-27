@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography';
+import { Text } from '@/shared/ui/kit/Typography';
 import { cn } from '@/shared/lib/utils';
 
 type BotPreviewProps = {
@@ -19,14 +19,16 @@ export const BotPreview = ({ morningTime, eveningTime, muted }: BotPreviewProps)
       { time: eveningTime, text: 'Как прошло?', side: 'self-end' },
     ].map((message, i) => (
       <Animated.View key={message.text} entering={FadeInDown.delay(150 + i * 120).duration(300)}>
-        <View className={cn('border-foreground max-w-[85%] flex-row items-center gap-3 border-[1.5px] px-4 py-3', message.side)}>
-          <Poster size="md" tone="primary">
+        <View className={cn('rounded-tile bg-sb-sheet max-w-[85%] flex-row items-center gap-3 px-4 py-3', message.side)}>
+          <Text className="font-display text-sb-blue text-2xl leading-9" style={{ fontVariant: ['tabular-nums'] }}>
             {message.time}
-          </Poster>
+          </Text>
           <Text className="shrink">{message.text}</Text>
         </View>
       </Animated.View>
     ))}
-    <Eyebrow className="text-center">{muted ? 'бот не будет писать' : 'так будет выглядеть'}</Eyebrow>
+    <Text size="xs" className="text-sb-ink/55 text-center">
+      {muted ? 'бот не будет писать' : 'так будет выглядеть'}
+    </Text>
   </View>
 );

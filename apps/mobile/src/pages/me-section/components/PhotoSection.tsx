@@ -5,13 +5,14 @@ import { type Profile, useAvatarFromMessenger, useRemoveAvatar } from '@sportbot
 
 import { toAssetUrl } from '@/shared/api';
 import { useOnlineAction } from '@/shared/lib/hooks/use-online-action';
-import { Button } from '@/shared/ui/kit/Button';
 import { PersonAvatar } from '@/shared/ui/kit/PersonAvatar';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { Tile } from '@/shared/ui/kit/Tile';
 
-// Фото — порт pages/me-section/components/PhotoSection.tsx: сменить — камерой на карте участника,
+// Фото — порт pages/me-section/components/PhotoSection.tsx: сменить — камерой на карточке профиля,
 // здесь — убрать или забрать из мессенджера
-export const PhotoSection = ({ profile }: { profile: Profile }) => {
+export const PhotoSection = ({ profile, title }: { profile: Profile; title?: string }) => {
   const links = useLinkState();
   const remove = useRemoveAvatar();
   const fromMessenger = useAvatarFromMessenger();
@@ -19,30 +20,30 @@ export const PhotoSection = ({ profile }: { profile: Profile }) => {
   const net = useOnlineAction();
 
   return (
-    <ScreenSection>
-      <View className="flex-row items-center gap-4">
+    <SoftSection title={title}>
+      <Tile className="flex-row items-center gap-4">
         <PersonAvatar name={profile.displayName} src={toAssetUrl(profile.avatarUrl)} tone="accent" size="lg" />
         <View className="min-w-0 flex-1 flex-row flex-wrap gap-2">
           {profile.avatarUrl ? (
-            <Button variant="outline" size="xs" loading={remove.isPending} disabled={net.disabled} onPress={() => remove.mutate()}>
+            <SoftButton variant="tonal" size="sm" loading={remove.isPending} disabled={net.disabled} onPress={() => remove.mutate()}>
               {net.label('Убрать фото')}
-            </Button>
+            </SoftButton>
           ) : (
             // Фото нет — сам убрал или в мессенджере его не нашлось при входе: предлагаем забрать оттуда
             linked.map((m) => (
-              <Button
+              <SoftButton
                 key={m}
-                variant="outline"
-                size="xs"
+                variant="tonal"
+                size="sm"
                 disabled={fromMessenger.isPending || net.disabled}
                 onPress={() => fromMessenger.mutate(m)}
               >
                 {net.label(`Взять фото из ${MESSENGER_LABEL[m]}`)}
-              </Button>
+              </SoftButton>
             ))
           )}
         </View>
-      </View>
-    </ScreenSection>
+      </Tile>
+    </SoftSection>
   );
 };

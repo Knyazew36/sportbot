@@ -17,6 +17,7 @@ import { OtherComplexSheet } from './components/OtherComplexSheet'
 import { PermissionBanner } from './components/PermissionBanner'
 import { PlanChange } from './components/PlanChange'
 import { TodayTop } from './components/TodayTop'
+import { VariantSwitch } from './components/VariantSwitch'
 import { useTrainingDay } from './model/use-training-day'
 
 // Главный экран (frontend-tz, 7): день и неделя, карточка состояния с главным действием, дальше — подсказки
@@ -59,6 +60,14 @@ const TodayPage = () => {
                 suggestPause={suggestPause}
                 onOpenOther={training.openOther}
               />
+              {complex && (
+                <VariantSwitch
+                  complexes={day.complexes}
+                  currentId={complex.id}
+                  onPick={pick.mutate}
+                  disabled={pick.isPending}
+                />
+              )}
               {complex && <ExerciseRail complex={complex} />}
               {day.state === 'DONE' && day.workout && <DoneResults workoutId={day.workout.id} />}
               {(day.state === 'DONE' || day.state === 'MISSED' || (day.state === 'PAUSE' && !day.pause?.expired)) && (

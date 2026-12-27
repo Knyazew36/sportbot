@@ -1,57 +1,54 @@
-import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { TriangleAlert } from 'lucide-react-native';
 
 import type { CatalogExercise } from '@sportbot/api/entities/catalog';
 import { useLimitations } from '@/shared/local/entities/profile';
 
-import { Badge } from '@/shared/ui/kit/Badge';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
+import { Banner } from '@/shared/ui/kit/Banner';
+import { FactList, FactRow } from '@/shared/ui/kit/FactRow';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { Tag } from '@/shared/ui/kit/Tag';
+import { Tile } from '@/shared/ui/kit/Tile';
 
-const Group = ({ title, children }: { title: string; children: ReactNode }) => (
-  <View className="gap-2">
-    <Eyebrow>{title}</Eyebrow>
-    <View className="flex-row flex-wrap gap-1.5">{children}</View>
-  </View>
-);
+const names = (muscles: { name: string }[]) => muscles.map((m) => m.name).join(', ');
 
-// Мышцы и суставы. Суставы, на которые у пользователя действует ограничение, подсвечены.
-// Сетку «подпись — значение» фронта в RN заменяют группы друг под другом: на узком экране подписи длинные
+// Мышцы и суставы. Суставы, на которые у пользователя действует ограничение, подсвечены
 export const ExerciseMuscles = ({ exercise: e }: { exercise: CatalogExercise }) => {
   const limitations = useLimitations();
   const limited = new Set(limitations.data?.map((l) => l.jointId));
 
   return (
-    <ScreenSection>
-      <Eyebrow tone="primary">Мышцы</Eyebrow>
-      <Group title="Основные">
-        {e.primaryMuscles.map((m) => (
-          <Badge key={m.id}>{m.name}</Badge>
-        ))}
-      </Group>
-      {e.secondaryMuscles.length > 0 && (
-        <Group title="Помогают">
-          {e.secondaryMuscles.map((m) => (
-            <Badge key={m.id} variant="outline">
-              {m.name}
-            </Badge>
-          ))}
-        </Group>
-      )}
-      {e.joints.length > 0 && (
-        <Group title="Суставы под нагрузкой">
-          {e.joints.map((j) => (
-            <Badge key={j.id} variant={limited.has(j.id) ? 'destructive' : 'outline'}>
-              {limited.has(j.id) ? `⚠ ${j.name}` : j.name}
-            </Badge>
-          ))}
-        </Group>
-      )}
+    <SoftSection title="Мышцы">
+      <Tile className="py-1">
+        <FactList>
+          <FactRow label="Основные" value={names(e.primaryMuscles)} />
+          {e.secondaryMuscles.length > 0 && <FactRow label="Помогают" value={names(e.secondaryMuscles)} />}
+          {e.joints.length > 0 && (
+            <FactRow
+              label="Суставы под нагрузкой"
+              value={
+                <View className="flex-row flex-wrap justify-end gap-1.5">
+                  {e.joints.map((j) => (
+                    <Tag
+                      key={j.id}
+                      tone={limited.has(j.id) ? 'danger' : 'neutral'}
+                      icon={limited.has(j.id) ? TriangleAlert : undefined}
+                      className="self-auto"
+                    >
+                      {j.name}
+                    </Tag>
+                  ))}
+                </View>
+              }
+            />
+          )}
+        </FactList>
+      </Tile>
       {e.joints.some((j) => limited.has(j.id)) && (
-        <Text size="sm" tone="danger">
+        <Banner tone="danger" icon={TriangleAlert}>
           Нагружает сустав, на котором у тебя ограничение.
-        </Text>
+        </Banner>
       )}
-    </ScreenSection>
+    </SoftSection>
   );
 };

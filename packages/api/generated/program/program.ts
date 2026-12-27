@@ -13,6 +13,7 @@ import type {
   ProgramControllerActivate200,
   ProgramControllerAddComplex200,
   ProgramControllerAddExercises200,
+  ProgramControllerAddVariant200,
   ProgramControllerCopyComplex200,
   ProgramControllerCreate200,
   ProgramControllerDismissUpdate200,
@@ -309,7 +310,18 @@ export const programControllerCopyComplex = (
       );
     }
   /**
- * @summary Комплекс: название
+ * @summary Создать вариант тренировки: копия комплекса вне очереди, привязанная к основному
+ */
+export const programControllerAddVariant = (
+    id: number,
+ ) => {
+      return customInstance<ProgramControllerAddVariant200>(
+      {url: `/program/complex/variant/${id}`, method: 'POST'
+    },
+      );
+    }
+  /**
+ * @summary Комплекс: название, разминка, привязка варианта к основному
  */
 export const programControllerUpdateComplex = (
     id: number,
@@ -443,6 +455,7 @@ export type ProgramControllerAddComplexResult = NonNullable<Awaited<ReturnType<t
 export type ProgramControllerReorderComplexesResult = NonNullable<Awaited<ReturnType<typeof programControllerReorderComplexes>>>
 export type ProgramControllerMakeNextComplexResult = NonNullable<Awaited<ReturnType<typeof programControllerMakeNextComplex>>>
 export type ProgramControllerCopyComplexResult = NonNullable<Awaited<ReturnType<typeof programControllerCopyComplex>>>
+export type ProgramControllerAddVariantResult = NonNullable<Awaited<ReturnType<typeof programControllerAddVariant>>>
 export type ProgramControllerUpdateComplexResult = NonNullable<Awaited<ReturnType<typeof programControllerUpdateComplex>>>
 export type ProgramControllerRemoveComplexResult = NonNullable<Awaited<ReturnType<typeof programControllerRemoveComplex>>>
 export type ProgramControllerAddExercisesResult = NonNullable<Awaited<ReturnType<typeof programControllerAddExercises>>>

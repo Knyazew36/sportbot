@@ -1,0 +1,1 @@
+ALTER TABLE `complexes` ADD `variantOfClientId` text;

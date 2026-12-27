@@ -6,10 +6,10 @@ import { Controller, useForm } from 'react-hook-form';
 import { onboardingGenderSchema, type OnboardingGenderValues } from '@sportbot/api/entities/onboarding';
 import { GENDERS, type Gender } from '@sportbot/api/entities/profile';
 import { applyFieldErrors } from '@/shared/lib/form';
+import { ChoiceGroup, ChoiceTile } from '@/shared/ui/kit/ChoiceTile';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
 
 import type { StepHandle } from '../model/steps';
-import { ChoiceTile } from './ChoiceTile';
 
 export type { StepHandle };
 
@@ -36,21 +36,21 @@ export const StepGender = forwardRef<StepHandle, StepGenderProps>(({ defaultValu
         control={control}
         name="gender"
         render={({ field }) => (
-          <View accessibilityRole="radiogroup" accessibilityLabel="Пол" className="flex-row gap-3">
+          <ChoiceGroup accessibilityLabel="Пол" columns={2}>
             {GENDERS.map((option) => (
               <ChoiceTile
                 key={option.value}
                 title={option.label}
                 selected={field.value === option.value}
-                className="h-52"
+                className="min-h-40"
                 // Расцветку показываем сразу при выборе, сохранится она по «Дальше»
-                onPress={() => {
+                onSelect={() => {
                   field.onChange(option.value);
                   onPick(option.value);
                 }}
               />
             ))}
-          </View>
+          </ChoiceGroup>
         )}
       />
       <ErrorText errors={errors.gender} />

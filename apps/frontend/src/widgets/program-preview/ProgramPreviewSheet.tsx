@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { ProgramComplex } from '@sportbot/api/entities/program'
+import { type ProgramComplex, queueIndexOf } from '@sportbot/api/entities/program'
 import { SheetSection } from '@/shared/ui/kit/SheetSection'
 import { SkeletonRows } from '@/shared/ui/kit/Skeleton'
 import { Text } from '@/shared/ui/kit/Typography'
@@ -40,11 +40,11 @@ export const ProgramPreviewSheet = ({ program, onOpenChange, note, action, loadi
         {!loading && program && program.complexes.length === 0 && (
           <Text className='text-sb-ink/55 px-1'>Тренировок пока нет.</Text>
         )}
-        {program?.complexes.map((c, i) => (
+        {program?.complexes.map(c => (
           <ComplexSection
             key={c.id}
             complex={c}
-            index={i}
+            index={queueIndexOf(program.complexes, c.id)}
           />
         ))}
         {note && (

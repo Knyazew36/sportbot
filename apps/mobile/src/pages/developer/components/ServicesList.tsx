@@ -1,17 +1,15 @@
-import { List, ListRow } from '@/shared/ui/kit/ListRow';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { Eyebrow } from '@/shared/ui/kit/Typography';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
 
 import { SERVICES } from '../model/developer';
+import { SERVICE_ICONS } from './service-icons';
 
 export const ServicesList = () => (
-  <ScreenSection>
-    {/* Заголовок label-секции в kit скрыт — здесь он нужен, поэтому меткой */}
-    <Eyebrow>Что можем сделать</Eyebrow>
-    <List>
+  <SoftSection title="Что можем сделать">
+    <RowGroup>
       {SERVICES.map(({ title, text }, i) => (
-        <ListRow key={title} lead={String(i + 1).padStart(2, '0')} title={title} meta={text} />
+        <Row key={title} icon={SERVICE_ICONS[i]} title={title} meta={text} />
       ))}
-    </List>
-  </ScreenSection>
+    </RowGroup>
+  </SoftSection>
 );

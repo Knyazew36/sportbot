@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { ProgramComplex } from '@sportbot/api/entities/program';
 
 import { ROUTES } from '@/shared/config/routes';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
+import { SoftLink } from '@/shared/ui/kit/SoftButton';
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet';
 import { ComplexPlanList } from '@/widgets/program-preview/ComplexPlanList';
 
@@ -19,15 +19,14 @@ export const WorkoutPlan = ({ complex }: { complex: ProgramComplex }) => {
         onOpenChange={(open) => !open && setOpened(null)}
         action={
           opened && (
-            <ButtonLink
-              href={{ pathname: ROUTES.EXERCISE, params: { exerciseId: String(opened.id) } }}
-              variant="outline"
+            <SoftLink
+              to={{ pathname: ROUTES.EXERCISE, params: { exerciseId: String(opened.id) } }}
+              onPress={() => setOpened(null)}
+              variant="tonal"
               size="lg"
-              block
-              onNavigate={() => setOpened(null)}
             >
               Подробнее в справочнике
-            </ButtonLink>
+            </SoftLink>
           )
         }
       />

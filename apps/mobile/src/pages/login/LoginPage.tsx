@@ -9,12 +9,13 @@ import { useOpenMessengerLogin } from '@/features/messenger-login/use-open-messe
 import { getApiErrorMessage, getApiErrorStatus, useIsGuest } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
 import { IS_RUSTORE } from '@/shared/config/store';
-import { AuthDivider } from '@/shared/layouts/layout-auth/LayoutAuth';
 import { LayoutSign } from '@/shared/layouts/layout-sign/LayoutSign';
-import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { FormCell, FormSheet } from '@/shared/ui/kit/FormSheet';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField';
 import { LegalNotice } from '@/widgets/legal-links/LegalNotice';
+import { PasswordInput } from '@/widgets/password-input/PasswordInput';
 
 import {
   loginSchema,
@@ -22,6 +23,8 @@ import {
   type LoginValues,
   type MessengerProvider,
 } from '@sportbot/api/entities/session';
+
+import { AuthDivider } from './components/AuthDivider';
 
 // Вход по email — порт pages/login. После успеха токен сохранён — гвард (auth) сам уводит на «Сегодня»
 const LoginPage = () => {
@@ -58,58 +61,54 @@ const LoginPage = () => {
   );
 
   return (
-    <LayoutSign tab="login" lead="с возвращением —" title="Вход">
-      <FormSheet>
+    <LayoutSign tab="login" lead="С возвращением" title="Вход">
+      <View className="gap-4">
         <Controller
           control={control}
           name="email"
           render={({ field: { value, onChange, onBlur } }) => (
-            <FormCell
-              label="Email"
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              autoComplete="email"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              error={errors.email}
-            />
+            <SoftFieldBox label="Email" error={errors.email?.message}>
+              <SoftInput
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                autoComplete="email"
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </SoftFieldBox>
           )}
         />
         <Controller
           control={control}
           name="password"
           render={({ field: { value, onChange, onBlur } }) => (
-            <FormCell
-              label="Пароль"
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              secureTextEntry
-              autoComplete="current-password"
-              autoCapitalize="none"
-              onSubmitEditing={() => onSubmit()}
-              error={errors.password}
-            />
+            <SoftFieldBox label="Пароль" error={errors.password?.message}>
+              <PasswordInput
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                autoComplete="current-password"
+                onSubmitEditing={() => onSubmit()}
+              />
+            </SoftFieldBox>
           )}
         />
-      </FormSheet>
-      <Button variant="link" size="xs" className="mt-1 self-end" onPress={() => router.push(ROUTES.FORGOT_PASSWORD)}>
+      </View>
+      <SoftButton variant="ghost" className="mt-1 self-end" onPress={() => router.push(ROUTES.FORGOT_PASSWORD)}>
         Не помню пароль
-      </Button>
+      </SoftButton>
 
       <View className="mt-3 gap-4">
         {login.isError && <ErrorText>{getApiErrorMessage(login.error)}</ErrorText>}
-        <Button size="lg" block spread iconRight={ArrowRight} loading={login.isPending} onPress={onSubmit}>
+        <KeyButton icon={ArrowRight} loading={login.isPending} onPress={onSubmit}>
           Войти
-        </Button>
+        </KeyButton>
 
         <AuthDivider>или через бота</AuthDivider>
-        <View className="flex-row gap-3">
+        <View className="flex-row gap-2">
           {IS_RUSTORE ? null : (
-            <Button
-              variant="outline"
-              block
+            <SoftButton
               icon={Send}
               className="flex-1"
               loading={messenger.pendingProvider === 'telegram'}
@@ -117,11 +116,9 @@ const LoginPage = () => {
               onPress={() => openMessenger('telegram')}
             >
               Telegram
-            </Button>
+            </SoftButton>
           )}
-          <Button
-            variant="outline"
-            block
+          <SoftButton
             icon={MessageCircle}
             className="flex-1"
             loading={messenger.pendingProvider === 'max'}
@@ -129,14 +126,14 @@ const LoginPage = () => {
             onPress={() => openMessenger('max')}
           >
             MAX
-          </Button>
+          </SoftButton>
         </View>
         <LegalNotice lead="Входя через бота, я даю согласие на" />
 
         {guest && (
-          <Button variant="link" size="sm" className="self-center" onPress={() => router.dismissTo(ROUTES.TODAY)}>
+          <SoftButton variant="ghost" className="self-center" onPress={() => router.dismissTo(ROUTES.TODAY)}>
             Вернуться без аккаунта
-          </Button>
+          </SoftButton>
         )}
       </View>
     </LayoutSign>

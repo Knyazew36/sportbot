@@ -13,12 +13,13 @@ import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/kit/Button'
 import { Icon } from '@/shared/ui/kit/Icon'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { BlockHeading } from '@/shared/ui/kit/ScreenSection'
-import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { Text, Title, Unit } from '@/shared/ui/kit/Typography'
+
+import { Num } from './Num'
 
 type SetListProps = {
   item: WorkoutItem
@@ -32,7 +33,7 @@ type SetListProps = {
   heading?: ReactNode
 }
 
-// Колонки плитки прошедшей тренировки, как grid-cols-2 фронта: CSS grid в Uniwind нет, поэтому ряды flex с теми же ширинами
+// Колонки плитки прошедшей тренировки, как grid-cols-2 фронта: CSS grid в Uniwind нет, поэтому ряды flex
 const VALUE_COL = 'min-w-0 flex-1'
 
 type SetDetailsProps = {
@@ -57,17 +58,22 @@ const SetRest = ({ item, set, live, first }: SetRestProps) => {
   return (
     <View className='flex-row'>
       {/* Линия от номера к номеру: подходы читаются одной цепочкой. Над первым подходом соединять не с чем */}
-      <View className='w-10 shrink-0 items-center'>{!first && <View className='bg-border w-[1.5px] flex-1' />}</View>
-      <View className='min-w-0 flex-1 flex-row flex-wrap items-baseline gap-x-3 px-3 py-2.5'>
-        <Eyebrow>Отдых</Eyebrow>
+      <View className='w-14 shrink-0 items-center'>{!first && <View className='bg-sb-ink/10 w-[3px] flex-1 rounded-full' />}</View>
+      <View className='min-w-0 flex-1 flex-row flex-wrap items-baseline gap-x-3 px-1 py-2.5'>
+        <Text
+          size='xs'
+          tone='muted'
+        >
+          Отдых
+        </Text>
         {rest !== null && (
-          <Poster
+          <Num
             size='xs'
             tone={over ? 'danger' : 'inherit'}
             className='tabular-nums'
           >
             {restText(rest)}
-          </Poster>
+          </Num>
         )}
         {target !== null && (
           <Text
@@ -170,27 +176,34 @@ const setTiming = (item: WorkoutItem, set: WorkoutSet) => {
 
 type SetRowsProps = Pick<SetListProps, 'item' | 'onEdit'>
 
-// Подходы идущей тренировки — строками между линейками, как упражнения в списке: журнал, а не плитки.
+// Подходы идущей тренировки — строками в одной плитке, как упражнения в списке: журнал, а не россыпь.
 // Крупное на экране одно — следующий подход; сделанное читается строкой «вес × повторы».
 // Последний подход сверху: только что записанное видно без прокрутки, правка рядом
 const LiveSets = ({ item, onEdit }: SetRowsProps) => {
   const timed = isTimed(item.measure)
   return (
-    <List>
+    <RowGroup>
       {[...item.sets].reverse().map(set => {
         const timing = setTiming(item, set)
         return (
-          <ListRow
+          <Row
             // У подхода из очереди серверного id ещё нет
             key={set.clientId ?? set.id}
-            lead={<Poster tone='faint'>{set.number}</Poster>}
-            className='py-3'
+            lead={
+              <Num
+                size='sm'
+                className='text-sb-ink/40'
+              >
+                {set.number}
+              </Num>
+            }
             title={
               <View className='flex-row items-center gap-1.5'>
-                <Poster
+                <Num
+                  size='md'
                   numeric={timed}
                   numberOfLines={1}
-                  className='shrink'
+                  className='text-sb-ink shrink'
                 >
                   {timed ? (
                     clockText(set.reps)
@@ -204,7 +217,7 @@ const LiveSets = ({ item, onEdit }: SetRowsProps) => {
                     </>
                   )}
                   <Unit> {timed ? 'мин:с' : item.weightMode === 'PER_SIDE' ? 'раз ×2' : 'раз'}</Unit>
-                </Poster>
+                </Num>
                 {/* Тихая метка вместо бейджа: подход сохранён на телефоне и уйдёт, когда появится сеть.
                     Иконка рядом, а не внутри текста: SVG внутри Text на Android не рисуется */}
                 {set.pending && (
@@ -217,21 +230,18 @@ const LiveSets = ({ item, onEdit }: SetRowsProps) => {
               </View>
             }
             trail={
-              <Button
-                variant='outline'
-                // На тренировке кнопку жмут уставшей рукой — цель крупнее, чем в правке прошедшей
-                size='icon-sm'
+              <SoftButton
+                variant='tonal'
+                size='icon'
+                // На тренировке кнопку жмут уставшей рукой — цель крупнее обычной
+                className='size-12'
+                icon={Pencil}
                 onPress={() => onEdit({ set, measure: item.measure, weightMode: item.weightMode })}
                 accessibilityLabel={`Исправить подход ${set.number}`}
-              >
-                <Icon
-                  as={Pencil}
-                  className='size-4'
-                />
-              </Button>
+              />
             }
           >
-            <View className='mt-1.5 flex-row flex-wrap items-center gap-x-3 gap-y-0.5'>
+            <View className='flex-row flex-wrap items-center gap-x-3 gap-y-0.5'>
               <SetPrevious
                 item={item}
                 set={set}
@@ -255,10 +265,10 @@ const LiveSets = ({ item, onEdit }: SetRowsProps) => {
                 </Text>
               )}
             </View>
-          </ListRow>
+          </Row>
         )
       })}
-    </List>
+    </RowGroup>
   )
 }
 
@@ -267,14 +277,22 @@ const LiveSets = ({ item, onEdit }: SetRowsProps) => {
 const SetDuration = ({ item, set }: SetDetailsProps) => {
   if (isTimed(item.measure) || set.workSeconds === null) return null
   return (
-    <View className='border-border flex-row items-baseline gap-3 border-t-[1.5px] px-3 py-1.5'>
-      <Eyebrow>Работа</Eyebrow>
-      <Poster
-        size='xs'
-        className='tabular-nums'
-      >
-        {clockText(set.workSeconds)}
-      </Poster>
+    <View className='mr-3'>
+      <View className='bg-sb-ink/10 h-px' />
+      <View className='flex-row items-baseline gap-3 py-2'>
+        <Text
+          size='xs'
+          tone='muted'
+        >
+          Работа
+        </Text>
+        <Num
+          size='xs'
+          className='tabular-nums'
+        >
+          {clockText(set.workSeconds)}
+        </Num>
+      </View>
     </View>
   )
 }
@@ -294,63 +312,56 @@ const PastSets = ({ item, onEdit }: SetRowsProps) => {
             live={false}
             first={index === 0}
           />
-          <View className='border-border flex-row border-[1.5px]'>
-            <View className='border-border w-[37px] shrink-0 items-center justify-center border-r-[1.5px]'>
-              <Poster
+          <View className='bg-sb-sheet rounded-tile flex-row'>
+            <View className='w-14 shrink-0 items-center justify-center'>
+              <Num
                 size='md'
                 tone='faint'
               >
                 {set.number}
-              </Poster>
+              </Num>
             </View>
-            <View className='relative min-w-0 flex-1'>
-              <View className={cn('py-3 pl-3', timed ? 'pr-12' : 'pr-2')}>
-                <View className='flex-row gap-x-2'>
-                  {!timed && (
-                    <Poster
-                      size='xl'
-                      className={VALUE_COL}
-                      numberOfLines={1}
-                    >
-                      {/* Крупно — введённое число, «2×» мелко: рекорд и правка идут по весу одного */}
-                      {set.weight > 0 && item.weightMode === 'PAIR' && <Unit>2× </Unit>}
-                      {weightText(set.weight)}
-                      {set.weight > 0 && <Unit> кг</Unit>}
-                    </Poster>
+            <View className='min-w-0 flex-1'>
+              <View className='min-h-16 flex-row items-center gap-2 py-2 pr-2'>
+                {!timed && (
+                  <Num
+                    size='xl'
+                    className={cn(VALUE_COL, 'text-sb-ink')}
+                    numberOfLines={1}
+                  >
+                    {/* Крупно — введённое число, «2×» мелко: рекорд и правка идут по весу одного */}
+                    {set.weight > 0 && item.weightMode === 'PAIR' && <Unit>2× </Unit>}
+                    {weightText(set.weight)}
+                    {set.weight > 0 && <Unit> кг</Unit>}
+                  </Num>
+                )}
+                <View className={cn(VALUE_COL, 'flex-row items-center gap-1.5')}>
+                  <Num
+                    size='xl'
+                    numeric={timed}
+                    numberOfLines={1}
+                    className='text-sb-ink shrink'
+                  >
+                    {timed ? clockText(set.reps) : set.reps}
+                    <Unit> {timed ? 'мин:с' : item.weightMode === 'PER_SIDE' ? 'раз ×2' : 'раз'}</Unit>
+                  </Num>
+                  {/* Иконка рядом, а не внутри текста: SVG внутри Text на Android не рисуется */}
+                  {set.pending && (
+                    <Icon
+                      as={Clock}
+                      className='text-muted-foreground size-3.5'
+                      accessibilityLabel='ждёт отправки'
+                    />
                   )}
-                  <View className={cn(VALUE_COL, 'flex-row items-center gap-1.5')}>
-                    <Poster
-                      size='xl'
-                      numeric={timed}
-                      numberOfLines={1}
-                      className='shrink'
-                    >
-                      {timed ? clockText(set.reps) : set.reps}
-                      <Unit> {timed ? 'мин:с' : item.weightMode === 'PER_SIDE' ? 'раз ×2' : 'раз'}</Unit>
-                    </Poster>
-                    {/* Иконка рядом, а не внутри текста: SVG внутри Text на Android не рисуется */}
-                    {set.pending && (
-                      <Icon
-                        as={Clock}
-                        className='text-muted-foreground size-3.5'
-                        accessibilityLabel='ждёт отправки'
-                      />
-                    )}
-                  </View>
                 </View>
-              </View>
-              <View className='absolute top-2 right-2'>
-                <Button
-                  variant='outline'
-                  size='icon-xs'
+                <SoftButton
+                  variant='tonal'
+                  size='icon'
+                  className='size-12'
+                  icon={Pencil}
                   onPress={() => onEdit({ set, measure: item.measure, weightMode: item.weightMode })}
                   accessibilityLabel={`Исправить подход ${set.number}`}
-                >
-                  <Icon
-                    as={Pencil}
-                    className='size-3.5'
-                  />
-                </Button>
+                />
               </View>
               <SetDuration
                 item={item}
@@ -369,7 +380,20 @@ export const SetList = ({ item, onEdit, live = true, onAdd, heading }: SetListPr
   const Sets = live ? LiveSets : PastSets
   return (
     <Rise>
-      {item.sets.length > 0 && <View className='mb-3'>{heading ?? <BlockHeading title='Подходы' />}</View>}
+      {item.sets.length > 0 && (
+        <View className='mb-3'>
+          {/* На тренировке главный заголовок и счёт подходов — в блоке следующего подхода, здесь шапка тише */}
+          {heading ?? (
+            <Title
+              size='sm'
+              accessibilityRole='header'
+              className='text-sb-ink px-2'
+            >
+              Подходы
+            </Title>
+          )}
+        </View>
+      )}
       {item.sets.length ? (
         <Sets
           item={item}
@@ -387,21 +411,14 @@ export const SetList = ({ item, onEdit, live = true, onAdd, heading }: SetListPr
         )
       )}
       {onAdd && (
-        // Обводка и малый размер: запись без таймера — запасной путь, главный остаётся «Начать подход»
-        <Button
-          variant='outline'
-          size='sm'
-          block
-          className={cn(item.sets.length > 0 && 'mt-4')}
+        // Обводка: запись без таймера — запасной путь, главный остаётся «Начать подход»
+        <SoftButton
+          icon={Plus}
+          className={cn(item.sets.length > 0 && 'mt-2')}
           onPress={onAdd}
         >
-          <Icon
-            as={Plus}
-            className='size-4'
-            strokeWidth={3}
-          />
           Записать без таймера
-        </Button>
+        </SoftButton>
       )}
     </Rise>
   )

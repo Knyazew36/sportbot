@@ -6,17 +6,17 @@ import { type CatalogKind, type CatalogListItem, type Equipment } from '@sportbo
 import { useCatalogExercises, useCatalogStretches, useMuscles } from '@/shared/local/entities/catalog';
 import { toAssetUrl } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value';
-import { Button } from '@/shared/ui/kit/Button';
-import { List } from '@/shared/ui/kit/ListRow';
-import { LoadMore } from '@/shared/ui/kit/LoadMore';
-import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Rise } from '@/shared/ui/kit/Reveal';
-import { Eyebrow } from '@/shared/ui/kit/Typography';
+import { RowGroup } from '@/shared/ui/kit/RowGroup';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { Text } from '@/shared/ui/kit/Typography';
 
 import { catalogMeta } from './catalog-labels';
 import { type CatalogFilterState, EMPTY_CATALOG_FILTER } from './catalog-filter';
 import { CatalogFilterBar } from './CatalogFilterBar';
 import { CatalogRow } from './CatalogRow';
+import { SoftLoadMore } from './SoftLoadMore';
 
 type CatalogBrowserProps = {
   kind: CatalogKind;
@@ -63,9 +63,7 @@ export const CatalogBrowser = ({
 
   const empty = (
     <>
-      <Button variant="outline" onPress={() => onFilterChange(EMPTY_CATALOG_FILTER)}>
-        Сбросить фильтры
-      </Button>
+      <SoftButton onPress={() => onFilterChange(EMPTY_CATALOG_FILTER)}>Сбросить фильтры</SoftButton>
       {emptyAction}
     </>
   );
@@ -135,8 +133,9 @@ const Results = ({
   renderItem,
   emptyAction,
 }: Omit<ResultsProps, 'search' | 'filterMuscle'> & { query: UseInfiniteQueryResult<InfiniteData<Page>> }) => (
-  <QueryState
+  <SoftQueryState
     query={query}
+    className=""
     isEmpty={(data) => !data.pages[0]?.items?.length}
     empty={{
       title: 'Ничего не нашлось',
@@ -146,10 +145,12 @@ const Results = ({
   >
     {(data) => (
       <View className="gap-3">
-        <Eyebrow>найдено: {data.pages[0]?.meta?.total ?? 0}</Eyebrow>
-        <List>{data.pages.flatMap((page) => page.items ?? []).map(renderItem)}</List>
-        <LoadMore query={query} />
+        <Text size="sm" className="px-2 text-sb-ink/55 tabular-nums">
+          Найдено: {data.pages[0]?.meta?.total ?? 0}
+        </Text>
+        <RowGroup>{data.pages.flatMap((page) => page.items ?? []).map(renderItem)}</RowGroup>
+        <SoftLoadMore query={query} />
       </View>
     )}
-  </QueryState>
+  </SoftQueryState>
 );

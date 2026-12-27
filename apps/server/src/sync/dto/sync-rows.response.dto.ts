@@ -210,6 +210,15 @@ export class SyncComplexRowDto {
   })
   warmupMinutes: number | null;
 
+  @ApiProperty({
+    ...nullableInt,
+    description: 'Основной комплекс, чьим вариантом является этот; null — стоит в очереди',
+  })
+  variantOfId: number | null;
+
+  @ApiProperty(nullableStr)
+  variantOfClientId: string | null;
+
   @ApiProperty(time)
   updatedAt: string;
 }

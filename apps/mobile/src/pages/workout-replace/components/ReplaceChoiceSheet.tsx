@@ -1,8 +1,10 @@
+import { Repeat } from 'lucide-react-native';
 import { View } from 'react-native';
 
-import { Button } from '@/shared/ui/kit/Button';
+import { Banner } from '@/shared/ui/kit/Banner';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { Sheet } from '@/shared/ui/kit/Sheet';
-import { Text } from '@/shared/ui/kit/Typography';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 import type { ReplaceChoice } from '../model/use-replace-flow';
 
@@ -34,20 +36,16 @@ export const ReplaceChoiceSheet = ({
     title={`Заменить на «${choice?.name ?? ''}»`}
     description={`Только на эту тренировку или насовсем — в «${complexName ?? ''}» вместо «${itemName ?? ''}».`}
   >
-    <View className="gap-3">
+    <View className="gap-2">
       {choice?.draft && (
-        <View className="border-primary/60 border-l-2 pl-3">
-          <Text size="sm" tone="muted">
-            Черновик ушёл администратору на проверку — пока с пометкой «не проверено». Бот напишет исход.
-          </Text>
-        </View>
+        <Banner>Черновик ушёл администратору на проверку — пока с пометкой «не проверено». Бот напишет исход.</Banner>
       )}
-      <Button size="lg" block loading={pending} onPress={() => onApply(false)}>
+      <KeyButton tone="blue" icon={Repeat} loading={pending} onPress={() => onApply(false)}>
         Только сегодня
-      </Button>
-      <Button variant="outline" size="lg" block disabled={pending || !canReplaceInComplex} onPress={() => onApply(true)}>
+      </KeyButton>
+      <SoftButton size="lg" disabled={pending || !canReplaceInComplex} onPress={() => onApply(true)}>
         Заменить насовсем
-      </Button>
+      </SoftButton>
     </View>
   </Sheet>
 );

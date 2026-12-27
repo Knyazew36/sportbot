@@ -16,9 +16,9 @@ const Segment = ({ filled }: { filled: boolean }) => {
   const style = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
 
   return (
-    <View className="bg-border h-1.5 flex-1">
+    <View className="bg-sb-ink/10 h-2 flex-1 overflow-hidden rounded-full">
       <Animated.View style={[{ height: '100%' }, style]}>
-        <View className="bg-primary flex-1" />
+        <View className="bg-sb-ink flex-1 rounded-full" />
       </Animated.View>
     </View>
   );

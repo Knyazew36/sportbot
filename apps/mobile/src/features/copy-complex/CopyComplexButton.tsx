@@ -4,7 +4,7 @@ import { CopyPlus } from 'lucide-react-native';
 import { useCopyComplex, usePrograms } from '@/shared/local/entities/program';
 
 import { useOnlineAction } from '@/shared/lib/hooks/use-online-action';
-import { Button } from '@/shared/ui/kit/Button';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 import { CopyTargetSheet } from './CopyTargetSheet';
 
@@ -38,9 +38,9 @@ export const CopyComplexButton = ({ complexId, shareToken, onDone }: CopyComplex
 
   return (
     <>
-      <Button
+      <SoftButton
+        variant="primary"
         size="lg"
-        block
         icon={CopyPlus}
         loading={copy.isPending}
         disabled={programs.isPending || net.disabled}
@@ -48,7 +48,7 @@ export const CopyComplexButton = ({ complexId, shareToken, onDone }: CopyComplex
         onPress={() => (list.length > 1 ? setChoosing(true) : copyTo(list[0]?.id))}
       >
         {net.label('Скопировать к себе')}
-      </Button>
+      </SoftButton>
       <CopyTargetSheet open={choosing} onOpenChange={setChoosing} programs={list} pending={copy.isPending} onPick={copyTo} />
     </>
   );

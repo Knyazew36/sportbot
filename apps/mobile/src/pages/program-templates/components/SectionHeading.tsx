@@ -1,21 +1,20 @@
-import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { Poster, Text } from '@/shared/ui/kit/Typography';
+import { SectionHead } from '@/shared/ui/kit/SectionHead';
+import { Text } from '@/shared/ui/kit/Typography';
 
-type SectionHeadingProps = { title: string; aside?: string; action?: ReactNode };
+type SectionHeadingProps = {
+  title: string;
+  aside: string;
+  action?: { label: string; onPress: () => void };
+};
 
-// Заголовок блока витрины: плакатом, пояснение строкой ниже — блоки разные по виду, но читаются как разделы афиши
+// Заголовок блока витрины: пояснение строкой ниже
 export const SectionHeading = ({ title, aside, action }: SectionHeadingProps) => (
-  <View className="px-gutter flex-row items-end justify-between gap-3">
-    <View className="min-w-0 flex-1 gap-1">
-      <Poster size="lg">{title}</Poster>
-      {aside ? (
-        <Text size="sm" tone="muted">
-          {aside}
-        </Text>
-      ) : null}
-    </View>
-    {action}
+  <View className="gap-0.5">
+    <SectionHead title={title} action={action} />
+    <Text size="xs" className="px-5 text-sb-ink/55">
+      {aside}
+    </Text>
   </View>
 );

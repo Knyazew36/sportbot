@@ -1,14 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { KeyRound, Mail } from 'lucide-react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 
 import { getApiErrorMessage } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
-import { AuthLink, LayoutAuth } from '@/shared/layouts/layout-auth/LayoutAuth';
-import { Button } from '@/shared/ui/kit/Button';
+import { LayoutAuth } from '@/shared/layouts/layout-auth/LayoutAuth';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { TextField } from '@/shared/ui/kit/TextField';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField';
 
 import { forgotPasswordSchema, useForgotPassword, type ForgotPasswordValues } from '@sportbot/api/entities/session';
 
@@ -34,13 +36,13 @@ const ForgotPasswordPage = () => {
   return (
     <LayoutAuth
       title="Сброс пароля"
-      hero="forgot"
-      lead="бывает —"
+      icon={KeyRound}
+      lead="Бывает"
       description="Укажите email аккаунта — пришлём код для смены пароля."
       footer={
-        <Button variant="link" size="sm" onPress={() => router.push(ROUTES.LOGIN)}>
+        <SoftButton variant="ghost" onPress={() => router.push(ROUTES.LOGIN)}>
           Вернуться ко входу
-        </Button>
+        </SoftButton>
       }
     >
       <View className="gap-4">
@@ -48,22 +50,22 @@ const ForgotPasswordPage = () => {
           control={control}
           name="email"
           render={({ field: { value, onChange, onBlur } }) => (
-            <TextField
-              label="Email"
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              autoComplete="email"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              error={errors.email}
-            />
+            <SoftFieldBox label="Email" error={errors.email?.message}>
+              <SoftInput
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                autoComplete="email"
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </SoftFieldBox>
           )}
         />
         {forgot.isError && <ErrorText>{getApiErrorMessage(forgot.error)}</ErrorText>}
-        <Button loading={forgot.isPending} onPress={onSubmit}>
+        <KeyButton icon={Mail} loading={forgot.isPending} onPress={onSubmit}>
           Получить код
-        </Button>
+        </KeyButton>
       </View>
     </LayoutAuth>
   );

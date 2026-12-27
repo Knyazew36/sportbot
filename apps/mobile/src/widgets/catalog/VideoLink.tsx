@@ -1,6 +1,7 @@
+import * as WebBrowser from 'expo-web-browser';
 import { CirclePlay, Search } from 'lucide-react-native';
 
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 import { videoSearchUrl } from './video-search';
 
@@ -10,15 +11,19 @@ type VideoLinkProps = {
   videoUrl?: string | null;
 };
 
-// Видео техники: свой ролик или поиск по названию на YouTube — порт VideoLink.tsx
+// Видео техники: свой ролик или поиск по названию на YouTube — порт VideoLink.tsx.
+// Открывается во встроенном браузере, поэтому не SoftExternalLink
 export const VideoLink = ({ name, videoUrl }: VideoLinkProps) => (
-  <ButtonLink
-    href={(videoUrl || videoSearchUrl(name)) as `https://${string}`}
-    variant="outline"
+  <SoftButton
+    variant="tonal"
     size="sm"
     icon={videoUrl ? CirclePlay : Search}
-    className="self-start"
+    className="min-h-11 self-start"
+    onPress={() => {
+      const url = videoUrl || videoSearchUrl(name);
+      if (url.startsWith('https://')) void WebBrowser.openBrowserAsync(url);
+    }}
   >
     {videoUrl ? 'Видео техники' : 'Найти видео на YouTube'}
-  </ButtonLink>
+  </SoftButton>
 );

@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { Check, SearchX } from 'lucide-react-native';
 import { pluralize } from '@front-cmdt/utils/pluralize';
 
 import type { ProgramListItem } from '@sportbot/api/entities/program';
 
 import { WORKOUT_FORMS } from '@/shared/lib/plural-forms';
-import { cn } from '@/shared/lib/utils';
 import { Icon } from '@/shared/ui/kit/Icon';
-import { List, ListRow } from '@/shared/ui/kit/ListRow';
-import { EmptyState } from '@/shared/ui/kit/EmptyState';
-import { SearchField } from '@/shared/ui/kit/SearchField';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty';
+import { SoftSearchField } from '@/shared/ui/kit/SoftSearchField';
 import { Text } from '@/shared/ui/kit/Typography';
 
 import { SEARCH_FROM, sortTargets } from './sort-targets';
@@ -41,33 +40,30 @@ export const CopyTargetSheet = ({ open, onOpenChange, programs, pending, onPick 
       description="Тренировка встанет в конец очереди программы"
     >
       {programs.length >= SEARCH_FROM && (
-        <SearchField value={search} onValueChange={setSearch} placeholder="Название программы" className="pb-3" />
+        <SoftSearchField value={search} onValueChange={setSearch} placeholder="Название программы" className="mb-3" />
       )}
       {shown.length === 0 ? (
-        <EmptyState eyebrow="пусто · поиск" title="Ничего не нашлось" description="Попробуй другое название." />
+        <SoftEmpty icon={SearchX} title="Ничего не нашлось" description="Попробуй другое название." />
       ) : (
-        <List>
+        <RowGroup>
           {shown.map((p) => (
             // Вся строка — кнопка выбора
-            <ListRow
+            <Row
               key={p.id}
-              className={cn('-mx-gutter px-gutter', pending && 'opacity-60')}
               title={p.name}
               meta={pluralize(p.complexCount, WORKOUT_FORMS)}
-              onPress={
-                pending
-                  ? undefined
-                  : () => {
-                      // Шторку после выбора закрывает родитель — onOpenChange не придёт, поиск чистим здесь
-                      setSearch('');
-                      onPick(p.id);
-                    }
-              }
+              disabled={pending}
+              chevron={false}
+              onPress={() => {
+                // Шторку после выбора закрывает родитель — onOpenChange не придёт, поиск чистим здесь
+                setSearch('');
+                onPick(p.id);
+              }}
               trail={
                 p.active ? (
                   <View className="flex-row items-center gap-1">
-                    <Icon as={Check} className="text-primary size-3.5" />
-                    <Text size="xs" tone="primary">
+                    <Icon as={Check} className="size-3.5 text-sb-blue" />
+                    <Text size="xs" className="text-sb-blue">
                       активная
                     </Text>
                   </View>
@@ -75,7 +71,7 @@ export const CopyTargetSheet = ({ open, onOpenChange, programs, pending, onPick 
               }
             />
           ))}
-        </List>
+        </RowGroup>
       )}
     </Sheet>
   );

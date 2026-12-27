@@ -1,7 +1,9 @@
 import { View } from 'react-native';
+import { Plus } from 'lucide-react-native';
 
-import { Button } from '@/shared/ui/kit/Button';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 type AddPlaceSheetProps = {
   open: boolean;
@@ -24,14 +26,14 @@ export const AddPlaceSheet = ({ open, onClose, complexName, pending, onApply }: 
         : 'Встанет в конец сегодняшней тренировки.'
     }
   >
-    <View className="gap-3">
-      <Button size="lg" block loading={pending} onPress={() => onApply(false)}>
+    <View className="gap-2">
+      <KeyButton tone="blue" icon={Plus} loading={pending} onPress={() => onApply(false)}>
         Только сегодня
-      </Button>
+      </KeyButton>
       {complexName ? (
-        <Button variant="outline" size="lg" block disabled={pending} onPress={() => onApply(true)}>
+        <SoftButton size="lg" disabled={pending} onPress={() => onApply(true)}>
           И в комплекс
-        </Button>
+        </SoftButton>
       ) : null}
     </View>
   </Sheet>

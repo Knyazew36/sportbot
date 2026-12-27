@@ -1,44 +1,25 @@
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
-import { withUniwind } from 'uniwind';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
 
 import { type Equipment, EQUIPMENT_LABEL, type ExerciseCreateInput } from '@sportbot/api/entities/catalog';
 import { useJoints, useMuscles } from '@/shared/local/entities/catalog';
 import { type Measure, MEASURE_LABEL } from '@sportbot/api/lib/measure';
 import { WEIGHT_MODE_ABOUT, WEIGHT_MODE_LABEL, type WeightMode, weightModeFor } from '@sportbot/api/lib/weight-mode';
-import { Button } from '@/shared/ui/kit/Button';
+import { Chip } from '@/shared/ui/kit/Chip';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Grid } from '@/shared/ui/kit/Grid';
-import { Input } from '@/shared/ui/kit/Input';
-import { Segmented } from '@/shared/ui/kit/Segmented';
-import { TextField } from '@/shared/ui/kit/TextField';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
+import { MultiChoice } from '@/shared/ui/kit/MultiChoice';
+import { SoftFieldBox, SoftInput, SoftTextarea } from '@/shared/ui/kit/SoftField';
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs';
+import { Text } from '@/shared/ui/kit/Typography';
 
+import { FieldSection } from './FieldSection';
 import { MuscleRoles } from './MuscleRoles';
 import { TextListField } from './TextListField';
-
-// Горизонтальная лента внутри шторки — только ScrollView из gesture-handler: у обычного из react-native
-// свайп вбок перехватывает жест шторки, лента не скроллится. className доходят через withUniwind
-const SheetScroll = withUniwind(ScrollView, {
-  style: { fromClassName: 'className' },
-  contentContainerStyle: { fromClassName: 'contentContainerClassName' },
-});
 
 const EQUIPMENT = (Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((value) => ({ value, label: EQUIPMENT_LABEL[value] }));
 const MEASURES = (Object.keys(MEASURE_LABEL) as Measure[]).map((value) => ({ value, label: MEASURE_LABEL[value] }));
 const WEIGHT_MODES = (Object.keys(WEIGHT_MODE_LABEL) as WeightMode[]).map((value) => ({ value, label: WEIGHT_MODE_LABEL[value] }));
-
-const Section = ({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) => (
-  <View className="gap-3">
-    <View className="flex-row items-end justify-between gap-3">
-      <Eyebrow tone="primary">{title}</Eyebrow>
-      {aside ? <Eyebrow>{aside}</Eyebrow> : null}
-    </View>
-    {children}
-  </View>
-);
 
 type ExerciseFieldsProps = {
   /** Новая запись: счёт веса подставляем по инвентарю, пока его не выбрали. При правке он уже задан */
@@ -65,61 +46,64 @@ export const ExerciseFields = ({ isNew, afterName }: ExerciseFieldsProps) => {
   });
 
   return (
-    <View className="gap-6">
+    <View className="gap-4">
       <Controller
         control={control}
         name="name"
         render={({ field }) => (
-          <TextField
-            label="Название"
-            error={errors.name}
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-          />
+          <SoftFieldBox label="Название" error={errors.name?.message}>
+            <SoftInput value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} />
+          </SoftFieldBox>
         )}
       />
       {afterName?.(name)}
 
-      <Section title="Инвентарь">
-        <SheetScroll horizontal showsHorizontalScrollIndicator={false} className="-mx-gutter" contentContainerClassName="px-gutter">
-          <Controller
-            control={control}
-            name="equipment"
-            render={({ field }) => (
-              <Segmented
-                options={EQUIPMENT}
-                // У записи инвентаря может не быть: повторный тап снимает выбор
-                value={field.value ?? ('' as Equipment)}
-                onValueChange={(v) => {
-                  const next = v === field.value ? null : v;
-                  field.onChange(next);
-                  if (isNew && !modePicked) setValue('weightMode', weightModeFor(next));
-                }}
-              />
-            )}
-          />
-        </SheetScroll>
-      </Section>
+      <FieldSection title="Инвентарь">
+        <Controller
+          control={control}
+          name="equipment"
+          render={({ field }) => (
+            // Чипы, а не вкладки: у записи инвентаря может не быть — повторный тап снимает выбор
+            <View accessibilityLabel="Инвентарь" className="flex-row flex-wrap gap-2">
+              {EQUIPMENT.map((o) => (
+                <Chip
+                  key={o.value}
+                  selected={field.value === o.value}
+                  onPress={() => {
+                    const next = o.value === field.value ? null : o.value;
+                    field.onChange(next);
+                    if (isNew && !modePicked) setValue('weightMode', weightModeFor(next));
+                  }}
+                >
+                  {o.label}
+                </Chip>
+              ))}
+            </View>
+          )}
+        />
+      </FieldSection>
 
-      <Section title="Чем меряется">
-        <Text size="sm" tone="muted">
-          Секунды — для удержаний вроде планки, минуты — для кардио: дорожка, велотренажёр, скакалка. Без веса.
-        </Text>
+      <FieldSection
+        title="Чем меряется"
+        hint="Секунды — для удержаний вроде планки, минуты — для кардио: дорожка, велотренажёр, скакалка. Без веса."
+      >
         <Controller
           control={control}
           name="measure"
-          render={({ field }) => <Segmented options={MEASURES} value={field.value} onValueChange={field.onChange} stretch />}
+          render={({ field }) => (
+            <SoftTabs ariaLabel="Чем меряется" options={MEASURES} value={field.value} onValueChange={field.onChange} stretch />
+          )}
         />
-      </Section>
+      </FieldSection>
 
       {measure === 'REPS' ? (
-        <Section title="Как считать вес">
+        <FieldSection title="Как считать вес">
           <Controller
             control={control}
             name="weightMode"
             render={({ field }) => (
-              <Segmented
+              <SoftTabs
+                ariaLabel="Как считать вес"
                 options={WEIGHT_MODES}
                 value={field.value}
                 onValueChange={(v) => {
@@ -130,16 +114,16 @@ export const ExerciseFields = ({ isNew, afterName }: ExerciseFieldsProps) => {
               />
             )}
           />
-          <Text size="sm" tone="muted">
+          <Text size="sm" className="px-1 text-sb-ink/55">
             {WEIGHT_MODE_ABOUT[weightMode]}
           </Text>
-        </Section>
+        </FieldSection>
       ) : null}
 
-      <Section title="Мышцы" aside="нажимай по кругу">
-        <Text size="sm" tone="muted">
-          1 нажатие — основная (делает главную работу), 2 — помогает, 3 — не участвует.
-        </Text>
+      <FieldSection
+        title="Мышцы"
+        hint="Нажимай по кругу: 1 нажатие — основная (делает главную работу), 2 — помогает, 3 — не участвует."
+      >
         <MuscleRoles
           muscles={muscles.data ?? []}
           primary={primary}
@@ -150,58 +134,40 @@ export const ExerciseFields = ({ isNew, afterName }: ExerciseFieldsProps) => {
           }}
         />
         <ErrorText errors={errors.primary} />
-      </Section>
+      </FieldSection>
 
-      <Section title="Суставы под нагрузкой" aside="можно пропустить">
-        <Text size="sm" tone="muted">
-          У кого в профиле ограничение на отмеченный сустав, тот увидит предупреждение на этом упражнении.
-        </Text>
+      <FieldSection
+        title="Суставы под нагрузкой"
+        hint="Можно пропустить. У кого в профиле ограничение на отмеченный сустав, тот увидит предупреждение на этом упражнении."
+      >
         <Controller
           control={control}
           name="jointIds"
           render={({ field }) => (
-            <Grid items={joints.data ?? []} columns={2} keyOf={(j) => j.id}>
-              {(j) => {
-                const on = field.value.includes(j.id);
-                return (
-                  <Button
-                    variant={on ? 'default' : 'outline'}
-                    size="sm"
-                    block
-                    contentClassName="min-h-11 justify-start px-3"
-                    onPress={() => field.onChange(on ? field.value.filter((id) => id !== j.id) : [...field.value, j.id])}
-                  >
-                    {j.name}
-                  </Button>
-                );
-              }}
-            </Grid>
+            <MultiChoice
+              accessibilityLabel="Суставы под нагрузкой"
+              columns={2}
+              options={(joints.data ?? []).map((j) => ({ value: j.id, label: j.name }))}
+              value={field.value}
+              onChange={field.onChange}
+            />
           )}
         />
-      </Section>
+      </FieldSection>
 
-      <Section title="Техника">
+      <FieldSection title="Техника">
         <Controller
           control={control}
           name="technique"
           render={({ field }) => (
-            <View className="gap-1.5">
-              <Text size="sm" tone="soft">
-                Описание
-              </Text>
-              <Input
-                multiline
-                textAlignVertical="top"
+            <SoftFieldBox label="Описание" error={errors.technique?.message}>
+              <SoftTextarea
                 placeholder="Исходное положение и на что обратить внимание"
-                accessibilityLabel="Описание техники"
-                invalid={!!errors.technique}
                 value={field.value}
                 onChangeText={field.onChange}
                 onBlur={field.onBlur}
-                className="h-auto min-h-24 py-3"
               />
-              <ErrorText errors={errors.technique} />
-            </View>
+            </SoftFieldBox>
           )}
         />
         <TextListField name="steps" label="Шаги" placeholder="Одно действие" addLabel="Добавить шаг" />
@@ -210,20 +176,20 @@ export const ExerciseFields = ({ isNew, afterName }: ExerciseFieldsProps) => {
           control={control}
           name="videoUrl"
           render={({ field }) => (
-            <TextField
-              label="Ссылка на видео"
-              placeholder="https://"
-              keyboardType="url"
-              autoCapitalize="none"
-              autoCorrect={false}
-              error={errors.videoUrl}
-              value={field.value}
-              onChangeText={field.onChange}
-              onBlur={field.onBlur}
-            />
+            <SoftFieldBox label="Ссылка на видео" error={errors.videoUrl?.message}>
+              <SoftInput
+                placeholder="https://"
+                keyboardType="url"
+                autoCapitalize="none"
+                autoCorrect={false}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+              />
+            </SoftFieldBox>
           )}
         />
-      </Section>
+      </FieldSection>
     </View>
   );
 };

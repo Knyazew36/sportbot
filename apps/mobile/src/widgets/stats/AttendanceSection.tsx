@@ -8,7 +8,7 @@ import { foldMonths, splitPeriods, sumOf, weekBars } from './week-points'
 const percentOf = (done: number, planned: number) => Math.min(100, Math.round((done / planned) * 100))
 
 // Посещаемость за период — порт widgets/stats/AttendanceSection.tsx: итог крупно, ниже — по неделям. Столбец —
-// тренировки в штуках: контур — сколько было по расписанию, заливка — сколько сделано. Процент недели из трёх
+// тренировки в штуках: бледный фон — сколько было по расписанию, заливка — сколько сделано. Процент недели из трёх
 // тренировок принимал бы всего четыре значения и рисовал пилу. userId — статистика друга
 export const AttendanceSection = ({ period, userId }: { period: Period; userId?: number }) => {
   const weeks = useAttendanceWeeks(PERIOD_WEEKS[period] * 2, userId)
@@ -33,7 +33,7 @@ export const AttendanceSection = ({ period, userId }: { period: Period; userId?:
     <TrendSection
       title='Посещаемость'
       aside={PERIOD_TEXT[period]}
-      note={`Сколько тренировок по расписанию сделано. Дни на паузе не считаются. Контур — план ${monthly ? 'месяца' : 'недели'}, заливка — сделано.`}
+      note={`Сколько тренировок по расписанию сделано. Дни на паузе не считаются. Бледный столбец — план ${monthly ? 'месяца' : 'недели'}, синий — сделано.`}
       unit='%'
       barUnit=''
       headline={planned ? percentOf(done, planned) : undefined}

@@ -2,10 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { useRecords } from '@/shared/local/entities/stats';
 
-import { List } from '@/shared/ui/kit/ListRow';
-import { QueryState } from '@/shared/ui/kit/QueryState';
+import { RowGroup } from '@/shared/ui/kit/RowGroup';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { exerciseStatsLink, statsHome } from '@/widgets/stats/links';
 import { usePeriod } from '@/widgets/stats/periods';
 import { RecordRow } from '@/widgets/stats/RecordRow';
@@ -18,10 +18,10 @@ const StatsRecordsPage = () => {
 
   return (
     <Screen
-      header={<TopBar back={() => router.dismissTo(statsHome(userId, period))} title="Рекорды" subtitle="личные" />}
-      className="gap-5 pb-10"
+      header={<SoftTopBar onBack={() => router.dismissTo(statsHome(userId, period))} title="Рекорды" subtitle="личные" />}
+      className="pt-4 pb-10"
     >
-      <QueryState
+      <SoftQueryState
         query={records}
         isEmpty={(data) => !data.length}
         empty={{
@@ -31,7 +31,7 @@ const StatsRecordsPage = () => {
         }}
       >
         {(data) => (
-          <List className="mx-gutter">
+          <RowGroup className="mx-gutter">
             {data.map((record) => (
               <RecordRow
                 key={`${record.exerciseId}-${record.date}`}
@@ -39,9 +39,9 @@ const StatsRecordsPage = () => {
                 to={exerciseStatsLink(record.exerciseId, { userId, period })}
               />
             ))}
-          </List>
+          </RowGroup>
         )}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

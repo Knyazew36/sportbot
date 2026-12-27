@@ -105,7 +105,10 @@ export class WorkoutFlow {
 
   /** Список комплексов активной программы для «другой комплекс». */
   public async pick(ctx: BotContext): Promise<MessengerMessage> {
-    const complexes = await this.programs.activeComplexes(ctx.user.id);
+    // Варианты тренировок выбираются только в приложении: бот показывает очередь
+    const complexes = (
+      await this.programs.activeComplexes(ctx.user.id)
+    ).filter((c) => c.variantOfId === null);
     if (!complexes.length)
       return msg('В активной программе нет тренировок.', [
         [btn('📋 Программы', 'pr:list')],

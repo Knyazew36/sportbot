@@ -1,11 +1,11 @@
-import { Plus } from 'lucide-react-native';
+import { ArrowRight, Plus } from 'lucide-react-native';
 
 import type { Program } from '@sportbot/api/entities/program';
 
 import { routeHref, ROUTES } from '@/shared/config/routes';
-import { Button } from '@/shared/ui/kit/Button';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { StickyFooter } from '@/shared/ui/kit/Screen';
+import { KeyButton, KeyLink } from '@/shared/ui/kit/KeyButton';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
 
 type TakeFooterProps = {
   program: Program;
@@ -13,36 +13,40 @@ type TakeFooterProps = {
   pending: boolean;
 };
 
-// «Взять себе» под чужой программой — порт widgets/program-details/TakeFooter.tsx: из каталога и по ссылке «Поделиться»
+// «Взять программу» под чужой программой — порт widgets/program-details/TakeFooter.tsx: из каталога и по ссылке «Поделиться»
 export const TakeFooter = ({ program, onTake, pending }: TakeFooterProps) => {
   if (program.mine)
     return (
       // Своя программа: брать копию у себя незачем — открываем её редактор
-      <StickyFooter>
-        <ButtonLink href={routeHref(ROUTES.PROGRAM, { programId: program.id })} size="lg" block className="flex-1">
+      <SoftStickyFooter>
+        <KeyLink to={routeHref(ROUTES.PROGRAM, { programId: program.id })} icon={ArrowRight}>
           Открыть мою
-        </ButtonLink>
-      </StickyFooter>
+        </KeyLink>
+      </SoftStickyFooter>
     );
 
-  const taken = program.takenProgramId != null;
+  if (program.takenProgramId == null)
+    return (
+      <SoftStickyFooter>
+        <KeyButton icon={Plus} loading={pending} onPress={onTake}>
+          Взять программу
+        </KeyButton>
+      </SoftStickyFooter>
+    );
+
   return (
-    // Две кнопки держим в одну строку: обе lg и короткие подписи, чтобы влезали от 375px
-    <StickyFooter className="flex-nowrap">
-      {/* Уже взята — главное «Открыть»; второй экземпляр берут осознанно */}
-      {taken && (
-        <ButtonLink
-          href={routeHref(ROUTES.PROGRAM, { programId: program.takenProgramId! })}
-          size="lg"
-          block
-          className="flex-1"
-        >
-          Открыть мою
-        </ButtonLink>
-      )}
-      <Button size="lg" variant={taken ? 'outline' : 'default'} loading={pending} iconRight={Plus} onPress={onTake}>
-        {taken ? 'Ещё раз' : 'Взять себе'}
-      </Button>
-    </StickyFooter>
+    // Уже взята — главное «Открыть»; второй экземпляр берут осознанно. Обе в одну строку от 375px
+    <SoftStickyFooter className="flex-row items-stretch">
+      <KeyLink
+        to={routeHref(ROUTES.PROGRAM, { programId: program.takenProgramId })}
+        icon={ArrowRight}
+        className="min-w-0 flex-1 self-auto pr-3"
+      >
+        Открыть мою
+      </KeyLink>
+      <SoftButton size="lg" className="shrink-0 px-4" icon={Plus} loading={pending} onPress={onTake}>
+        Ещё раз
+      </SoftButton>
+    </SoftStickyFooter>
   );
 };

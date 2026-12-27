@@ -3,10 +3,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { type CatalogSource, SOURCE_PARAM, useTakeTemplate, useTemplates } from '@sportbot/api/entities/program';
 
 import { routeHref, ROUTES } from '@/shared/config/routes';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
-import { QueryState } from '@/shared/ui/kit/QueryState';
-import { Screen, StickyFooter } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { ProgramDetails } from '@/widgets/program-details/ProgramDetails';
 import { TakeFooter } from '@/widgets/program-details/TakeFooter';
 
@@ -20,16 +20,12 @@ const TemplatePage = () => {
   const templates = useTemplates({ source });
   const take = useTakeTemplate();
   const template = templates.data?.find((t) => t.id === templateId);
+  const back = routeHref(ROUTES.PROGRAM_TEMPLATES, { [SOURCE_PARAM]: users ? 'users' : undefined });
 
   return (
     <Screen
       fullscreen
-      header={
-        <TopBar
-          title={template?.name ?? (users ? 'Программа' : 'Шаблон')}
-          subtitle={users ? 'программа пользователя' : 'шаблон'}
-        />
-      }
+      header={<SoftTopBar backTo={back} title={users ? 'Программа пользователя' : 'Шаблон'} />}
       footer={
         template ? (
           <TakeFooter
@@ -41,30 +37,21 @@ const TemplatePage = () => {
               })
             }
           />
-        ) : (
-          <StickyFooter />
-        )
+        ) : undefined
       }
+      className="gap-6 pt-4"
     >
-      <QueryState
+      <SoftQueryState
         query={templates}
         isEmpty={(list) => !list.some((t) => t.id === templateId)}
         empty={{
           title: users ? 'Программа не найдена' : 'Шаблон не найден',
           description: 'Возможно, его убрали из каталога.',
-          action: (
-            <ButtonLink
-              href={routeHref(ROUTES.PROGRAM_TEMPLATES, { [SOURCE_PARAM]: users ? 'users' : undefined })}
-              replace
-              variant="outline"
-            >
-              В каталог
-            </ButtonLink>
-          ),
+          action: <SoftButton onPress={() => router.replace(back)}>В каталог</SoftButton>,
         }}
       >
         {(list) => <ProgramDetails program={list.find((x) => x.id === templateId)!} />}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

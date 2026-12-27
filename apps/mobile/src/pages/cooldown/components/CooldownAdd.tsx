@@ -2,8 +2,8 @@ import { View } from 'react-native';
 import { Dices } from 'lucide-react-native';
 
 import { useMuscles } from '@/shared/local/entities/catalog';
-import { Button } from '@/shared/ui/kit/Button';
-import { Eyebrow } from '@/shared/ui/kit/Typography';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { Text } from '@/shared/ui/kit/Typography';
 
 import type { CooldownFlow } from '../model/use-cooldown-flow';
 
@@ -12,21 +12,17 @@ export const CooldownAdd = ({ flow }: { flow: CooldownFlow }) => {
   const muscles = useMuscles();
   return (
     <View className="gap-3">
-      <Button variant="outline" size="lg" block icon={Dices} disabled={flow.addPending} onPress={() => flow.addStretch()}>
+      <SoftButton variant="tonal" size="lg" icon={Dices} disabled={flow.addPending} onPress={() => flow.addStretch()}>
         Случайная растяжка
-      </Button>
-      <Eyebrow>или на мышцу</Eyebrow>
+      </SoftButton>
+      <Text size="xs" tone="muted" className="px-1">
+        Или на мышцу
+      </Text>
       <View className="flex-row flex-wrap gap-2">
         {muscles.data?.map((muscle) => (
-          <Button
-            key={muscle.id}
-            variant="outline"
-            size="xs"
-            disabled={flow.addPending}
-            onPress={() => flow.addStretch(muscle.id)}
-          >
+          <SoftButton key={muscle.id} disabled={flow.addPending} onPress={() => flow.addStretch(muscle.id)}>
             {muscle.name}
-          </Button>
+          </SoftButton>
         ))}
       </View>
     </View>

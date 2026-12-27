@@ -1,8 +1,8 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 
-import { EXERCISE_FORMS } from '@/shared/lib/plural-forms'
+import { EXERCISE_FORMS, VARIANT_FORMS } from '@/shared/lib/plural-forms'
 import { pluralize } from '@front-cmdt/utils/pluralize'
-import { complexLetter, type ProgramComplex } from '@sportbot/api/entities/program'
+import { complexLetter, type ProgramComplex, queueOf, variantsOf } from '@sportbot/api/entities/program'
 import { Rail, RailItem } from '@/shared/ui/kit/Rail'
 import { SectionHead } from '@/shared/ui/kit/SectionHead'
 import { Tile } from '@/shared/ui/kit/Tile'
@@ -26,7 +26,8 @@ type ComplexQueueProps = {
   trailing?: ReactNode
 }
 
-// Очередь комплексов программы лентой плиток. Плитка открывает состав комплекса в шторке
+// Очередь комплексов программы лентой плиток. Плитка открывает состав комплекса в шторке.
+// Варианты в ленте не стоят: плитка основной тренировки показывает их число, а шторка — их составы
 export const ComplexQueue = ({
   complexes,
   activeId,
@@ -64,7 +65,7 @@ export const ComplexQueue = ({
         )}
       </div>
       <Rail ref={listRef}>
-        {complexes.map((c, i) => (
+        {queueOf(complexes).map((c, i) => (
           <RailItem
             key={c.id}
             data-complex-id={c.id}
@@ -107,6 +108,8 @@ export const ComplexQueue = ({
                   className='text-sb-ink/55'
                 >
                   {pluralize(c.exercises.length, EXERCISE_FORMS)}
+                  {variantsOf(complexes, c.id).length > 0 &&
+                    `, ещё ${pluralize(variantsOf(complexes, c.id).length, VARIANT_FORMS)}`}
                 </Text>
               </span>
             </Tile>
@@ -116,6 +119,7 @@ export const ComplexQueue = ({
       </Rail>
       <ComplexSheet
         complex={opened}
+        variants={opened ? variantsOf(complexes, opened.complex.id) : []}
         onClose={() => setOpened(null)}
         activeId={activeId}
         onPick={onPick}

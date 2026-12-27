@@ -1,10 +1,9 @@
 import { Check, Info, List, RefreshCw, SkipBack, SkipForward } from 'lucide-react-native';
 
 import { timerEndSignal } from '@/shared/lib/signal';
-import { Button } from '@/shared/ui/kit/Button';
-import { Icon } from '@/shared/ui/kit/Icon';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { HoldControls } from '@/widgets/catalog/HoldControls';
 import { StretchProgress } from '@/widgets/stretch-run/StretchProgress';
 import { StretchStepBody } from '@/widgets/stretch-run/StretchStepBody';
@@ -35,14 +34,19 @@ export const CooldownStep = ({ flow, index, side }: CooldownStepProps) => {
       fullscreen
       header={
         <>
-          <TopBar
-            back={flow.finish}
+          <SoftTopBar
+            onBack={flow.finish}
             title="Заминка"
-            subtitle={`${index + 1} из ${all.length} · ещё ~${flow.remainingMinutes} мин`}
+            subtitle={`${index + 1} из ${all.length}, ещё ~${flow.remainingMinutes} мин`}
             action={
-              <Button variant="alert" size="icon" accessibilityLabel="Весь список" onPress={() => flow.setListOpen(true)}>
-                <Icon as={List} className="size-5" />
-              </Button>
+              <SoftButton
+                variant="tonal"
+                size="icon"
+                className="size-12"
+                icon={List}
+                accessibilityLabel="Весь список"
+                onPress={() => flow.setListOpen(true)}
+              />
             }
           />
           <StretchProgress ids={all.map((s) => s.id)} current={index} done={flow.done} mainCount={cooldown.main.length} />
@@ -70,27 +74,21 @@ export const CooldownStep = ({ flow, index, side }: CooldownStepProps) => {
       <StretchStepBody
         stretch={stretch}
         side={side}
-        eyebrow={inMain ? stretch.muscles : `Если есть время · ${stretch.muscles}`}
+        eyebrow={inMain ? stretch.muscles : `Если есть время: ${stretch.muscles}`}
         actions={
           <>
             {/* Не подходит сейчас — ставим другую на те же мышцы, в исключения она не попадает */}
-            <Button
-              variant="outline"
-              size="sm"
-              icon={RefreshCw}
-              disabled={flow.swapPending}
-              onPress={() => flow.swapStretch(stretch.id)}
-            >
+            <SoftButton variant="tonal" icon={RefreshCw} disabled={flow.swapPending} onPress={() => flow.swapStretch(stretch.id)}>
               Другая
-            </Button>
+            </SoftButton>
             {/* Шторка поверх: таймер удержания под ней продолжает идти */}
-            <Button variant="outline" size="sm" icon={Info} onPress={() => flow.open(stretch)}>
+            <SoftButton variant="tonal" icon={Info} onPress={() => flow.open(stretch)}>
               Подробнее
-            </Button>
+            </SoftButton>
             {/* Закончить можно с любой растяжки, не дожидаясь последней */}
-            <Button variant="outline" size="sm" icon={Check} onPress={flow.finish}>
+            <SoftButton variant="tonal" icon={Check} onPress={flow.finish}>
               Завершить
-            </Button>
+            </SoftButton>
           </>
         }
       />

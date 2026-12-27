@@ -10,7 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/shared/ui/kit/AlertDialog';
-import { Button } from '@/shared/ui/kit/Button';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 
 type LeaveState = {
   /** Сделанных упражнений; ноль — засчитывать нечего, вместо завершения отмена */
@@ -64,20 +64,20 @@ export const LeaveDialog = ({ open, onClose, onMinimize, onFinish, onDiscard, ..
           <AlertDialogDescription>{describe(state)}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <Button variant="outline" block onPress={onClose}>
+          <SoftButton size="lg" onPress={onClose}>
             Продолжить
-          </Button>
-          <Button variant="outline" block disabled={pending} onPress={onMinimize}>
+          </SoftButton>
+          <SoftButton size="lg" disabled={pending} onPress={onMinimize}>
             Свернуть
-          </Button>
+          </SoftButton>
           {state.doneCount ? (
-            <Button variant="success" block onPress={onFinish}>
+            <SoftButton variant="success" size="lg" onPress={onFinish}>
               Завершить
-            </Button>
+            </SoftButton>
           ) : (
-            <Button variant="destructive" block loading={pending} onPress={discard}>
+            <SoftButton variant="danger" size="lg" loading={pending} onPress={discard}>
               Отменить тренировку
-            </Button>
+            </SoftButton>
           )}
         </AlertDialogFooter>
       </AlertDialogContent>

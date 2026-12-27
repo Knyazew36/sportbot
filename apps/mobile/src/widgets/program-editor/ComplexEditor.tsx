@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View } from 'react-native';
+import type { Href } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link2, Plus, Trash2 } from 'lucide-react-native';
@@ -7,19 +8,19 @@ import { Link2, Plus, Trash2 } from 'lucide-react-native';
 import { type ComplexExerciseValues, complexNameSchema, type ComplexNameValues, type ProgramComplex, toBlocks, withSupersetTarget } from '@sportbot/api/entities/program';
 
 import { applyFieldErrors } from '@/shared/lib/form';
-import { Button } from '@/shared/ui/kit/Button';
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink';
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction';
-import { Rise } from '@/shared/ui/kit/Reveal';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { Segmented } from '@/shared/ui/kit/Segmented';
+import { Icon } from '@/shared/ui/kit/Icon';
+import { SectionHead } from '@/shared/ui/kit/SectionHead';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftFieldBox, SoftInput, SoftLabel } from '@/shared/ui/kit/SoftField';
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs';
 import { Sortable } from '@/shared/ui/kit/Sortable';
-import { TextField } from '@/shared/ui/kit/TextField';
 import { Text } from '@/shared/ui/kit/Typography';
-import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet';
 
 import { ComplexExerciseRow } from './ComplexExerciseRow';
+import { ExercisePlanSheet } from './ExercisePlanSheet';
 import { SupersetBlock } from './SupersetBlock';
+import { WARMUP } from './warmup-options';
 
 /** Что экран комплекса умеет с ним делать: программы пользователя и шаблоны админа */
 export type ComplexActions = {
@@ -61,44 +62,35 @@ const ComplexNameForm = ({ complex, onRename }: ComplexNameFormProps) => {
   });
 
   return (
-    <Controller
-      control={control}
-      name="name"
-      render={({ field }) => (
-        <TextField
-          label="Название тренировки"
-          placeholder="Например, «Ноги» или «Верх»"
-          error={errors.name}
-          value={field.value}
-          onChangeText={field.onChange}
-          onBlur={() => {
-            field.onBlur();
-            void save();
-          }}
-          onSubmitEditing={() => void save()}
-          returnKeyType="done"
-        />
-      )}
-    />
+    <SoftFieldBox label="Название тренировки" error={errors.name?.message}>
+      <Controller
+        control={control}
+        name="name"
+        render={({ field }) => (
+          <SoftInput
+            placeholder="Например, «Ноги» или «Верх»"
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={() => {
+              field.onBlur();
+              void save();
+            }}
+            onSubmitEditing={() => void save()}
+            returnKeyType="done"
+          />
+        )}
+      />
+    </SoftFieldBox>
   );
 };
-
-// «Профиль», а не «Как в профиле»: пять сегментов на 375px длинную подпись не вмещают
-const WARMUP = [
-  { value: '0', label: 'Нет' },
-  { value: '5', label: '5' },
-  { value: '10', label: '10' },
-  { value: '15', label: '15' },
-];
 
 type ComplexWarmupProps = { complex: ProgramComplex; onChange: ComplexActions['setWarmup'] };
 
 const ComplexWarmup = ({ complex, onChange }: ComplexWarmupProps) => (
   <View className="gap-2">
-    <Text size="sm" tone="soft">
-      Разминка, мин
-    </Text>
-    <Segmented
+    <SoftLabel>Разминка, мин</SoftLabel>
+    <SoftTabs
+      ariaLabel="Разминка, мин"
       options={WARMUP}
       // null (как в профиле) выбором больше не задаётся: с «Профилем» сегменты не влезали в ширину
       value={complex.warmupMinutes === null ? '' : String(complex.warmupMinutes)}
@@ -111,8 +103,9 @@ const ComplexWarmup = ({ complex, onChange }: ComplexWarmupProps) => (
 // Комплекс целиком — порт widgets/program-editor/ComplexEditor.tsx: название, упражнения с планом,
 // добавление и удаление. Каждая правка сразу уходит на сервер
 export const ComplexEditor = ({ complex, actions, addExerciseTo }: ComplexEditorProps) => {
-  // Упражнение, открытое в шторке: посмотреть технику, не уходя из редактора
-  const [opened, setOpened] = useState<{ id: number; name: string } | null>(null);
+  // Упражнение, открытое в шторке: план, техника и действия, не уходя из редактора
+  const [openedId, setOpenedId] = useState<number | null>(null);
+  const opened = complex.exercises.find((e) => e.id === openedId) ?? null;
   const blocks = toBlocks(complex.exercises);
   const ids = complex.exercises.map((e) => e.id);
 
@@ -133,87 +126,90 @@ export const ComplexEditor = ({ complex, actions, addExerciseTo }: ComplexEditor
 
   return (
     <>
-      <Rise className="px-gutter">
+      <View className="px-gutter gap-4">
         <ComplexNameForm complex={complex} onRename={actions.renameComplex} />
-      </Rise>
-
-      <Rise className="px-gutter">
         <ComplexWarmup complex={complex} onChange={actions.setWarmup} />
-      </Rise>
+      </View>
 
-      <ScreenSection title="Упражнения" aside={ids.length > 1 ? 'порядок — тяни за ручку' : undefined}>
-        {ids.length ? (
-          <Sortable
-            className="border-border border-t-[1.5px]"
-            items={blocks}
-            keyOf={(b) => b.key}
-            onReorder={dropBlocks}
-            renderItem={(block, handle) => {
-              const { superset } = block;
-              if (superset !== null)
-                return (
-                  <SupersetBlock
-                    block={{ ...block, superset }}
-                    handle={handle}
-                    onReorder={(inside) => reorderInside(block.key, inside)}
-                    onPlanChange={actions.updateExercise}
-                    onRemove={actions.deleteExercise}
-                    onUngroupExercise={actions.ungroupExercise}
-                    onUngroup={() => actions.ungroupSuperset(complex.id, superset)}
-                    addTo={withSupersetTarget(addExerciseTo, { joinItemId: block.items[0]!.id })}
-                  />
-                );
-              const e = block.items[0]!;
-              return (
-                <ComplexExerciseRow
-                  exercise={e}
-                  handle={handle}
-                  onPlanChange={(plan) => actions.updateExercise(e.id, plan)}
-                  onRemove={() => actions.deleteExercise(e.id)}
-                  onView={() => setOpened({ id: e.exerciseId, name: e.name })}
-                  supersetTo={withSupersetTarget(addExerciseTo, { joinItemId: e.id })}
-                />
-              );
-            }}
-          />
-        ) : (
-          <Text size="sm" tone="muted">
-            Пока пусто. Добавь упражнения — у каждого задашь подходы и повторы, например 3 × 8–12.
-          </Text>
-        )}
-        <View className="flex-row gap-2">
-          <ButtonLink
-            href={addExerciseTo}
-            variant={ids.length ? 'outline' : 'default'}
-            icon={Plus}
-            className="flex-1"
-          >
-            Упражнения
-          </ButtonLink>
-          <ButtonLink
-            href={withSupersetTarget(addExerciseTo, { newSuperset: true })}
-            variant="outline"
-            icon={Link2}
-            className="shrink-0"
-          >
-            Суперсет
-          </ButtonLink>
+      <View className="gap-3">
+        <View className="gap-0.5">
+          <SectionHead title="Упражнения" />
+          {ids.length > 1 && (
+            <Text size="xs" className="px-5 text-sb-ink/55">
+              порядок меняется за ручку
+            </Text>
+          )}
         </View>
-      </ScreenSection>
+        <View className="px-gutter gap-2.5">
+          {ids.length ? (
+            <Sortable
+              gap={10}
+              items={blocks}
+              keyOf={(b) => b.key}
+              onReorder={dropBlocks}
+              renderItem={(block, handle) => {
+                const { superset } = block;
+                if (superset !== null)
+                  return (
+                    <SupersetBlock
+                      block={{ ...block, superset }}
+                      handle={handle}
+                      onReorder={(inside) => reorderInside(block.key, inside)}
+                      onOpen={setOpenedId}
+                      onUngroup={() => actions.ungroupSuperset(complex.id, superset)}
+                      addTo={withSupersetTarget(addExerciseTo, { joinItemId: block.items[0]!.id })}
+                    />
+                  );
+                const e = block.items[0]!;
+                return <ComplexExerciseRow exercise={e} handle={handle} onOpen={() => setOpenedId(e.id)} />;
+              }}
+            />
+          ) : (
+            <Text size="sm" className="px-2 text-sb-ink/55">
+              Пока пусто. Добавь упражнения — у каждого задашь подходы и повторы, например 3 × 8–12.
+            </Text>
+          )}
+          <View className="flex-row gap-2">
+            <SoftButton
+              to={addExerciseTo as Href}
+              variant={ids.length ? 'tonal' : 'primary'}
+              icon={Plus}
+              className="min-w-0 flex-1"
+            >
+              Упражнения
+            </SoftButton>
+            <SoftButton
+              to={withSupersetTarget(addExerciseTo, { newSuperset: true }) as Href}
+              icon={Link2}
+              className="shrink-0"
+            >
+              Суперсет
+            </SoftButton>
+          </View>
+        </View>
+      </View>
 
-      <Rise className="px-gutter">
+      <View className="px-gutter">
         <ConfirmAction
-          trigger={<Button variant="destructive" block icon={Trash2} />}
+          trigger={<SoftButton variant="danger" />}
           title={`Удалить «${complex.name}»?`}
           description="Тренировка пропадёт из очереди. История по ней сохранится."
           confirmLabel="Удалить"
           onConfirm={() => actions.deleteComplex(complex.id)}
         >
+          <Icon as={Trash2} className="size-[18px] text-sb-danger" />
           Удалить тренировку
         </ConfirmAction>
-      </Rise>
+      </View>
 
-      <ExerciseSheet exercise={opened} onOpenChange={(open) => !open && setOpened(null)} />
+      <ExercisePlanSheet
+        exercise={opened}
+        onClose={() => setOpenedId(null)}
+        onPlanChange={actions.updateExercise}
+        onRemove={actions.deleteExercise}
+        onUngroup={actions.ungroupExercise}
+        addExerciseTo={addExerciseTo}
+      />
     </>
   );
 };

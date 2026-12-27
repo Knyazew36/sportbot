@@ -4,7 +4,7 @@ import { useParams } from 'react-router'
 import { useState } from 'react'
 
 import { exerciseGuide, useCatalogExercise } from '@sportbot/api/entities/catalog'
-import { complexLetter, useActiveProgram, useAddComplexExercises } from '@sportbot/api/entities/program'
+import { complexLetter, useActiveProgram, useAddComplexExercises, queueIndexOf } from '@sportbot/api/entities/program'
 import { ROUTES } from '@/shared/config/paths'
 import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
@@ -78,9 +78,10 @@ const ExercisePage = () => {
                 open={addOpen}
                 onOpenChange={setAddOpen}
                 program={program.data.name}
-                complexes={program.data.complexes.map((c, i) => ({
+                complexes={program.data.complexes.map(c => ({
                   id: c.id,
-                  letter: complexLetter(i),
+                  // У варианта буква его основной тренировки
+                  letter: complexLetter(queueIndexOf(program.data.complexes, c.id)),
                   title: c.name,
                   count: c.exercises.length,
                 }))}

@@ -1,14 +1,16 @@
+import { router } from 'expo-router';
 import { Plus, Repeat } from 'lucide-react-native';
 
 import { type Workout } from '@sportbot/api/entities/workout';
 import { useAnalogs } from '@/shared/local/entities/workout';
-import { Button } from '@/shared/ui/kit/Button';
-import { QueryState } from '@/shared/ui/kit/QueryState';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { Rise } from '@/shared/ui/kit/Reveal';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { Lead, Text } from '@/shared/ui/kit/Typography';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
+import { Text } from '@/shared/ui/kit/Typography';
 import { ExerciseCreateSheet } from '@/widgets/catalog/ExerciseCreateSheet';
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet';
 
@@ -28,50 +30,59 @@ export const ReplaceView = ({ itemId, workout }: ReplaceViewProps) => {
   const openCreate = () => flow.setCreateOpen(true);
 
   return (
-    <Screen fullscreen header={<TopBar title="Замена" subtitle={item?.name} />} className="px-gutter">
-      <Rise className="gap-2">
-        <Lead>те же мышцы{item?.limitedZones.length ? ', без зон с ограничением' : ''} —</Lead>
-        <Text tone="soft">Подходы этого упражнения на сегодня удалятся: у аналога своя история весов.</Text>
+    <Screen
+      fullscreen
+      header={<SoftTopBar onBack={() => router.back()} title="Замена" subtitle={item?.name} />}
+      className="gap-6 pt-4"
+    >
+      <Rise className="px-inset">
+        <Text medium className="text-sb-ink">
+          Те же мышцы{item?.limitedZones.length ? ', без зон с ограничением' : ''}
+        </Text>
+        <Text size="sm" tone="muted" className="mt-1">
+          Подходы этого упражнения на сегодня удалятся: у аналога своя история весов.
+        </Text>
       </Rise>
 
-      <ScreenSection title="Аналоги" aside={analogs.data ? `${analogs.data.length}` : undefined}>
-        <QueryState
+      <SoftSection title="Аналоги" aside={analogs.data ? `${analogs.data.length}` : undefined}>
+        <SoftQueryState
           query={analogs}
+          className=""
           isEmpty={(list) => list.length === 0}
           empty={{
             title: 'Подходящих аналогов нет',
             description: 'Все упражнения на эти мышцы уже в тренировке или нагружают сустав с ограничением.',
             action: (
-              <Button variant="outline" icon={Plus} onPress={openCreate}>
+              <SoftButton variant="tonal" icon={Plus} onPress={openCreate}>
                 Создать своё упражнение
-              </Button>
+              </SoftButton>
             ),
           }}
         >
           {(list) => <AnalogList list={list} onPreview={flow.setPreview} onChoose={flow.setChoice} />}
-        </QueryState>
+        </SoftQueryState>
         {!!analogs.data?.length && (
-          <Button variant="outline" block icon={Plus} onPress={openCreate}>
+          <SoftButton variant="tonal" size="lg" icon={Plus} onPress={openCreate}>
             Нет нужного — создать своё
-          </Button>
+          </SoftButton>
         )}
-      </ScreenSection>
+      </SoftSection>
 
-      <ScreenSection title="Другое упражнение">
+      <SoftSection title="Другое упражнение">
         <OtherExercises
           presentIds={workout?.exercises.map((e) => e.exerciseId) ?? []}
           onPreview={flow.setPreview}
           onChoose={flow.setChoice}
         />
-      </ScreenSection>
+      </SoftSection>
 
       <ExerciseSheet
         exercise={flow.preview}
         onOpenChange={(open) => !open && flow.setPreview(null)}
         action={
-          <Button size="lg" block icon={Repeat} onPress={flow.chooseFromPreview}>
+          <KeyButton tone="blue" icon={Repeat} onPress={flow.chooseFromPreview}>
             Заменить на это
-          </Button>
+          </KeyButton>
         }
       />
 

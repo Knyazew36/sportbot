@@ -5,9 +5,9 @@ import { Info, SkipBack, SkipForward } from 'lucide-react-native';
 import type { StretchRoutine } from '@sportbot/api/entities/stretch-routine';
 import { timerEndSignal } from '@/shared/lib/signal';
 import { useProfile } from '@/shared/local/entities/profile';
-import { Button } from '@/shared/ui/kit/Button';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 import { HoldControls } from '@/widgets/catalog/HoldControls';
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet';
 import { StretchProgress } from '@/widgets/stretch-run/StretchProgress';
@@ -29,7 +29,7 @@ export const RunStep = ({ routine }: { routine: StretchRoutine }) => {
       fullscreen
       header={
         <>
-          <TopBar back={() => router.back()} title={routine.name} subtitle={`${index + 1} из ${ids.length}`} />
+          <SoftTopBar onBack={() => router.back()} title={routine.name} subtitle={`${index + 1} из ${ids.length}`} />
           <StretchProgress ids={ids} current={index} done={new Set(ids.slice(0, index))} mainCount={ids.length} />
         </>
       }
@@ -54,9 +54,9 @@ export const RunStep = ({ routine }: { routine: StretchRoutine }) => {
         side={side}
         eyebrow={stretch.muscles}
         actions={
-          <Button variant="outline" size="sm" icon={Info} onPress={() => setDetailsOpen(true)}>
+          <SoftButton variant="tonal" icon={Info} onPress={() => setDetailsOpen(true)}>
             Подробнее
-          </Button>
+          </SoftButton>
         }
       />
       <ExerciseSheet exercise={detailsOpen ? stretch : null} kind="stretch" onOpenChange={setDetailsOpen} />

@@ -4,8 +4,7 @@ import { View } from 'react-native';
 
 import { EQUIPMENT_LABEL } from '@sportbot/api/entities/catalog';
 import { toAssetUrl } from '@/shared/api';
-import { Button } from '@/shared/ui/kit/Button';
-import { Icon } from '@/shared/ui/kit/Icon';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { CatalogBrowser } from '@/widgets/catalog/CatalogBrowser';
 import { CatalogRow } from '@/widgets/catalog/CatalogRow';
 import { type CatalogFilterState, EMPTY_CATALOG_FILTER } from '@/widgets/catalog/catalog-filter';
@@ -43,14 +42,14 @@ export const OtherExercises = ({ presentIds, onPreview, onChoose }: OtherExercis
               onPress={() => onPreview(e)}
               trail={
                 present ? undefined : (
-                  <Button
-                    variant="outline"
-                    size="icon-sm"
+                  <SoftButton
+                    variant="tonal"
+                    size="icon"
+                    className="size-12"
+                    icon={Repeat}
                     accessibilityLabel={`Заменить на «${e.name}»`}
                     onPress={() => onChoose(e)}
-                  >
-                    <Icon as={Repeat} className="size-4" />
-                  </Button>
+                  />
                 )
               }
             />

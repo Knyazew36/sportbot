@@ -3,9 +3,9 @@ import { durationText, isTimed, type Measure } from '@sportbot/api/lib/measure'
 import { pairPrefix, sideSuffix, type WeightMode } from '@sportbot/api/lib/weight-mode'
 import { View } from 'react-native'
 
-import { ExerciseBlocks } from '@/shared/ui/kit/ExerciseBlocks'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { Poster, Text } from '@/shared/ui/kit/Typography'
+import { ExerciseClusters } from '@/shared/ui/kit/ExerciseClusters'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { Text } from '@/shared/ui/kit/Typography'
 
 // «50 × 10, 10, 9» — вес один на все подходы; иначе каждый подход «вес × повторы». Без веса — только повторы,
 // на время — «45 с, 50 с»
@@ -29,42 +29,39 @@ type DayWorkoutProps = { workout: StatsDay['workouts'][number] }
 
 // Одна тренировка дня — порт widgets/stats/DayWorkout.tsx: комплекс и подходы по упражнениям
 export const DayWorkout = ({ workout }: DayWorkoutProps) => (
-  <View>
+  <View className='gap-2'>
     <Text
       size='sm'
-      tone='muted'
-      className='mb-2'
+      className='text-sb-ink/55 px-2'
     >
       {workout.complexName}
-      {workout.unplanned && ' · внеплановая'}
+      {workout.unplanned && ', внеплановая'}
     </Text>
-    <List>
-      <ExerciseBlocks items={workout.exercises}>
-        {(e, _i, _label, last) => (
-          <ListRow
+    <RowGroup>
+      <ExerciseClusters items={workout.exercises}>
+        {e => (
+          <Row
             key={e.name}
-            last={last}
-            className='py-2'
             title={
               <Text
-                size='sm'
-                tone={e.done ? 'inherit' : 'muted'}
+                size='lg'
+                medium
+                className={e.done ? undefined : 'text-sb-ink/55'}
               >
                 {e.name}
               </Text>
             }
-            trail={
-              <Poster
+            meta={
+              <Text
                 size='xs'
-                tone='soft'
-                numberOfLines={1}
+                className='text-sb-ink/55 tabular-nums'
               >
                 {setsText(e.sets, e.measure, e.weightMode)}
-              </Poster>
+              </Text>
             }
           />
         )}
-      </ExerciseBlocks>
-    </List>
+      </ExerciseClusters>
+    </RowGroup>
   </View>
 )

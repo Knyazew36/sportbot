@@ -1,9 +1,9 @@
 import { pluralize } from '@front-cmdt/utils/pluralize'
 import { deltaText, setText, type StatsProgressItem } from '@sportbot/api/entities/stats'
-import { type Href, router } from 'expo-router'
-import { View } from 'react-native'
+import type { Href } from 'expo-router'
 
-import { ListRow } from '@/shared/ui/kit/ListRow'
+import { cn } from '@/shared/lib/utils'
+import { Row } from '@/shared/ui/kit/RowGroup'
 import { Sparkline } from '@/shared/ui/kit/Sparkline'
 import { Poster } from '@/shared/ui/kit/Typography'
 
@@ -29,25 +29,29 @@ export const ProgressRow = ({ item, to }: ProgressRowProps) => {
   const delta = deltaText(item.delta, item.deltaUnit)
 
   return (
-    <ListRow
+    <Row
       title={item.name}
-      meta={`${setText(item.periodBest ?? item.best, item.unit, item.weightMode)} · ${statusText(item)}`}
-      onPress={() => router.push(to)}
+      to={to}
+      meta={`${setText(item.periodBest ?? item.best, item.unit, item.weightMode)}, ${statusText(item)}`}
       trail={
-        <View className='flex-row items-center gap-3'>
+        <>
           <Sparkline
             values={item.spark}
             relative
-            className='text-primary'
+            className='text-sb-blue w-12'
           />
           <Poster
-            size='sm'
-            tone={item.delta > 0 ? 'primary' : delta ? 'inherit' : 'faint'}
+            size='xs'
             numeric
+            numberOfLines={1}
+            className={cn(
+              'min-w-12 text-right normal-case',
+              item.delta > 0 ? 'text-sb-blue' : delta ? 'text-sb-ink' : 'text-sb-ink/35',
+            )}
           >
             {delta ?? '—'}
           </Poster>
-        </View>
+        </>
       }
     />
   )

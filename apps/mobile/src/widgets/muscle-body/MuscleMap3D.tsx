@@ -86,11 +86,12 @@ export const MuscleMap3D = ({ items, legend, label, linkTo, reveal }: MuscleMap3
               <Pressable
                 accessibilityRole='link'
                 onPress={() => router.push(link)}
+                hitSlop={10}
                 className='self-start py-1'
               >
                 <Text
                   size='sm'
-                  className='text-primary underline'
+                  className='text-sb-blue underline'
                 >
                   Упражнения
                 </Text>

@@ -1,8 +1,10 @@
+import { View } from 'react-native';
+
 import { useHasGuestRecords, useIsGuest, useKnownUserId, useRejectedCopy } from '@/shared/api';
 import { useProfile } from '@/shared/local/entities/profile';
 
-import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 
 import { SessionExpiredBanner } from '@/widgets/session-expired/SessionExpiredBanner';
 
@@ -13,11 +15,11 @@ import { GuestCard } from './components/GuestCard';
 import { GuestRecordsCard } from './components/GuestRecordsCard';
 import { RejectedCopyCard } from './components/RejectedCopyCard';
 import { LogoutButton } from '@/features/logout/LogoutButton';
-// import { DeveloperTicket } from './components/DeveloperTicket';
+// import { Creators } from './components/Creators';
 import { AppVersion } from './components/AppVersion';
-import { SectionButtons } from './components/SectionButtons';
+import { SectionList } from './components/SectionList';
 
-// Профиль — порт pages/me: карта участника и кнопки разделов, пункты — на экранах разделов
+// Профиль — порт pages/me: кто ты и список разделов, пункты — на экранах разделов
 const MePage = () => {
   const profile = useProfile();
   const guest = useIsGuest();
@@ -26,22 +28,22 @@ const MePage = () => {
   const rejectedCopy = useRejectedCopy(userId);
 
   return (
-    <Screen className="gap-10">
+    <Screen className="gap-3 pt-3">
       <SessionExpiredBanner />
       {!guest && hasRecords && <GuestRecordsCard />}
       {!guest && rejectedCopy && <RejectedCopyCard copyId={rejectedCopy} />}
-      <QueryState query={profile}>
+      <SoftQueryState query={profile}>
         {(p) => (
           <>
             {guest ? <GuestCard /> : <AccountCard profile={p} />}
-            <SectionButtons profile={p} />
+            <SectionList profile={p} />
             {/* Блок разработчика временно скрыт */}
-            {/* <DeveloperTicket /> */}
-            {guest ? <EraseGuestButton /> : <LogoutButton />}
+            {/* <Creators /> */}
+            <View className="px-gutter mt-3">{guest ? <EraseGuestButton /> : <LogoutButton />}</View>
             <AppVersion />
           </>
         )}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };

@@ -11,10 +11,10 @@ export const SyncStatus = () => {
   const { online, retrying } = useWorkoutSync();
   if (online && !retrying) return null;
 
-  const text = online ? 'Сеть плохая · подходы сохранятся на телефоне' : 'Нет сети · подходы сохранятся на телефоне';
+  const text = online ? 'Сеть плохая, подходы сохранятся на телефоне' : 'Нет сети, подходы сохранятся на телефоне';
 
   return (
-    <View accessibilityRole="alert" className="flex-row items-center gap-1.5 px-gutter">
+    <View accessibilityRole="alert" className="flex-row items-center gap-1.5 px-gutter pb-1">
       <Icon as={online ? RefreshCw : CloudOff} className="text-muted-foreground size-3.5 shrink-0" />
       <Text size="sm" tone="muted" className="shrink">
         {text}

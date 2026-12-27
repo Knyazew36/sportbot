@@ -1,4 +1,3 @@
-import { View } from 'react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Pause } from 'lucide-react-native';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -9,9 +8,10 @@ import { type PauseInput, pauseSchema, type Profile } from '@sportbot/api/entiti
 
 import { applyFieldErrors } from '@/shared/lib/form';
 import { formatDate } from '@/shared/lib/format';
-import { Button } from '@/shared/ui/kit/Button';
-import { Notice } from '@/shared/ui/kit/Notice';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
+import { Banner } from '@/shared/ui/kit/Banner';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { Tile } from '@/shared/ui/kit/Tile';
 import { Text } from '@/shared/ui/kit/Typography';
 
 import { TermFields } from './TermFields';
@@ -34,8 +34,8 @@ const PauseForm = () => {
   const save = handleSubmit((endDate) => start.mutateAsync(endDate).catch((error) => applyFieldErrors(error, setError)));
 
   return (
-    <View className="gap-3">
-      <Text tone="soft">{guest ? 'Серия не сгорит' : 'Бот замолчит, а серия не сгорит'} — например, на время отпуска или болезни.</Text>
+    <Tile className="gap-3">
+      <Text size="sm" className="text-sb-ink/70">{guest ? 'Серия не сгорит' : 'Бот замолчит, а серия не сгорит'} — например, на время отпуска или болезни.</Text>
       <Controller
         control={control}
         name="endDate"
@@ -50,32 +50,37 @@ const PauseForm = () => {
           />
         )}
       />
-      <Button variant="outline" block icon={Pause} loading={start.isPending} onPress={() => void save()}>
+      <SoftButton variant="tonal" size="lg" icon={Pause} loading={start.isPending} onPress={() => void save()}>
         Поставить паузу
-      </Button>
-    </View>
+      </SoftButton>
+    </Tile>
   );
 };
 
 // Пауза «до даты» или «до отмены», снять досрочно — порт pages/me-section/components/PauseSection.tsx
-export const PauseSection = ({ profile }: { profile: Profile }) => {
+export const PauseSection = ({ profile, title }: { profile: Profile; title?: string }) => {
   const end = useEndPause();
+  const { pause } = profile;
 
   return (
-    <ScreenSection aside="серия сохраняется">
-      {profile.pause ? (
-        <Notice
-          kicker={profile.pause.endDate ? `до ${formatDate(profile.pause.endDate, 'd MMMM')}` : 'до отмены'}
-          title={profile.pause.expired ? 'Пауза закончилась' : 'На паузе'}
-          action={
-            <Button size="sm" loading={end.isPending} onPress={() => end.mutate()}>
-              {profile.pause.expired ? 'Вернуться' : 'Снять'}
-            </Button>
-          }
-        />
+    <SoftSection title={title} aside="серия сохраняется">
+      {pause ? (
+        <Banner
+          tone="warn"
+          icon={Pause}
+          action={{
+            label: pause.expired ? 'Вернуться' : 'Снять',
+            disabled: end.isPending,
+            onPress: () => end.mutate(),
+          }}
+        >
+          {`${pause.expired ? 'Пауза закончилась' : 'На паузе'} ${
+            pause.endDate ? `до ${formatDate(pause.endDate, 'd MMMM')}` : 'до отмены'
+          }`}
+        </Banner>
       ) : (
         <PauseForm />
       )}
-    </ScreenSection>
+    </SoftSection>
   );
 };

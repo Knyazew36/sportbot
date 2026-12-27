@@ -10,8 +10,8 @@ import { routeHref, ROUTES } from '@/shared/config/routes'
 import { capitalize, formatDate } from '@/shared/lib/format'
 import { DAY_FORMS, WORKOUT_FORMS } from '@/shared/lib/plural-forms'
 import { useCalendar, useStatsDay } from '@/shared/local/entities/stats'
-import { QueryState } from '@/shared/ui/kit/QueryState'
-import { Eyebrow, Poster } from '@/shared/ui/kit/Typography'
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 import { DayWorkout } from './DayWorkout'
 import { DAY_MARK, MARK_LABEL } from './marks'
@@ -29,10 +29,15 @@ const dayLink = (workouts: StatsDay['workouts'], date: string | null, month: str
 // Детали дня под календарём: день друга с составом тренировок.
 // Свои тренировки открываются отдельным экраном, правка и удаление — там
 const DayDetails = ({ day }: { day: StatsDay }) => (
-  <View className='border-foreground/80 mt-2 gap-3 border-[1.5px] p-4'>
-    <View className='flex-row items-baseline justify-between gap-3'>
-      <Poster size='lg'>{formatDate(day.date, 'd MMMM')}</Poster>
-      <Eyebrow tone='primary'>{MARK_LABEL[DAY_MARK[day.mark]]}</Eyebrow>
+  <View className='gap-3'>
+    <View className='flex-row items-baseline justify-between gap-3 px-2'>
+      <Title size='lg'>{formatDate(day.date, 'd MMMM')}</Title>
+      <Text
+        size='xs'
+        className='text-sb-ink/55'
+      >
+        {MARK_LABEL[DAY_MARK[day.mark]]}
+      </Text>
     </View>
     {day.workouts.map(w => (
       <DayWorkout
@@ -92,7 +97,7 @@ export const CalendarSection = ({ userId }: CalendarSectionProps) => {
         count('plan') > 0 && `впереди по плану: ${count('plan')}`,
       ]
         .filter(Boolean)
-        .join(' · ')
+        .join(', ')
     : undefined
 
   return (
@@ -112,7 +117,13 @@ export const CalendarSection = ({ userId }: CalendarSectionProps) => {
       onNext={month < current ? () => shift(1) : undefined}
     >
       {selected ? (
-        <QueryState query={day}>{d => (d.workouts.length ? <DayDetails day={d} /> : null)}</QueryState>
+        <SoftQueryState
+          query={day}
+          rows={2}
+          className=''
+        >
+          {d => (d.workouts.length ? <DayDetails day={d} /> : null)}
+        </SoftQueryState>
       ) : null}
     </MonthCalendar>
   )

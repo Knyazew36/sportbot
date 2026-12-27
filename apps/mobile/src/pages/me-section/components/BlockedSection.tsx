@@ -1,34 +1,43 @@
 import { useUnblockUser, useUserBlocks } from '@sportbot/api/entities/user-block';
 
-import { Button } from '@/shared/ui/kit/Button';
-import { List, ListRow } from '@/shared/ui/kit/ListRow';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { Tile } from '@/shared/ui/kit/Tile';
 import { Text } from '@/shared/ui/kit/Typography';
 
-export const BlockedSection = () => {
+export const BlockedSection = ({ title }: { title?: string }) => {
   const blocks = useUserBlocks();
   const unblock = useUnblockUser();
 
   return (
-    <ScreenSection>
+    <SoftSection title={title}>
       {blocks.data?.length ? (
-        <List>
-          {blocks.data.map((b, i) => (
-            <ListRow
+        <RowGroup>
+          {blocks.data.map((b) => (
+            <Row
               key={b.id}
-              last={i === blocks.data.length - 1}
               title={b.displayName}
               trail={
-                <Button variant="outline" size="sm" loading={unblock.isPending && unblock.variables === b.id} onPress={() => unblock.mutate(b.id)}>
+                <SoftButton
+                  variant="tonal"
+                  size="sm"
+                  loading={unblock.isPending && unblock.variables === b.id}
+                  onPress={() => unblock.mutate(b.id)}
+                >
                   Вернуть
-                </Button>
+                </SoftButton>
               }
             />
           ))}
-        </List>
+        </RowGroup>
       ) : (
-        <Text tone="muted">Никого. Заблокировать можно со страницы друга или чужой программы.</Text>
+        <Tile>
+          <Text size="sm" className="text-sb-ink/55">
+            Никого. Заблокировать можно со страницы друга или чужой программы.
+          </Text>
+        </Tile>
       )}
-    </ScreenSection>
+    </SoftSection>
   );
 };

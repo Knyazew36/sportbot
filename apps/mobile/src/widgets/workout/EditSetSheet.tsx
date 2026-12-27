@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Trash2 } from 'lucide-react-native';
+import { Check, Trash2 } from 'lucide-react-native';
 
 import { type TimeSetInput, timeSetSchema, type WorkoutSet, type WorkoutSetInput, workoutSetSchema, type WorkoutSetValues } from '@sportbot/api/entities/workout';
 import { useDeleteSet, useUpdateSet } from '@/shared/local/entities/workout';
@@ -10,10 +10,10 @@ import { isTimed, type Measure, timeInput, timeLabel } from '@sportbot/api/lib/m
 import { repsLabel, weightHint, weightLabel, type WeightMode } from '@sportbot/api/lib/weight-mode';
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Button } from '@/shared/ui/kit/Button';
-import { Icon } from '@/shared/ui/kit/Icon';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { Sheet } from '@/shared/ui/kit/Sheet';
-import { BoxInput } from '@/shared/ui/kit/BoxInput';
+import { SoftBoxInput } from '@/shared/ui/kit/SoftBoxInput';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { Text } from '@/shared/ui/kit/Typography';
 
 export type EditingSet = { set: WorkoutSet; measure: Measure; weightMode: WeightMode };
@@ -33,13 +33,13 @@ const RepsFields = ({ set, weightMode, onSave, actions }: RepsFieldsProps) => {
   const about = weightHint(weightMode);
 
   return (
-    <View className="gap-3">
+    <View className="gap-3 pb-2">
       <View className="flex-row gap-2">
         <Controller
           control={control}
           name="weight"
           render={({ field }) => (
-            <BoxInput large
+            <SoftBoxInput large
               label={weightLabel(weightMode)}
               placeholder="свой"
               keyboardType="decimal-pad"
@@ -54,7 +54,7 @@ const RepsFields = ({ set, weightMode, onSave, actions }: RepsFieldsProps) => {
           control={control}
           name="reps"
           render={({ field }) => (
-            <BoxInput large
+            <SoftBoxInput large
               label={repsLabel(weightMode)}
               keyboardType="number-pad"
               {...field}
@@ -66,17 +66,15 @@ const RepsFields = ({ set, weightMode, onSave, actions }: RepsFieldsProps) => {
         />
       </View>
       {about ? (
-        <Text size="2xs" tone="muted">
+        <Text size="2xs" tone="muted" className="px-1">
           {about}
         </Text>
       ) : null}
       <ErrorText errors={[formState.errors.weight, formState.errors.reps]} />
-      <View className="flex-row gap-2">
-        <Button size="lg" className="flex-1" onPress={handleSubmit(onSave)}>
-          Сохранить
-        </Button>
-        {actions}
-      </View>
+      <KeyButton tone="blue" icon={Check} onPress={handleSubmit(onSave)}>
+        Сохранить
+      </KeyButton>
+      {actions}
     </View>
   );
 };
@@ -100,7 +98,7 @@ const TimeFields = ({ set, measure, onSave, actions }: TimeFieldsProps) => {
         control={control}
         name="time"
         render={({ field }) => (
-          <BoxInput large
+          <SoftBoxInput large
             label={`время, ${timeLabel(measure)}`}
             keyboardType={measure === 'TIME' ? 'default' : 'number-pad'}
             {...field}
@@ -111,12 +109,10 @@ const TimeFields = ({ set, measure, onSave, actions }: TimeFieldsProps) => {
         )}
       />
       <ErrorText errors={formState.errors.time} />
-      <View className="flex-row gap-2">
-        <Button size="lg" className="flex-1" onPress={handleSubmit(onSave)}>
-          Сохранить
-        </Button>
-        {actions}
-      </View>
+      <KeyButton tone="blue" icon={Check} onPress={handleSubmit(onSave)}>
+        Сохранить
+      </KeyButton>
+      {actions}
     </View>
   );
 };
@@ -136,10 +132,10 @@ const EditSetForm = ({ editing: { set, measure, weightMode }, onClose }: EditSet
     onClose();
   };
 
-  // Удаление — только иконка в ряд с «Сохранить», подтверждение через ConfirmAction
+  // Удаление — отдельной тихой кнопкой под «Сохранить», подтверждение через ConfirmAction
   const deleteAction = (
     <ConfirmAction
-      trigger={<Button variant="destructive" size="lg" accessibilityLabel="Удалить подход" />}
+      trigger={<SoftButton variant="danger" size="lg" icon={Trash2} />}
       title={`Удалить подход ${set.number}?`}
       confirmLabel="Удалить"
       onConfirm={() => {
@@ -147,7 +143,7 @@ const EditSetForm = ({ editing: { set, measure, weightMode }, onClose }: EditSet
         onClose();
       }}
     >
-      <Icon as={Trash2} className="size-5" />
+      Удалить подход
     </ConfirmAction>
   );
 

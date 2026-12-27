@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
 
 import type { Guide } from '@sportbot/api/entities/catalog/lib';
 
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { MistakeList, StepList } from '@/shared/ui/kit/StepList';
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { SoftMistakeList, SoftStepList } from '@/shared/ui/kit/SoftStepList';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Text } from '@/shared/ui/kit/Typography';
 
 type CatalogGuideProps = {
   guide: Guide;
@@ -16,24 +16,24 @@ type CatalogGuideProps = {
 };
 
 // Инструкция из справочника: описание, шаги и типичные ошибки — порт widgets/catalog-guide/CatalogGuide.tsx.
-// Пустые блоки не показываются. Заголовок label-секции кит не рисует — подписываем блок сами
+// Пустые блоки не показываются
 export const CatalogGuide = ({ guide, title, note }: CatalogGuideProps) => (
   <>
     {(guide.description || guide.steps.length > 0) && (
-      <ScreenSection>
-        <Eyebrow tone="primary">{title}</Eyebrow>
-        {guide.description ? <Text className="leading-relaxed">{guide.description}</Text> : null}
-        {guide.steps.length > 0 && <StepList items={guide.steps} />}
-        {note}
-      </ScreenSection>
+      <SoftSection title={title}>
+        <Tile className="gap-3">
+          {guide.description ? <Text className="leading-relaxed">{guide.description}</Text> : null}
+          {guide.steps.length > 0 && <SoftStepList items={guide.steps} />}
+          {note}
+        </Tile>
+      </SoftSection>
     )}
     {guide.mistakes.length > 0 && (
-      <ScreenSection>
-        <View className="gap-3">
-          <Eyebrow tone="primary">Типичные ошибки</Eyebrow>
-          <MistakeList items={guide.mistakes} />
-        </View>
-      </ScreenSection>
+      <SoftSection title="Типичные ошибки">
+        <Tile>
+          <SoftMistakeList items={guide.mistakes} />
+        </Tile>
+      </SoftSection>
     )}
   </>
 );

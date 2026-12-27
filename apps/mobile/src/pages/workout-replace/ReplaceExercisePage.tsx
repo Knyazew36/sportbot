@@ -1,7 +1,8 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 
 import { useCurrentWorkout } from '@/shared/local/entities/workout';
-import { QueryScreen } from '@/shared/ui/kit/QueryScreen';
+import { SoftQueryScreen } from '@/shared/ui/kit/SoftQueryScreen';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 
 import { ReplaceView } from './components/ReplaceView';
 
@@ -9,9 +10,11 @@ const ReplaceExercisePage = () => {
   const { itemId } = useLocalSearchParams<{ itemId: string }>();
   const current = useCurrentWorkout();
   return (
-    <QueryScreen query={current} fullscreen>
+    <SoftQueryScreen
+      header={<SoftTopBar onBack={() => router.back()} title="Замена" />}
+      query={current} fullscreen>
       {({ workout }) => <ReplaceView itemId={Number(itemId)} workout={workout} />}
-    </QueryScreen>
+    </SoftQueryScreen>
   );
 };
 

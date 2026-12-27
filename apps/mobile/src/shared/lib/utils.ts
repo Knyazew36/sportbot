@@ -1,8 +1,12 @@
 import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
-// Свой отступ темы (--spacing-gutter): без него px-gutter и px-0 не считаются конфликтом и остаются оба
-const twMerge = extendTailwindMerge({ extend: { theme: { spacing: ['gutter'] } } });
+// Свои отступы и радиусы темы: без них px-gutter и px-0 (rounded-tile и rounded-full) не считаются конфликтом и остаются оба
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: { spacing: ['gutter', 'inset'], radius: ['tile', 'hero', 'key', 'key-cap', 'inner', 'field', 'sheet'] },
+  },
+});
 
 // Склейка классов с разрешением конфликтов — как cn во фронте и в React Native Reusables
 export function cn(...inputs: ClassValue[]) {

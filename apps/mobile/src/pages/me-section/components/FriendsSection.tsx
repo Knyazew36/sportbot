@@ -1,21 +1,20 @@
 import { Share } from 'react-native';
 import { router } from 'expo-router';
-import { Share2 } from 'lucide-react-native';
+import { Share2, UsersRound } from 'lucide-react-native';
 
 import { useCreateInvite, useFriends } from '@sportbot/api/entities/social';
 
 import { toAssetUrl } from '@/shared/api';
 import { routeHref, ROUTES } from '@/shared/config/routes';
-import { Badge } from '@/shared/ui/kit/Badge';
-import { Button } from '@/shared/ui/kit/Button';
-import { List, ListLinkRow } from '@/shared/ui/kit/ListRow';
+import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { PersonAvatar } from '@/shared/ui/kit/PersonAvatar';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
-import { Text } from '@/shared/ui/kit/Typography';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
 
 // Друзья — порт pages/me-section/components/FriendsSection.tsx: список с серией и «сегодня тренировался»,
 // приглашение через системное «Поделиться» — оно есть на любом телефоне, копировать ссылку не нужно
-export const FriendsSection = () => {
+export const FriendsSection = ({ title }: { title?: string }) => {
   const friends = useFriends();
   const invite = useCreateInvite();
 
@@ -25,31 +24,31 @@ export const FriendsSection = () => {
     });
 
   return (
-    <ScreenSection aside={friends.data?.length ? `${friends.data.length} в списке` : undefined}>
+    <SoftSection title={title} aside={friends.data?.length ? `${friends.data.length} в списке` : undefined}>
       {friends.data?.length ? (
-        <List>
+        <RowGroup>
           {friends.data.map((f) => (
-            <ListLinkRow
+            <Row
               key={f.id}
               onPress={() => router.push(routeHref(ROUTES.FRIEND, { friendId: f.id }))}
-              lead={<PersonAvatar name={f.displayName} src={toAssetUrl(f.avatarUrl)} size="sm" />}
+              lead={<PersonAvatar name={f.displayName} src={toAssetUrl(f.avatarUrl)} />}
               title={f.displayName}
-              meta={f.paused ? 'на паузе' : `серия ${f.currentStreak}`}
-            >
-              {f.trainedToday ? (
-                <Badge variant="secondary" className="mt-2">
-                  сегодня тренировался
-                </Badge>
-              ) : null}
-            </ListLinkRow>
+              meta={[f.paused ? 'на паузе' : `серия ${f.currentStreak}`, f.trainedToday && 'сегодня тренировался']
+                .filter(Boolean)
+                .join(', ')}
+            />
           ))}
-        </List>
+        </RowGroup>
       ) : (
-        <Text tone="muted">Друзей пока нет. Пригласи — будете видеть тренировки и серии друг друга.</Text>
+        <SoftEmpty
+          icon={UsersRound}
+          title="Друзей пока нет"
+          description="Пригласи — будете видеть тренировки и серии друг друга."
+        />
       )}
-      <Button variant="share" block icon={Share2} loading={invite.isPending} onPress={share}>
+      <KeyButton icon={Share2} className="mt-2" loading={invite.isPending} onPress={share}>
         Пригласить друга
-      </Button>
-    </ScreenSection>
+      </KeyButton>
+    </SoftSection>
   );
 };

@@ -6,10 +6,10 @@ import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
 
 import { cn } from '@/shared/lib/utils';
 
-import { Poster, Text } from './Typography';
+import { Text, TextClassContext, Title } from './Typography';
 
-// Диалог подтверждения — AlertDialog из React Native Reusables (Uniwind) со стилем shared/ui/shadcn/alert-dialog фронта:
-// плакатный заголовок, рамка и синяя жёсткая тень. Рисуется в PortalHost корневого лейаута — поверх шторок тоже
+// Диалог подтверждения — AlertDialog из React Native Reusables (Uniwind) в мягкой системе фронта:
+// скруглённая бумага без рамки и тени. Рисуется в PortalHost корневого лейаута — поверх шторок тоже
 
 export const AlertDialog = AlertDialogPrimitive.Root;
 
@@ -23,15 +23,17 @@ export const AlertDialogContent = ({
 }: ComponentProps<typeof AlertDialogPrimitive.Content>) => (
   <AlertDialogPrimitive.Portal>
     <FullWindowOverlay>
-      <AlertDialogPrimitive.Overlay className="absolute inset-0 z-50 items-center justify-center bg-black/40 p-4">
+      <AlertDialogPrimitive.Overlay className="absolute inset-0 z-50 items-center justify-center bg-black/50 p-4">
         <Animated.View
           entering={FadeIn.duration(150).reduceMotion(ReduceMotion.System)}
           exiting={FadeOut.duration(100).reduceMotion(ReduceMotion.System)}
           style={{ width: '100%', maxWidth: 320 }}
         >
-          <AlertDialogPrimitive.Content {...props} className="mr-1.5 mb-1.5">
-            <View className="bg-sb-blue absolute inset-0 translate-x-1.5 translate-y-1.5" />
-            <View className={cn('border-foreground bg-popover gap-6 border-[1.5px] p-6', className)}>{children}</View>
+          {/* Портал: цвет текста места вызова сюда не переносим. Кайма в тёмной теме отделяет диалог от подложки */}
+          <AlertDialogPrimitive.Content {...props}>
+            <TextClassContext.Provider value={undefined}>
+              <View className={cn('rounded-sheet bg-sb-paper border-sb-rule gap-6 border p-6', className)}>{children}</View>
+            </TextClassContext.Provider>
           </AlertDialogPrimitive.Content>
         </Animated.View>
       </AlertDialogPrimitive.Overlay>
@@ -49,13 +51,15 @@ export const AlertDialogFooter = ({ children }: { children: ReactNode }) => (
 
 export const AlertDialogTitle = ({ children }: { children: ReactNode }) => (
   <AlertDialogPrimitive.Title asChild>
-    <Poster className="text-center text-[26px] leading-[27px]">{children}</Poster>
+    <Title size="xl" className="text-center text-sb-ink">
+      {children}
+    </Title>
   </AlertDialogPrimitive.Title>
 );
 
 export const AlertDialogDescription = ({ children }: { children: ReactNode }) => (
   <AlertDialogPrimitive.Description asChild>
-    <Text size="sm" tone="muted" className="text-center">
+    <Text size="sm" className="text-center text-sb-ink/60">
       {children}
     </Text>
   </AlertDialogPrimitive.Description>

@@ -1,35 +1,36 @@
-import { View } from 'react-native'
+import type { ReactNode } from 'react';
 
-import type { ReactNode } from 'react'
+import type { TrendBar } from '@/shared/ui/kit/BarTrend';
+import { BigStat } from '@/shared/ui/kit/BigStat';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { Tile } from '@/shared/ui/kit/Tile';
+import { Text } from '@/shared/ui/kit/Typography';
 
-import { BarTrend, type TrendBar } from '@/shared/ui/kit/BarTrend'
-import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography'
-
-import { StatsSection } from './StatsSection'
+import { SoftBarTrend } from './SoftBarTrend';
 
 type TrendSectionProps = {
-  title: string
-  aside?: string
+  title: string;
+  aside?: string;
   /** Что показывает график */
-  note: string
-  unit: string
+  note: string;
+  unit: string;
   /** Крупное число над графиком — итог периода */
-  headline?: ReactNode
+  headline?: ReactNode;
   /** Подпись под крупным числом: что именно за число */
-  caption?: ReactNode
+  caption?: ReactNode;
   /** Вывод одной фразой: среднее и сравнение с прошлым периодом. График — его доказательство */
-  conclusion?: ReactNode
-  data: TrendBar[]
+  conclusion?: ReactNode;
+  data: TrendBar[];
   /** Какой столбец выбран, пока не нажали: последний завершённый интервал */
-  initial?: number
+  initial?: number;
   /** Единица столбца, если она не та, что у итога: у посещаемости итог в %, столбцы — в тренировках */
-  barUnit?: string
-  format?: (value: number) => string
-  average?: number
+  barUnit?: string;
+  format?: (value: number) => string;
+  average?: number;
   /** Подсказка над графиком: нажимается неделя или месяц */
-  hint?: string
-  empty: string
-}
+  hint?: string;
+  empty: string;
+};
 
 // Итог периода и ряд по неделям — порт widgets/stats/TrendSection.tsx: тоннаж, посещаемость
 export const TrendSection = ({
@@ -48,46 +49,26 @@ export const TrendSection = ({
   hint,
   empty,
 }: TrendSectionProps) => (
-  <StatsSection
-    title={title}
-    aside={aside}
-    note={note}
-  >
-    <View>
-      <Poster
-        size='3xl'
-        numeric
-      >
-        {headline ?? '—'}
-        <Unit>{unit}</Unit>
-      </Poster>
-      {caption ? <Eyebrow className='mt-3'>{caption}</Eyebrow> : null}
-      {conclusion ? (
-        <Text
-          size='sm'
-          className='mt-2'
-        >
-          {conclusion}
+  <SoftSection title={title} aside={aside} note={note}>
+    <Tile className="gap-5">
+      <BigStat value={headline ?? '—'} unit={unit} caption={caption}>
+        {conclusion}
+      </BigStat>
+      {data.length > 1 ? (
+        <SoftBarTrend
+          data={data}
+          initial={initial}
+          unit={barUnit}
+          format={format}
+          average={average}
+          hint={hint}
+          label={`${title}: ${note}`}
+        />
+      ) : (
+        <Text size="sm" className="text-sb-ink/55">
+          {empty}
         </Text>
-      ) : null}
-    </View>
-    {data.length > 1 ? (
-      <BarTrend
-        data={data}
-        initial={initial}
-        unit={barUnit}
-        format={format}
-        average={average}
-        hint={hint}
-        label={`${title}: ${note}`}
-      />
-    ) : (
-      <Text
-        size='sm'
-        tone='muted'
-      >
-        {empty}
-      </Text>
-    )}
-  </StatsSection>
-)
+      )}
+    </Tile>
+  </SoftSection>
+);

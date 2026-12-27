@@ -6,9 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useKeyboardShown } from '@/shared/lib/hooks/use-keyboard-shown';
 import { type BlurTarget, ScreenChromeProvider } from '@/shared/ui/kit/screen-chrome';
 import { BottomNav } from '@/widgets/bottom-nav/BottomNav';
-import { navHeight, TAB_ORDER } from '@/widgets/bottom-nav/nav';
+import { tabBarHeight } from '@/shared/ui/kit/tab-bar';
+import { NAV_ITEMS } from '@/widgets/bottom-nav/nav';
 
-// Нижнее меню: Справочник, Программы, Сегодня по центру, Статистика, Профиль (frontend-tz, раздел 6).
+// Нижнее меню: Сегодня, Программы, Справочник, Статистика, Профиль — остров со скользящей пилюлей, как во фронте.
 // Разделы — страницы пейджера: листаются свайпом вбок в том же порядке, что пункты меню.
 // Разметка меню своя — порт фронтового BottomNav. Всё, куда уходят с разделов (экраны программ, упражнения,
 // тренировка), — в стеке (app)/_layout поверх табов, без меню; здесь только пять страниц.
@@ -26,7 +27,7 @@ export default function LayoutTabs() {
 
   // Под клавиатурой меню прячется — низ экрана опускается на его место
   const chrome = useMemo(
-    () => ({ navHeight: keyboardShown ? 0 : navHeight(insets.bottom), navTarget, registerNavTarget }),
+    () => ({ navHeight: keyboardShown ? 0 : tabBarHeight(insets.bottom), navTarget, registerNavTarget }),
     [keyboardShown, insets.bottom, navTarget, registerNavTarget],
   );
 
@@ -43,7 +44,7 @@ export default function LayoutTabs() {
           // «Назад» из любого раздела ведёт на «Сегодня», а не на первую страницу пейджера (Справочник)
           backBehavior="initialRoute"
         >
-          {TAB_ORDER.map((item) => (
+          {NAV_ITEMS.map((item) => (
             <TopTabs.Screen key={item.name} name={item.name} options={{ title: item.label }} />
           ))}
         </TopTabs>
@@ -52,5 +53,5 @@ export default function LayoutTabs() {
   );
 }
 
-// Страницы пейджера идут в порядке меню, а открываться приложение должно на «Сегодня» в центре
+// Страницы пейджера идут в порядке меню; открывается приложение на «Сегодня»
 export const unstable_settings = { anchor: 'today' };

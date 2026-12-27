@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { Share2 } from 'lucide-react-native';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -7,11 +8,11 @@ import { usePublishProgram } from '@/shared/local/entities/program';
 
 import { applyFieldErrors } from '@/shared/lib/form';
 import { useOnlineAction } from '@/shared/lib/hooks/use-online-action';
-import { Button } from '@/shared/ui/kit/Button';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
-import { Input } from '@/shared/ui/kit/Input';
-import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Sheet } from '@/shared/ui/kit/Sheet';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftFieldBox, SoftLabel, SoftTextarea } from '@/shared/ui/kit/SoftField';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { Text } from '@/shared/ui/kit/Typography';
 
 import { TagChipsField } from './TagChipsField';
@@ -59,38 +60,27 @@ const PublishForm = ({ program, groups, onDone }: PublishFormProps) => {
 
   return (
     <View className="gap-5 pb-2">
-      <View className="gap-2">
-        <Text size="sm" tone="soft">
-          Описание
-        </Text>
+      <SoftFieldBox label="Описание" error={errors.description?.message}>
         <Controller
           control={control}
           name="description"
           render={({ field }) => (
-            <Input
+            <SoftTextarea
               value={field.value ?? ''}
               onChangeText={field.onChange}
               onBlur={field.onBlur}
               placeholder="Для кого программа, сколько раз в неделю и что нужно из инвентаря"
-              accessibilityLabel="Описание"
               maxLength={1000}
-              multiline
-              textAlignVertical="top"
-              invalid={!!errors.description}
-              className="h-auto min-h-24 py-2.5"
             />
           )}
         />
-        <ErrorText errors={errors.description} />
-      </View>
+      </SoftFieldBox>
 
       {rows.map((g) => {
         const own = new Set(g.tags.map((t) => t.id));
         return (
           <View key={g.id} className="gap-2">
-            <Text size="sm" tone="soft">
-              {g.name}
-            </Text>
+            <SoftLabel>{g.name}</SoftLabel>
             <Controller
               control={control}
               name="tagIds"
@@ -120,14 +110,21 @@ const PublishForm = ({ program, groups, onDone }: PublishFormProps) => {
         );
       })}
       <ErrorText errors={[errors.tagIds, errors.newTags]} />
-      <Text size="sm" tone="muted">
+      <Text size="sm" className="text-sb-ink/55">
         Нет нужного тега — впиши свой и нажми «Готово» или запятую. Своих тегов — до {OWN_TAGS_MAX}, они с пунктиром: их
         проверит администратор и может заменить на похожий из списка.
       </Text>
 
-      <Button variant="share" block loading={publish.isPending} disabled={net.disabled} onPress={() => void submit()}>
+      <SoftButton
+        variant="primary"
+        size="lg"
+        icon={Share2}
+        loading={publish.isPending}
+        disabled={net.disabled}
+        onPress={() => void submit()}
+      >
         {net.label(program.publication === 'PUBLISHED' ? 'Сохранить' : 'Отправить на проверку')}
-      </Button>
+      </SoftButton>
     </View>
   );
 };
@@ -148,10 +145,11 @@ export const PublishSheet = ({ program, open, onOpenChange }: PublishSheetProps)
           : 'Программу увидят все в «Программах пользователей» и смогут взять себе. Сначала её проверит администратор.'
       }
     >
+      {/* Поля по краям уже даёт шторка */}
       {open && (
-        <QueryState query={groups}>
+        <SoftQueryState query={groups} className="">
           {(list) => <PublishForm program={program} groups={list} onDone={() => onOpenChange(false)} />}
-        </QueryState>
+        </SoftQueryState>
       )}
     </Sheet>
   );

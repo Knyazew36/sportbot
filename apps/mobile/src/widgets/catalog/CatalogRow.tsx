@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 
 import { cn } from '@/shared/lib/utils';
-import { Badge } from '@/shared/ui/kit/Badge';
-import { CatalogImage } from '@/shared/ui/kit/CatalogImage';
-import { ListRow } from '@/shared/ui/kit/ListRow';
+import { MediaTile } from '@/shared/ui/kit/MediaTile';
+import { Row } from '@/shared/ui/kit/RowGroup';
+import { Tag } from '@/shared/ui/kit/Tag';
+import { Text } from '@/shared/ui/kit/Typography';
 
 type CatalogRowProps = {
   name: string;
@@ -20,21 +21,27 @@ type CatalogRowProps = {
 };
 
 // Строка справочника — порт widgets/catalog/CatalogRow.tsx: миниатюра, название, мышцы.
-// Общая для справочника, подбора в комплекс и замены. Кнопка справа нажимается отдельно от строки
+// Общая для справочника, подбора в комплекс и замены; кладётся в RowGroup. Кнопка справа нажимается отдельно от строки
 export const CatalogRow = ({ name, imageUrl, meta, draft, onPress, trail, selected, children }: CatalogRowProps) => (
-  <ListRow
-    lead={<CatalogImage src={imageUrl} alt="" />}
-    title={name}
-    meta={meta}
-    trail={trail}
+  <Row
+    lead={<MediaTile src={imageUrl} alt="" />}
+    title={
+      <Text size="lg" medium numberOfLines={2} className="text-sb-ink">
+        {name}
+      </Text>
+    }
+    // Перечисления в строке идут через запятую, а сервер и вызывающие склеивают их точкой
+    meta={typeof meta === 'string' ? meta.replaceAll(' · ', ', ') : meta}
     onPress={onPress}
-    className={cn('-mx-gutter px-gutter', selected && 'bg-accent')}
+    // false от условия «показать кнопку» не должен съедать шеврон
+    trail={trail || undefined}
+    className={cn(selected && 'bg-sb-tint')}
   >
-    {draft ? (
-      <Badge variant="outline" className="mt-2">
-        не проверено
-      </Badge>
+    {draft || children ? (
+      <>
+        {draft ? <Tag>не проверено</Tag> : null}
+        {children}
+      </>
     ) : null}
-    {children}
-  </ListRow>
+  </Row>
 );

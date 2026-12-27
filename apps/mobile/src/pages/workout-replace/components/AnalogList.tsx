@@ -2,9 +2,8 @@ import { Repeat } from 'lucide-react-native';
 
 import type { WorkoutAnalog } from '@sportbot/api/entities/workout';
 import { toAssetUrl } from '@/shared/api';
-import { Button } from '@/shared/ui/kit/Button';
-import { Icon } from '@/shared/ui/kit/Icon';
-import { List } from '@/shared/ui/kit/ListRow';
+import { RowGroup } from '@/shared/ui/kit/RowGroup';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { CatalogRow } from '@/widgets/catalog/CatalogRow';
 
 type AnalogListProps = {
@@ -15,7 +14,7 @@ type AnalogListProps = {
 
 // Тап по строке — посмотреть упражнение; кнопка справа — сразу к выбору замены
 export const AnalogList = ({ list, onPreview, onChoose }: AnalogListProps) => (
-  <List>
+  <RowGroup>
     {list.map((analog) => (
       <CatalogRow
         key={analog.id}
@@ -25,16 +24,16 @@ export const AnalogList = ({ list, onPreview, onChoose }: AnalogListProps) => (
         draft={analog.draft}
         onPress={() => onPreview(analog)}
         trail={
-          <Button
-            variant="outline"
-            size="icon-sm"
+          <SoftButton
+            variant="tonal"
+            size="icon"
+            className="size-12"
+            icon={Repeat}
             accessibilityLabel={`Заменить на «${analog.name}»`}
             onPress={() => onChoose(analog)}
-          >
-            <Icon as={Repeat} className="size-4" />
-          </Button>
+          />
         }
       />
     ))}
-  </List>
+  </RowGroup>
 );

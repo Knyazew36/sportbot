@@ -1,9 +1,10 @@
 import { View } from 'react-native';
+import { Cloud, Smartphone } from 'lucide-react-native';
 
 import type { AccountSummary } from '@sportbot/api/entities/guest-transfer';
 
 import type { GuestData } from '@/shared/db/guest-transfer';
-import { OptionButton } from '@/shared/ui/kit/OptionButton';
+import { ChoiceGroup, ChoiceTile } from '@/shared/ui/kit/ChoiceTile';
 
 import { CHOICES, type Side, totalsText } from '../constants';
 
@@ -15,15 +16,18 @@ type SideChoiceProps = {
 };
 
 export const SideChoice = ({ phone, account, selected, onSelect }: SideChoiceProps) => (
-  <View className="px-gutter gap-3">
-    {CHOICES.map(({ side, title }) => (
-      <OptionButton
-        key={side}
-        title={title}
-        meta={totalsText(side === 'phone' ? phone : account)}
-        selected={selected === side}
-        onPress={() => onSelect(side)}
-      />
-    ))}
+  <View className="px-gutter">
+    <ChoiceGroup accessibilityLabel="Что оставить">
+      {CHOICES.map(({ side, title }) => (
+        <ChoiceTile
+          key={side}
+          title={title}
+          description={totalsText(side === 'phone' ? phone : account)}
+          icon={side === 'phone' ? Smartphone : Cloud}
+          selected={selected === side}
+          onSelect={() => onSelect(side)}
+        />
+      ))}
+    </ChoiceGroup>
   </View>
 );

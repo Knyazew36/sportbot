@@ -7,10 +7,9 @@ import { Text } from '@/shared/ui/kit/Typography';
 const DocLink = ({ doc, children }: { doc: 'privacy' | 'consent' | 'rules'; children: string }) => (
   <Text
     size="xs"
-    tone="primary"
     accessibilityRole="link"
     onPress={() => router.push(routeHref(ROUTES.LEGAL, { doc }))}
-    className="underline"
+    className="text-sb-blue underline"
   >
     {children}
   </Text>
@@ -18,7 +17,7 @@ const DocLink = ({ doc, children }: { doc: 'privacy' | 'consent' | 'rules'; chil
 
 // Документы одной фразой со ссылками внутри: в анкете и под входом через мессенджер
 export const LegalNotice = ({ lead, className }: { lead: string; className?: string }) => (
-  <Text size="xs" tone="muted" className={cn(className)}>
+  <Text size="xs" className={cn('text-sb-ink/55', className)}>
     {lead} <DocLink doc="consent">обработку данных</DocLink> по <DocLink doc="privacy">политике</DocLink> и принимаю{' '}
     <DocLink doc="rules">правила</DocLink>
   </Text>

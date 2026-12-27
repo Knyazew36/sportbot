@@ -6,11 +6,11 @@ import { useStatsDay } from '@/shared/local/entities/stats';
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { formatDate } from '@/shared/lib/format';
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms';
-import { List, ListLinkRow } from '@/shared/ui/kit/ListRow';
-import { QueryState } from '@/shared/ui/kit/QueryState';
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
 import { Screen } from '@/shared/ui/kit/Screen';
-import { TopBar } from '@/shared/ui/kit/ScreenHeader';
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
+import { SoftSection } from '@/shared/ui/kit/SoftSection';
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
 
 const StatsDayPage = () => {
   const { date } = useLocalSearchParams<{ date: string }>();
@@ -20,24 +20,24 @@ const StatsDayPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={() => router.dismissTo(routeHref(ROUTES.STATS, { tab: 'attendance', month }))}
+        <SoftTopBar
+          onBack={() => router.dismissTo(routeHref(ROUTES.STATS, { tab: 'attendance', month }))}
           title={formatDate(date, 'd MMMM')}
           subtitle={formatDate(date, 'EEEE')}
         />
       }
-      className="gap-6 pb-10"
+      className="gap-6 pt-4 pb-10"
     >
-      <QueryState
+      <SoftQueryState
         query={day}
         isEmpty={(data) => !data.workouts.length}
         empty={{ title: 'Тренировок нет', description: 'В этот день тренировок не было.' }}
       >
         {(data) => (
-          <ScreenSection title="Тренировки" aside={data.workouts.length}>
-            <List>
+          <SoftSection title="Тренировки" aside={data.workouts.length}>
+            <RowGroup>
               {data.workouts.map((workout) => (
-                <ListLinkRow
+                <Row
                   key={workout.id}
                   onPress={() => router.push(routeHref(ROUTES.STATS_WORKOUT, { workoutId: workout.id, day: date }))}
                   title={workout.complexName}
@@ -47,13 +47,13 @@ const StatsDayPage = () => {
                     workout.unplanned && 'внеплановая',
                   ]
                     .filter(Boolean)
-                    .join(' · ')}
+                    .join(', ')}
                 />
               ))}
-            </List>
-          </ScreenSection>
+            </RowGroup>
+          </SoftSection>
         )}
-      </QueryState>
+      </SoftQueryState>
     </Screen>
   );
 };
