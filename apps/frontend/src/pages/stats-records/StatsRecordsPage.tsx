@@ -1,10 +1,10 @@
 import { useSearchParams } from 'react-router'
 
 import { useRecords } from '@sportbot/api/entities/stats'
-import { List } from '@/shared/ui/kit/ListRow'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
+import { RowGroup } from '@/shared/ui/kit/RowGroup'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { exerciseStatsLink, statsHome } from '@/widgets/stats/links'
 import { usePeriod } from '@/widgets/stats/periods'
 import { RecordRow } from '@/widgets/stats/RecordRow'
@@ -18,13 +18,14 @@ const StatsRecordsPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={statsHome(userId, period)}
+        <SoftTopBar
+          sticky
+          backTo={statsHome(userId, period)}
           title='Рекорды'
           subtitle='личные'
         />
       }
-      className='gap-5 pb-10'
+      className='gap-5 pt-4 pb-10'
     >
       <QueryScreen
         query={records}
@@ -35,7 +36,7 @@ const StatsRecordsPage = () => {
         }}
       >
         {d => (
-          <List className='mx-gutter'>
+          <RowGroup className='px-gutter'>
             {d.map(r => (
               <RecordRow
                 key={`${r.exerciseId}-${r.date}`}
@@ -43,7 +44,7 @@ const StatsRecordsPage = () => {
                 to={exerciseStatsLink(r.exerciseId, { userId, period })}
               />
             ))}
-          </List>
+          </RowGroup>
         )}
       </QueryScreen>
     </Screen>

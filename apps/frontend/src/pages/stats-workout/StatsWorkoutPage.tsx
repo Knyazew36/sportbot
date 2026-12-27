@@ -4,11 +4,9 @@ import { useWorkout, useWorkoutSummary } from '@sportbot/api/entities/workout'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { formatDate } from '@/shared/lib/format'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Lead, Title } from '@/shared/ui/kit/Typography'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { WorkoutRecords } from '@/widgets/workout-records/WorkoutRecords'
 import { SummaryHealth } from '@/widgets/workout-summary/SummaryHealth'
 import { SummaryTiming } from '@/widgets/workout-summary/SummaryTiming'
@@ -35,8 +33,9 @@ const StatsWorkoutPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={back}
+        <SoftTopBar
+          sticky
+          backTo={back}
           title={summary.data?.complexName ?? 'Тренировка'}
           subtitle={workout.data ? formatDate(workout.data.date, 'EEEE, d MMMM') : undefined}
         />
@@ -49,21 +48,11 @@ const StatsWorkoutPage = () => {
           />
         )
       }
-      className='gap-8 pb-10'
+      className='gap-6 pt-4 pb-10'
     >
       <QueryScreen query={summary}>
         {s => (
           <>
-            <Rise className='px-gutter'>
-              <Lead>тренировка</Lead>
-              <Title
-                as='h1'
-                size='3xl'
-              >
-                {workout.data ? formatDate(workout.data.date, 'd MMMM') : s.complexName}
-              </Title>
-            </Rise>
-
             <WorkoutFacts
               summary={s}
               // Те же day/month — правка вернёт сюда же, а отсюда — туда, откуда пришли
@@ -71,12 +60,12 @@ const StatsWorkoutPage = () => {
             />
 
             {s.records.length > 0 && (
-              <ScreenSection
+              <SoftSection
                 title='Рекорды'
                 aside={s.records.length}
               >
                 <WorkoutRecords records={s.records} />
-              </ScreenSection>
+              </SoftSection>
             )}
 
             {s.timing && <SummaryTiming timing={s.timing} />}

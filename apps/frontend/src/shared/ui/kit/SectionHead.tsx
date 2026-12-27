@@ -1,5 +1,7 @@
 import { Link } from 'react-router'
 
+import type { ReactNode } from 'react'
+
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/miniapp'
 
@@ -7,6 +9,8 @@ import { Text, Title } from './Typography'
 
 type SectionHeadProps = {
   title: string
+  /** Приглушённое пояснение справа; с действием не показывается */
+  aside?: ReactNode
   /** Действие справа: переход (to) или кнопка (onClick) */
   action?: { label: string; to?: string; onClick?: () => void }
   className?: string
@@ -16,7 +20,7 @@ const ACTION =
   'text-sb-blue shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sb-focus,var(--sb-blue))'
 
 // Заголовок секции ленты с необязательным «показать всё»
-export const SectionHead = ({ title, action, className }: SectionHeadProps) => {
+export const SectionHead = ({ title, aside, action, className }: SectionHeadProps) => {
   const handleClick = () => {
     haptic.tap()
     action?.onClick?.()
@@ -40,6 +44,15 @@ export const SectionHead = ({ title, action, className }: SectionHeadProps) => {
       >
         {title}
       </Title>
+      {!action && aside && (
+        <Text
+          as='span'
+          size='xs'
+          className='text-sb-ink/55 text-right'
+        >
+          {aside}
+        </Text>
+      )}
       {action &&
         (action.to ? (
           <Link

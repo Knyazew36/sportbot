@@ -8,11 +8,12 @@ import { formatDate } from '@/shared/lib/format'
 import { durationText } from '@sportbot/api/lib/measure'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { StepChart } from '@/shared/ui/kit/StepChart'
+import { Tile } from '@/shared/ui/kit/Tile'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet'
 import { statsHome } from '@/widgets/stats/links'
 import { PeriodBar } from '@/widgets/stats/PeriodBar'
@@ -46,13 +47,14 @@ const StatsExercisePage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={statsHome(userId, period)}
+        <SoftTopBar
+          sticky
+          backTo={statsHome(userId, period)}
           title={progress.data?.name ?? 'Упражнение'}
           subtitle='прогресс'
         />
       }
-      className='gap-8 pb-10'
+      className='gap-6 pt-4 pb-10'
     >
       <PeriodBar />
       <QueryScreen
@@ -79,7 +81,7 @@ const StatsExercisePage = () => {
                 periodText={PERIOD_TEXT[period]}
               />
               {e1rm && (
-                <div className='px-gutter'>
+                <div className='px-gutter flex flex-col gap-2'>
                   <E1rmCard
                     e1rm={e1rm}
                     label={d.e1rm?.best ? `лучший ${PERIOD_TEXT[period]}` : 'по последней тренировке'}
@@ -90,30 +92,32 @@ const StatsExercisePage = () => {
                   {!userId && <RelativeStrength e1rm={e1rm.value} />}
                 </div>
               )}
-              <ScreenSection
+              <SoftSection
                 title='График'
                 aside={PROGRESS_UNIT[d.unit].aside}
               >
-                {days.length > 1 ? (
-                  <StepChart
-                    data={days.map(p => ({
-                      label: formatDate(p.date, 'd MMM'),
-                      title: formatDate(p.date, 'd MMMM'),
-                      value: p.value,
-                    }))}
-                    unit={d.unit === 'sec' ? '' : unit}
-                    format={d.unit === 'sec' ? durationText : undefined}
-                    className='-mx-2'
-                  />
-                ) : (
-                  <Text
-                    size='sm'
-                    tone='muted'
-                  >
-                    За этот период тренировок мало для графика.
-                  </Text>
-                )}
-              </ScreenSection>
+                <Tile>
+                  {days.length > 1 ? (
+                    <StepChart
+                      data={days.map(p => ({
+                        label: formatDate(p.date, 'd MMM'),
+                        title: formatDate(p.date, 'd MMMM'),
+                        value: p.value,
+                      }))}
+                      unit={d.unit === 'sec' ? '' : unit}
+                      format={d.unit === 'sec' ? durationText : undefined}
+                      className='-mx-2'
+                    />
+                  ) : (
+                    <Text
+                      size='sm'
+                      className='text-sb-ink/55'
+                    >
+                      За этот период тренировок мало для графика.
+                    </Text>
+                  )}
+                </Tile>
+              </SoftSection>
               <SessionsSection
                 exerciseId={exerciseId}
                 unit={d.unit}
@@ -121,13 +125,13 @@ const StatsExercisePage = () => {
                 userId={userId}
               />
               <div className='px-gutter'>
-                <Button
-                  variant='outline'
+                <SoftButton
+                  variant='tonal'
                   className='w-full'
                   onClick={() => setTechniqueOpen(true)}
                 >
                   Техника выполнения
-                </Button>
+                </SoftButton>
               </div>
               <ExerciseSheet
                 exercise={techniqueOpen ? { id: exerciseId, name: d.name } : null}

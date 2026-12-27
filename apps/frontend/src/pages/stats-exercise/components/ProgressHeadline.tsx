@@ -1,6 +1,7 @@
 import { deltaText, setText, type StatsProgress, type StatsProgressItem } from '@sportbot/api/entities/stats'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Rise } from '@/shared/ui/kit/Reveal'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
 
 const STATUS: Record<StatsProgressItem['status'], string | null> = {
   growing: null,
@@ -30,28 +31,35 @@ export const ProgressHeadline = ({ summary, points, periodText }: ProgressHeadli
   const status = STATUS[summary.status]
 
   return (
-    <ScreenSection>
-      <Eyebrow as='p'>{points.length ? `Лучший подход ${periodText}` : 'Лучший подход за всё время'}</Eyebrow>
-      <Poster
-        size='3xl'
-        numeric
-        fit
-      >
-        {setText(best, summary.unit, summary.weightMode)}
-      </Poster>
-      <div>
+    <Rise className='px-gutter'>
+      <Tile className='flex flex-col gap-2'>
+        <Text
+          size='sm'
+          className='text-sb-ink/55'
+        >
+          {points.length ? `Лучший подход ${periodText}` : 'Лучший подход за всё время'}
+        </Text>
+        <Poster
+          size='3xl'
+          numeric
+          fit
+          className='py-1 normal-case'
+        >
+          {setText(best, summary.unit, summary.weightMode)}
+        </Poster>
+        <div>
           {delta ? (
-            <Poster
-              size='sm'
+            <Text
+              size='lg'
               tone={summary.delta > 0 ? 'primary' : 'inherit'}
-              numeric
+              className='font-semibold'
             >
               {delta} {periodText}
-            </Poster>
+            </Text>
           ) : (
             <Text
               size='sm'
-              tone='muted'
+              className='text-sb-ink/55'
             >
               {points.length ? `${periodText} ${status ?? 'без изменений'}` : `${periodText} не делали`}
             </Text>
@@ -59,12 +67,13 @@ export const ProgressHeadline = ({ summary, points, periodText }: ProgressHeadli
           {delta && status && (
             <Text
               size='sm'
-              tone='muted'
+              className='text-sb-ink/55'
             >
               {status}
             </Text>
           )}
-      </div>
-    </ScreenSection>
+        </div>
+      </Tile>
+    </Rise>
   )
 }

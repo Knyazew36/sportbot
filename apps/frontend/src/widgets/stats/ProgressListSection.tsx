@@ -1,14 +1,15 @@
 import { useProgressList } from '@sportbot/api/entities/stats'
 
 import { ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
-import { List } from '@/shared/ui/kit/ListRow'
+import { RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
 import { Text } from '@/shared/ui/kit/Typography'
 
 import { exerciseStatsLink, statsLink } from './links'
 import { type Period, PERIOD_TEXT, periodDays } from './periods'
 import { ProgressRow } from './ProgressRow'
-import { StatsSection } from './StatsSection'
 
 const TOP = 6
 
@@ -30,41 +31,51 @@ export const ProgressListSection = ({ period, userId }: { period: Period; userId
     part('пора прибавить вес', active.filter(e => e.raise).length),
   ]
     .filter(Boolean)
-    .join(' · ')
+    .join(', ')
 
   return (
-    <StatsSection
+    <SoftSection
       title='Прогресс'
       aside={PERIOD_TEXT[period]}
       note='Лучший подход за период: больше вес, а при том же весе — больше повторов. Справа — изменение: последняя тренировка против первой.'
     >
       {!list.data.length && (
+        <Tile>
+          <Text
+            size='sm'
+            className='text-sb-ink/55'
+          >
+            Прогресс появится, когда на тренировке будут записаны подходы: вес и повторы.
+          </Text>
+        </Tile>
+      )}
+      {summary && (
         <Text
           size='sm'
-          tone='muted'
+          className='px-2 font-medium'
         >
-          Прогресс появится, когда на тренировке будут записаны подходы: вес и повторы.
+          {summary.replace(/^./, c => c.toUpperCase())}.
         </Text>
       )}
-      {summary && <Text size='sm'>{summary.replace(/^./, c => c.toUpperCase())}.</Text>}
-      <List>
-        {list.data.slice(0, TOP).map(item => (
-          <ProgressRow
-            key={item.id}
-            item={item}
-            to={exerciseStatsLink(item.id, { userId, period })}
-          />
-        ))}
-      </List>
       {list.data.length > 0 && (
-        <ButtonLink
-          to={statsLink(ROUTES.STATS_EXERCISES, { userId, period })}
-          variant='outline'
-          className='w-full'
-        >
-          Все упражнения
-        </ButtonLink>
+        <>
+          <RowGroup>
+            {list.data.slice(0, TOP).map(item => (
+              <ProgressRow
+                key={item.id}
+                item={item}
+                to={exerciseStatsLink(item.id, { userId, period })}
+              />
+            ))}
+          </RowGroup>
+          <SoftLink
+            to={statsLink(ROUTES.STATS_EXERCISES, { userId, period })}
+            variant='tonal'
+          >
+            Все упражнения
+          </SoftLink>
+        </>
       )}
-    </StatsSection>
+    </SoftSection>
   )
 }

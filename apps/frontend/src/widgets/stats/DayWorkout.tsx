@@ -2,9 +2,9 @@ import type { StatsDay } from '@sportbot/api/entities/stats'
 import { durationText, isTimed, type Measure } from '@sportbot/api/lib/measure'
 import { pairPrefix, sideSuffix, type WeightMode } from '@sportbot/api/lib/weight-mode'
 
-import { ExerciseBlocks } from '@/shared/ui/kit/ExerciseBlocks'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { Poster, Text } from '@/shared/ui/kit/Typography'
+import { ExerciseClusters } from '@/shared/ui/kit/ExerciseClusters'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { Text } from '@/shared/ui/kit/Typography'
 
 // «50 × 10, 10, 9» — вес один на все подходы; иначе каждый подход «вес × повторы». Без веса — только повторы,
 // на время — «45 с, 50 с»
@@ -28,44 +28,24 @@ type DayWorkoutProps = { workout: StatsDay['workouts'][number] }
 
 // Одна тренировка дня: комплекс и подходы по упражнениям — в календаре посещений и в шторке серии
 export const DayWorkout = ({ workout }: DayWorkoutProps) => (
-  <div>
-    <div className='mb-2 flex items-center justify-between gap-3'>
-      <Text
-        size='sm'
-        tone='muted'
-      >
-        {workout.complexName}
-        {workout.unplanned && ' · внеплановая'}
-      </Text>
-    </div>
-    <List>
-      <ExerciseBlocks items={workout.exercises}>
+  <div className='flex flex-col gap-2'>
+    <Text
+      size='sm'
+      className='text-sb-ink/55 px-2'
+    >
+      {workout.complexName}
+      {workout.unplanned && ', внеплановая'}
+    </Text>
+    <RowGroup>
+      <ExerciseClusters items={workout.exercises}>
         {e => (
-          <ListRow
+          <Row
             key={e.name}
-            title={
-              <Text
-                as='span'
-                size='sm'
-                tone={e.done ? 'inherit' : 'muted'}
-              >
-                {e.name}
-              </Text>
-            }
-            trail={
-              <Poster
-                as='span'
-                size='xs'
-                tone='soft'
-                className='whitespace-nowrap'
-              >
-                {setsText(e.sets, e.measure, e.weightMode)}
-              </Poster>
-            }
-            className='py-2'
+            title={<span className={e.done ? undefined : 'text-sb-ink/55'}>{e.name}</span>}
+            meta={<span className='tabular-nums'>{setsText(e.sets, e.measure, e.weightMode)}</span>}
           />
         )}
-      </ExerciseBlocks>
-    </List>
+      </ExerciseClusters>
+    </RowGroup>
   </div>
 )

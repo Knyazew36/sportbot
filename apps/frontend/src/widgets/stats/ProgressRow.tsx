@@ -1,8 +1,6 @@
 import { pluralize } from '@front-cmdt/utils/pluralize'
 import { deltaText, setText, type StatsProgressItem } from '@sportbot/api/entities/stats'
-import { Link } from 'react-router'
-
-import { ListRow } from '@/shared/ui/kit/ListRow'
+import { Row } from '@/shared/ui/kit/RowGroup'
 import { Sparkline } from '@/shared/ui/kit/Sparkline'
 import { Poster } from '@/shared/ui/kit/Typography'
 
@@ -27,33 +25,27 @@ export const ProgressRow = ({ item, to }: ProgressRowProps) => {
   const delta = deltaText(item.delta, item.deltaUnit)
 
   return (
-    <ListRow
-      className='relative'
-      title={
-        <Link
-          to={to}
-          className='underline-offset-4 after:absolute after:inset-0 hover:underline'
-        >
-          {item.name}
-        </Link>
-      }
-      meta={`${setText(item.periodBest ?? item.best, item.unit, item.weightMode)} · ${statusText(item)}`}
+    <Row
+      title={item.name}
+      to={to}
+      meta={`${setText(item.periodBest ?? item.best, item.unit, item.weightMode)}, ${statusText(item)}`}
       trail={
-        <div className='flex items-center gap-3'>
+        <>
           <Sparkline
             values={item.spark}
             relative
-            className='text-primary'
+            className='text-sb-blue w-12'
           />
           <Poster
             as='span'
-            size='sm'
-            tone={item.delta > 0 ? 'primary' : delta ? 'inherit' : 'faint'}
+            size='xs'
+            tone={item.delta > 0 ? 'primary' : delta ? 'default' : 'faint'}
             numeric
+            className='min-w-12 text-right whitespace-nowrap normal-case'
           >
             {delta ?? '—'}
           </Poster>
-        </div>
+        </>
       }
     />
   )

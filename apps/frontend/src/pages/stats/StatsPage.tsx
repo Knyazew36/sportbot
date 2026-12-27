@@ -1,5 +1,6 @@
-import { PosterTabs } from '@/shared/ui/kit/PosterTabs'
 import { Screen } from '@/shared/ui/kit/Screen'
+import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 import { AttendanceSection } from '@/widgets/stats/AttendanceSection'
 import { CalendarSection } from '@/widgets/stats/CalendarSection'
 import { DurationSection } from '@/widgets/stats/DurationSection'
@@ -22,14 +23,23 @@ const StatsPage = () => {
   const [period] = usePeriod()
 
   return (
-    <Screen className='gap-8 pb-10'>
-      <div className='px-gutter flex flex-col gap-4'>
-        <PosterTabs
-          tabs={TABS}
-          value={tab}
-          onValueChange={setTab}
-        />
-      </div>
+    <Screen
+      header={
+        <div className='flex flex-col gap-4 pt-4'>
+          <ScreenTitle title='Статистика' />
+          <div className='px-gutter'>
+            <SoftTabs
+              ariaLabel='Раздел статистики'
+              options={TABS}
+              value={tab}
+              onValueChange={setTab}
+              stretch
+            />
+          </div>
+        </div>
+      }
+      className='gap-6 pt-4 pb-10'
+    >
       {tab === 'progress' && (
         <>
           <PeriodBar />

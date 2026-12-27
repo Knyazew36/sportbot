@@ -38,7 +38,7 @@ export const TonnageSection = ({ period, userId }: { period: Period; userId?: nu
       note={`Вес × повторы по всем подходам. Столбцы — по ${monthly ? 'месяцам' : 'неделям'}, от нуля.`}
       unit='кг'
       headline={total.toLocaleString('ru-RU')}
-      caption={`за ${pluralize(workouts, WORKOUT_FORMS)}${workouts ? ` · ${kg(total / workouts)} за тренировку` : ''}`}
+      caption={`за ${pluralize(workouts, WORKOUT_FORMS)}${workouts ? `, ${kg(total / workouts)} за тренировку` : ''}`}
       conclusion={average != null && `В среднем ${kg(average)} в неделю${change ? ` — ${change}` : ''}.`}
       data={data}
       initial={initial}

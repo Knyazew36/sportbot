@@ -1,7 +1,7 @@
 import type { StatsE1rmResponseDto, StatsE1rmSetResponseDto } from '@sportbot/api/generated/model'
 import { formatDate } from '@/shared/lib/format'
 import { StepChart } from '@/shared/ui/kit/StepChart'
-import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography'
+import { Poster, Text, Title, Unit } from '@/shared/ui/kit/Typography'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 /** Дальше этого числа повторов оценка заметно грубее — предупреждаем рядом с числом */
@@ -18,22 +18,25 @@ type E1rmSheetProps = {
 }
 
 const Estimate = ({ label, set }: { label: string; set: StatsE1rmSetResponseDto }) => (
-  <div>
-    <Eyebrow as='p'>{label}</Eyebrow>
+  <div className='bg-sb-sheet rounded-tile shrink-0 p-4'>
+    <Text
+      size='sm'
+      className='text-sb-ink/55'
+    >
+      {label}
+    </Text>
     <Poster
       size='2xl'
       numeric
       fit
-      className='mt-1'
+      className='mt-2 py-1'
     >
-      <span className='text-primary'>≈</span>
-      {kg(set.value)}
+      ≈{kg(set.value)}
       <Unit>кг</Unit>
     </Poster>
     <Text
       size='xs'
-      tone='muted'
-      className='mt-1'
+      className='text-sb-ink/55 mt-1'
     >
       по подходу {kg(set.weight)} кг × {set.reps}
       {set.reps > ROUGH_REPS && ' — много повторов, оценка грубая'}
@@ -50,10 +53,15 @@ export const E1rmSheet = ({ open, onOpenChange, e1rm, periodText }: E1rmSheetPro
     <SheetContent>
       <SheetHeader>
         <SheetTitle>Расчётный 1ПМ</SheetTitle>
-        <Eyebrow tone='primary'>оценка, не замер</Eyebrow>
+        <Text
+          size='sm'
+          className='text-sb-ink/55'
+        >
+          Оценка, не замер
+        </Text>
       </SheetHeader>
       <div className='px-gutter flex min-h-0 flex-col gap-5 overflow-y-auto pb-5'>
-        <div className='flex flex-col gap-4'>
+        <div className='flex flex-col gap-2'>
           {e1rm.best && (
             <Estimate
               label={`Лучший ${periodText}`}
@@ -68,22 +76,34 @@ export const E1rmSheet = ({ open, onOpenChange, e1rm, periodText }: E1rmSheetPro
           )}
         </div>
         {e1rm.points.length > 1 && (
-          <StepChart
-            data={e1rm.points.map(p => ({ label: formatDate(p.date, 'd MMM'), value: p.value }))}
-            unit='кг'
-            curve='line'
-            className='-mx-2'
-          />
+          <div className='bg-sb-sheet rounded-tile shrink-0 p-4'>
+            <StepChart
+              data={e1rm.points.map(p => ({ label: formatDate(p.date, 'd MMM'), value: p.value }))}
+              unit='кг'
+              curve='line'
+              className='-mx-2'
+            />
+          </div>
         )}
         <div className='flex flex-col gap-2'>
-          <Eyebrow as='p'>Как считается</Eyebrow>
+          <Title
+              as='h3'
+              size='sm'
+            >
+              Как считается
+            </Title>
           <Text size='sm'>
             1ПМ — вес, который можно поднять один раз. Здесь он не измерен, а оценён по формуле Эпли: вес × (1 +
             повторы / 30). Из подходов тренировки берётся самая высокая оценка.
           </Text>
         </div>
         <div className='flex flex-col gap-2'>
-          <Eyebrow as='p'>Насколько точно</Eyebrow>
+          <Title
+              as='h3'
+              size='sm'
+            >
+              Насколько точно
+            </Title>
           <ul className='flex list-disc flex-col gap-1.5 pl-5'>
             <Text
               as='li'

@@ -1,6 +1,7 @@
 import { Share2Icon } from 'lucide-react'
 
 import { useShareWorkout } from '@sportbot/api/entities/workout'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { Button, type ButtonProps } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { Spinner } from '@/shared/ui/shadcn/spinner'
 
@@ -10,20 +11,15 @@ type ShareWorkoutButtonProps = {
   className?: string
   /** Квадратная кнопка без подписи: в тесном футере */
   iconOnly?: boolean
+  /** Кнопка мягкой системы — на переделанных экранах */
+  soft?: boolean
 }
 
 // Карточку присылает бот: её можно переслать в любой чат, а кнопка в ней откроет страницу результата
-export const ShareWorkoutButton = ({ workoutId, size, className, iconOnly }: ShareWorkoutButtonProps) => {
+export const ShareWorkoutButton = ({ workoutId, size, className, iconOnly, soft }: ShareWorkoutButtonProps) => {
   const share = useShareWorkout()
-  return (
-    <Button
-      variant='share'
-      size={iconOnly ? 'icon-lg' : size}
-      className={className}
-      aria-label='Поделиться'
-      disabled={share.isPending}
-      onClick={() => share.mutate(workoutId)}
-    >
+  const content = (
+    <>
       {/* Картинку сервер рисует несколько секунд — без спиннера кажется, что нажатие не сработало */}
       {share.isPending ? (
         <Spinner className='size-5' />
@@ -34,6 +30,30 @@ export const ShareWorkoutButton = ({ workoutId, size, className, iconOnly }: Sha
         />
       )}
       {iconOnly ? null : share.isPending ? 'Готовим карточку…' : 'Поделиться'}
+    </>
+  )
+  const props = {
+    className,
+    'aria-label': 'Поделиться',
+    disabled: share.isPending,
+    onClick: () => share.mutate(workoutId),
+  }
+
+  return soft ? (
+    <SoftButton
+      variant='primary'
+      size={iconOnly ? 'icon' : 'lg'}
+      {...props}
+    >
+      {content}
+    </SoftButton>
+  ) : (
+    <Button
+      variant='share'
+      size={iconOnly ? 'icon-lg' : size}
+      {...props}
+    >
+      {content}
     </Button>
   )
 }

@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from 'react'
 
 import { cn } from '@/shared/lib/utils'
-import { Segmented } from '@/shared/ui/kit/Segmented'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 import { Text } from '@/shared/ui/kit/Typography'
 
 import type { Side } from './use-muscle-body'
@@ -24,7 +24,7 @@ type BodyStageProps = {
 
 // Рамка объёмной фигуры: сцена, заглушка загрузки и переключатель стороны
 export const BodyStage = ({ hostRef, ready, side, onTurn, label, className, children }: BodyStageProps) => (
-  <div className={cn('border-foreground bg-card relative h-[min(440px,64vh)] border-[1.5px]', className)}>
+  <div className={cn('bg-sb-sheet rounded-tile relative h-[min(440px,64vh)] overflow-hidden', className)}>
     <div
       ref={hostRef}
       role='img'
@@ -40,11 +40,13 @@ export const BodyStage = ({ hostRef, ready, side, onTurn, label, className, chil
         Загружаю фигуру…
       </Text>
     )}
-    <Segmented
+    <SoftTabs
       options={SIDES}
       value={side}
       onValueChange={onTurn}
-      className='bg-card absolute bottom-2 left-1/2 -translate-x-1/2'
+      size='sm'
+      ariaLabel='Сторона фигуры'
+      className='absolute bottom-3 left-1/2 -translate-x-1/2'
     />
     {children}
   </div>

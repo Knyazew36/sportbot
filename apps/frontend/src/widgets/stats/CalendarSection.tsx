@@ -9,7 +9,7 @@ import { buildPath, ROUTES } from '@/shared/config/paths'
 import { formatDate } from '@/shared/lib/format'
 import { DAY_FORMS, WORKOUT_FORMS } from '@/shared/lib/plural-forms'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { Eyebrow, Poster } from '@/shared/ui/kit/Typography'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 import { DayWorkout } from './DayWorkout'
 import { DAY_MARK, MARK_LABEL } from './marks'
@@ -21,10 +21,16 @@ const workoutLink = (workoutId: number, month: string) =>
 // Детали дня под календарём: день друга с составом тренировок.
 // Свои тренировки открываются отдельной страницей, правка и удаление — там
 const DayDetails = ({ day }: { day: StatsDay }) => (
-  <div className='border-foreground/80 mt-2 flex flex-col gap-3 border-[1.5px] p-4'>
-    <div className='flex items-baseline justify-between gap-3'>
-      <Poster size='lg'>{formatDate(day.date, 'd MMMM')}</Poster>
-      <Eyebrow tone='primary'>{MARK_LABEL[DAY_MARK[day.mark]]}</Eyebrow>
+  <div className='flex flex-col gap-3'>
+    <div className='flex items-baseline justify-between gap-3 px-2'>
+      <Title size='lg'>{formatDate(day.date, 'd MMMM')}</Title>
+      <Text
+        as='span'
+        size='xs'
+        className='text-sb-ink/55'
+      >
+        {MARK_LABEL[DAY_MARK[day.mark]]}
+      </Text>
     </div>
     {day.workouts.map(w => (
       <DayWorkout
@@ -99,7 +105,7 @@ export const CalendarSection = ({ userId }: CalendarSectionProps) => {
         count('plan') > 0 && `впереди по плану: ${count('plan')}`,
       ]
         .filter(Boolean)
-        .join(' · ')
+        .join(', ')
     : undefined
 
   return (
@@ -122,7 +128,7 @@ export const CalendarSection = ({ userId }: CalendarSectionProps) => {
         <QueryScreen
           query={day}
           rows={2}
-          className='mt-2'
+          className=''
         >
           {d => (d.workouts.length ? <DayDetails day={d} /> : null)}
         </QueryScreen>

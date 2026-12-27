@@ -13,14 +13,13 @@ import {
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { applyFieldErrors } from '@/shared/lib/form'
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
+import { ChoiceGroup, ChoiceTile } from '@/shared/ui/kit/ChoiceTile'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { OptionButton } from '@/shared/ui/kit/OptionButton'
+import { LetterMark } from '@/shared/ui/kit/LetterMark'
 import { QueryState } from '@/shared/ui/kit/QueryState'
+import { SoftButton, SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftFieldBox, SoftInput, SoftLabel } from '@/shared/ui/kit/SoftField'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Input } from '@/shared/ui/shadcn/input'
-import { Label } from '@/shared/ui/shadcn/label'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 import { pluralize } from '@front-cmdt/utils/pluralize'
 
@@ -54,12 +53,14 @@ const ManualWorkoutForm = ({ program }: { program: Program | null }) => {
             ? 'В активной программе нет тренировок с упражнениями — добавь их, чтобы было что отметить.'
             : 'Нет активной программы — выбери или собери её, чтобы было из чего выбрать тренировку.'}
         </Text>
-        <ButtonLink
+        <SoftLink
           to={ROUTES.PROGRAMS}
+          variant='primary'
+          size='lg'
           className='w-full'
         >
           К программам
-        </ButtonLink>
+        </SoftLink>
       </div>
     )
 
@@ -78,36 +79,34 @@ const ManualWorkoutForm = ({ program }: { program: Program | null }) => {
       )}
     >
       <div className='px-gutter flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-2'>
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='manual-workout-date'>День</Label>
-          <Input
-            id='manual-workout-date'
+        <SoftFieldBox
+          label='День'
+          error={errors.date?.message}
+        >
+          <SoftInput
             type='date'
             max={today}
-            aria-invalid={!!errors.date}
             {...register('date')}
           />
-          <ErrorText errors={errors.date} />
-        </div>
+        </SoftFieldBox>
         <div className='flex flex-col gap-2'>
-          <Label>Тренировка</Label>
+          <SoftLabel>Тренировка</SoftLabel>
           <Controller
             control={control}
             name='complexId'
             render={({ field }) => (
-              <div className='flex flex-col gap-2'>
+              <ChoiceGroup aria-label='Тренировка'>
                 {complexes.map(c => (
-                  <OptionButton
+                  <ChoiceTile
                     key={c.id}
-                    type='button'
-                    mark={complexLetter(program!.complexes.indexOf(c))}
+                    lead={<LetterMark>{complexLetter(program!.complexes.indexOf(c))}</LetterMark>}
                     title={c.name}
-                    meta={pluralize(c.exercises.length, EXERCISE_FORMS)}
+                    description={pluralize(c.exercises.length, EXERCISE_FORMS)}
                     selected={c.id === field.value}
-                    onClick={() => field.onChange(c.id)}
+                    onSelect={() => field.onChange(c.id)}
                   />
                 ))}
-              </div>
+              </ChoiceGroup>
             )}
           />
           <ErrorText errors={errors.complexId} />
@@ -115,13 +114,15 @@ const ManualWorkoutForm = ({ program }: { program: Program | null }) => {
       </div>
 
       <div className='px-gutter pt-2 pb-6'>
-        <Button
+        <SoftButton
           type='submit'
+          variant='primary'
+          size='lg'
           className='w-full'
           disabled={create.isPending}
         >
           Добавить
-        </Button>
+        </SoftButton>
       </div>
     </form>
   )

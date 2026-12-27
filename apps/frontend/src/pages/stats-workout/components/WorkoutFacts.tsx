@@ -3,9 +3,10 @@ import { PencilIcon } from 'lucide-react'
 
 import { type WorkoutSummary } from '@sportbot/api/entities/workout'
 import { EXERCISE_FORMS, SET_FORMS } from '@/shared/lib/plural-forms'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { Rise } from '@/shared/ui/kit/Reveal'
-import { StatGrid } from '@/shared/ui/kit/StatGrid'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { StatTiles } from '@/shared/ui/kit/StatTiles'
+import { Tile } from '@/shared/ui/kit/Tile'
 import { Text } from '@/shared/ui/kit/Typography'
 
 
@@ -17,9 +18,8 @@ type WorkoutFactsProps = {
 
 // Цифры тренировки: подходы, упражнения, минуты, тоннаж, кардио и вход в правку подходов
 export const WorkoutFacts = ({ summary: s, editTo }: WorkoutFactsProps) => (
-  <Rise className='px-gutter flex flex-col gap-3'>
-    <StatGrid
-      framed
+  <Rise className='px-gutter flex flex-col gap-2'>
+    <StatTiles
       items={[
         { label: pluralize(s.sets, SET_FORMS, { withCount: false }), value: s.sets },
         {
@@ -29,34 +29,32 @@ export const WorkoutFacts = ({ summary: s, editTo }: WorkoutFactsProps) => (
         { label: 'минут', value: s.minutes },
       ]}
     />
-    {s.tonnage > 0 && (
-      <Text
-        size='sm'
-        tone='soft'
-      >
-        Поднято за тренировку: {s.tonnage.toLocaleString('ru-RU')} кг
-        {s.tonnageRecord && ` · рекорд, было ${s.tonnageRecord.previous.toLocaleString('ru-RU')} кг`}
-      </Text>
-    )}
-    {s.cardioName && (
-      <Text
-        size='sm'
-        tone='soft'
-      >
-        Кардио в конце: {s.cardioName}
-        {s.cardioMinutes ? `, ${s.cardioMinutes} мин` : ''}
-      </Text>
+    {(s.tonnage > 0 || s.cardioName) && (
+      <Tile className='flex flex-col gap-1.5'>
+        {s.tonnage > 0 && (
+          <Text size='sm'>
+            Поднято за тренировку: {s.tonnage.toLocaleString('ru-RU')} кг
+            {s.tonnageRecord && `, рекорд, было ${s.tonnageRecord.previous.toLocaleString('ru-RU')} кг`}
+          </Text>
+        )}
+        {s.cardioName && (
+          <Text size='sm'>
+            Кардио в конце: {s.cardioName}
+            {s.cardioMinutes ? `, ${s.cardioMinutes} мин` : ''}
+          </Text>
+        )}
+      </Tile>
     )}
     {/* Подходы есть — их можно поправить; в простом режиме править нечего */}
     {s.sets > 0 && (
-      <ButtonLink
+      <SoftLink
         to={editTo}
-        variant='outline'
+        variant='tonal'
         className='w-full'
       >
-        <PencilIcon />
+        <PencilIcon aria-hidden />
         Исправить подходы
-      </ButtonLink>
+      </SoftLink>
     )}
   </Rise>
 )

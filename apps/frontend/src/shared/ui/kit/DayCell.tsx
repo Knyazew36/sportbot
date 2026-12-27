@@ -104,3 +104,33 @@ export const MonthGrid = ({
     {children}
   </div>
 )
+
+// Легенда меток дня: тот же кружок и значок, что в клетке, — пропуск и паузу различает не только цвет
+export const DayLegend = ({ items, className }: { items: { mark: DayCellMark; label: string }[]; className?: string }) => (
+  <ul className={cn('flex flex-wrap justify-center gap-x-4 gap-y-2', className)}>
+    {items.map(({ mark, label }) => {
+      const Sign = mark === 'missed' || mark === 'paused' ? SIGN[mark] : null
+      return (
+        <Text
+          key={mark}
+          as='li'
+          size='2xs'
+          className='text-sb-ink/55 flex items-center gap-1.5'
+        >
+          <span
+            aria-hidden
+            className={cn('flex size-4 items-center justify-center rounded-full', DAY_MARK_CLASS[mark])}
+          >
+            {Sign && (
+              <Sign
+                className='size-2.5'
+                strokeWidth={3}
+              />
+            )}
+          </span>
+          {label}
+        </Text>
+      )
+    })}
+  </ul>
+)

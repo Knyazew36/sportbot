@@ -8,7 +8,7 @@ import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/miniapp'
 
 import { levelDomain, tickIndexes } from './trend-ticks'
-import { Eyebrow, Poster } from './Typography'
+import { Poster, Text } from './Typography'
 
 type Point = {
   /** Подпись на оси: «21 окт.» */
@@ -61,7 +61,7 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
     value: `${format(value)}${unit ? ` ${unit}` : ''}`,
     position: 'insideBottomRight' as const,
     fontSize: 11,
-    fill: 'color-mix(in oklab, var(--sb-ink) 70%, transparent)',
+    fill: 'color-mix(in oklab, var(--sb-ink) 55%, transparent)',
   })
   const still = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Ось по номеру точки, а не по подписи: у двух точек может совпасть дата, и по подписи они слипнутся
@@ -85,7 +85,7 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
         dy={12}
         textAnchor={anchor}
         fontSize={11}
-        fill='color-mix(in oklab, var(--sb-ink) 70%, transparent)'
+        fill='color-mix(in oklab, var(--sb-ink) 55%, transparent)'
       >
         {data[Number(payload?.value)]?.label ?? ''}
       </text>
@@ -100,27 +100,32 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
             <Poster
               size='md'
               numeric
+              className='normal-case'
             >
               {format(point.value)}
               {unit && ` ${unit}`}
             </Poster>
-            <Eyebrow
-              as='p'
-              className='mt-1.5'
+            <Text
+              size='xs'
+              className='text-sb-ink/55 mt-1.5'
             >
-              {picked == null && index === last ? 'последняя · ' : ''}
+              {picked == null && index === last ? 'последняя, ' : ''}
               {point.title ?? point.label}
-            </Eyebrow>
+            </Text>
           </div>
         )}
         {picked == null && (
-          <Eyebrow
-            tone='primary'
-            className='flex shrink-0 items-center gap-1'
+          <Text
+            as='span'
+            size='2xs'
+            className='text-sb-ink/55 flex shrink-0 items-center gap-1'
           >
-            <PointerIcon className='size-3.5' />
+            <PointerIcon
+              className='size-3.5'
+              aria-hidden
+            />
             {hint}
-          </Eyebrow>
+          </Text>
         )}
       </div>
       <div
@@ -143,14 +148,14 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
             {/* Вместо безымянной сетки — две подписанные линии: максимум и минимум ряда */}
             <ReferenceLine
               y={scale.max}
-              stroke='var(--sb-rule)'
+              stroke='color-mix(in oklab, var(--sb-ink) 10%, transparent)'
               strokeWidth={1}
               label={scaleLabel(scale.max)}
             />
             {scale.max > scale.min && (
               <ReferenceLine
                 y={scale.min}
-                stroke='var(--sb-rule)'
+                stroke='color-mix(in oklab, var(--sb-ink) 10%, transparent)'
                 strokeWidth={1}
                 label={scaleLabel(scale.min)}
               />
@@ -179,11 +184,13 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
               type={curve === 'step' ? 'step' : 'linear'}
               dataKey='value'
               stroke='var(--sb-blue)'
-              strokeWidth={2}
+              strokeWidth={2.5}
+              strokeLinecap='round'
+              strokeLinejoin='round'
               fill='none'
               dot={
                 data.length <= MAX_DOTS
-                  ? { r: 3, fill: 'var(--sb-blue)', stroke: 'var(--sb-paper)', strokeWidth: 1.5 }
+                  ? { r: 3, fill: 'var(--sb-blue)', stroke: 'var(--sb-sheet)', strokeWidth: 1.5 }
                   : false
               }
               activeDot={false}
@@ -204,7 +211,7 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
                 y={point.value}
                 r={6}
                 fill='var(--sb-blue)'
-                stroke='var(--sb-paper)'
+                stroke='var(--sb-sheet)'
                 strokeWidth={2}
               />
             )}

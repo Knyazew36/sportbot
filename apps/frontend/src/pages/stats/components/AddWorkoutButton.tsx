@@ -2,7 +2,7 @@ import { PlusIcon } from 'lucide-react'
 
 import { useState } from 'react'
 
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 
 import { ManualWorkoutSheet } from './ManualWorkoutSheet'
 
@@ -11,14 +11,14 @@ export const AddWorkoutButton = () => {
   const [open, setOpen] = useState(false)
   return (
     <div className='px-gutter'>
-      <Button
-        variant='outline'
+      <SoftButton
+        variant='tonal'
         className='w-full'
         onClick={() => setOpen(true)}
       >
-        <PlusIcon />
+        <PlusIcon aria-hidden />
         Добавить тренировку вручную
-      </Button>
+      </SoftButton>
       <ManualWorkoutSheet
         open={open}
         onOpenChange={setOpen}

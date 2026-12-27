@@ -5,7 +5,8 @@ import { useDeleteWorkout } from '@sportbot/api/entities/workout'
 import { ShareWorkoutButton } from '@/features/share-workout/ShareWorkoutButton'
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
 import { StickyFooter } from '@/shared/ui/kit/Screen'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+
 
 
 type WorkoutStatsFooterProps = {
@@ -22,12 +23,12 @@ export const WorkoutStatsFooter = ({ workoutId, back }: WorkoutStatsFooterProps)
     <StickyFooter className='grid grid-cols-[1fr_auto] gap-2'>
       <ShareWorkoutButton
         workoutId={workoutId}
-        size='lg'
+        soft
       />
       <ConfirmAction
         trigger={
-          <Button
-            variant='outline'
+          <SoftButton
+            variant='danger'
             size='lg'
             aria-label='Удалить тренировку'
           />

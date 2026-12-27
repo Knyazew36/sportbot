@@ -1,24 +1,15 @@
-import { ChevronLeftIcon, ChevronRightIcon, XIcon } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 
 import type { ReactNode } from 'react'
 
-import { cn } from '@/shared/lib/utils'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { DayCell, DayLegend, MonthGrid } from '@/shared/ui/kit/DayCell'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
+import { CELL_MARK, LEGEND, WEEKDAYS } from './calendar-cells'
 import { type DayMark, MARK_LABEL } from './marks'
-
-// Одна раскладка цвета на клетку и её образец в легенде
-const MARK_CELL: Record<DayMark, string> = {
-  done: 'bg-primary border-foreground text-primary-foreground',
-  skip: 'border-foreground/70 text-foreground/70',
-  pause: 'hatch border-border text-foreground/60',
-  plan: 'border-primary text-primary',
-  rest: 'text-foreground/55 border-transparent',
-}
-
-const LEGEND: DayMark[] = ['done', 'skip', 'plan', 'pause']
 
 type MonthCalendarProps = {
   month: string
@@ -28,7 +19,7 @@ type MonthCalendarProps = {
   selected?: number
   /** Сегодняшнее число, если показан текущий месяц: граница прошлого и будущего */
   today?: number
-  /** Итог месяца одной строкой: «9 тренировок · 2 пропуска» — чтобы не пересчитывать клетки */
+  /** Итог месяца одной строкой: «9 тренировок, 2 пропуска» — чтобы не пересчитывать клетки */
   summary?: string
   onSelect?: (day: number) => void
   /** Детали выбранного дня под календарём */
@@ -39,7 +30,7 @@ type MonthCalendarProps = {
 }
 
 // Календарь месяца с отметками дней: тренировка, пропуск, тренировочный день, пауза.
-// Нажимается только тренировка — у неё тень кнопки, остальные клетки просто показывают отметку
+// Нажимается только тренировка — остальные клетки просто показывают отметку
 export const MonthCalendar = ({
   month,
   lead,
@@ -52,119 +43,71 @@ export const MonthCalendar = ({
   onPrev,
   onNext,
 }: MonthCalendarProps) => (
-  <ScreenSection
-    title='Календарь'
-    action={
-      <div className='flex items-center gap-2'>
-        {onPrev && (
-          <Button
-            variant='outline'
+  <SoftSection title='Календарь'>
+    <Tile className='flex flex-col gap-4 px-3'>
+      <div className='flex items-center justify-between gap-2'>
+        {onPrev ? (
+          <SoftButton
+            variant='tonal'
             size='icon-sm'
             onClick={onPrev}
             aria-label='Прошлый месяц'
           >
-            <ChevronLeftIcon />
-          </Button>
+            <ChevronLeftIcon aria-hidden />
+          </SoftButton>
+        ) : (
+          <span className='size-9' />
         )}
-        <Poster as='span'>{month}</Poster>
-        {onNext && (
-          <Button
-            variant='outline'
+        <Title
+          as='h3'
+          size='md'
+          className='min-w-0 text-center'
+        >
+          {month}
+        </Title>
+        {onNext ? (
+          <SoftButton
+            variant='tonal'
             size='icon-sm'
             onClick={onNext}
             aria-label='Следующий месяц'
           >
-            <ChevronRightIcon />
-          </Button>
+            <ChevronRightIcon aria-hidden />
+          </SoftButton>
+        ) : (
+          <span className='size-9' />
         )}
       </div>
-    }
-  >
-    {summary && (
-      <Text
-        size='sm'
-        className='mb-1'
-      >
-        {summary}
-      </Text>
-    )}
-    <div className='grid grid-cols-7 gap-1.5'>
-      {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(d => (
-        <Eyebrow
-          key={d}
-          size='sm'
-          className='pb-1 text-center'
-        >
-          {d}
-        </Eyebrow>
-      ))}
-      {Array.from({ length: lead }, (_, i) => (
-        <span key={`lead-${i}`} />
-      ))}
-      {days.map(({ day, mark }) => {
-        const label = `${day} ${month.toLowerCase()}${day === today ? ', сегодня' : ''}: ${MARK_LABEL[mark]}`
-        const todayDot = day === today && <span className='absolute bottom-1 size-1 rounded-full bg-current' />
-        const cellClass = cn(
-          'relative flex aspect-square items-center justify-center border-[1.5px] text-[13px]',
-          MARK_CELL[mark],
-          selected === day && 'ring-foreground ring-offset-background ring-2 ring-offset-2',
-        )
-        return mark === 'done' && onSelect ? (
-          <button
-            key={day}
-            type='button'
-            onClick={() => onSelect(day)}
-            aria-label={`${label}, открыть`}
-            aria-pressed={selected === day}
-            className={cn(
-              cellClass,
-              'font-display text-[17px] font-bold shadow-[2px_2px_0_var(--sb-ink)] transition-[translate,box-shadow] duration-100 active:translate-[2px] active:shadow-none',
-            )}
-          >
-            {day}
-            {todayDot}
-          </button>
-        ) : (
-          <div
-            key={day}
-            role='img'
-            aria-label={label}
-            className={cn(cellClass, mark === 'done' && 'font-display text-[17px] font-bold')}
-          >
-            {day}
-            {mark === 'skip' && (
-              <XIcon
-                className='absolute inset-0 m-auto size-full p-1 opacity-60'
-                strokeWidth={1.25}
-              />
-            )}
-            {todayDot}
-          </div>
-        )
-      })}
-    </div>
-    <ul className='mt-1 flex flex-wrap gap-x-4 gap-y-2'>
-      {LEGEND.map(m => (
+      {summary && (
         <Text
-          as='li'
-          key={m}
-          size='2xs'
-          tone='soft'
-          className='flex items-center gap-1.5'
+          size='sm'
+          className='text-sb-ink/55 text-center text-balance'
         >
-          <span className={cn('relative size-3 border-[1.5px]', MARK_CELL[m])}>
-            {/* Пропуск и тренировочный день иначе отличались бы только цветом рамки */}
-            {m === 'skip' && (
-              <XIcon
-                className='absolute inset-0 size-full opacity-60'
-                strokeWidth={2}
-              />
-            )}
-          </span>
-          {MARK_LABEL[m]}
+          {summary}
         </Text>
-      ))}
-    </ul>
+      )}
+      <MonthGrid weekdays={WEEKDAYS}>
+        {Array.from({ length: lead }, (_, i) => (
+          <span key={`lead-${i}`} />
+        ))}
+        {days.map(({ day, mark }) => {
+          const label = `${day} ${month.toLowerCase()}${day === today ? ', сегодня' : ''}: ${MARK_LABEL[mark]}`
+          const open = mark === 'done' && onSelect
+          return (
+            <DayCell
+              key={day}
+              number={day}
+              mark={CELL_MARK[mark]}
+              isToday={day === today}
+              selected={selected === day}
+              onClick={open ? () => onSelect(day) : undefined}
+              ariaLabel={open ? `${label}, открыть` : label}
+            />
+          )
+        })}
+      </MonthGrid>
+      <DayLegend items={LEGEND} />
+    </Tile>
     {children}
-  </ScreenSection>
+  </SoftSection>
 )

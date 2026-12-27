@@ -1,7 +1,7 @@
 import type { WorkoutSummary } from '@sportbot/api/entities/workout'
 
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
 import { Poster } from '@/shared/ui/kit/Typography'
 
 // Пульс и калории с часов — их читает приложение из Health Connect, веб только показывает
@@ -13,10 +13,10 @@ export const SummaryHealth = ({ health }: { health: NonNullable<WorkoutSummary['
   ].filter(r => r.value !== null)
 
   return (
-    <ScreenSection title='С часов'>
-      <List>
+    <SoftSection title='С часов'>
+      <RowGroup>
         {rows.map(r => (
-          <ListRow
+          <Row
             key={r.title}
             title={r.title}
             meta={r.unit}
@@ -24,6 +24,7 @@ export const SummaryHealth = ({ health }: { health: NonNullable<WorkoutSummary['
               <Poster
                 as='span'
                 size='sm'
+                tone='default'
                 numeric
               >
                 {r.value}
@@ -31,7 +32,7 @@ export const SummaryHealth = ({ health }: { health: NonNullable<WorkoutSummary['
             }
           />
         ))}
-      </List>
-    </ScreenSection>
+      </RowGroup>
+    </SoftSection>
   )
 }

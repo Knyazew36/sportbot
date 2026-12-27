@@ -1,13 +1,13 @@
 import { useRecords } from '@sportbot/api/entities/stats'
 
 import { ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
-import { List } from '@/shared/ui/kit/ListRow'
+import { RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
 
 import { exerciseStatsLink, statsLink } from './links'
 import { type Period, PERIOD_TEXT, periodDays } from './periods'
 import { RecordRow } from './RecordRow'
-import { StatsSection } from './StatsSection'
 
 const LAST = 5
 
@@ -18,12 +18,12 @@ export const RecordsSection = ({ period, userId }: { period: Period; userId?: nu
   if (!records.data?.length) return null
 
   return (
-    <StatsSection
+    <SoftSection
       title='Рекорды'
       aside={PERIOD_TEXT[period]}
       note='Тренировки, где лучший подход побил все прежние. Справа — на сколько.'
     >
-      <List>
+      <RowGroup>
         {records.data.map(r => (
           <RecordRow
             key={`${r.exerciseId}-${r.date}`}
@@ -31,14 +31,13 @@ export const RecordsSection = ({ period, userId }: { period: Period; userId?: nu
             to={exerciseStatsLink(r.exerciseId, { userId, period })}
           />
         ))}
-      </List>
-      <ButtonLink
+      </RowGroup>
+      <SoftLink
         to={statsLink(ROUTES.STATS_RECORDS, { userId, period })}
-        variant='outline'
-        className='w-full'
+        variant='tonal'
       >
         Все рекорды
-      </ButtonLink>
-    </StatsSection>
+      </SoftLink>
+    </SoftSection>
   )
 }

@@ -1,6 +1,6 @@
 import { useBodyWeightStats } from '@sportbot/api/entities/stats'
 import { relativeStrength } from '@sportbot/api/lib/strength'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
 
 /** Вес тела за год: последняя запись нужна, даже если взвешивались давно */
 const WEIGHT_DAYS = 365
@@ -18,14 +18,13 @@ export const RelativeStrength = ({ e1rm }: { e1rm: number }) => {
   return (
     <Text
       size='sm'
-      tone='muted'
-      className='mt-3'
+      className='text-sb-ink/55 px-2'
     >
-      <Eyebrow>Относительно веса тела </Eyebrow>
+      Относительно веса тела{' '}
       <Poster
         as='span'
-        size='sm'
-        tone='primary'
+        size='xs'
+        tone='default'
       >
         ×{ratioText(ratio)}
       </Poster>{' '}

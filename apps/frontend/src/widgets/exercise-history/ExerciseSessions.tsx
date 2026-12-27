@@ -2,10 +2,10 @@ import { type ProgressUnit, sessionRestsText, sessionSetText, useProgressSession
 import type { WeightMode } from '@sportbot/api/lib/weight-mode'
 import { formatDate } from '@/shared/lib/format'
 import { cn } from '@/shared/lib/utils'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
 import { LoadMore } from '@/shared/ui/kit/LoadMore'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { Text } from '@/shared/ui/kit/Typography'
 
 type ExerciseSessionsProps = { exerciseId: number; unit: ProgressUnit; weightMode: WeightMode; userId?: number }
 
@@ -15,63 +15,58 @@ export const ExerciseSessions = ({ exerciseId, unit, weightMode, userId }: Exerc
   const sessions = useProgressSessions(exerciseId, userId)
 
   return (
-    <>
+    <div className='flex flex-col gap-2'>
       <QueryScreen
         query={sessions}
         className=''
       >
         {d => (
-          <List>
+          <RowGroup>
             {d.pages
               .flatMap(p => p.items ?? [])
               .map(s => {
                 const rests = sessionRestsText(s.sets)
                 return (
-                  <ListRow
+                  <Row
                     key={s.id}
                     title={formatDate(s.date, 'd MMMM')}
                     trail={
                       s.isRecord && (
-                        <Eyebrow
-                          size='sm'
-                          tone='primary'
+                        <Text
+                          as='span'
+                          size='xs'
+                          className='text-sb-gold font-semibold'
                         >
                           рекорд
-                        </Eyebrow>
+                        </Text>
                       )
                     }
-                  >
-                    <Text
-                      as='div'
-                      size='sm'
-                      tone='muted'
-                      className='mt-1 flex flex-wrap gap-x-3'
-                    >
-                      {s.sets.map((set, i) => (
-                        <span
-                          key={i}
-                          className={cn(i === s.bestIndex && 'text-foreground font-semibold')}
+                    meta={
+                      <>
+                        <Text
+                          as='span'
+                          size='sm'
+                          className='flex flex-wrap gap-x-3 tabular-nums'
                         >
-                          {sessionSetText(set, unit, weightMode)}
-                        </span>
-                      ))}
-                    </Text>
-                    {rests && (
-                      <Text
-                        size='xs'
-                        tone='muted'
-                        className='mt-1 tabular-nums'
-                      >
-                        {rests}
-                      </Text>
-                    )}
-                  </ListRow>
+                          {s.sets.map((set, i) => (
+                            <span
+                              key={i}
+                              className={cn(i === s.bestIndex && 'text-sb-ink font-semibold')}
+                            >
+                              {sessionSetText(set, unit, weightMode)}
+                            </span>
+                          ))}
+                        </Text>
+                        {rests && <span className='mt-1 block tabular-nums'>{rests}</span>}
+                      </>
+                    }
+                  />
                 )
               })}
-          </List>
+          </RowGroup>
         )}
       </QueryScreen>
       <LoadMore query={sessions} />
-    </>
+    </div>
   )
 }

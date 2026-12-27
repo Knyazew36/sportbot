@@ -1,15 +1,16 @@
 import { WEEKLY_SETS_MAX, WEEKLY_SETS_MIN } from '@sportbot/api/lib/strength'
 import { ChevronRightIcon } from 'lucide-react'
-import { motion } from 'motion/react'
 import { Link } from 'react-router'
 
 import type { ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/utils'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { RangeBar } from '@/shared/ui/kit/RangeBar'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Poster, Text } from '@/shared/ui/kit/Typography'
 
 import { ZONE_LABEL, zoneOf } from './muscle-zones'
-import { StatsSection } from './StatsSection'
 
 export type MuscleLoadItem = { muscleId?: number; name: string; sets: number; forgotten?: boolean }
 
@@ -28,7 +29,7 @@ type MuscleLoadProps = {
   linkTo?: (item: MuscleLoadItem) => string
 }
 
-// Нагрузка по мышцам: полосы в подходах, забытые группы заштрихованы
+// Нагрузка по мышцам: полосы в подходах, забытые группы отмечены пунктиром
 export const MuscleLoad = ({
   items,
   title = 'Нагрузка по мышцам',
@@ -41,103 +42,116 @@ export const MuscleLoad = ({
   // Шкала не короче нормы, иначе зона 10–20 не поместилась бы
   const max = Math.max(...items.map(m => m.sets), WEEKLY_SETS_MAX)
   const rowClass = cn(
-    'grid items-center gap-3',
-    linkTo ? 'grid-cols-[104px_1fr_44px_16px]' : 'grid-cols-[104px_1fr_44px]',
+    'grid min-h-10 items-center gap-2.5',
+    linkTo ? 'grid-cols-[92px_1fr_32px_16px]' : 'grid-cols-[92px_1fr_32px]',
   )
   return (
-    <StatsSection
+    <SoftSection
       title={title}
       aside={aside}
       note={note}
     >
-      {summary && <Text size='sm'>{summary}</Text>}
+      {summary && (
+        <Tile tone='accent'>
+          <Text
+            size='sm'
+            className='font-medium'
+          >
+            {summary}
+          </Text>
+        </Tile>
+      )}
       {map}
-      {/* Шкала одна на все строки: без чисел зона ориентира была бы просто полосой */}
-      <div
-        aria-hidden
-        className={cn(rowClass, !items.length && 'hidden')}
-      >
-        <span />
-        <Text as='span' size='2xs' className='text-foreground/70 relative h-4'>
-          <span className='absolute left-0'>0</span>
-          <span
-            className='absolute -translate-x-1/2'
-            style={{ left: `${(WEEKLY_SETS_MIN / max) * 100}%` }}
-          >
-            {WEEKLY_SETS_MIN}
-          </span>
-          <span
-            className='absolute -translate-x-1/2'
-            style={{ left: `${(WEEKLY_SETS_MAX / max) * 100}%` }}
-          >
-            {WEEKLY_SETS_MAX}
-          </span>
-        </Text>
-      </div>
-      <ul className='flex flex-col gap-2'>
-        {items.map((m, i) => (
-          <MuscleRow
-            key={m.name}
-            to={linkTo?.(m)}
+      {items.length > 0 && (
+        <Tile className='flex flex-col gap-1'>
+          {/* Шкала одна на все строки: без чисел зона ориентира была бы просто полосой */}
+          <div
+            aria-hidden
             className={rowClass}
-            label={`${m.name}: ${m.sets.toString().replace('.', ',')} подходов в неделю, ${ZONE_LABEL[zoneOf(m)]}`}
           >
+            <span />
             <Text
               as='span'
-              size='sm'
-              tone={m.forgotten ? 'muted' : 'inherit'}
+              size='2xs'
+              className='text-sb-ink/55 relative h-4'
             >
-              {m.name}
-              {!m.forgotten && (
-                <Eyebrow
-                  size='sm'
-                  className='mt-0.5 block'
-                >
-                  {ZONE_LABEL[zoneOf(m)]}
-                </Eyebrow>
-              )}
+              <span className='absolute left-0'>0</span>
+              <span
+                className='absolute -translate-x-1/2'
+                style={{ left: `${(WEEKLY_SETS_MIN / max) * 100}%` }}
+              >
+                {WEEKLY_SETS_MIN}
+              </span>
+              <span
+                className='absolute -translate-x-1/2'
+                style={{ left: `${(WEEKLY_SETS_MAX / max) * 100}%` }}
+              >
+                {WEEKLY_SETS_MAX}
+              </span>
             </Text>
-            {m.forgotten ? (
-              <span className='hatch border-foreground/30 text-foreground/70 flex h-6 items-center border border-dashed px-2'>
-                <Eyebrow
-                  size='sm'
-                  tone='inherit'
-                  className='bg-background px-1'
+          </div>
+          <ul className='flex flex-col gap-1'>
+            {items.map((m, i) => (
+              <MuscleRow
+                key={m.name}
+                to={linkTo?.(m)}
+                className={rowClass}
+                label={`${m.name}: ${m.sets.toString().replace('.', ',')} подходов в неделю, ${ZONE_LABEL[zoneOf(m)]}`}
+              >
+                <span className='flex min-w-0 flex-col gap-0.5'>
+                  <Text
+                    as='span'
+                    size='sm'
+                    className={cn('font-medium wrap-break-word', m.forgotten && 'text-sb-ink/55')}
+                  >
+                    {m.name}
+                  </Text>
+                  {!m.forgotten && (
+                    <Text
+                      as='span'
+                      size='2xs'
+                      className='text-sb-ink/55'
+                    >
+                      {ZONE_LABEL[zoneOf(m)]}
+                    </Text>
+                  )}
+                </span>
+                {m.forgotten ? (
+                  <Text
+                    as='span'
+                    size='2xs'
+                    className='border-sb-ink/20 text-sb-ink/55 flex h-6 items-center rounded-full border border-dashed px-2.5'
+                  >
+                    забыто
+                  </Text>
+                ) : (
+                  <RangeBar
+                    value={m.sets}
+                    max={max}
+                    from={WEEKLY_SETS_MIN}
+                    to={WEEKLY_SETS_MAX}
+                    delay={0.25 + i * 0.05}
+                  />
+                )}
+                <Poster
+                  as='span'
+                  size='xs'
+                  className='text-right'
                 >
-                  забыто
-                </Eyebrow>
-              </span>
-            ) : (
-              <span className='relative h-6'>
-                {/* Зона нормы: подсказывает, мало или много, не споря с самой полосой */}
-                <span
-                  aria-hidden
-                  className='bg-primary/10 border-primary/40 absolute inset-y-0 border-x border-dashed'
-                  style={{
-                    left: `${(WEEKLY_SETS_MIN / max) * 100}%`,
-                    width: `${((WEEKLY_SETS_MAX - WEEKLY_SETS_MIN) / max) * 100}%`,
-                  }}
-                />
-                <motion.span
-                  className='bg-primary relative block h-full rounded-r-[4px]'
-                  initial={{ width: 0 }}
-                  animate={{ width: `${(m.sets / max) * 100}%` }}
-                  transition={{ delay: 0.25 + i * 0.05, duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
-                />
-              </span>
-            )}
-            <Poster
-              as='span'
-              size='sm'
-              className='text-right'
-            >
-              {m.sets.toString().replace('.', ',')}
-            </Poster>
-            {linkTo && <ChevronRightIcon className='text-foreground/40 size-4' />}
-          </MuscleRow>
-        ))}
-      </ul>
-    </StatsSection>
+                  {m.sets.toString().replace('.', ',')}
+                </Poster>
+                {linkTo && (
+                  <ChevronRightIcon
+                    className='text-sb-ink/35 size-4'
+                    aria-hidden
+                  />
+                )}
+              </MuscleRow>
+            ))}
+          </ul>
+        </Tile>
+      )}
+    </SoftSection>
   )
 }
 
@@ -150,7 +164,10 @@ const MuscleRow = ({ to, className, label, children }: MuscleRowProps) => (
       <Link
         to={to}
         aria-label={label}
-        className={cn(className, 'active:bg-foreground/5 -mx-1 px-1 py-0.5')}
+        className={cn(
+          className,
+          'rounded-inner active:bg-sb-ink/5 focus-visible:outline-2 focus-visible:outline-(--sb-focus,var(--sb-blue))',
+        )}
       >
         {children}
       </Link>

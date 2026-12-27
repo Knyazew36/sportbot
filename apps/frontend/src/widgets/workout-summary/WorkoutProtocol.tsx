@@ -1,17 +1,17 @@
 import { doneOrder, lastText, useWorkout } from '@sportbot/api/entities/workout'
 import { CheckIcon, MinusIcon } from 'lucide-react'
 
-import { ExerciseBlocks } from '@/shared/ui/kit/ExerciseBlocks'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
+import { ExerciseClusters } from '@/shared/ui/kit/ExerciseClusters'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Poster, Text } from '@/shared/ui/kit/Typography'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Text } from '@/shared/ui/kit/Typography'
 
 // Журнал: что сделано по каждому упражнению — в итоге тренировки и на её странице из календаря
 export const WorkoutProtocol = ({ workoutId }: { workoutId: number }) => {
   const workout = useWorkout(workoutId)
   return (
-    <ScreenSection title='Журнал'>
+    <SoftSection title='Журнал'>
       <QueryScreen
         query={workout}
         className=''
@@ -23,45 +23,33 @@ export const WorkoutProtocol = ({ workoutId }: { workoutId: number }) => {
             <>
               {order.reordered && (
                 <Text
-                  size='sm'
-                  tone='muted'
+                  size='xs'
+                  className='text-sb-ink/55 px-2'
                 >
                   По порядку выполнения — он отличался от плана
                 </Text>
               )}
-              <List>
-                <ExerciseBlocks items={order.items}>
+              <RowGroup>
+                <ExerciseClusters items={order.items}>
                   {e => (
-                    <ListRow
+                    <Row
                       key={e.id}
-                      lead={
-                        e.done ? (
-                          <CheckIcon
-                            className='size-4'
-                            strokeWidth={2.5}
-                          />
-                        ) : (
-                          <MinusIcon className='text-foreground/30 size-4' />
-                        )
-                      }
+                      icon={e.done ? CheckIcon : MinusIcon}
                       title={e.name}
-                    >
-                      <Poster
-                        size='xs'
-                        tone='soft'
-                        className='mt-1 tracking-[0.01em]'
-                      >
-                        {lastText({ date: w.date, sets: e.sets }, e.measure, e.weightMode) ??
-                          (e.done ? 'без записи подходов' : 'не делал')}
-                      </Poster>
-                    </ListRow>
+                      meta={
+                        <span className='tabular-nums'>
+                          {lastText({ date: w.date, sets: e.sets }, e.measure, e.weightMode) ??
+                            (e.done ? 'без записи подходов' : 'не делал')}
+                        </span>
+                      }
+                    />
                   )}
-                </ExerciseBlocks>
-              </List>
+                </ExerciseClusters>
+              </RowGroup>
             </>
           )
         }}
       </QueryScreen>
-    </ScreenSection>
+    </SoftSection>
   )
 }

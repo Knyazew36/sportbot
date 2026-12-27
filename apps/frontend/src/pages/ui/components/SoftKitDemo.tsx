@@ -19,20 +19,23 @@ import {
 import { type ReactNode, useState } from 'react'
 
 import { Banner } from '@/shared/ui/kit/Banner'
+import { BigStat } from '@/shared/ui/kit/BigStat'
 import { Chip, ChipRow } from '@/shared/ui/kit/Chip'
 import { ChoiceGroup, ChoiceTile } from '@/shared/ui/kit/ChoiceTile'
 import { CountDot } from '@/shared/ui/kit/CountDot'
-import { DayCell, MonthGrid } from '@/shared/ui/kit/DayCell'
+import { DayCell, DayLegend, MonthGrid } from '@/shared/ui/kit/DayCell'
 import { FactList, FactRow } from '@/shared/ui/kit/FactRow'
 import { FilterChip } from '@/shared/ui/kit/FilterChip'
 import { KeyButton, KeyLink } from '@/shared/ui/kit/KeyButton'
 import { NavTile } from '@/shared/ui/kit/NavTile'
+import { RangeBar } from '@/shared/ui/kit/RangeBar'
 import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
 import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle'
 import { SectionHead } from '@/shared/ui/kit/SectionHead'
 import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty'
 import { SoftFieldBox, SoftInput, SoftTextarea } from '@/shared/ui/kit/SoftField'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
 import { SoftSwitch } from '@/shared/ui/kit/SoftSwitch'
 import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
@@ -133,6 +136,39 @@ export const SoftKitDemo = () => {
         >
           Ссылка xl
         </KeyLink>
+      </Group>
+
+      <Group title='Статистика'>
+        <div className='-mx-gutter'>
+          <SoftSection
+            title='Поднято'
+            aside='за месяц'
+            note='Вес × повторы по всем подходам.'
+          >
+            <Tile className='flex flex-col gap-4'>
+              <BigStat
+                value='12 480'
+                unit='кг'
+                caption='за 9 тренировок'
+              >
+                Как и за прошлый месяц.
+              </BigStat>
+              <RangeBar
+                value={14}
+                max={24}
+                from={10}
+                to={20}
+              />
+              <DayLegend
+                items={[
+                  { mark: 'done', label: 'Тренировка' },
+                  { mark: 'missed', label: 'Пропуск' },
+                  { mark: 'paused', label: 'Пауза' },
+                ]}
+              />
+            </Tile>
+          </SoftSection>
+        </div>
       </Group>
 
       <Group title='Шапки'>

@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 
 import { BarTrend, type TrendBar } from '@/shared/ui/kit/BarTrend'
-import { Eyebrow, Poster, Text, Unit } from '@/shared/ui/kit/Typography'
-
-import { StatsSection } from './StatsSection'
+import { BigStat } from '@/shared/ui/kit/BigStat'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Text } from '@/shared/ui/kit/Typography'
 
 type TrendSectionProps = {
   title: string
@@ -46,53 +47,37 @@ export const TrendSection = ({
   hint,
   empty,
 }: TrendSectionProps) => (
-  <StatsSection
+  <SoftSection
     title={title}
     aside={aside}
     note={note}
   >
-    <div>
-      <Poster
-        size='3xl'
-        numeric
+    <Tile className='flex flex-col gap-5'>
+      <BigStat
+        value={headline ?? '—'}
+        unit={unit}
+        caption={caption}
       >
-        {headline ?? '—'}
-        <Unit>{unit}</Unit>
-      </Poster>
-      {caption && (
-        <Eyebrow
-          as='p'
-          className='mt-3'
-        >
-          {caption}
-        </Eyebrow>
-      )}
-      {conclusion && (
+        {conclusion}
+      </BigStat>
+      {data.length > 1 ? (
+        <BarTrend
+          data={data}
+          initial={initial}
+          unit={barUnit}
+          format={format}
+          average={average}
+          hint={hint}
+          label={`${title}: ${note}`}
+        />
+      ) : (
         <Text
           size='sm'
-          className='mt-2'
+          className='text-sb-ink/55'
         >
-          {conclusion}
+          {empty}
         </Text>
       )}
-    </div>
-    {data.length > 1 ? (
-      <BarTrend
-        data={data}
-        initial={initial}
-        unit={barUnit}
-        format={format}
-        average={average}
-        hint={hint}
-        label={`${title}: ${note}`}
-      />
-    ) : (
-      <Text
-        size='sm'
-        tone='muted'
-      >
-        {empty}
-      </Text>
-    )}
-  </StatsSection>
+    </Tile>
+  </SoftSection>
 )
