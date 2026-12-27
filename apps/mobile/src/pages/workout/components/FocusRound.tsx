@@ -5,7 +5,6 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withSequence,
-  withSpring,
   withTiming,
   ZoomIn,
   FadeIn,
@@ -20,6 +19,7 @@ import type { useStopwatch } from '@/shared/lib/hooks/use-stopwatch';
 import { cn } from '@/shared/lib/utils';
 import { haptic } from '@/shared/lib/haptics';
 import { KeyButton } from '@/shared/ui/kit/KeyButton';
+import { SLIDE } from '@/shared/ui/kit/motion';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { timerFontSize } from '@/shared/ui/kit/timer-size';
 import { Icon } from '@/shared/ui/kit/Icon';
@@ -64,7 +64,7 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
       return;
     }
     if (still || burstKey === undefined) return;
-    scale.set(withSequence(withTiming(1.04, { duration: 0 }), withSpring(1, { stiffness: 420, damping: 18 })));
+    scale.set(withSequence(withTiming(1.04, { duration: 0 }), withTiming(1, { ...SLIDE, duration: 240 })));
   }, [burstKey, scale, still]);
   const burst = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 

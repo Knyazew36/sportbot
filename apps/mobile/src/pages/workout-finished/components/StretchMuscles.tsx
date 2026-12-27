@@ -1,24 +1,25 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { pluralize } from '@front-cmdt/utils/pluralize';
 
 import type { CooldownStretch } from '@sportbot/api/entities/workout';
 import { capitalize } from '@/shared/lib/format';
 import { STRETCH_FORMS } from '@/shared/lib/plural-forms';
+import { SLIDE } from '@/shared/ui/kit/motion';
 import { SoftSection } from '@/shared/ui/kit/SoftSection';
 import { Tile } from '@/shared/ui/kit/Tile';
 import { Poster, Text } from '@/shared/ui/kit/Typography';
 
 import { countMuscles, MUSCLE_FORMS, VISIBLE } from '../model/count-muscles';
 
-// Полоса «потягивается» с упругим докатом — само движение и есть растяжка
+// Полоса «потягивается» от нуля — само движение и есть растяжка
 const Bar = ({ share, index }: { share: number; index: number }) => {
   const still = useReducedMotion();
   const scale = useSharedValue(still ? 1 : 0);
   useEffect(() => {
     if (still) return;
-    scale.set(withDelay(250 + index * 70, withSpring(1, { stiffness: 260, damping: 14 })));
+    scale.set(withDelay(250 + index * 70, withTiming(1, SLIDE)));
   }, [index, scale, still]);
   const style = useAnimatedStyle(() => ({ transform: [{ scaleX: scale.value }] }));
   return (

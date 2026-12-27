@@ -1,5 +1,5 @@
 import { formatDate } from '@/shared/lib/format'
-import type { TrendBar } from '@/shared/ui/kit/BarTrend'
+import type { TrendBar } from './SoftBarTrend'
 
 // Порт widgets/stats/week-points.ts: недели статистики — в периоды, месяцы и столбцы графика
 

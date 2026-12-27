@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Search, X } from 'lucide-react-native';
 
 import { Icon } from './Icon';
-import type { InputRef } from './Input';
+import type { InputRef } from './KitTextInput';
 import { SoftButton } from './SoftButton';
 import { SoftInput } from './SoftField';
 

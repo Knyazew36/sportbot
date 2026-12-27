@@ -32,10 +32,10 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
   return (
     <View className="bg-sb-paper flex-1 items-center justify-center gap-4 px-6">
-      <Text className="text-center text-lg font-semibold">Что-то пошло не так</Text>
-      <Text className="text-center text-sm opacity-70">{error.message}</Text>
-      <Pressable onPress={retry} className="rounded-xl bg-black px-6 py-3">
-        <Text className="font-semibold text-white">Попробовать снова</Text>
+      <Text className="text-sb-ink text-center text-lg font-semibold">Что-то пошло не так</Text>
+      <Text className="text-sb-ink text-center text-sm opacity-70">{error.message}</Text>
+      <Pressable onPress={retry} className="bg-sb-blue rounded-key px-6 py-4 active:opacity-80">
+        <Text className="text-sb-paper font-semibold">Попробовать снова</Text>
       </Pressable>
     </View>
   );
@@ -45,7 +45,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 // Без этого подходы, правки и завершение тренировки падали с «No mutationFn found»
 registerWorkoutQueue(queryClient);
 
-// Сплэш держим, пока не догрузились плакатные шрифты: без них первая отрисовка дёрнется
+// Сплэш держим, пока не догрузились шрифты: без них первая отрисовка дёрнется
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function LayoutRoot() {
@@ -81,7 +81,7 @@ function LayoutRoot() {
           {/* Диалоги подтверждения (AlertDialog) — последним, поверх всего */}
           <PortalHost />
         </PersistQueryClientProvider>
-        {/* Последним, поверх всего: плакатные шрифты к этому моменту уже загружены */}
+        {/* Последним, поверх всего: шрифты к этому моменту уже загружены */}
         {intro && <IntroPoster onDone={hideIntro} />}
       </ThemeProvider>
       </KeyboardProvider>

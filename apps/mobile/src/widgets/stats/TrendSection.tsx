@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 
-import type { TrendBar } from '@/shared/ui/kit/BarTrend';
 import { BigStat } from '@/shared/ui/kit/BigStat';
 import { SoftSection } from '@/shared/ui/kit/SoftSection';
 import { Tile } from '@/shared/ui/kit/Tile';
 import { Text } from '@/shared/ui/kit/Typography';
 
-import { SoftBarTrend } from './SoftBarTrend';
+import { SoftBarTrend, type TrendBar } from './SoftBarTrend';
 
 type TrendSectionProps = {
   title: string;

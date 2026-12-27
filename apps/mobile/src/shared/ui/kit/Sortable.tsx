@@ -1,10 +1,9 @@
-import { useEffect, useState, type Key, type ReactNode } from 'react';
+import { useEffect, type Key, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -12,7 +11,8 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptic } from '@/shared/lib/haptics';
 import { cn } from '@/shared/lib/utils';
-import { useTheme } from '@/shared/theme/ThemeProvider';
+
+import { SLIDE } from './motion';
 
 type SortableProps<T> = {
   items: readonly T[];
@@ -31,7 +31,7 @@ type SortableProps<T> = {
 };
 
 // Перестановка элементов за ручку — замена Reorder из motion фронта. Тянутый элемент едет за пальцем
-// с синей жёсткой тенью (whileDrag фронта), соседи расступаются. Порядок отдаётся наверх один раз — при отпускании
+// чуть крупнее и прозрачнее (без тени), соседи расступаются. Порядок отдаётся наверх один раз — при отпускании
 export const Sortable = <T,>({
   items,
   keyOf,
@@ -48,7 +48,6 @@ export const Sortable = <T,>({
   const offset = useSharedValue(0);
   // Порядок, при котором начали тянуть: сдвиги считаются по индексам и к другому порядку не относятся
   const dragOrder = useSharedValue('');
-  const [dragging, setDragging] = useState(-1);
   const order = items.map(keyOf).join('|');
 
   // Новый порядок пришёл от родителя — элементы уже на своих местах, сдвиги больше не нужны
@@ -63,7 +62,6 @@ export const Sortable = <T,>({
   const keys = items.map(keyOf);
 
   const finish = (from: number, to: number) => {
-    setDragging(-1);
     if (from < 0 || to < 0 || from === to) {
       active.set(-1);
       offset.set(0);
@@ -76,10 +74,7 @@ export const Sortable = <T,>({
     onReorder(next);
   };
 
-  const start = (index: number) => {
-    haptic.tap();
-    setDragging(index);
-  };
+  const start = () => haptic.tap();
 
   return (
     <View className={cn(axis === 'x' ? 'flex-row' : 'flex-col', className)} style={{ gap }}>
@@ -95,7 +90,6 @@ export const Sortable = <T,>({
           active={active}
           target={target}
           offset={offset}
-          dragging={dragging === index}
           onStart={start}
           onFinish={finish}
         >
@@ -117,8 +111,7 @@ type SortableItemProps = {
   active: SharedValue<number>;
   target: SharedValue<number>;
   offset: SharedValue<number>;
-  dragging: boolean;
-  onStart: (index: number) => void;
+  onStart: () => void;
   onFinish: (from: number, to: number) => void;
   children: (handle: (child: ReactNode) => ReactNode) => ReactNode;
 };
@@ -133,13 +126,10 @@ const SortableItem = ({
   active,
   target,
   offset,
-  dragging,
   onStart,
   onFinish,
   children,
 }: SortableItemProps) => {
-  const { colors } = useTheme();
-
   const pan = Gesture.Pan()
     .minDistance(0)
     .onStart(() => {
@@ -147,7 +137,7 @@ const SortableItem = ({
       active.set(index);
       target.set(index);
       offset.set(0);
-      scheduleOnRN(onStart, index);
+      scheduleOnRN(onStart);
     })
     .onUpdate((e) => {
       const moved = axis === 'x' ? e.translationX : e.translationY;
@@ -171,12 +161,12 @@ const SortableItem = ({
     .onEnd(() => {
       const from = active.value;
       const to = target.value;
-      // Встаёт на новое место пружиной, родитель тем временем переставит список
+      // Доезжает на новое место, родитель тем временем переставит список
       let shift = 0;
       const list = sizes.value;
       if (to > from) for (let i = from + 1; i <= to; i++) shift += (list[i] ?? 0) + gap;
       else for (let i = to; i < from; i++) shift -= (list[i] ?? 0) + gap;
-      offset.set(withSpring(shift, { stiffness: 520, damping: 40 }));
+      offset.set(withTiming(shift, { ...SLIDE, duration: 180 }));
       scheduleOnRN(onFinish, from, to);
     });
 
@@ -184,7 +174,7 @@ const SortableItem = ({
     // Родитель уже переставил список, а сброс из useEffect придёт только после отрисовки. Старые сдвиги
     // по новым индексам клали соседа поверх тянутого — элементы и так стоят на своих местах
     if (dragOrder.value !== order)
-      return { zIndex: 0, transform: [axis === 'x' ? { translateX: 0 } : { translateY: 0 }, { scale: 1 }] };
+      return { zIndex: 0, opacity: 1, transform: [axis === 'x' ? { translateX: 0 } : { translateY: 0 }, { scale: 1 }] };
     const from = active.value;
     const to = target.value;
     const self = from === index;
@@ -197,6 +187,7 @@ const SortableItem = ({
     const along = self ? offset.value : from < 0 ? 0 : withTiming(shift, { duration: 180 });
     return {
       zIndex: self ? 10 : 0,
+      opacity: withTiming(self ? 0.9 : 1, { duration: 120 }),
       transform: [
         axis === 'x' ? { translateX: along } : { translateY: along },
         { scale: self ? withTiming(1.02, { duration: 120 }) : 1 },
@@ -220,7 +211,7 @@ const SortableItem = ({
       }}
       // flex: 1 только для вертикального списка: в горизонтальной ленте (ScrollView без заданной
       // ширины) flex-basis 0 схлопывает обёртку и карточка суперсета обрезается
-      style={[style, dragging && { boxShadow: `6px 6px 0 ${colors.blue}` }, axis === 'y' && { flex: 1 }]}
+      style={[style, axis === 'y' && { flex: 1 }]}
     >
       {children(handle)}
     </Animated.View>

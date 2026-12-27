@@ -4,7 +4,6 @@ import { Inbox, TriangleAlert, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/shared/lib/utils';
 
-import { ButtonBlockContext } from './button-block';
 import { Icon } from './Icon';
 import { Label } from './label';
 import { Title } from './Typography';
@@ -36,10 +35,7 @@ export const SoftEmpty = ({ icon, title, description, action, tone = 'empty', cl
         </Label>
       </View>
       {action ? (
-        // Старые Button внутри тоже встают во всю ширину
-        <ButtonBlockContext.Provider value>
-          <View className="w-full max-w-80 gap-2">{action}</View>
-        </ButtonBlockContext.Provider>
+        <View className="w-full max-w-80 gap-2">{action}</View>
       ) : null}
     </View>
   );

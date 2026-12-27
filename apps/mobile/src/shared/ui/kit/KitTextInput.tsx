@@ -12,13 +12,15 @@ const SheetTextInput = withUniwind(BottomSheetTextInput, {
   selectionHandleColor: { fromClassName: 'selectionHandleColorClassName', styleProperty: 'accentColor' },
 });
 
+export type InputRef = ComponentRef<typeof TextInput>;
+
 type KitTextInputProps = TextInputProps & {
   className?: string;
   placeholderTextColorClassName?: string;
   cursorColorClassName?: string;
   selectionColorClassName?: string;
   selectionHandleColorClassName?: string;
-  ref?: Ref<ComponentRef<typeof TextInput>>;
+  ref?: Ref<InputRef>;
 };
 
 // Сырой ввод для полей kit. Внутри шторки — BottomSheetTextInput: только его фокус поднимает шторку над

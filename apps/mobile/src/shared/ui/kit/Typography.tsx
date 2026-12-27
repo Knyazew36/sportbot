@@ -13,7 +13,6 @@ import { cn } from '@/shared/lib/utils';
 // Типографика Спортбота — порт shared/ui/kit/Typography.tsx. Четыре голоса:
 //   Poster  — плакатный кондензированный: заголовки и цифры
 //   Title   — названия из данных: тренировка, упражнение, программа, имя
-//   Lead    — приглушённая вводная строка перед заголовком
 //   Eyebrow — метка капсом с разрядкой: заголовок секции, подпись над значением
 //   Text    — основной гротеск: абзацы, строки списков, пояснения
 // На страницах выбирают size и tone, а не подбирают классы; className — для раскладки.
@@ -37,10 +36,10 @@ const TONE = {
   /** Фоновая цифра или буква: номер комплекса, неактивный билет */
   faint: 'text-foreground/35',
   danger: 'text-destructive',
-  /** На чёрной плашке InkPanel */
+  /** На тёмной плашке */
   inverse: 'text-background',
   inverseMuted: 'text-background/60',
-  /** Цвет у контейнера (TextClassContext), иначе обычный. По умолчанию у Poster, Lead и Text */
+  /** Цвет у контейнера (TextClassContext), иначе обычный. По умолчанию у Poster и Text */
   inherit: '',
 } as const;
 
@@ -262,22 +261,6 @@ type TitleProps = BaseProps & { size?: keyof typeof TITLE_SIZE };
 // Названия из данных (тренировка, упражнение, программа, имя): обычный регистр и перенос по словам
 export const Title = ({ size = 'md', tone = 'inherit', className, ...props }: TitleProps) => (
   <RNText {...props} className={cn('font-sans-bold', TITLE_SIZE[size], useToneClass(tone), className)} />
-);
-
-// ── Lead ────────────────────────────────────────────────────────────────────
-
-const LEAD_SIZE = {
-  sm: 'text-[14px] leading-[18.2px] tracking-[-0.28px]',
-  md: 'text-[15px] leading-[18.75px] tracking-[-0.3px]',
-  lg: 'text-[16px] leading-[20px] tracking-[-0.32px]',
-  xl: 'text-[18px] leading-[22px] tracking-[-0.36px]',
-} as const;
-
-type LeadProps = BaseProps & { size?: keyof typeof LEAD_SIZE };
-
-// Вводная строка перед плакатным заголовком: «сегодня на очереди —»
-export const Lead = ({ size = 'lg', tone = 'inherit', className, ...props }: LeadProps) => (
-  <RNText {...props} className={cn('font-sans opacity-60', LEAD_SIZE[size], useToneClass(tone), className)} />
 );
 
 // ── Eyebrow ─────────────────────────────────────────────────────────────────

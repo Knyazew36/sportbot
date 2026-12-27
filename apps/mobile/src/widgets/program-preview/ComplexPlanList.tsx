@@ -6,9 +6,9 @@ import { Text, Title } from '@/shared/ui/kit/Typography';
 
 type ComplexPlanListProps = {
   complex: Pick<ProgramComplex, 'exercises' | 'cardioName' | 'cardioMinutes'>;
-  /** Разминка перед упражнением 01 — нулевым номером; номера строк только вместе с ней */
+  /** Разминка перед первым упражнением — нулевым номером; номера строк только вместе с ней */
   warmupMinutes?: number | null;
-  /** Номера строк слева: «01», «A1» у суперсета */
+  /** Номера строк слева: «1», «A1» у суперсета */
   numbered?: boolean;
   /** Есть — строка упражнения открывает его карточку */
   onSelect?: (exercise: { id: number; name: string }) => void;
@@ -32,7 +32,7 @@ export const ComplexPlanList = ({ complex, warmupMinutes, numbered, onSelect }: 
   <RowGroup>
     {warmupMinutes ? (
       <Row
-        lead={numbered ? <Mark>00</Mark> : undefined}
+        lead={numbered ? <Mark>0</Mark> : undefined}
         title="Разминка"
         trail={<Value>{`${warmupMinutes} мин`}</Value>}
       />
@@ -41,7 +41,7 @@ export const ComplexPlanList = ({ complex, warmupMinutes, numbered, onSelect }: 
       {(e, i, label) => (
         <Row
           key={e.id}
-          lead={numbered ? <Mark>{label ?? String(i + 1).padStart(2, '0')}</Mark> : undefined}
+          lead={numbered ? <Mark>{label ?? String(i + 1)}</Mark> : undefined}
           title={e.name}
           meta={e.muscles || undefined}
           onPress={onSelect ? () => onSelect({ id: e.exerciseId, name: e.name }) : undefined}

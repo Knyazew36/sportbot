@@ -1,8 +1,34 @@
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { cn } from '@/shared/lib/utils';
 
-import { Pulse } from './ScreenState';
+/** Мерцание того, что ещё грузится */
+const Pulse = ({ className, children }: { className?: string; children?: ReactNode }) => {
+  const still = useReducedMotion();
+  const pulse = useSharedValue(1);
+
+  useEffect(() => {
+    if (still) return;
+    pulse.set(withRepeat(withTiming(0.5, { duration: 1000, easing: Easing.inOut(Easing.ease) }), -1, true));
+  }, [pulse, still]);
+
+  const style = useAnimatedStyle(() => ({ opacity: pulse.value }));
+
+  return (
+    <Animated.View className={className} style={style}>
+      {children}
+    </Animated.View>
+  );
+};
 
 /** Заглушка плитки на время загрузки; высоту и ширину задаёт className */
 export const SkeletonTile = ({ className }: { className?: string }) => (

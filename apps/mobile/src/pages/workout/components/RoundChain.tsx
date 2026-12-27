@@ -7,15 +7,21 @@ import Animated, {
   useSharedValue,
   withRepeat,
   withSequence,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 
-import type { ChargeLink } from '@/shared/ui/kit/ChargeChain';
 import { haptic } from '@/shared/lib/haptics';
 import { cn } from '@/shared/lib/utils';
+import { SLIDE } from '@/shared/ui/kit/motion';
 import { Pressable } from '@/shared/ui/kit/Pressable';
 import { Num } from '@/widgets/workout/Num';
+
+export type ChargeLink = {
+  label: string;
+  /** Заряд звена 0..1: доля сделанных подходов или пройденный шаг круга */
+  charge: number;
+  state: 'done' | 'current' | 'idle';
+};
 
 type RoundChainProps = {
   links: ChargeLink[];
@@ -27,7 +33,7 @@ type RoundChainProps = {
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-// Цепочка суперсета — мягкий вариант kit/ChargeChain: круглые звенья без рамок, заряжаются синим по ходу круга
+// Цепочка суперсета — мягкий вариант ChargeChain фронта: круглые звенья без рамок, заряжаются синим по ходу круга
 export const RoundChain = ({ links, onPick, burstKey }: RoundChainProps) => {
   const still = useReducedMotion();
   const scale = useSharedValue(1);
@@ -40,7 +46,7 @@ export const RoundChain = ({ links, onPick, burstKey }: RoundChainProps) => {
       return;
     }
     if (still || burstKey === undefined) return;
-    scale.set(withSequence(withTiming(1.08, { duration: 0 }), withSpring(1, { stiffness: 420, damping: 18 })));
+    scale.set(withSequence(withTiming(1.08, { duration: 0 }), withTiming(1, { ...SLIDE, duration: 240 })));
   }, [burstKey, scale, still]);
 
   const burst = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));

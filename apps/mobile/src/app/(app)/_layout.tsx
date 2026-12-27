@@ -15,9 +15,9 @@ import { TransferGate } from '@/features/guest-transfer/TransferGate';
 import { HealthImporter } from '@/features/health-connect/HealthImporter';
 import { useOnboardedLocally } from '@/shared/local/entities/onboarding';
 import { SyncRunner } from '@/shared/sync';
-import { Button } from '@/shared/ui/kit/Button';
-import { QueryState } from '@/shared/ui/kit/QueryState';
 import { Screen } from '@/shared/ui/kit/Screen';
+import { SoftButton } from '@/shared/ui/kit/SoftButton';
+import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { UndoBar } from '@/shared/ui/kit/UndoBar';
 import { tabBarHeight } from '@/shared/ui/kit/tab-bar';
 import { isTabPath } from '@/widgets/bottom-nav/nav';
@@ -102,12 +102,12 @@ const AppGuard = () => {
   if (!signedIn || dbKey === undefined) {
     return (
       <Screen fullscreen scroll={false}>
-        <QueryState query={me}>{() => null}</QueryState>
+        <SoftQueryState query={me}>{() => null}</SoftQueryState>
         {/* Профиль не грузится — без выхода тупик: после него открыта гостевая база */}
         {isAuthenticated && (
-          <Button variant="ghost" className="self-center" onPress={logout}>
+          <SoftButton variant="ghost" className="self-center" onPress={logout}>
             Выйти
-          </Button>
+          </SoftButton>
         )}
       </Screen>
     );

@@ -3,7 +3,7 @@ import { View, type TextInputProps } from 'react-native';
 
 import { cn } from '@/shared/lib/utils';
 
-import type { InputRef } from './Input';
+import type { InputRef } from './KitTextInput';
 import { KitTextInput } from './KitTextInput';
 import { softFieldClass } from './soft-field';
 import { Text } from './Typography';

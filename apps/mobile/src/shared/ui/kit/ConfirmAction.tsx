@@ -8,13 +8,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from './AlertDialog';
-import type { ButtonProps } from './Button';
 import { SoftButton } from './SoftButton';
 import { SoftInput } from './SoftField';
 
 type ConfirmActionProps = {
   /** Кнопка-триггер, например <SoftButton variant="danger" /> — подпись берётся из children */
-  trigger: ReactElement<Pick<ButtonProps, 'onPress' | 'children'>>;
+  trigger: ReactElement<{ onPress?: () => void; children?: ReactNode }>;
   children: ReactNode;
   title: string;
   description?: ReactNode;

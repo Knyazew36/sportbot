@@ -6,11 +6,24 @@ import { Pointer } from 'lucide-react-native';
 import { haptic } from '@/shared/lib/haptics';
 import { cn } from '@/shared/lib/utils';
 import { useTheme } from '@/shared/theme/ThemeProvider';
-import type { TrendBar } from '@/shared/ui/kit/BarTrend';
 import { Icon } from '@/shared/ui/kit/Icon';
 import { Pressable } from '@/shared/ui/kit/Pressable';
 import { tickIndexes } from '@/shared/ui/kit/trend-ticks';
 import { Poster, Text } from '@/shared/ui/kit/Typography';
+
+export type TrendBar = {
+  /** Подпись на оси: «с 21 дек» */
+  label: string;
+  /** Подпись выбранного столбца: «неделя с 21 дек · 2 из 3 тренировок». По умолчанию — label */
+  title?: string;
+  /** Значение выбранного столбца строкой, если число с единицей не подходит: «2 из 3» */
+  head?: string;
+  value: number;
+  /** Потолок столбца контуром: сколько было запланировано. Без него столбец просто залит */
+  cap?: number;
+  /** Интервал ещё идёт: столбец заштрихован, итог у него не окончательный */
+  pending?: boolean;
+};
 
 const defaultFormat = (v: number) => v.toLocaleString('ru-RU');
 
