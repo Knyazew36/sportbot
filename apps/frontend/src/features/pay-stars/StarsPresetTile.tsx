@@ -1,7 +1,7 @@
 import { StarIcon } from 'lucide-react'
 
-import { Poster, Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { ChoiceTile } from '@/shared/ui/kit/ChoiceTile'
+import { Poster } from '@/shared/ui/kit/Typography'
 
 type StarsPresetTileProps = {
   amount: number
@@ -10,36 +10,26 @@ type StarsPresetTileProps = {
   onSelect: () => void
 }
 
-// Готовая сумма: крупное число со звездой, под ним повод. Выбранная — в золоте, остальные нейтральные
+// Готовая сумма: крупное число, под ним повод; звезда в золоте над ним
 export const StarsPresetTile = ({ amount, caption, selected, onSelect }: StarsPresetTileProps) => (
-  <Button
-    type='button'
-    variant={selected ? 'gold' : 'outline'}
-    aria-pressed={selected}
-    className='h-auto flex-col items-start gap-0.5 px-3 py-2.5 text-left'
-    onClick={onSelect}
-  >
-    <span className='flex items-center gap-1.5'>
+  <ChoiceTile
+    lead={
+      <StarIcon
+        className='text-sb-gold size-5 shrink-0 fill-current'
+        aria-hidden
+      />
+    }
+    title={
       <Poster
         as='span'
-        size='md'
+        size='lg'
         numeric
       >
         {amount}
       </Poster>
-      <StarIcon
-        className='size-4 fill-current'
-        strokeWidth={2.5}
-      />
-    </span>
-    {caption && (
-      <Text
-        as='span'
-        size='2xs'
-        tone={selected ? 'inherit' : 'muted'}
-      >
-        {caption}
-      </Text>
-    )}
-  </Button>
+    }
+    description={caption}
+    selected={selected}
+    onSelect={onSelect}
+  />
 )

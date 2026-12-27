@@ -2,9 +2,10 @@ import { useState } from 'react'
 
 import { useBodyWeightStats } from '@sportbot/api/entities/stats'
 import { formatDate } from '@/shared/lib/format'
-import { Segmented } from '@/shared/ui/kit/Segmented'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 import { StepChart } from '@/shared/ui/kit/StepChart'
-import { Eyebrow, Text } from '@/shared/ui/kit/Typography'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Text } from '@/shared/ui/kit/Typography'
 import { periodDays, PERIOD_TEXT, PERIODS, type Period } from '@/widgets/stats/periods'
 
 const num = (value: number) => value.toLocaleString('ru-RU', { maximumFractionDigits: 1 })
@@ -17,19 +18,23 @@ export const BodyWeightChart = () => {
   const change = points.length > 1 ? points.at(-1)!.value - points[0]!.value : null
 
   return (
-    <div className='flex flex-col gap-3'>
-      <div className='flex flex-wrap items-center justify-between gap-2'>
-        <Eyebrow>
-          {change == null
-            ? 'изменение'
-            : `${change > 0 ? '+' : change < 0 ? '−' : '±'}${num(Math.abs(change))} кг ${PERIOD_TEXT[period]}`}
-        </Eyebrow>
-        <Segmented
-          options={PERIODS}
-          value={period}
-          onValueChange={setPeriod}
-        />
-      </div>
+    <Tile className='flex flex-col gap-3'>
+      <SoftTabs
+        ariaLabel='Период'
+        size='sm'
+        options={PERIODS}
+        value={period}
+        onValueChange={setPeriod}
+        stretch
+      />
+      {change != null && (
+        <Text
+          size='sm'
+          className='px-2 font-medium'
+        >
+          {`${change > 0 ? '+' : change < 0 ? '−' : '±'}${num(Math.abs(change))} кг ${PERIOD_TEXT[period]}`}
+        </Text>
+      )}
       {points.length > 1 ? (
         <StepChart
           data={points.map(p => ({ label: formatDate(p.date, 'd MMM'), value: p.value }))}
@@ -40,11 +45,11 @@ export const BodyWeightChart = () => {
       ) : (
         <Text
           size='sm'
-          tone='muted'
+          className='text-sb-ink/55'
         >
           Для графика нужно хотя бы две записи веса за период.
         </Text>
       )}
-    </div>
+    </Tile>
   )
 }

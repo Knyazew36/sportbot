@@ -4,7 +4,7 @@ import { useFriend } from '@sportbot/api/entities/social'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 import { AttendanceSection } from '@/widgets/stats/AttendanceSection'
 import { CalendarSection } from '@/widgets/stats/CalendarSection'
 import { MuscleLoadSection } from '@/widgets/stats/MuscleLoadSection'
@@ -31,12 +31,13 @@ const FriendPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={BACK}
-          title={friend.data?.displayName ?? 'Друг'}
+        <SoftTopBar
+          sticky
+          backTo={BACK}
+          title='Друг'
         />
       }
-      className='gap-10'
+      className='gap-6 pt-3 pb-10'
     >
       <QueryScreen query={friend}>
         {f => (

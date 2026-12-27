@@ -1,6 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckIcon } from 'lucide-react'
+import { CheckIcon, ScaleIcon } from 'lucide-react'
 import { useForm } from 'react-hook-form'
+
+import { useState } from 'react'
 
 import {
   type BodyWeightInput,
@@ -11,12 +13,13 @@ import {
   useUpdateProfile,
 } from '@sportbot/api/entities/profile'
 import { applyFieldErrors } from '@/shared/lib/form'
-import { BoxInput } from '@/shared/ui/kit/BoxInput'
-import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { SelectField } from '@/shared/ui/kit/SelectField'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Label } from '@/shared/ui/shadcn/label'
+import { ChoiceGroup, ChoiceTile } from '@/shared/ui/kit/ChoiceTile'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 import { BodyWeightChart } from './BodyWeightChart'
 
@@ -29,10 +32,54 @@ const WEIGHT_ASK = [
 
 type Frequency = Profile['weightAskFrequency']
 
-// Вес тела (frontend-tz, 13.5): запись за сегодня, график по периодам, частота вопроса от бота
-export const BodyWeightSection = ({ profile }: { profile: Profile }) => {
-  const add = useAddBodyWeight()
+// Частота вопроса: строка с текущим значением, выбор — в шторке
+const WeightAsk = ({ profile }: { profile: Profile }) => {
   const update = useUpdateProfile()
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <RowGroup>
+        <Row
+          title='Бот спрашивает вес'
+          meta={WEIGHT_ASK.find(o => o.value === profile.weightAskFrequency)?.label}
+          chevron
+          onClick={() => setOpen(true)}
+        />
+      </RowGroup>
+      <Sheet
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Бот спрашивает вес</SheetTitle>
+          </SheetHeader>
+          <SheetSection className='pb-6'>
+            <ChoiceGroup aria-label='Как часто бот спрашивает вес'>
+              {WEIGHT_ASK.map(o => (
+                <ChoiceTile
+                  key={o.value}
+                  title={o.label}
+                  selected={o.value === profile.weightAskFrequency}
+                  onSelect={() => {
+                    if (o.value !== profile.weightAskFrequency)
+                      update.mutate({ weightAskFrequency: o.value as Frequency })
+                    setOpen(false)
+                  }}
+                />
+              ))}
+            </ChoiceGroup>
+          </SheetSection>
+        </SheetContent>
+      </Sheet>
+    </>
+  )
+}
+
+// Вес тела (frontend-tz, 13.5): запись за сегодня, график по периодам, частота вопроса от бота
+export const BodyWeightSection = ({ profile, title }: { profile: Profile; title?: string }) => {
+  const add = useAddBodyWeight()
   const last = profile.lastBodyWeight?.toString().replace('.', ',')
   const {
     register,
@@ -46,9 +93,12 @@ export const BodyWeightSection = ({ profile }: { profile: Profile }) => {
   })
 
   return (
-    <ScreenSection aside={last ? `последний ${last} кг` : undefined}>
+    <SoftSection
+      title={title}
+      aside={last ? `последний ${last} кг` : undefined}
+    >
       <form
-        className='grid grid-cols-[1fr_auto] gap-2'
+        className='flex flex-col gap-3'
         onSubmit={handleSubmit(({ value }) =>
           add
             .mutateAsync(value)
@@ -56,36 +106,28 @@ export const BodyWeightSection = ({ profile }: { profile: Profile }) => {
             .catch(error => applyFieldErrors(error, setError)),
         )}
       >
-        <BoxInput
-          label='сегодня, кг'
-          inputMode='decimal'
-          placeholder={last ?? '—'}
-          aria-invalid={!!errors.value}
-          {...register('value')}
-        />
-        <Button
+        <SoftFieldBox
+          label='Вес сегодня'
+          error={errors.value?.message}
+        >
+          <SoftInput
+            inputMode='decimal'
+            placeholder={last ?? '—'}
+            lead={<ScaleIcon aria-hidden />}
+            trail='кг'
+            {...register('value')}
+          />
+        </SoftFieldBox>
+        <KeyButton
           type='submit'
-          className='h-auto px-4'
+          icon={CheckIcon}
           disabled={add.isPending}
         >
-          <CheckIcon
-            className='size-5'
-            strokeWidth={3}
-          />
           Записать
-        </Button>
+        </KeyButton>
       </form>
-      <ErrorText errors={errors.value} />
       <BodyWeightChart />
-      <div className='flex flex-col gap-2'>
-        <Label>Бот спрашивает вес</Label>
-        <SelectField
-          options={WEIGHT_ASK}
-          value={profile.weightAskFrequency}
-          onValueChange={v => update.mutate({ weightAskFrequency: v as Frequency })}
-          ariaLabel='Как часто бот спрашивает вес'
-        />
-      </div>
-    </ScreenSection>
+      <WeightAsk profile={profile} />
+    </SoftSection>
   )
 }

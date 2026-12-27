@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form'
 import { type StarsAmountInput, starsAmountSchema, type StarsAmountValues } from '@sportbot/api/entities/stars'
 import type { StarPaymentPurpose } from '@sportbot/api/generated/model'
 import { canPayStars } from '@/shared/miniapp'
-import { BoxInput } from '@/shared/ui/kit/BoxInput'
-import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { ChoiceGroup } from '@/shared/ui/kit/ChoiceTile'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField'
 
 import { StarsPresetTile } from './StarsPresetTile'
 import { usePayStars } from './usePayStars'
@@ -20,7 +20,7 @@ type PayStarsFormProps = {
   purpose: StarPaymentPurpose
   /** Готовые суммы; caption — повод под числом */
   presets?: StarsPreset[]
-  /** Текст кнопки перед суммой: «Спасибо · 100 ⭐» */
+  /** Текст кнопки перед суммой: «Спасибо, 100» */
   actionLabel?: string
   /** Звёзды списаны — потребитель показывает благодарность или открывает купленное */
   onPaid: (amount: number) => void
@@ -53,7 +53,10 @@ export const PayStarsForm = ({ purpose, presets = DEFAULT_PRESETS, actionLabel =
         }),
       )}
     >
-      <div className='grid grid-cols-2 gap-2'>
+      <ChoiceGroup
+        aria-label='Готовые суммы'
+        columns={2}
+      >
         {presets.map(({ amount: preset, caption }) => (
           <StarsPresetTile
             key={preset}
@@ -63,30 +66,26 @@ export const PayStarsForm = ({ purpose, presets = DEFAULT_PRESETS, actionLabel =
             onSelect={() => setValue('amount', String(preset), { shouldValidate: true })}
           />
         ))}
-      </div>
-      <div className='flex flex-col gap-1'>
-        <BoxInput
-          label='своя сумма, звёзд'
+      </ChoiceGroup>
+      <SoftFieldBox
+        label='Своя сумма, звёзд'
+        error={errors.amount?.message}
+      >
+        <SoftInput
           inputMode='numeric'
           placeholder='—'
-          aria-invalid={!!errors.amount}
+          lead={<StarIcon aria-hidden />}
           {...register('amount')}
         />
-        <ErrorText errors={errors.amount} />
-      </div>
-      <Button
+      </SoftFieldBox>
+      <KeyButton
         type='submit'
-        variant='gold'
-        size='lg'
+        icon={StarIcon}
         disabled={pay.isPending}
       >
         {actionLabel}
-        {/^\d+$/.test(amount.trim()) && ` · ${amount.trim()}`}
-        <StarIcon
-          className='size-5 fill-current'
-          strokeWidth={2.5}
-        />
-      </Button>
+        {/^\d+$/.test(amount.trim()) && `, ${amount.trim()}`}
+      </KeyButton>
     </form>
   )
 }

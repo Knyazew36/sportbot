@@ -1,44 +1,47 @@
 import { ArrowUpRightIcon, SendIcon } from 'lucide-react'
 
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
-import { InkPanel } from '@/shared/ui/kit/InkPanel'
-import { Rise } from '@/shared/ui/kit/Reveal'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { SoftExternalLink } from '@/shared/ui/kit/SoftExternalLink'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 import { KM_TEAM_URL, TELEGRAM_HANDLE, TELEGRAM_URL } from '../developer'
 
 // Главное действие страницы — написать напрямую; сайт команды — для тех, кто хочет сначала посмотреть работы
 export const ContactPanel = () => (
-  <Rise className='px-gutter'>
-    <InkPanel className='mr-1.5 mb-1.5 flex flex-col gap-5 p-5 shadow-[6px_6px_0_var(--sb-blue)]'>
-      <div className='flex flex-col gap-2'>
-        <Eyebrow
-          as='p'
-          tone='inverseMuted'
+  <div className='px-gutter'>
+    <Tile
+      tone='accent'
+      className='flex flex-col gap-3'
+    >
+      <div className='flex flex-col gap-1.5'>
+        <Title
+          as='h2'
+          size='xl'
         >
           Есть идея или задача?
-        </Eyebrow>
-        <Poster size='xl'>Напишите — обсудим</Poster>
-        <Text tone='inverseMuted'>Предложим решение, сроки и бюджет.</Text>
-      </div>
-      <div className='flex flex-col gap-3'>
-        <ButtonLink
-          to={TELEGRAM_URL}
-          variant='paper'
-          className='w-full justify-between'
+        </Title>
+        <Text
+          size='sm'
+          className='text-sb-ink/70'
         >
-          {TELEGRAM_HANDLE}
-          <SendIcon className='size-5' />
-        </ButtonLink>
-        <ButtonLink
-          to={KM_TEAM_URL}
-          variant='paper'
-          className='w-full justify-between'
-        >
-          km-team.ru
-          <ArrowUpRightIcon className='size-5' />
-        </ButtonLink>
+          Напишите — предложим решение, сроки и бюджет.
+        </Text>
       </div>
-    </InkPanel>
-  </Rise>
+      <SoftExternalLink
+        href={TELEGRAM_URL}
+        variant='primary'
+        size='lg'
+      >
+        <SendIcon aria-hidden />
+        {TELEGRAM_HANDLE}
+      </SoftExternalLink>
+      <SoftExternalLink
+        href={KM_TEAM_URL}
+        variant='outline'
+      >
+        km-team.ru
+        <ArrowUpRightIcon aria-hidden />
+      </SoftExternalLink>
+    </Tile>
+  </div>
 )

@@ -6,24 +6,14 @@ import { MESSENGER_LABEL, useLinkState } from '@sportbot/api/entities/link'
 import { type Profile, useUploadAvatar } from '@sportbot/api/entities/profile'
 import { useSportUser } from '@sportbot/api/entities/sport-user'
 import { toAssetUrl } from '@/shared/api'
-import { InkPanel } from '@/shared/ui/kit/InkPanel'
 import { PersonAvatar } from '@/shared/ui/kit/PersonAvatar'
-import { Rise } from '@/shared/ui/kit/Reveal'
-import { Eyebrow, Poster, Text, Title } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 const ROLE = { MALE: 'спортсмен', FEMALE: 'спортсменка' } as const
 
-// Вырез-перфорация поперёк карты — тот же корешок, что у билетов комплексов
-const Perforation = () => (
-  <div className='relative -mx-5 my-5'>
-    <div className='border-background/25 border-t-[1.5px] border-dashed' />
-    <span className='bg-background absolute top-1/2 -left-2 size-4 -translate-y-1/2 rounded-full' />
-    <span className='bg-background absolute top-1/2 -right-2 size-4 -translate-y-1/2 rounded-full' />
-  </div>
-)
-
-// Фото на карте: камера поверх — сменить; при первом входе фото берётся из мессенджера
+// Камера поверх фото — сменить; при первом входе фото берётся из мессенджера
 const CardPhoto = ({ profile }: { profile: Profile }) => {
   const upload = useUploadAvatar()
   const input = useRef<HTMLInputElement>(null)
@@ -34,9 +24,9 @@ const CardPhoto = ({ profile }: { profile: Profile }) => {
         name={profile.displayName}
         src={toAssetUrl(profile.avatarUrl)}
         tone='accent'
-        className='ring-background/90 ring-offset-foreground size-[92px] text-[30px] ring-[1.5px] ring-offset-4'
+        size='xl'
       />
-      <Button
+      <SoftButton
         variant='paper'
         size='icon-sm'
         aria-label={profile.avatarUrl ? 'Сменить фото' : 'Загрузить фото'}
@@ -44,8 +34,8 @@ const CardPhoto = ({ profile }: { profile: Profile }) => {
         onClick={() => input.current?.click()}
         className='absolute -right-2 -bottom-1'
       >
-        <CameraIcon />
-      </Button>
+        <CameraIcon aria-hidden />
+      </SoftButton>
       <input
         ref={input}
         type='file'
@@ -62,92 +52,47 @@ const CardPhoto = ({ profile }: { profile: Profile }) => {
   )
 }
 
-// Карта участника: кто ты в Спортботе одним взглядом — фото, имя, номер и где на связи.
-// Жёсткая синяя тень у чёрной плашки — та же «нажимаемость», но в масштабе вещи, а не кнопки
+// Кто ты в Спортботе одним взглядом: фото, имя и где на связи
 export const AccountCard = ({ profile }: { profile: Profile }) => {
   const me = useSportUser()
   const links = useLinkState()
   const linked = links.data?.linked ?? []
+  const about = [profile.gender && ROLE[profile.gender], me.data && `участник № ${me.data.userId}`]
+    .filter(Boolean)
+    .join(', ')
 
   return (
-    <Rise className='px-gutter'>
-      <InkPanel className='mr-1.5 mb-1.5 p-5 shadow-[6px_6px_0_var(--sb-blue)]'>
-        <div
-          aria-hidden
-          className='pointer-events-none absolute -inset-5 overflow-hidden'
+    <Tile className='flex items-center gap-5'>
+      <CardPhoto profile={profile} />
+      <div className='flex min-w-0 flex-1 flex-col gap-1.5'>
+        <Title
+          as='h1'
+          size='2xl'
+          className='text-sb-ink'
         >
-          <div className='sb-sheen absolute inset-y-0 left-0 w-1/2 motion-reduce:hidden' />
-        </div>
-
-        <div className='flex items-baseline justify-between gap-3'>
-          <Eyebrow
-            as='p'
-            tone='inverseMuted'
+          {profile.displayName}
+        </Title>
+        {about && (
+          <Text
+            size='xs'
+            className='text-sb-ink/55'
           >
-            Спортбот · карта участника
-          </Eyebrow>
-          {me.data && (
-            <Poster
-              as='span'
-              size='xs'
-              tone='inverse'
-              numeric
-            >
-              № {String(me.data.userId).padStart(6, '0')}
-            </Poster>
-          )}
-        </div>
-
-        <div className='mt-6 flex items-end gap-5'>
-          <CardPhoto profile={profile} />
-          <div className='min-w-0 flex-1 pb-1'>
-            {profile.gender && (
-              <Eyebrow
-                as='p'
-                tone='inverseMuted'
-                className='mb-1'
-              >
-                {ROLE[profile.gender]}
-              </Eyebrow>
-            )}
-            <Title
-              as='h2'
-              size='3xl'
-              tone='inverse'
-            >
-              {profile.displayName}
-            </Title>
-          </div>
-        </div>
-
-        <Perforation />
-
-        <div className='flex justify-end'>
-          <div className='flex flex-col items-end gap-1.5'>
-            <Eyebrow
-              as='p'
-              tone='inverseMuted'
-            >
-              на связи
-            </Eyebrow>
-            <div className='flex gap-1.5'>
-              {linked.map(m => (
-                // Печать мессенджера: штамп на карте, а не бейдж — это факт, а не тег
-                <Text
-                  key={m}
-                  as='span'
-                  size='xs'
-                  tone='inverse'
-                  className='border-background/70 inline-flex items-center gap-1 border-[1.5px] px-1.5 py-0.5 tracking-[0.06em] uppercase'
-                >
-                  <CheckIcon className='size-3' />
-                  {MESSENGER_LABEL[m]}
-                </Text>
-              ))}
-            </div>
-          </div>
-        </div>
-      </InkPanel>
-    </Rise>
+            {about}
+          </Text>
+        )}
+        {linked.length > 0 && (
+          <Text
+            size='xs'
+            className='text-sb-ink flex items-center gap-1.5 font-medium'
+          >
+            <CheckIcon
+              className='text-sb-blue size-4 shrink-0'
+              aria-hidden
+            />
+            на связи: {linked.map(m => MESSENGER_LABEL[m]).join(', ')}
+          </Text>
+        )}
+      </div>
+    </Tile>
   )
 }

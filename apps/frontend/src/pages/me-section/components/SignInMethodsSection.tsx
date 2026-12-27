@@ -1,4 +1,4 @@
-import { LinkIcon } from 'lucide-react'
+import { CheckIcon, LinkIcon, MessageCircleIcon, SendIcon } from 'lucide-react'
 
 import {
   type Messenger,
@@ -8,15 +8,16 @@ import {
   useSetNotify,
   useUnlink,
 } from '@sportbot/api/entities/link'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Segmented } from '@/shared/ui/kit/Segmented'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftExternalLink } from '@/shared/ui/kit/SoftExternalLink'
+import { SoftFieldBox } from '@/shared/ui/kit/SoftField'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Label } from '@/shared/ui/shadcn/label'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 import { MESSENGERS, NOTIFY_BOTH, NOTIFY_OPTIONS, UNLINK_KEY } from '../lib/sign-in-methods'
@@ -24,27 +25,28 @@ import { EmailRow } from './EmailRow'
 import { OnlyMethodNote } from './OnlyMethodNote'
 
 // Способы входа (frontend-tz, 13.7): почта, Telegram, MAX и куда слать вопросы
-export const SignInMethodsSection = () => {
+export const SignInMethodsSection = ({ title }: { title?: string }) => {
   const state = useLinkState()
   const code = useCreateLinkCode()
   const unlink = useUnlink()
   const notify = useSetNotify()
 
   return (
-    <ScreenSection>
+    <SoftSection title={title}>
       <QueryScreen
         query={state}
         className=''
       >
         {data => (
           <>
-            <List>
+            <RowGroup>
               <EmailRow state={data} />
               {MESSENGERS.map(m => {
                 const isLinked = data.linked.includes(m)
                 return (
-                  <ListRow
+                  <Row
                     key={m}
+                    icon={m === 'TELEGRAM' ? SendIcon : MessageCircleIcon}
                     title={MESSENGER_LABEL[m]}
                     meta={isLinked ? 'привязан' : 'не привязан'}
                     trail={
@@ -52,9 +54,9 @@ export const SignInMethodsSection = () => {
                         data.canUnlink[UNLINK_KEY[m]] ? (
                           <ConfirmAction
                             trigger={
-                              <Button
-                                variant='outline'
-                                size='xs'
+                              <SoftButton
+                                variant='ghost'
+                                size='sm'
                               />
                             }
                             title={`Отвязать ${MESSENGER_LABEL[m]}?`}
@@ -69,32 +71,35 @@ export const SignInMethodsSection = () => {
                         )
                       ) : (
                         data.available.includes(m) && (
-                          <Button
-                            variant='outline'
-                            size='xs'
+                          <SoftButton
+                            variant='tonal'
+                            size='sm'
                             disabled={code.isPending}
                             onClick={() => code.mutate(m)}
                           >
-                            <LinkIcon />
+                            <LinkIcon aria-hidden />
                             Привязать
-                          </Button>
+                          </SoftButton>
                         )
                       )
                     }
                   />
                 )
               })}
-            </List>
+            </RowGroup>
             {data.linked.length > 1 && (
-              <div className='flex flex-col gap-2'>
-                <Label>Куда присылать напоминания</Label>
-                <Segmented
+              <SoftFieldBox
+                label='Куда присылать напоминания'
+                className='mt-2'
+              >
+                <SoftTabs
+                  ariaLabel='Куда присылать напоминания'
                   options={NOTIFY_OPTIONS}
                   value={data.notify.length === 2 ? NOTIFY_BOTH : (data.notify[0] ?? '')}
                   onValueChange={v => notify.mutate(v === NOTIFY_BOTH ? MESSENGERS : [v as Messenger])}
                   stretch
                 />
-              </div>
+              </SoftFieldBox>
             )}
           </>
         )}
@@ -112,35 +117,35 @@ export const SignInMethodsSection = () => {
               Открой ссылку и нажми «Старт» у бота. Если в мессенджере уже есть аккаунт, бот спросит, какой оставить.
             </SheetDescription>
           </SheetHeader>
-          <div className='px-gutter flex flex-col gap-3 pb-6'>
+          <SheetSection className='pb-6'>
             {code.data && (
-              <ButtonLink
-                to={code.data.url}
+              <SoftExternalLink
+                href={code.data.url}
+                variant='primary'
                 size='lg'
-                className='w-full'
               >
                 Открыть {MESSENGER_LABEL[code.data.channel]}
-              </ButtonLink>
+              </SoftExternalLink>
             )}
             <Text
               size='xs'
-              tone='muted'
+              className='text-sb-ink/55 px-1'
             >
               Ссылка одноразовая и действует 15 минут.
             </Text>
-            <Button
-              variant='outline'
-              className='w-full'
+            <SoftButton
+              variant='tonal'
               onClick={() => {
                 code.reset()
                 void state.refetch()
               }}
             >
+              <CheckIcon aria-hidden />
               Готово
-            </Button>
-          </div>
+            </SoftButton>
+          </SheetSection>
         </SheetContent>
       </Sheet>
-    </ScreenSection>
+    </SoftSection>
   )
 }

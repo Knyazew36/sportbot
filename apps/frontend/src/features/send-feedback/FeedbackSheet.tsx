@@ -3,11 +3,11 @@ import { feedbackSchema, type FeedbackValues, useSendFeedback } from '@sportbot/
 import { useForm } from 'react-hook-form'
 
 import { applyFieldErrors } from '@/shared/lib/form'
-import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Label } from '@/shared/ui/shadcn/label'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftFieldBox, SoftTextarea } from '@/shared/ui/kit/SoftField'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
-import { Textarea } from '@/shared/ui/shadcn/textarea'
+import { SendIcon } from 'lucide-react'
 
 type FeedbackSheetProps = {
   open: boolean
@@ -28,7 +28,6 @@ const FeedbackForm = ({ onDone }: { onDone: () => void }) => {
 
   return (
     <form
-      className='px-gutter flex flex-col gap-3 pb-6'
       onSubmit={handleSubmit(values =>
         send
           .mutateAsync(values)
@@ -36,23 +35,26 @@ const FeedbackForm = ({ onDone }: { onDone: () => void }) => {
           .catch(error => applyFieldErrors(error, setError)),
       )}
     >
-      <Label htmlFor='feedback-text'>Твоё сообщение</Label>
-      <Textarea
-        id='feedback-text'
-        placeholder='Что бесит, что сломалось, чего не хватает? Хоть одна строчка — мы читаем каждое сообщение'
-        maxLength={1000}
-        rows={5}
-        aria-invalid={!!errors.text}
-        {...register('text')}
-      />
-      <ErrorText errors={errors.text} />
-      <Button
-        type='submit'
-        className='w-full'
-        disabled={send.isPending}
-      >
-        Отправить
-      </Button>
+      <SheetSection className='pb-6'>
+        <SoftFieldBox
+          label='Твоё сообщение'
+          error={errors.text?.message}
+        >
+          <SoftTextarea
+            placeholder='Что бесит, что сломалось, чего не хватает? Хоть одна строчка — мы читаем каждое сообщение'
+            maxLength={1000}
+            rows={5}
+            {...register('text')}
+          />
+        </SoftFieldBox>
+        <KeyButton
+          type='submit'
+          icon={SendIcon}
+          disabled={send.isPending}
+        >
+          Отправить
+        </KeyButton>
+      </SheetSection>
     </form>
   )
 }

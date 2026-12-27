@@ -11,7 +11,7 @@ import { useThemeChoice } from '@/shared/lib/hooks/use-messenger-theme'
 import { usePaletteChoice } from '@/shared/lib/hooks/use-palette'
 import { WEEKDAYS } from '@/shared/lib/weekdays'
 
-// Строка под кнопкой раздела: главное из него видно, не заходя внутрь
+// Подпись строки раздела: главное из него видно, не заходя внутрь
 export const useSectionMeta = (profile: Profile): Partial<Record<MeSectionSlug, string>> => {
   const limitations = useLimitations()
   const friends = useFriends()
@@ -28,20 +28,20 @@ export const useSectionMeta = (profile: Profile): Partial<Record<MeSectionSlug, 
   return {
     training: pause
       ? `на паузе ${pause.endDate ? `до ${formatDate(pause.endDate, 'd MMMM')}` : 'до отмены'}`
-      : `${days || 'дни не выбраны'} · ${profile.questionsEnabled ? `${profile.morningTime} / ${profile.eveningTime}` : 'без напоминаний'}`,
+      : `${days || 'дни не выбраны'}, ${profile.questionsEnabled ? `${profile.morningTime} / ${profile.eveningTime}` : 'без напоминаний'}`,
     body:
       [
         profile.lastBodyWeight != null && `${profile.lastBodyWeight} кг`,
         limits && pluralize(limits, ['ограничение', 'ограничения', 'ограничений']),
       ]
         .filter(Boolean)
-        .join(' · ') || 'вес и ограничения',
+        .join(', ') || 'вес и ограничения',
     friends: friends.data?.length ? pluralize(friends.data.length, ['друг', 'друга', 'друзей']) : 'пригласи друзей',
-    data: 'выгрузка для нейросети · импорт плана',
-    account: ['имя, пол, фото', ...(links.data?.linked.map(m => MESSENGER_LABEL[m]) ?? [])].join(' · '),
+    data: 'выгрузка для нейросети, импорт плана',
+    account: ['имя, пол, фото', ...(links.data?.linked.map(m => MESSENGER_LABEL[m]) ?? [])].join(', '),
     app: [PALETTES.find(p => p.value === palette)?.label, THEME_OPTIONS.find(o => o.value === theme)?.label]
       .filter(Boolean)
-      .join(' · '),
+      .join(', '),
     editor: 'плашки для своих видео',
   }
 }

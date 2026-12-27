@@ -1,6 +1,6 @@
 import { ROUTES } from '@/shared/config/paths'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 import { ContactPanel } from './components/ContactPanel'
 import { DeveloperHero } from './components/DeveloperHero'
@@ -10,12 +10,13 @@ import { ServicesList } from './components/ServicesList'
 const DeveloperPage = () => (
   <Screen
     header={
-      <TopBar
-        back={ROUTES.ME}
+      <SoftTopBar
+        sticky
+        backTo={ROUTES.ME}
         title='Разработчик'
       />
     }
-    className='gap-10'
+    className='pt-3'
   >
     <DeveloperHero />
     <ServicesList />

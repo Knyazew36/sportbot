@@ -7,7 +7,8 @@ import { SectionHead } from './SectionHead'
 import { Text } from './Typography'
 
 type SoftSectionProps = {
-  title: string
+  /** Без заголовка: единственный блок экрана, название уже в шапке */
+  title?: string
   /** Приглушённое пояснение справа от заголовка: период, единицы, счётчик */
   aside?: ReactNode
   /** Что значат цифры блока */
@@ -21,10 +22,21 @@ type SoftSectionProps = {
 export const SoftSection = ({ title, aside, note, children, className }: SoftSectionProps) => (
   <Rise className={className}>
     <section className='flex min-w-0 flex-col gap-2.5'>
-      <SectionHead
-        title={title}
-        aside={aside}
-      />
+      {title ? (
+        <SectionHead
+          title={title}
+          aside={aside}
+        />
+      ) : (
+        aside && (
+          <Text
+            size='xs'
+            className='text-sb-ink/55 px-inset'
+          >
+            {aside}
+          </Text>
+        )
+      )}
       {note && (
         <Text
           size='xs'

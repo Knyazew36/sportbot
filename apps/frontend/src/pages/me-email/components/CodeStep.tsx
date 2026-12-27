@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { LinkIcon } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 
 import {
@@ -8,10 +9,10 @@ import {
 } from '@sportbot/api/entities/link'
 import { CODE_LENGTH } from '@sportbot/api/entities/session'
 import { applyFieldErrors } from '@/shared/lib/form'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { TextField } from '@/shared/ui/kit/TextField'
-import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
 
 type CodeStepProps = {
   email: string
@@ -45,60 +46,57 @@ export const CodeStep = ({
   })
 
   return (
-    <ScreenSection>
-      <Text
-        tone='soft'
-        className='break-words'
-      >
-        Отправили код на {email}. Он действует 15 минут.
-      </Text>
+    <SoftSection note={<span className='wrap-break-word'>Отправили код на {email}. Он действует 15 минут.</span>}>
       <form
         noValidate
         className='flex flex-col gap-4'
         onSubmit={handleSubmit(values => onSubmit(values).catch(error => applyFieldErrors(error, setError)))}
       >
-        <TextField
+        <SoftFieldBox
           label='Код из письма'
-          inputMode='numeric'
-          autoComplete='one-time-code'
-          maxLength={CODE_LENGTH}
-          error={errors.code}
-          {...register('code')}
-        />
-        {needsPassword && (
-          <TextField
-            label='Новый пароль'
-            type='password'
-            autoComplete='new-password'
-            description='Не короче 8 символов — с ним будешь входить по почте.'
-            error={errors.password}
-            {...register('password')}
+          error={errors.code?.message}
+        >
+          <SoftInput
+            inputMode='numeric'
+            autoComplete='one-time-code'
+            maxLength={CODE_LENGTH}
+            {...register('code')}
           />
+        </SoftFieldBox>
+        {needsPassword && (
+          <SoftFieldBox
+            label='Новый пароль'
+            hint='Не короче 8 символов — с ним будешь входить по почте.'
+            error={errors.password?.message}
+          >
+            <SoftInput
+              type='password'
+              autoComplete='new-password'
+              {...register('password')}
+            />
+          </SoftFieldBox>
         )}
-        <Button
+        <KeyButton
           type='submit'
-          size='lg'
-          className='w-full'
+          icon={LinkIcon}
           disabled={pending}
         >
           Привязать почту
-        </Button>
+        </KeyButton>
       </form>
-      <Button
-        variant='outline'
-        className='w-full'
+      <SoftButton
+        variant='tonal'
         disabled={sending || secondsLeft > 0}
         onClick={onResend}
       >
         {secondsLeft > 0 ? `Отправить ещё раз через ${secondsLeft} с` : 'Отправить код ещё раз'}
-      </Button>
-      <Button
+      </SoftButton>
+      <SoftButton
         variant='ghost'
-        className='w-full'
         onClick={onChangeEmail}
       >
         Другой адрес
-      </Button>
-    </ScreenSection>
+      </SoftButton>
+    </SoftSection>
   )
 }

@@ -31,6 +31,13 @@ export const RowGroup = ({ title, children, className }: RowGroupProps) => (
   </section>
 )
 
+const ICON_TONE = {
+  default: 'bg-sb-ink/6 text-sb-ink',
+  danger: 'bg-sb-danger/10 text-sb-danger',
+  accent: 'bg-sb-blue text-sb-paper',
+  gold: 'bg-sb-gold-tint text-sb-gold',
+} as const
+
 type RowProps = {
   title: ReactNode
   /** Вторая строка, приглушённо */
@@ -49,7 +56,8 @@ type RowProps = {
   htmlFor?: string
   /** Шеврон справа. По умолчанию есть у нажимаемой строки без trail */
   chevron?: boolean
-  tone?: 'default' | 'danger'
+  /** accent — состояние, о котором стоит помнить (пауза); gold — «спасибо» звёздами */
+  tone?: keyof typeof ICON_TONE
   disabled?: boolean
   /** Дополнительное содержимое под строкой: предупреждения, кнопки */
   children?: ReactNode
@@ -139,7 +147,7 @@ export const Row = ({
               <span
                 className={cn(
                   'flex size-10 items-center justify-center rounded-full',
-                  tone === 'danger' ? 'bg-sb-danger/10 text-sb-danger' : 'bg-sb-ink/6 text-sb-ink',
+                  ICON_TONE[tone],
                 )}
               >
                 <Icon
@@ -162,7 +170,7 @@ export const Row = ({
           <Text
             as='div'
             size='xs'
-            className='text-sb-ink/55'
+            className={tone === 'accent' ? 'text-sb-blue' : 'text-sb-ink/55'}
           >
             {meta}
           </Text>

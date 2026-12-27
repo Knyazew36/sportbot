@@ -2,9 +2,8 @@ import { useState } from 'react'
 
 import { PayStarsForm, type StarsPreset } from '@/features/pay-stars'
 import { ROUTES } from '@/shared/config/paths'
-import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 import { ThanksHero } from './components/ThanksHero'
 import { ThanksPanel } from './components/ThanksPanel'
@@ -24,22 +23,23 @@ const SupportPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={ROUTES.ME}
+        <SoftTopBar
+          sticky
+          backTo={ROUTES.ME}
           title='Спасибо'
         />
       }
-      className='gap-10'
+      className='gap-6 pt-3'
     >
       <ThanksHero />
       {paid === null ? (
-        <Rise className='px-gutter'>
+        <div className='px-gutter'>
           <PayStarsForm
             purpose='donation'
             presets={PRESETS}
             onPaid={setPaid}
           />
-        </Rise>
+        </div>
       ) : (
         <ThanksPanel amount={paid} />
       )}

@@ -171,6 +171,36 @@ export const SoftKitDemo = () => {
         </div>
       </Group>
 
+      <Group title='Секция без заголовка'>
+        <div className='-mx-gutter'>
+          <SoftSection aside='название уже в шапке экрана'>
+            <Tile>
+              <ChoiceGroup
+                aria-label='Сумма'
+                columns={2}
+              >
+                {['50', '100'].map(amount => (
+                  <ChoiceTile
+                    key={amount}
+                    title={
+                      <Poster
+                        as='span'
+                        size='lg'
+                        numeric
+                      >
+                        {amount}
+                      </Poster>
+                    }
+                    selected={amount === '100'}
+                    onSelect={noop}
+                  />
+                ))}
+              </ChoiceGroup>
+            </Tile>
+          </SoftSection>
+        </div>
+      </Group>
+
       <Group title='Шапки'>
         <div className='-mx-gutter flex flex-col gap-4'>
           <SoftTopBar
@@ -310,6 +340,19 @@ export const SoftKitDemo = () => {
             <SoftButton size='sm'>Заменить</SoftButton>
           </Row>
           <Row title='Простая строка без значка' />
+          <Row
+            icon={BellOffIcon}
+            tone='accent'
+            title='Тренировки'
+            meta='на паузе до 3 января'
+            onClick={noop}
+          />
+          <Row
+            icon={StarIcon}
+            tone='gold'
+            title='Сказать спасибо'
+            onClick={noop}
+          />
         </RowGroup>
       </Group>
 

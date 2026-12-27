@@ -1,35 +1,40 @@
-import { ArrowLeftIcon, StarIcon } from 'lucide-react'
+import { StarIcon } from 'lucide-react'
 
 import { ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
-import { InkPanel } from '@/shared/ui/kit/InkPanel'
-import { Rise } from '@/shared/ui/kit/Reveal'
-import { Eyebrow, Poster, Text } from '@/shared/ui/kit/Typography'
+import { HeroCard } from '@/shared/ui/kit/HeroCard'
+import { SoftLink } from '@/shared/ui/kit/SoftButton'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 // Ответ команды на «спасибо» — только здесь, на экране: бот после оплаты ничего не пишет
 export const ThanksPanel = ({ amount }: { amount: number }) => (
-  <Rise className='px-gutter'>
-    <InkPanel className='mr-1.5 mb-1.5 flex flex-col gap-5 p-5 shadow-[6px_6px_0_var(--sb-gold)]'>
+  <div className='px-gutter'>
+    <HeroCard tone='done'>
       <div className='flex flex-col gap-2'>
-        <Eyebrow
-          as='p'
-          tone='inverseMuted'
-          className='flex items-center gap-1.5'
+        <Text
+          size='sm'
+          className='flex items-center gap-1.5 opacity-70'
         >
           Получили {amount}
-          <StarIcon className='text-sb-gold size-3.5 fill-current' />
-        </Eyebrow>
-        <Poster size='xl'>Это греет</Poster>
-        <Text tone='inverseMuted'>Спасибо, что ты с нами. Увидимся на тренировке.</Text>
+          <StarIcon
+            className='text-sb-gold size-4 fill-current'
+            aria-hidden
+          />
+        </Text>
+        <Title
+          as='h3'
+          size='2xl'
+        >
+          Это греет
+        </Title>
+        <Text>Спасибо, что ты с нами. Увидимся на тренировке.</Text>
       </div>
-      <ButtonLink
+      <SoftLink
         to={ROUTES.ME}
         variant='paper'
-        className='w-full justify-between'
+        size='lg'
       >
         В профиль
-        <ArrowLeftIcon className='size-5' />
-      </ButtonLink>
-    </InkPanel>
-  </Rise>
+      </SoftLink>
+    </HeroCard>
+  </div>
 )

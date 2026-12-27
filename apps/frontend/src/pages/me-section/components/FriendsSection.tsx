@@ -1,19 +1,18 @@
-import { CheckIcon, Share2Icon } from 'lucide-react'
+import { Share2Icon, UsersRoundIcon } from 'lucide-react'
 
 import { useCreateInvite, useFriends } from '@sportbot/api/entities/social'
 import { toAssetUrl } from '@/shared/api'
 import { buildPath, ROUTES } from '@/shared/config/paths'
 import { notifySuccess } from '@/shared/lib/notify'
 import { shareLink } from '@/shared/miniapp'
-import { List, ListLinkRow } from '@/shared/ui/kit/ListRow'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { PersonAvatar } from '@/shared/ui/kit/PersonAvatar'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Badge } from '@/shared/ui/shadcn/badge'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
 
 // Друзья (frontend-tz, 13.6): список с серией и «сегодня тренировался», приглашение через «Поделиться»
-export const FriendsSection = () => {
+export const FriendsSection = ({ title }: { title?: string }) => {
   const friends = useFriends()
   const invite = useCreateInvite()
 
@@ -26,47 +25,44 @@ export const FriendsSection = () => {
     })
 
   return (
-    <ScreenSection aside={friends.data?.length ? `${friends.data.length} в списке` : undefined}>
+    <SoftSection
+      title={title}
+      aside={friends.data?.length ? `${friends.data.length} в списке` : undefined}
+    >
       {friends.data?.length ? (
-        <List>
+        <RowGroup>
           {friends.data.map(f => (
-            <ListLinkRow
+            <Row
               key={f.id}
               to={buildPath(ROUTES.FRIEND, { friendId: f.id })}
               lead={
                 <PersonAvatar
                   name={f.displayName}
                   src={toAssetUrl(f.avatarUrl)}
-                  size='sm'
                 />
               }
               title={f.displayName}
-              meta={f.paused ? 'на паузе' : `серия ${f.currentStreak}`}
-            >
-              {f.trainedToday && (
-                <Badge
-                  variant='secondary'
-                  className='mt-2'
-                >
-                  <CheckIcon />
-                  сегодня тренировался
-                </Badge>
-              )}
-            </ListLinkRow>
+              meta={[f.paused ? 'на паузе' : `серия ${f.currentStreak}`, f.trainedToday && 'сегодня тренировался']
+                .filter(Boolean)
+                .join(', ')}
+            />
           ))}
-        </List>
+        </RowGroup>
       ) : (
-        <Text tone='muted'>Друзей пока нет. Пригласи — будете видеть тренировки и серии друг друга.</Text>
+        <SoftEmpty
+          icon={UsersRoundIcon}
+          title='Друзей пока нет'
+          description='Пригласи — будете видеть тренировки и серии друг друга.'
+        />
       )}
-      <Button
-        variant='share'
-        className='w-full'
+      <KeyButton
+        icon={Share2Icon}
+        className='mt-2'
         disabled={invite.isPending}
         onClick={share}
       >
-        <Share2Icon />
         Пригласить друга
-      </Button>
-    </ScreenSection>
+      </KeyButton>
+    </SoftSection>
   )
 }

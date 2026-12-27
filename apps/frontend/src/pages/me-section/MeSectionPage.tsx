@@ -1,18 +1,15 @@
 import { Navigate, useParams } from 'react-router'
 
 import { useProfile } from '@sportbot/api/entities/profile'
+import { findMeSection } from '@/shared/config/me-sections'
 import { ROUTES } from '@/shared/config/paths'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
-import { Rise } from '@/shared/ui/kit/Reveal'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
-import { BlockHeading } from '@/shared/ui/kit/ScreenSection'
-
-import { findMeSection } from '@/shared/config/me-sections'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 import { SECTION_ITEMS } from './sections'
 
-// Экран раздела профиля: «Назад» в меню и все пункты раздела подряд
+// Экран раздела профиля: «Назад» и все пункты раздела подряд
 const MeSectionPage = () => {
   const section = findMeSection(useParams().section)
   const items = section ? (SECTION_ITEMS[section.slug] ?? []) : []
@@ -27,38 +24,24 @@ const MeSectionPage = () => {
       />
     )
 
-  // Пункт один — его шапку заменяет заголовок экрана
-  const numbered = items.length > 1
+  // Пункт один — его заголовок заменяет шапка экрана
+  const titled = items.length > 1
 
   return (
     <Screen
       header={
-        <TopBar
-          back={ROUTES.ME}
+        <SoftTopBar
+          sticky
+          backTo={ROUTES.ME}
           title={section.title}
         />
       }
-      className='gap-12'
+      className='gap-8 pt-3'
     >
       <QueryScreen query={profile}>
         {p =>
-          items.map((item, i) => (
-            <div
-              key={item.title}
-              className='flex flex-col gap-4'
-            >
-              {numbered && (
-                <Rise className='px-gutter'>
-                  <div className='border-foreground border-t-[3px] pt-3'>
-                    <BlockHeading
-                      index={i + 1}
-                      title={item.title}
-                    />
-                  </div>
-                </Rise>
-              )}
-              {item.render(p)}
-            </div>
+          items.map(item => (
+            <div key={item.title}>{item.render(p, titled ? item.title : undefined)}</div>
           ))
         }
       </QueryScreen>

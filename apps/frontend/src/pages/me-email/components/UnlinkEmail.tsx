@@ -10,10 +10,11 @@ import {
 } from '@sportbot/api/entities/link'
 import { getAccessToken } from '@/shared/api'
 import { applyFieldErrors } from '@/shared/lib/form'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { TextField } from '@/shared/ui/kit/TextField'
-import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 import { clearLinkDraft } from '../lib/link-draft'
 
@@ -39,14 +40,25 @@ export const UnlinkEmail = ({ email, canUnlink, onDone }: UnlinkEmailProps) => {
   })
 
   return (
-    <ScreenSection>
-      <Text
-        size='lg'
-        className='break-all'
-      >
-        {email.address}
-      </Text>
-      {canUnlink ? (
+    <SoftSection>
+      <Tile className='flex flex-col gap-2'>
+        <Title
+          as='h2'
+          size='lg'
+          className='break-all'
+        >
+          {email.address}
+        </Title>
+        <Text
+          size='sm'
+          className='text-sb-ink/70'
+        >
+          {canUnlink
+            ? 'Войти по почте больше не получится. Остальные устройства, где вход был по почте, выйдут из аккаунта.'
+            : 'Это единственный способ входа. Сначала привяжи мессенджер.'}
+        </Text>
+      </Tile>
+      {canUnlink && (
         <form
           noValidate
           className='flex flex-col gap-4'
@@ -60,31 +72,28 @@ export const UnlinkEmail = ({ email, canUnlink, onDone }: UnlinkEmailProps) => {
               .catch(error => applyFieldErrors(error, setError)),
           )}
         >
-          <Text tone='soft'>
-            Войти по почте больше не получится. Остальные устройства, где вход был по почте, выйдут из аккаунта.
-          </Text>
           {needsPassword && (
-            <TextField
+            <SoftFieldBox
               label='Текущий пароль'
-              type='password'
-              autoComplete='current-password'
-              error={errors.currentPassword}
-              {...register('currentPassword')}
-            />
+              error={errors.currentPassword?.message}
+            >
+              <SoftInput
+                type='password'
+                autoComplete='current-password'
+                {...register('currentPassword')}
+              />
+            </SoftFieldBox>
           )}
-          <Button
+          <SoftButton
             type='submit'
-            variant='destructive'
+            variant='danger'
             size='lg'
-            className='w-full'
             disabled={unlink.isPending}
           >
             Отвязать почту
-          </Button>
+          </SoftButton>
         </form>
-      ) : (
-        <Text tone='soft'>Это единственный способ входа. Сначала привяжи мессенджер.</Text>
       )}
-    </ScreenSection>
+    </SoftSection>
   )
 }

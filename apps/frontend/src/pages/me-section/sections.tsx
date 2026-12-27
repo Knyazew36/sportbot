@@ -20,31 +20,44 @@ import { TrainingSection } from './components/TrainingSection'
 
 export type MeItem = {
   title: string
-  render: (profile: Profile) => ReactNode
+  /** title не задан, когда пункт в разделе один */
+  render: (profile: Profile, title?: string) => ReactNode
 }
 
 // Пункты раздела идут на его экране подряд. У раздела со своим экраном (редактор) пунктов нет
 export const SECTION_ITEMS: Partial<Record<MeSectionSlug, MeItem[]>> = {
   training: [
-    { title: 'Расписание', render: p => <ScheduleSection profile={p} /> },
-    { title: 'Таймер и сигналы', render: p => <TrainingSection profile={p} /> },
-    { title: 'Пауза', render: p => <PauseSection profile={p} /> },
+    { title: 'Расписание', render: (p, title) => (
+      <ScheduleSection profile={p} title={title} />
+    ) },
+    { title: 'Таймер и сигналы', render: (p, title) => (
+      <TrainingSection profile={p} title={title} />
+    ) },
+    { title: 'Пауза', render: (p, title) => (
+      <PauseSection profile={p} title={title} />
+    ) },
   ],
   body: [
-    { title: 'Вес тела', render: p => <BodyWeightSection profile={p} /> },
-    { title: 'Ограничения по суставам', render: () => <LimitsSection /> },
-    { title: 'Исключённые растяжки', render: () => <ExcludedStretchesSection /> },
+    { title: 'Вес тела', render: (p, title) => (
+      <BodyWeightSection profile={p} title={title} />
+    ) },
+    { title: 'Ограничения по суставам', render: (_, title) => <LimitsSection title={title} /> },
+    { title: 'Исключённые растяжки', render: (_, title) => <ExcludedStretchesSection title={title} /> },
   ],
-  friends: [{ title: 'Друзья', render: () => <FriendsSection /> }],
+  friends: [{ title: 'Друзья', render: (_, title) => <FriendsSection title={title} /> }],
   data: [
-    { title: 'Выгрузка тренировок', render: () => <DataExportSection /> },
-    { title: 'Импорт плана', render: () => <PlanImportSection /> },
+    { title: 'Выгрузка тренировок', render: (_, title) => <DataExportSection title={title} /> },
+    { title: 'Импорт плана', render: (_, title) => <PlanImportSection title={title} /> },
   ],
   account: [
-    { title: 'Имя и пол', render: p => <AboutSection profile={p} /> },
-    { title: 'Фото', render: p => <PhotoSection profile={p} /> },
-    { title: 'Способы входа', render: () => <SignInMethodsSection /> },
-    { title: 'Удаление данных', render: () => <DeleteDataSection /> },
+    { title: 'Имя и пол', render: (p, title) => (
+      <AboutSection profile={p} title={title} />
+    ) },
+    { title: 'Фото', render: (p, title) => (
+      <PhotoSection profile={p} title={title} />
+    ) },
+    { title: 'Способы входа', render: (_, title) => <SignInMethodsSection title={title} /> },
+    { title: 'Удаление данных', render: (_, title) => <DeleteDataSection title={title} /> },
   ],
-  app: [{ title: 'Оформление', render: () => <ThemeSection /> }],
+  app: [{ title: 'Оформление', render: (_, title) => <ThemeSection title={title} /> }],
 }

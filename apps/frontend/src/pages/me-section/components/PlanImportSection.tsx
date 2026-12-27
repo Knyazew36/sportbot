@@ -1,22 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CheckIcon, SearchCheckIcon } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 
 import { programImportSchema, type ProgramImportValues } from '@sportbot/api/entities/program'
 import { buildPath, ROUTES } from '@/shared/config/paths'
-import { ButtonLink } from '@/shared/ui/kit/ButtonLink'
-import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { Notice } from '@/shared/ui/kit/Notice'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Label } from '@/shared/ui/shadcn/label'
-import { Textarea } from '@/shared/ui/shadcn/textarea'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SoftButton, SoftLink } from '@/shared/ui/kit/SoftButton'
+import { SoftFieldBox, SoftTextarea } from '@/shared/ui/kit/SoftField'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
+import { Text, Title } from '@/shared/ui/kit/Typography'
 
 import { usePlanImportFlow } from '../model/use-plan-import-flow'
 import { PlanImportDiff } from './PlanImportDiff'
 
 // Импорт плана: вставить ответ нейросети, посмотреть, что изменится, и только потом применить
-export const PlanImportSection = () => {
+export const PlanImportSection = ({ title }: { title?: string }) => {
   const flow = usePlanImportFlow()
   const {
     register,
@@ -28,71 +27,89 @@ export const PlanImportSection = () => {
     defaultValues: { text: '' },
   })
   const { report, done } = flow
+  const checkLabel = flow.checking ? 'Проверяю…' : report ? 'Проверить заново' : 'Показать, что изменится'
 
   return (
-    <ScreenSection className='gap-4'>
-      <Text
-        size='sm'
-        tone='soft'
-      >
-        Меняется только программа: подходы, повторы, целевые веса, состав и порядок. История тренировок остаётся как
-        есть, а прежняя программа сохранится копией.
-      </Text>
+    <SoftSection
+      title={title}
+      note='Меняется только программа: подходы, повторы, целевые веса, состав и порядок. История тренировок остаётся как есть, а прежняя программа сохранится копией.'
+    >
       <form
         onSubmit={handleSubmit(({ text }) => flow.check(text))}
         className='flex flex-col gap-3'
       >
-        <div className='flex flex-col gap-2'>
-          <Label htmlFor='plan-import-text'>Ответ нейросети или файл целиком</Label>
-          <Textarea
-            id='plan-import-text'
+        <SoftFieldBox
+          label='Ответ нейросети или файл целиком'
+          error={errors.text?.message}
+        >
+          <SoftTextarea
             rows={6}
             placeholder='Вставь текст с блоком плана sportbot.plan'
-            className='max-h-60 font-mono text-[12px]'
-            aria-invalid={!!errors.text}
+            className='[&_textarea]:max-h-60 [&_textarea]:font-mono [&_textarea]:text-[13px]'
             {...register('text')}
           />
-          <ErrorText errors={errors.text} />
-        </div>
-        <Button
-          type='submit'
-          variant={report ? 'outline' : 'default'}
-          disabled={flow.checking}
-        >
-          {flow.checking ? 'Проверяю…' : report ? 'Проверить заново' : 'Показать, что изменится'}
-        </Button>
+        </SoftFieldBox>
+        {report ? (
+          <SoftButton
+            type='submit'
+            variant='tonal'
+            disabled={flow.checking}
+          >
+            {checkLabel}
+          </SoftButton>
+        ) : (
+          <KeyButton
+            type='submit'
+            icon={SearchCheckIcon}
+            disabled={flow.checking}
+          >
+            {checkLabel}
+          </KeyButton>
+        )}
       </form>
       {report && (
         <>
           <PlanImportDiff report={report} />
           {report.hasChanges && !report.errors.length && (
-            <Button
-              size='lg'
+            <KeyButton
+              icon={CheckIcon}
               disabled={flow.applying}
               onClick={() => void flow.apply()?.then(() => reset())}
             >
               {flow.applying ? 'Применяю…' : 'Применить изменения'}
-            </Button>
+            </KeyButton>
           )}
         </>
       )}
       {done && (
-        <Notice
-          kicker='Готово'
-          title='План обновлён'
-          description={`Прежняя версия лежит в твоих программах копией «${done.programName} · до импорта». Не понравилось — сделай её активной.`}
+        <Tile
+          tone='accent'
+          className='flex flex-col gap-3'
         >
-          <div className='grid grid-cols-2 gap-3'>
-            <ButtonLink to={buildPath(ROUTES.PROGRAM, { programId: done.programId })}>Открыть программу</ButtonLink>
-            <ButtonLink
-              variant='outline'
-              to={ROUTES.PROGRAMS_MINE}
-            >
-              Мои программы
-            </ButtonLink>
-          </div>
-        </Notice>
+          <Title
+            as='h3'
+            size='lg'
+          >
+            План обновлён
+          </Title>
+          <Text size='sm'>
+            Прежняя версия лежит в твоих программах копией «{done.programName} · до импорта». Не понравилось — сделай её
+            активной.
+          </Text>
+          <SoftLink
+            variant='primary'
+            to={buildPath(ROUTES.PROGRAM, { programId: done.programId })}
+          >
+            Открыть программу
+          </SoftLink>
+          <SoftLink
+            variant='tonal'
+            to={ROUTES.PROGRAMS_MINE}
+          >
+            Мои программы
+          </SoftLink>
+        </Tile>
       )}
-    </ScreenSection>
+    </SoftSection>
   )
 }

@@ -1,21 +1,25 @@
 import { useDeleteStretchExclusion, useStretchExclusions } from '@sportbot/api/entities/stretch-exclusion'
 import { toAssetUrl } from '@/shared/api'
 import { buildPath, ROUTES } from '@/shared/config/paths'
-import { List } from '@/shared/ui/kit/ListRow'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
 import { CatalogRow } from '@/widgets/catalog/CatalogRow'
 
 // Растяжки, убранные кнопкой «Не предлагать» в заминке или справочнике: тут их возвращают
-export const ExcludedStretchesSection = () => {
+export const ExcludedStretchesSection = ({ title }: { title?: string }) => {
   const exclusions = useStretchExclusions()
   const restore = useDeleteStretchExclusion()
 
   return (
-    <ScreenSection aside='не попадут в заминку'>
+    <SoftSection
+      title={title}
+      note='Не попадут в заминку.'
+    >
       {exclusions.data?.length ? (
-        <List>
+        <RowGroup>
           {exclusions.data.map(e => (
             <CatalogRow
               key={e.stretchId}
@@ -24,21 +28,28 @@ export const ExcludedStretchesSection = () => {
               meta={e.muscles}
               to={buildPath(ROUTES.STRETCH, { stretchId: e.stretchId })}
               trail={
-                <Button
-                  variant='outline'
-                  size='xs'
+                <SoftButton
+                  variant='tonal'
+                  size='sm'
                   disabled={restore.isPending}
                   onClick={() => restore.mutate(e.stretchId)}
                 >
                   Вернуть
-                </Button>
+                </SoftButton>
               }
             />
           ))}
-        </List>
+        </RowGroup>
       ) : (
-        <Text tone='muted'>Исключённых нет. Если растяжка не подходит, нажми «Не предлагать» в заминке.</Text>
+        <Tile>
+          <Text
+            size='sm'
+            className='text-sb-ink/55'
+          >
+            Исключённых нет. Если растяжка не подходит, нажми «Не предлагать» в заминке.
+          </Text>
+        </Tile>
       )}
-    </ScreenSection>
+    </SoftSection>
   )
 }

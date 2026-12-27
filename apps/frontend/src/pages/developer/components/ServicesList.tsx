@@ -1,19 +1,19 @@
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
 
 import { SERVICES } from '../developer'
 
 export const ServicesList = () => (
-  <ScreenSection title='Что можем сделать'>
-    <List>
-      {SERVICES.map(({ title, text }, i) => (
-        <ListRow
+  <SoftSection title='Что можем сделать'>
+    <RowGroup>
+      {SERVICES.map(({ title, text, icon }) => (
+        <Row
           key={title}
-          lead={String(i + 1).padStart(2, '0')}
+          icon={icon}
           title={title}
           meta={text}
         />
       ))}
-    </List>
-  </ScreenSection>
+    </RowGroup>
+  </SoftSection>
 )

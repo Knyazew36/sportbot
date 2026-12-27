@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { useLinkState } from '@sportbot/api/entities/link'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen } from '@/shared/ui/kit/Screen'
-import { TopBar } from '@/shared/ui/kit/ScreenHeader'
+import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 import { EmailContent } from './components/EmailContent'
 import { BACK } from './lib/back'
@@ -19,12 +19,14 @@ const MeEmailPage = () => {
   return (
     <Screen
       header={
-        <TopBar
-          back={BACK}
+        <SoftTopBar
+          sticky
+          backTo={BACK}
           onBack={cancelLinkDraft}
           title='Почта'
         />
       }
+      className='pt-3'
     >
       {mode && state.data ? (
         <EmailContent

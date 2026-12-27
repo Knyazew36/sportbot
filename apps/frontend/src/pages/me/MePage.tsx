@@ -5,24 +5,27 @@ import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen } from '@/shared/ui/kit/Screen'
 
 import { AccountCard } from './components/AccountCard'
-import { AdminTicket } from './components/AdminTicket'
-import { DeveloperTicket } from './components/DeveloperTicket'
-import { SectionButtons } from './components/SectionButtons'
+import { AdminTile } from './components/AdminTile'
+import { Creators } from './components/Creators'
+import { SectionList } from './components/SectionList'
 
-// Профиль (frontend-tz, 13): карта участника и кнопки разделов, пункты — на экранах разделов
+// Профиль (frontend-tz, 13): кто ты и список разделов, пункты — на экранах разделов
 const MePage = () => {
   const profile = useProfile()
   const me = useSportUser()
 
   return (
-    <Screen className='gap-10'>
-      <QueryScreen query={profile}>
+    <Screen className='px-gutter gap-3 pt-4'>
+      <QueryScreen
+        query={profile}
+        className=''
+      >
         {p => (
           <>
             <AccountCard profile={p} />
-            {me.data?.isAdmin && <AdminTicket />}
-            <SectionButtons profile={p} />
-            <DeveloperTicket />
+            {me.data?.isAdmin && <AdminTile />}
+            <SectionList profile={p} />
+            <Creators />
           </>
         )}
       </QueryScreen>

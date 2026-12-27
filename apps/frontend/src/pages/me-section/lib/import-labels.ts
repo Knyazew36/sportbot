@@ -19,7 +19,7 @@ export const COMPLEX_STATUS_LABEL: Record<ProgramImportComplex['status'], string
 
 const EXERCISES = ['упражнение', 'упражнения', 'упражнений'] as const
 
-/** Итог одной строкой: «изменится 4 упражнения · добавится 1 · уйдёт 2» */
+/** Итог одной строкой: «изменится 4 упражнения, добавится 1, уйдёт 2» */
 export const summaryText = ({ summary }: ProgramImportReport): string =>
   [
     summary.changed && `изменится ${pluralize(summary.changed, [...EXERCISES])}`,
@@ -27,4 +27,4 @@ export const summaryText = ({ summary }: ProgramImportReport): string =>
     summary.removed && `уйдёт ${summary.removed}`,
   ]
     .filter(Boolean)
-    .join(' · ')
+    .join(', ')

@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { MailIcon } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 
 import { linkEmailSchema, type LinkEmailValues } from '@sportbot/api/entities/link'
 import { applyFieldErrors } from '@/shared/lib/form'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { TextField } from '@/shared/ui/kit/TextField'
-import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
 
 type EmailStepProps = {
   defaultEmail: string
@@ -25,29 +25,31 @@ export const EmailStep = ({ defaultEmail, pending, secondsLeft, onSubmit }: Emai
   } = useForm<LinkEmailValues>({ resolver: zodResolver(linkEmailSchema), defaultValues: { email: defaultEmail } })
 
   return (
-    <ScreenSection>
-      <Text tone='soft'>Пришлём на адрес код из шести цифр.</Text>
+    <SoftSection note='Пришлём на адрес код из шести цифр.'>
       <form
         noValidate
         className='flex flex-col gap-4'
         onSubmit={handleSubmit(({ email }) => onSubmit(email).catch(error => applyFieldErrors(error, setError)))}
       >
-        <TextField
+        <SoftFieldBox
           label='Почта'
-          type='email'
-          autoComplete='email'
-          error={errors.email}
-          {...register('email')}
-        />
-        <Button
+          error={errors.email?.message}
+        >
+          <SoftInput
+            type='email'
+            autoComplete='email'
+            lead={<MailIcon aria-hidden />}
+            {...register('email')}
+          />
+        </SoftFieldBox>
+        <KeyButton
           type='submit'
-          size='lg'
-          className='w-full'
+          icon={MailIcon}
           disabled={pending || secondsLeft > 0}
         >
           {secondsLeft > 0 ? `Получить код через ${secondsLeft} с` : 'Получить код'}
-        </Button>
+        </KeyButton>
       </form>
-    </ScreenSection>
+    </SoftSection>
   )
 }

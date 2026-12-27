@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { PlusIcon } from 'lucide-react'
+import { CheckIcon, PlusIcon } from 'lucide-react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 
 import { useState } from 'react'
@@ -9,13 +9,15 @@ import { useCreateLimitation, useDeleteLimitation, useLimitations } from '@sport
 import { type LimitationInput, limitationSchema, type LimitationValues } from '@sportbot/api/entities/profile'
 import { applyFieldErrors } from '@/shared/lib/form'
 import { formatDate } from '@/shared/lib/format'
+import { Chip } from '@/shared/ui/kit/Chip'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
-import { List, ListRow } from '@/shared/ui/kit/ListRow'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { SelectField } from '@/shared/ui/kit/SelectField'
+import { KeyButton } from '@/shared/ui/kit/KeyButton'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SheetSection } from '@/shared/ui/kit/SheetSection'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { Tile } from '@/shared/ui/kit/Tile'
 import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
-import { Label } from '@/shared/ui/shadcn/label'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/ui/shadcn/sheet'
 
 import { TermFields } from './TermFields'
@@ -38,7 +40,7 @@ const LimitationForm = ({ onDone }: { onDone: () => void }) => {
 
   return (
     <form
-      className='px-gutter flex flex-col gap-4 pb-6'
+      className='min-h-0 overflow-y-auto pb-6'
       onSubmit={handleSubmit(values =>
         create
           .mutateAsync(values)
@@ -46,24 +48,31 @@ const LimitationForm = ({ onDone }: { onDone: () => void }) => {
           .catch(error => applyFieldErrors(error, setError)),
       )}
     >
-      <div className='flex flex-col gap-2'>
-        <Label>Зона</Label>
+      <SheetSection title='Зона'>
         <Controller
           control={control}
           name='jointId'
           render={({ field }) => (
-            <SelectField
-              options={(joints.data ?? []).map(j => ({ value: String(j.id), label: j.name }))}
-              value={field.value ? String(field.value) : ''}
-              onValueChange={v => field.onChange(Number(v))}
-              ariaLabel='Зона'
-            />
+            <div
+              role='group'
+              aria-label='Зона'
+              className='flex flex-wrap gap-2'
+            >
+              {(joints.data ?? []).map(j => (
+                <Chip
+                  key={j.id}
+                  selected={field.value === j.id}
+                  onClick={() => field.onChange(j.id)}
+                >
+                  {j.name}
+                </Chip>
+              ))}
+            </div>
           )}
         />
         <ErrorText errors={errors.jointId} />
-      </div>
-      <div className='flex flex-col gap-2'>
-        <Label>Срок</Label>
+      </SheetSection>
+      <SheetSection title='Срок'>
         <TermFields
           term={term}
           onTermChange={v => setValue('term', v)}
@@ -71,59 +80,66 @@ const LimitationForm = ({ onDone }: { onDone: () => void }) => {
           error={errors.endDate}
           dateLabel='До какой даты'
         />
-      </div>
-      <Button
-        type='submit'
-        size='lg'
-        className='w-full'
-        disabled={create.isPending}
-      >
-        Добавить
-      </Button>
+        <KeyButton
+          type='submit'
+          icon={CheckIcon}
+          disabled={create.isPending}
+        >
+          Добавить
+        </KeyButton>
+      </SheetSection>
     </form>
   )
 }
 
 // Ограничения по суставам (frontend-tz, 13.4): ⚠️ в комплексе и фильтр аналогов при замене
-export const LimitsSection = () => {
+export const LimitsSection = ({ title }: { title?: string }) => {
   const limitations = useLimitations()
   const remove = useDeleteLimitation()
   const [open, setOpen] = useState(false)
 
   return (
-    <ScreenSection aside='бот предупредит в тренировке'>
+    <SoftSection
+      title={title}
+      note='Бот предупредит в тренировке.'
+    >
       {limitations.data?.length ? (
-        <List>
+        <RowGroup>
           {limitations.data.map(l => (
-            <ListRow
+            <Row
               key={l.id}
               title={l.jointName}
               meta={l.endDate ? `до ${formatDate(l.endDate, 'd MMMM')}` : 'до отмены'}
               trail={
-                <Button
-                  variant='outline'
-                  size='xs'
+                <SoftButton
+                  variant='tonal'
+                  size='sm'
                   disabled={remove.isPending}
                   onClick={() => remove.mutate(l.id)}
                 >
                   Снять
-                </Button>
+                </SoftButton>
               }
             />
           ))}
-        </List>
+        </RowGroup>
       ) : (
-        <Text tone='muted'>Ограничений нет. Добавь, если что-то болит — бот подскажет замену.</Text>
+        <Tile>
+          <Text
+            size='sm'
+            className='text-sb-ink/55'
+          >
+            Ограничений нет. Добавь, если что-то болит — бот подскажет замену.
+          </Text>
+        </Tile>
       )}
-      <Button
-        variant='outline'
-        size='sm'
-        className='self-start'
+      <SoftButton
+        variant='tonal'
         onClick={() => setOpen(true)}
       >
-        <PlusIcon strokeWidth={2.5} />
+        <PlusIcon aria-hidden />
         Добавить ограничение
-      </Button>
+      </SoftButton>
 
       <Sheet
         open={open}
@@ -138,6 +154,6 @@ export const LimitsSection = () => {
           {open && <LimitationForm onDone={() => setOpen(false)} />}
         </SheetContent>
       </Sheet>
-    </ScreenSection>
+    </SoftSection>
   )
 }

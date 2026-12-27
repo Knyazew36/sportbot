@@ -5,8 +5,8 @@ import { useForm } from 'react-hook-form'
 import { displayNameSchema, type DisplayNameValues, type Profile, useUpdateProfile } from '@sportbot/api/entities/profile'
 import { sportUserKeys } from '@sportbot/api/entities/sport-user'
 import { applyFieldErrors } from '@/shared/lib/form'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { TextField } from '@/shared/ui/kit/TextField'
+import { SoftFieldBox, SoftInput } from '@/shared/ui/kit/SoftField'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
 
 import { GenderField } from './GenderField'
 
@@ -34,19 +34,20 @@ const NameForm = ({ profile }: { profile: Profile }) => {
 
   return (
     <form onSubmit={save}>
-      <TextField
+      <SoftFieldBox
         label='Имя для друзей'
-        error={errors.displayName}
-        {...register('displayName', { onBlur: () => void save() })}
-      />
+        error={errors.displayName?.message}
+      >
+        <SoftInput {...register('displayName', { onBlur: () => void save() })} />
+      </SoftFieldBox>
     </form>
   )
 }
 
 // Имя и пол: имя видят друзья, пол заодно подбирает расцветку
-export const AboutSection = ({ profile }: { profile: Profile }) => (
-  <ScreenSection className='gap-5'>
+export const AboutSection = ({ profile, title }: { profile: Profile; title?: string }) => (
+  <SoftSection title={title}>
     <NameForm profile={profile} />
     <GenderField profile={profile} />
-  </ScreenSection>
+  </SoftSection>
 )

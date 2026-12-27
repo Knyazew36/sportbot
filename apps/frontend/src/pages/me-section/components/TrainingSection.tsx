@@ -1,9 +1,9 @@
 import { type Profile, useUpdateProfile } from '@sportbot/api/entities/profile'
-import { ScreenSection } from '@/shared/ui/kit/ScreenSection'
-import { Segmented } from '@/shared/ui/kit/Segmented'
-import { SettingRow } from '@/shared/ui/kit/SettingRow'
-import { Switch } from '@/shared/ui/shadcn/animate-ui/components/radix/switch'
-import { Label } from '@/shared/ui/shadcn/label'
+import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SoftFieldBox } from '@/shared/ui/kit/SoftField'
+import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { SoftSwitch } from '@/shared/ui/kit/SoftSwitch'
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs'
 
 const REST = [
   { value: '60', label: '1:00' },
@@ -19,112 +19,115 @@ const WARMUP = [
   { value: '15', label: '15 мин' },
 ]
 
+type SwitchRowProps = {
+  id: string
+  title: string
+  meta: string
+  checked: boolean
+  disabled: boolean
+  onCheckedChange: (checked: boolean) => void
+}
+
+const SwitchRow = ({ id, title, meta, ...props }: SwitchRowProps) => (
+  <Row
+    title={title}
+    meta={meta}
+    htmlFor={id}
+    trail={
+      <SoftSwitch
+        id={id}
+        {...props}
+      />
+    }
+  />
+)
+
 // Разминка и таймер отдыха (frontend-tz, 13.2). Переключатели сохраняются сразу — отдельной кнопки нет
-export const TrainingSection = ({ profile }: { profile: Profile }) => {
+export const TrainingSection = ({ profile, title }: { profile: Profile; title?: string }) => {
   const update = useUpdateProfile()
   const rest = String(profile.restSeconds)
   // Значение, выставленное в боте или старой версией, тоже должно быть видно
   const custom = `${Math.floor(profile.restSeconds / 60)}:${String(profile.restSeconds % 60).padStart(2, '0')}`
   const options = REST.some(r => r.value === rest) ? REST : [...REST, { value: rest, label: custom }]
+  const disabled = update.isPending
 
   return (
-    <ScreenSection>
+    <SoftSection title={title}>
       {/* Разминка не зависит от таймера отдыха: свой экран в начале тренировки */}
-      <div className='flex flex-col gap-2'>
-        <Label>Разминка перед тренировкой</Label>
-        <Segmented
+      <SoftFieldBox label='Разминка перед тренировкой'>
+        <SoftTabs
+          ariaLabel='Разминка перед тренировкой'
           options={WARMUP}
           value={String(profile.warmupMinutes)}
           onValueChange={v => update.mutate({ warmupMinutes: Number(v) })}
-          size='default'
           stretch
         />
-      </div>
-      <SettingRow
-        title='Таймер отдыха'
-        hint={
-          profile.showRestTimer
-            ? 'Показывается после каждого подхода'
-            : 'Скрыт: на экране тренировки только запись подходов и секундомер'
-        }
-        htmlFor='rest-timer'
-        className='border-t-[1.5px]'
-      >
-        <Switch
+      </SoftFieldBox>
+      <RowGroup>
+        <SwitchRow
           id='rest-timer'
+          title='Таймер отдыха'
+          meta={
+            profile.showRestTimer
+              ? 'Показывается после каждого подхода'
+              : 'Скрыт: на экране тренировки только запись подходов и секундомер'
+          }
           checked={profile.showRestTimer}
-          disabled={update.isPending}
+          disabled={disabled}
           onCheckedChange={showRestTimer => update.mutate({ showRestTimer })}
         />
-      </SettingRow>
+      </RowGroup>
       {/* Остальное про таймер имеет смысл, только пока он показывается */}
       {profile.showRestTimer && (
         <>
-          <div className='flex flex-col gap-2'>
-            <Label>Отдых между подходами</Label>
-            <Segmented
+          <SoftFieldBox label='Отдых между подходами'>
+            <SoftTabs
+              ariaLabel='Отдых между подходами'
               options={options}
               value={rest}
               onValueChange={v => update.mutate({ restSeconds: Number(v) })}
-              size='default'
               stretch
             />
-          </div>
-          <div>
-            <SettingRow
+          </SoftFieldBox>
+          <RowGroup>
+            <SwitchRow
+              id='autostart'
               title='Автостарт таймера'
-              hint='Отдых закончится — подход начнётся сам'
-              htmlFor='autostart'
-              className='border-t-[1.5px]'
-            >
-              <Switch
-                id='autostart'
-                checked={profile.restAutoStart}
-                disabled={update.isPending}
-                onCheckedChange={restAutoStart => update.mutate({ restAutoStart })}
-              />
-            </SettingRow>
-            <SettingRow
+              meta='Отдых закончится — подход начнётся сам'
+              checked={profile.restAutoStart}
+              disabled={disabled}
+              onCheckedChange={restAutoStart => update.mutate({ restAutoStart })}
+            />
+            <SwitchRow
+              id='sound'
               title='Звук'
-              hint='Когда таймер закончился'
-              htmlFor='sound'
-            >
-              <Switch
-                id='sound'
-                checked={profile.timerSound}
-                disabled={update.isPending}
-                onCheckedChange={timerSound => update.mutate({ timerSound })}
-              />
-            </SettingRow>
-            <SettingRow
+              meta='Когда таймер закончился'
+              checked={profile.timerSound}
+              disabled={disabled}
+              onCheckedChange={timerSound => update.mutate({ timerSound })}
+            />
+            <SwitchRow
+              id='vibration'
               title='Вибрация'
-              hint='Когда таймер закончился'
-              htmlFor='vibration'
-            >
-              <Switch
-                id='vibration'
-                checked={profile.timerVibration}
-                disabled={update.isPending}
-                onCheckedChange={timerVibration => update.mutate({ timerVibration })}
-              />
-            </SettingRow>
-          </div>
+              meta='Когда таймер закончился'
+              checked={profile.timerVibration}
+              disabled={disabled}
+              onCheckedChange={timerVibration => update.mutate({ timerVibration })}
+            />
+          </RowGroup>
         </>
       )}
       {/* От таймера не зависит: вопрос живёт в окне ввода подхода */}
-      <SettingRow
-        title='Спрашивать запас повторов'
-        hint='На последнем подходе упражнения: по ответу подбираем цель на следующую тренировку'
-        htmlFor='ask-reserve'
-        className='border-t-[1.5px]'
-      >
-        <Switch
+      <RowGroup>
+        <SwitchRow
           id='ask-reserve'
+          title='Спрашивать запас повторов'
+          meta='На последнем подходе упражнения: по ответу подбираем цель на следующую тренировку'
           checked={profile.askReserve}
-          disabled={update.isPending}
+          disabled={disabled}
           onCheckedChange={askReserve => update.mutate({ askReserve })}
         />
-      </SettingRow>
-    </ScreenSection>
+      </RowGroup>
+    </SoftSection>
   )
 }

@@ -2,8 +2,7 @@ import { UserMinusIcon } from 'lucide-react'
 
 import { type FriendProfile, useUnfriend } from '@sportbot/api/entities/social'
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
-import { Rise } from '@/shared/ui/kit/Reveal'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { SoftButton } from '@/shared/ui/kit/SoftButton'
 
 type UnfriendButtonProps = {
   friend: FriendProfile
@@ -14,22 +13,17 @@ type UnfriendButtonProps = {
 export const UnfriendButton = ({ friend: f, onDone }: UnfriendButtonProps) => {
   const unfriend = useUnfriend()
   return (
-    <Rise className='px-gutter pb-6'>
+    <div className='px-gutter flex flex-col'>
       <ConfirmAction
-        trigger={
-          <Button
-            variant='destructive'
-            className='w-full'
-          />
-        }
+        trigger={<SoftButton variant='danger' />}
         title={`Удалить ${f.displayName} из друзей?`}
         description='Уведомление не придёт. Статистика пропадёт у вас обоих, копии программ останутся.'
         confirmLabel='Удалить'
         onConfirm={() => unfriend.mutateAsync(f.id).then(onDone)}
       >
-        <UserMinusIcon />
+        <UserMinusIcon aria-hidden />
         Удалить из друзей
       </ConfirmAction>
-    </Rise>
+    </div>
   )
 }

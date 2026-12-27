@@ -56,7 +56,8 @@ export const ChoiceGroup = ({ columns = 1, children, className, ...props }: Choi
 type ChoiceTileProps = {
   selected: boolean
   onSelect: () => void
-  title: string
+  /** Строка или крупное число */
+  title: ReactNode
   description?: string
   icon?: LucideIcon
   /** Свой знак слева: буква комплекса, картинка */

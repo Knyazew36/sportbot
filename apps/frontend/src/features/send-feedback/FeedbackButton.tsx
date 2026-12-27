@@ -1,35 +1,25 @@
-import { ChevronRightIcon, MessageSquarePlusIcon } from 'lucide-react'
+import { MessageSquarePlusIcon } from 'lucide-react'
 
 import { useState } from 'react'
 
-import { Text } from '@/shared/ui/kit/Typography'
-import { Button } from '@/shared/ui/shadcn/animate-ui/components/buttons/button'
+import { NavTile } from '@/shared/ui/kit/NavTile'
 
 import { FeedbackSheet } from './FeedbackSheet'
 
-// Кнопка над разделами профиля: открывает шторку «Идея». Залита синим, чтобы выделяться среди белых билетов
+// Плитка над разделами профиля: открывает шторку «Идея». Единственный синий акцент экрана
 export const FeedbackButton = () => {
   const [open, setOpen] = useState(false)
 
   return (
     <>
-      <Button
-        size='lg'
-        className='h-auto w-full justify-start gap-4 px-5 py-3.5 text-left whitespace-normal'
+      <NavTile
+        layout='row'
+        marked
+        icon={MessageSquarePlusIcon}
+        title='Есть идея?'
+        summary='Или что-то сломалось — напиши нам'
         onClick={() => setOpen(true)}
-      >
-        <MessageSquarePlusIcon className='size-7' />
-        <span className='flex min-w-0 flex-1 flex-col gap-1'>
-          Есть идея?
-          <Text
-            as='span'
-            size='xs'
-          >
-            Или что-то сломалось — напиши нам
-          </Text>
-        </span>
-        <ChevronRightIcon className='size-5 opacity-60' />
-      </Button>
+      />
       <FeedbackSheet
         open={open}
         onOpenChange={setOpen}
