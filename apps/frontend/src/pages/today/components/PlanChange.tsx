@@ -32,7 +32,7 @@ export const PlanChange = ({ canPick, onOpenOther, onSkip }: PlanChangeProps) =>
         onConfirm={onSkip}
         trigger={<SoftButton className='h-auto min-h-12 min-w-0 px-3 py-2 leading-tight whitespace-normal' />}
       >
-        Сегодня не буду
+        Пропущу
       </ConfirmAction>
     </div>
   </section>

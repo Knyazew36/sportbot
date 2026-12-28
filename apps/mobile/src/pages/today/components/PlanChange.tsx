@@ -32,7 +32,7 @@ export const PlanChange = ({ canPick, onOpenOther, onSkip }: PlanChangeProps) =>
             onConfirm={onSkip}
             trigger={<SoftButton icon={CalendarX} className="grow px-3" />}
           >
-            Сегодня не буду
+            Пропущу
           </ConfirmAction>
         </View>
       </View>
