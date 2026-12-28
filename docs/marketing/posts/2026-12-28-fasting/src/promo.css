@@ -1,0 +1,185 @@
+/* Промо «Интервальное голодание». Цвета и шрифты — packages/brand/tokens.json,
+   цвет голодания — --sb-fast из apps/frontend/src/global.css. Новых цветов не вводим */
+@font-face {
+  font-family: 'Oswald';
+  font-weight: 200 700;
+  src: url('fonts/oswald-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Oswald';
+  font-weight: 200 700;
+  src: url('fonts/oswald-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-weight: 100 900;
+  src: url('fonts/golos-text-cyrillic-wght-normal.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-weight: 100 900;
+  src: url('fonts/golos-text-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant';
+  font-style: italic;
+  font-weight: 400;
+  src: url('fonts/Cormorant-Italic.ttf') format('truetype');
+}
+
+:root {
+  --paper: #fff8f1;
+  --sheet: #fffdf9;
+  --ink: #0a0a0a;
+  --mint: #d1ffca;
+  /* Голос кадра — цвет голодания вместо синего: в одном кадре их не смешиваем */
+  --fast: #6a3df0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Golos Text', sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.canvas {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper);
+}
+.f-1x1 .canvas {
+  width: 1280px;
+  height: 1280px;
+}
+.f-16x9 .canvas {
+  width: 1280px;
+  height: 720px;
+}
+.f-4x5 .canvas {
+  width: 1080px;
+  height: 1350px;
+}
+
+/* ── Голоса типографики (как kit/Typography) ─────────────────────────── */
+.poster {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.lead {
+  font-family: 'Cormorant', serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.fast {
+  color: var(--fast);
+}
+h1 {
+  white-space: nowrap;
+}
+
+/* ── Метка анонса: знак (мятная плитка «старт») и плашка «Теперь в Спортботе» ── */
+.announce {
+  display: inline-flex;
+  align-items: stretch;
+  border: 4px solid var(--ink);
+}
+.announce .tile {
+  position: relative;
+  flex: none;
+  aspect-ratio: 1;
+  background: var(--mint);
+  border-right: 4px solid var(--ink);
+}
+.announce .tile svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.announce .tag {
+  display: flex;
+  align-items: center;
+  padding: 0 0.6em;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* ── Факт плашкой: подпись и крупное значение, жёсткая тень ──────────── */
+.fact {
+  display: flex;
+  flex-direction: column;
+  border: 4px solid var(--ink);
+  background: var(--sheet);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.fact span {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.fact b {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+/* ── Кольцо таймера: размеры текста считаются от диаметра --d ────────── */
+.ring {
+  position: relative;
+  flex: none;
+}
+.ring svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+.ring .center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--d) * 0.028);
+}
+.ring .cap {
+  font-size: calc(var(--d) * 0.064);
+  opacity: 0.75;
+}
+.ring .time {
+  font-size: calc(var(--d) * 0.27);
+  line-height: 0.88;
+}
+.ring .time i {
+  font-style: normal;
+  font-size: 0.42em;
+  opacity: 0.6;
+}
+.ring .of {
+  font-size: calc(var(--d) * 0.072);
+  font-weight: 600;
+}

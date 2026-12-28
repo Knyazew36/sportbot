@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Анонс «Интервальное голодание» — вариант A: светлый, кольцо в круге</title>
+    <link rel="stylesheet" href="promo.css" />
+    <style>
+      .wrap,
+      .disc,
+      .facts {
+        position: absolute;
+      }
+      .announce {
+        box-shadow: 8px 8px 0 var(--fast);
+      }
+      .announce .tag {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      /* Круг-герой: заливка цветом голодания, обводка тушью, жёсткая тень */
+      .disc {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 5px solid var(--ink);
+        border-radius: 50%;
+        background: var(--fast);
+        color: var(--paper);
+        box-shadow: 14px 14px 0 var(--ink);
+      }
+      .facts {
+        display: flex;
+      }
+      .fact {
+        box-shadow: 7px 7px 0 var(--ink);
+      }
+
+      /* ── 4:5 1080×1350 (основной) ── */
+      .f-4x5 .wrap {
+        inset: 66px 70px auto;
+      }
+      .f-4x5 .announce {
+        height: 88px;
+      }
+      .f-4x5 .tag {
+        font-size: 46px;
+      }
+      .f-4x5 h1 {
+        margin-top: 44px;
+        font-size: 146px;
+      }
+      .f-4x5 .lead {
+        margin-top: 36px;
+        font-size: 60px;
+      }
+      .f-4x5 .disc {
+        right: 78px;
+        bottom: 80px;
+        width: 640px;
+        height: 640px;
+      }
+      .f-4x5 .facts,
+      .f-1x1 .facts {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 30px;
+      }
+      .f-4x5 .facts {
+        left: 70px;
+        bottom: 80px;
+        height: 640px;
+      }
+      .f-4x5 .fact,
+      .f-1x1 .fact {
+        gap: 8px;
+        padding: 16px 24px 18px;
+      }
+      .f-4x5 .fact span,
+      .f-1x1 .fact span {
+        font-size: 22px;
+      }
+      .f-4x5 .fact b,
+      .f-1x1 .fact b {
+        font-size: 60px;
+      }
+
+      /* ── Квадрат 1280×1280 ── */
+      .f-1x1 .wrap {
+        inset: 76px 80px auto;
+      }
+      .f-1x1 .announce {
+        height: 96px;
+      }
+      .f-1x1 .tag {
+        font-size: 50px;
+      }
+      .f-1x1 h1 {
+        margin-top: 46px;
+        font-size: 166px;
+      }
+      .f-1x1 .lead {
+        margin-top: 38px;
+        font-size: 64px;
+      }
+      .f-1x1 .disc {
+        right: 90px;
+        bottom: 90px;
+        width: 550px;
+        height: 550px;
+      }
+      .f-1x1 .facts {
+        left: 80px;
+        bottom: 90px;
+        height: 550px;
+      }
+
+      /* ── 16:9 1280×720 ── */
+      .f-16x9 .wrap {
+        inset: 54px auto auto 64px;
+      }
+      .f-16x9 .announce {
+        height: 68px;
+        border-width: 3px;
+        box-shadow: 6px 6px 0 var(--fast);
+      }
+      .f-16x9 .announce .tile {
+        border-right-width: 3px;
+      }
+      .f-16x9 .tag {
+        font-size: 37px;
+      }
+      .f-16x9 h1 {
+        margin-top: 34px;
+        font-size: 92px;
+      }
+      .f-16x9 .lead {
+        margin-top: 26px;
+        font-size: 44px;
+      }
+      .f-16x9 .disc {
+        right: 76px;
+        top: 86px;
+        width: 536px;
+        height: 536px;
+        border-width: 4px;
+        box-shadow: 12px 12px 0 var(--ink);
+      }
+      .f-16x9 .facts {
+        left: 64px;
+        bottom: 62px;
+        gap: 20px;
+      }
+      .f-16x9 .fact {
+        gap: 5px;
+        padding: 10px 16px 12px;
+        border-width: 3px;
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+      .f-16x9 .fact span {
+        font-size: 15px;
+      }
+      .f-16x9 .fact b {
+        font-size: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="canvas">
+      <div class="wrap">
+        <div class="announce">
+          <div class="tile">
+            <svg viewBox="0 0 350 350"><path d="M126 98L256 175L126 252Z" fill="#0a0a0a" /></svg>
+          </div>
+          <p class="tag">Теперь в Спортботе</p>
+        </div>
+        <h1 class="poster">Интервальное<br /><span class="fast">голодание</span></h1>
+        <p class="lead">Держи режим — серия растёт</p>
+      </div>
+      <div class="facts" id="facts"></div>
+      <div class="disc" id="disc"></div>
+    </div>
+
+    <script src="ui.js"></script>
+    <script>
+      {
+        const { format, timer, facts, mount } = window.PromoUI
+        // Диаметр кольца под круг каждого формата
+        const SIZE = { '4x5': 600, '1x1': 516, '16x9': 504 }
+        mount('#disc', timer(SIZE[format]))
+        mount('#facts', facts())
+      }
+    </script>
+  </body>
+</html>
