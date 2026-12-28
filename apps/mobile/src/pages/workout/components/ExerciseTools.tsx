@@ -15,14 +15,14 @@ type ExerciseToolsProps = {
 export const ExerciseTools = ({ item, onTechnique }: ExerciseToolsProps) => (
   <Rise>
     <View className="flex-row gap-2">
-      <SoftButton className="flex-1" icon={BookOpen} onPress={onTechnique}>
+      <SoftButton className="flex-1 px-4" icon={BookOpen} onPress={onTechnique}>
         Техника
       </SoftButton>
       <SoftLink
         to={{ pathname: ROUTES.WORKOUT_REPLACE, params: { itemId: String(item.id) } }}
         // Упражнение нагружает зону с ограничением — замена подсвечена, отдельной кнопки-предупреждения нет
         variant={item.limitedZones.length > 0 ? 'primary' : 'outline'}
-        className="flex-1"
+        className="flex-1 px-4"
         icon={Repeat2}
       >
         Заменить

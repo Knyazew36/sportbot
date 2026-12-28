@@ -37,8 +37,8 @@ export const SupersetScreen = ({ round, onEdit, onAddSet }: SupersetScreenProps)
     setShownStart(startId);
     setSelected(startIndex);
   }
-  // Карточка на 92% ширины колонки, как basis-[92%] во фронте: край следующей виден — ясно, что листается
-  const card = Math.round((Math.min(width, CONTENT_MAX_WIDTH) - GUTTER * 2) * 0.92);
+  // Карточка на 96% ширины колонки: уже — «Заменить» в ней переносится; край следующей виден — ясно, что листается
+  const card = Math.round((Math.min(width, CONTENT_MAX_WIDTH) - GUTTER * 2) * 0.96);
   const step = card + GAP;
 
   const scrollTo = (index: number) => {

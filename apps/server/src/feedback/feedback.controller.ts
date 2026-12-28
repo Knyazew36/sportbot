@@ -8,11 +8,15 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import { Swagger } from '@/common/decorators/swagger/swagger.decorator';
 import { PaginationQueryDto } from '@/common/type';
-import { SportAuth } from '@/miniapp/decorators/sport-auth.decorator';
+import {
+  SportAuth,
+  SportAuthOptional,
+} from '@/miniapp/decorators/sport-auth.decorator';
 
 import { CreateFeedbackDto } from './dto/create-feedback.dto';
 import { FeedbackResponseDto } from './dto/feedback.response.dto';
@@ -23,11 +27,13 @@ const ID_PARAM = { name: 'id', type: Number };
 
 @ApiTags('feedback')
 @Controller('feedback')
-@SportAuth()
 export class FeedbackController {
   constructor(private readonly feedback: FeedbackService) {}
 
+  // Открыто и гостю приложения, поэтому лимит жёстче общего
   @Post('create')
+  @SportAuthOptional()
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @Swagger({
     title: 'Отправить идею или сообщить о проблеме',
     body: CreateFeedbackDto,
@@ -35,13 +41,14 @@ export class FeedbackController {
     bearerAuth: true,
   })
   public create(
-    @CurrentUser('id') userId: number,
+    @CurrentUser('id') userId: number | undefined,
     @Body() dto: CreateFeedbackDto,
   ) {
     return this.feedback.create(userId, dto);
   }
 
   @Get('list')
+  @SportAuth()
   @Swagger({
     title: 'Мои обращения',
     query: PaginationQueryDto,
@@ -57,6 +64,7 @@ export class FeedbackController {
   }
 
   @Post('update/:id')
+  @SportAuth()
   @Swagger({
     title: 'Поправить обращение, пока на него не ответили',
     param: ID_PARAM,
@@ -73,6 +81,7 @@ export class FeedbackController {
   }
 
   @Post('delete/:id')
+  @SportAuth()
   @Swagger({
     title: 'Удалить своё обращение',
     param: ID_PARAM,
@@ -86,6 +95,7 @@ export class FeedbackController {
   }
 
   @Get(':id')
+  @SportAuth()
   @Swagger({
     title: 'Обращение с ответами команды',
     param: ID_PARAM,

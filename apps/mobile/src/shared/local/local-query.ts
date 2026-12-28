@@ -25,6 +25,8 @@ type LocalQueryOptions<T> = {
   enabled?: boolean;
   /** Списки с фильтром: пока считается новая выборка, на экране остаётся прежняя */
   keepPrevious?: boolean;
+  /** Прочитать базу прямо при первом рендере, без кадра загрузки. Только для лёгких чтений: они идут в JS-потоке */
+  instant?: boolean;
 };
 
 /**
@@ -32,7 +34,7 @@ type LocalQueryOptions<T> = {
  * Форма результата — обычный useQuery: QueryState и страницы не меняются.
  * Свежесть держит синк: изменение таблицы перечитывает ключи её домена (SyncRunner)
  */
-export const useLocalQuery = <T>({ key, read, fallback, enabled = true, keepPrevious = false }: LocalQueryOptions<T>) => {
+export const useLocalQuery = <T>({ key, read, fallback, enabled = true, keepPrevious = false, instant = false }: LocalQueryOptions<T>) => {
   const db = useLocalDb();
   const focused = useScreenFocused();
   const guest = useIsGuest();
@@ -57,6 +59,7 @@ export const useLocalQuery = <T>({ key, read, fallback, enabled = true, keepPrev
     enabled: enabled && (!guest || !!db),
     // Перечитывает синк, а не фокус экрана: база на телефоне и так свежее некуда
     staleTime: Infinity,
+    initialData: instant && db ? () => read(db) ?? undefined : undefined,
     placeholderData: keepPrevious ? keepPreviousData : undefined,
   });
 };

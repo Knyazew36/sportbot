@@ -42,14 +42,14 @@ export class FeedbackService {
   // ── Пользователь ────────────────────────────────────────────────────────
 
   public async create(
-    userId: number,
+    userId: number | undefined,
     dto: CreateFeedbackDto,
   ): Promise<FeedbackResponseDto> {
     const item = await this.prisma.feedback.create({
       data: { userId, text: dto.text },
       include: { ...FEEDBACK_INCLUDE, user: true },
     });
-    this.logger.log(`Обращение создано: id=${item.id}, userId=${userId}`);
+    this.logger.log(`Обращение создано: id=${item.id}, userId=${userId ?? 'гость'}`);
     // Автору не важно, дошло ли админам: сбой доставки только в лог
     void this.notifyAdmins(item.id, item.user, item.text);
     return this.view(item);
@@ -146,6 +146,10 @@ export class FeedbackService {
     }
 
     const { feedback } = reply;
+    if (!feedback.userId) {
+      this.logger.warn(`Ответ гостю не доставить: id=${feedbackId}`);
+      return '⚠️ Писал гость без аккаунта, ответить ему некуда.';
+    }
     const delivered = await this.sender.sendToUserId(feedback.userId, {
       text: `💬 Ответ на твоё сообщение «${this.cut(feedback.text)}»\n\n${answer}`,
     });
@@ -161,20 +165,23 @@ export class FeedbackService {
 
   private async notifyAdmins(
     id: number,
-    author: User,
+    author: User | null,
     text: string,
   ): Promise<void> {
-    const name =
-      [author.name, author.lastName].filter(Boolean).join(' ') || 'Без имени';
+    const from = author
+      ? `${[author.name, author.lastName].filter(Boolean).join(' ') || 'Без имени'} (userId ${author.id})`
+      : 'гость приложения, без аккаунта';
     try {
       await this.sender.sendToAdmins({
         text: [
           `💡 Новое обращение #fb${id}`,
-          `От: ${name} (userId ${author.id})`,
+          `От: ${from}`,
           '',
           text,
           '',
-          'Ответь реплаем на это сообщение — ответ уйдёт автору в мессенджер.',
+          author
+            ? 'Ответь реплаем на это сообщение — ответ уйдёт автору в мессенджер.'
+            : 'Ответить через бота нельзя.',
         ].join('\n'),
       });
     } catch (error) {

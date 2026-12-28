@@ -37,11 +37,11 @@ const stateOf = (db: LocalDb): OnboardingState => {
 
 /** Шаги, пол и шаблоны программ из базы телефона; до первого синка — с сервера */
 export const useOnboarding = () =>
-  useLocalQuery({ key: ['onboarding', 'state'], read: readOnboarding, fallback: () => onboardingControllerState() });
+  useLocalQuery({ key: ['onboarding', 'state'], read: readOnboarding, fallback: () => onboardingControllerState(), instant: true });
 
 /** Настройка закончена на телефоне — гвард не ждёт, пока сервер узнает об этом из синка */
 export const useOnboardedLocally = () =>
-  useLocalQuery({ key: ['onboarding', 'done'], read: readOnboarded, fallback: async () => ({ done: null }) });
+  useLocalQuery({ key: ['onboarding', 'done'], read: readOnboarded, fallback: async () => ({ done: null }), instant: true });
 
 const useStep = <V>(save: (db: LocalDb, values: V) => void) => {
   const db = useDb();

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { RefreshControl, StyleSheet, View } from 'react-native';
 import { BlurTargetView } from 'expo-blur';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -57,6 +57,16 @@ export const Screen = ({
   const target: BlurTarget = useRef(null);
   const [headerHeight, setHeaderHeight] = useState(0);
   const [footerHeight, setFooterHeight] = useState(0);
+  const headerRef = useRef<ComponentRef<typeof View>>(null);
+  const footerRef = useRef<ComponentRef<typeof View>>(null);
+
+  // onLayout приходит уже после первого кадра: контент успевал мелькнуть под шапкой и футером.
+  // Здесь замер синхронный, дальше высоты держит onLayout
+  useLayoutEffect(() => {
+    headerRef.current?.measure((_x, _y, _width, height) => setHeaderHeight(height + insets.top));
+    footerRef.current?.measure((_x, _y, _width, height) => setFooterHeight(height));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- только первый кадр
+  }, []);
 
   // Меню одно на все разделы, а размывать ему нужно тот, что сейчас на виду
   useEffect(() => {
@@ -81,6 +91,8 @@ export const Screen = ({
             contentContainerStyle={{ paddingTop: top, paddingBottom: end }}
             scrollIndicatorInsets={{ top, bottom: end }}
             keyboardShouldPersistTaps="handled"
+            // На разделах меню ползунок скрыт; на вложенных экранах остаётся
+            showsVerticalScrollIndicator={!registerNavTarget}
             refreshControl={
               onRefresh ? (
                 <RefreshControl
@@ -113,7 +125,7 @@ export const Screen = ({
           style={{ paddingTop: insets.top }}
           onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
         >
-          <View className="w-full self-center" style={styles.column}>
+          <View ref={headerRef} collapsable={false} className="w-full self-center" style={styles.column}>
             {header}
           </View>
         </Glass>
@@ -136,6 +148,7 @@ export const Screen = ({
           style={{ paddingBottom: navHeight + (fullscreen ? insets.bottom : 0) }}
         >
           <View
+            ref={footerRef}
             className="w-full self-center"
             style={styles.column}
             onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}

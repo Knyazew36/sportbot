@@ -20,6 +20,8 @@ type LayoutAuthProps = {
   icon?: LucideIcon;
   /** Своё содержимое на месте значка — знак на приветствии */
   top?: ReactNode;
+  /** Тихий фон под содержимым, начинается под знаком */
+  backdrop?: ReactNode;
   children: ReactNode;
   /** Переходы под формой */
   footer?: ReactNode;
@@ -28,11 +30,16 @@ type LayoutAuthProps = {
 // Общая рамка страниц входа: значок сверху, заголовок и форма прижаты к низу, под большой палец.
 // Свободное место уходит в зазор под значком. Клавиатура не закрывает поля: скролл сам докручивает
 // поле в фокусе над ней — и на iOS, и на Android
-export const LayoutAuth = ({ title, lead, description, icon, top, children, footer }: LayoutAuthProps) => {
+export const LayoutAuth = ({ title, lead, description, icon, top, backdrop, children, footer }: LayoutAuthProps) => {
   const insets = useSafeAreaInsets();
 
   return (
     <View className="bg-background flex-1" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
+      {backdrop ? (
+        <View pointerEvents="none" className="absolute inset-x-0" style={{ top: insets.top + 88 }}>
+          {backdrop}
+        </View>
+      ) : null}
       <AwareScroll
         // Над клавиатурой видно не только поле, но и его подпись ошибки
         bottomOffset={32}

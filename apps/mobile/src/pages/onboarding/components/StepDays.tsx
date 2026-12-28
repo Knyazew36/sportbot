@@ -36,7 +36,7 @@ export const StepDays = forwardRef<StepHandle, StepDaysProps>(({ defaultValues, 
   }));
 
   return (
-    <View className="gap-6">
+    <View className="gap-6 pb-14">
       <View className="items-center gap-2">
         {/* Ключ по числу: новая цифра «ударяет» */}
         <Animated.View key={count} entering={ZoomIn.duration(250)}>

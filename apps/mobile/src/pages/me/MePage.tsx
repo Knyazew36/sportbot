@@ -43,8 +43,7 @@ const MePage = () => {
           <>
             {guest ? <GuestCard /> : <AccountCard profile={p} />}
             {!guest && isAdmin && <AdminTile />}
-            {/* Гостю слать нечем: обращение принимается только от аккаунта */}
-            {!guest && <FeedbackButton />}
+            <FeedbackButton />
             <SectionList profile={p} />
             <Creators />
             <View className="px-gutter mt-3">{guest ? <EraseGuestButton /> : <LogoutButton />}</View>

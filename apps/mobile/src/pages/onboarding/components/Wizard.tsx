@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import Animated, { FadeInDown, FadeInLeft, FadeInRight } from 'react-native-reanimated';
+import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 import { ArrowRight, Check, ChevronLeft } from 'lucide-react-native';
 
 import type { OnboardingState } from '@sportbot/api/entities/onboarding';
@@ -24,9 +24,10 @@ export const Wizard = ({ state }: { state: OnboardingState }) => {
   const wizard = useOnboardingWizard(state);
   const { step, current, last, pending } = wizard;
   const stepRef = useRef<StepHandle>(null);
-  // Откуда въезжает следующий шаг
-  const [back, setBack] = useState(false);
-  const slide = back ? FadeInLeft : FadeInRight;
+  // Откуда въезжает следующий шаг. Первый показываем без анимации: он появляется прямо во время перехода
+  // с приветствия, и прерванное появление оставляло бы ответы прозрачными
+  const [direction, setDirection] = useState<'next' | 'back' | null>(null);
+  const slide = direction === 'back' ? FadeInLeft : FadeInRight;
   // Тире и строчная буква в model — от прежней плакатной подачи
   const question = current.lead.replace(' —', '');
   const lead = question.charAt(0).toUpperCase() + question.slice(1);
@@ -47,7 +48,7 @@ export const Wizard = ({ state }: { state: OnboardingState }) => {
               accessibilityLabel="Назад"
               disabled={pending}
               onPress={() => {
-                setBack(true);
+                setDirection('back');
                 wizard.back();
               }}
             />
@@ -62,7 +63,7 @@ export const Wizard = ({ state }: { state: OnboardingState }) => {
             loading={pending}
             icon={last ? Check : ArrowRight}
             onPress={() => {
-              setBack(false);
+              setDirection('next');
               stepRef.current?.submit();
             }}
           >
@@ -72,13 +73,12 @@ export const Wizard = ({ state }: { state: OnboardingState }) => {
       }
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-        <Animated.View key={step} entering={slide.duration(300)} style={{ flexGrow: 1 }}>
+        <Animated.View key={step} entering={direction ? slide.duration(300) : undefined} style={{ flexGrow: 1 }}>
           <View className="flex-1 gap-8">
             <ScreenTitle lead={lead} title={current.title} />
 
             {/* Ответы прижаты к кнопке: всё, что нажимают, под большим пальцем */}
-            <Animated.View entering={FadeInDown.delay(100).duration(300)} style={{ marginTop: 'auto' }}>
-              <View className="px-gutter">
+            <View className="px-gutter mt-auto">
               {step === SCREEN.gender && (
                 <StepGender
                   ref={stepRef}
@@ -107,8 +107,7 @@ export const Wizard = ({ state }: { state: OnboardingState }) => {
                   onSubmit={wizard.submitTimes}
                 />
               )}
-              </View>
-            </Animated.View>
+            </View>
           </View>
         </Animated.View>
       </ScrollView>

@@ -4,11 +4,14 @@ import { Controller, useForm } from 'react-hook-form';
 
 import { feedbackSchema, useSendFeedback, type FeedbackValues } from '@sportbot/api/entities/feedback';
 
+import { useIsGuest } from '@/shared/api';
 import { applyFieldErrors } from '@/shared/lib/form';
 import { ErrorText } from '@/shared/ui/kit/ErrorText';
 import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { Sheet } from '@/shared/ui/kit/Sheet';
 import { SoftTextarea } from '@/shared/ui/kit/SoftField';
+
+import { DESCRIPTION, GUEST_DESCRIPTION } from './texts';
 
 type FeedbackSheetProps = {
   open: boolean;
@@ -18,6 +21,7 @@ type FeedbackSheetProps = {
 // Идея: короткое сообщение команде из профиля
 export const FeedbackSheet = ({ open, onOpenChange }: FeedbackSheetProps) => {
   const send = useSendFeedback();
+  const guest = useIsGuest();
   const {
     control,
     handleSubmit,
@@ -42,7 +46,7 @@ export const FeedbackSheet = ({ open, onOpenChange }: FeedbackSheetProps) => {
       open={open}
       onOpenChange={onOpenChange}
       title="Идея"
-      description="Нашёл баг, неудобное место или придумал, чего не хватает? Напиши — приложение делается под вас, и ваши слова решают, что мы поправим первым"
+      description={guest ? GUEST_DESCRIPTION : DESCRIPTION}
       footer={
         <KeyButton icon={Send} loading={send.isPending} onPress={submit}>
           Отправить

@@ -16,6 +16,8 @@ import { halftoneDots } from './paths';
 
 const BLANKET = 'M92 236 L96 206 C124 198 152 206 182 204 C212 202 240 196 270 204 L276 236 Z';
 const MOON_CLIP = 'M24 58 A34 34 0 1 0 92 58 A34 34 0 1 0 24 58 Z';
+// Круг, которым из луны вырезан полумесяц
+const MOON_CUT = 'M48 44 A30 30 0 1 0 108 44 A30 30 0 1 0 48 44 Z';
 
 // sb-snore-mouth: рот похрапывает в такт дыханию
 const SnoreMouth = ({ still }: Still) => {
@@ -52,12 +54,13 @@ export const RestArt = ({ className }: { className?: string }) => {
   const moonDots = useMemo(() => halftoneDots(58, 58, 34), []);
   return (
     <ArtCanvas width={360} height={260} className={className}>
-      {/* Растровая луна: полный круг, срезанный кругом цвета бумаги */}
-      <Group clip={MOON_CLIP}>
-        <Path path={moonDots} color={c.blue} opacity={0.35} />
+      {/* Растровая луна: вырез настоящий, а не круг цвета бумаги — на карточке другого цвета тот виден пятном */}
+      <Group clip={MOON_CUT} invertClip>
+        <Group clip={MOON_CLIP}>
+          <Path path={moonDots} color={c.blue} opacity={0.35} />
+        </Group>
+        <Circle cx={58} cy={58} r={34} color={c.blue} style="stroke" strokeWidth={1.5} />
       </Group>
-      <Circle cx={58} cy={58} r={34} color={c.blue} style="stroke" strokeWidth={1.5} />
-      <Circle cx={78} cy={44} r={30} color={c.paper} />
       <Star x={120} y={28} delay={0} still={still} />
       <Star x={330} y={30} size={5} delay={0.8} still={still} />
       <Star x={28} y={130} size={4} delay={1.6} still={still} />

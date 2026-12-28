@@ -254,6 +254,7 @@ const Star = ({ x, y, size = 6, delay }: { x: number; y: number; size?: number; 
 export const RestArt = ({ className }: { className?: string }) => {
   const dots = useId()
   const plaid = useId()
+  const moon = useId()
   const blanket = 'M92 236 L96 206 C124 198 152 206 182 204 C212 202 240 196 270 204 L276 236 Z'
   return (
     <svg
@@ -266,29 +267,45 @@ export const RestArt = ({ className }: { className?: string }) => {
         <clipPath id={plaid}>
           <path d={blanket} />
         </clipPath>
+        <mask
+          id={moon}
+          maskUnits='userSpaceOnUse'
+          x='0'
+          y='0'
+          width='120'
+          height='120'
+        >
+          <rect
+            width='120'
+            height='120'
+            fill='white'
+          />
+          <circle
+            cx='78'
+            cy='44'
+            r='30'
+            fill='black'
+          />
+        </mask>
       </defs>
-      {/* Растровая луна: полный круг, срезанный кругом цвета бумаги */}
-      <circle
-        cx='58'
-        cy='58'
-        r='34'
-        fill={`url(#${dots})`}
-        opacity='0.35'
-      />
-      <circle
-        cx='58'
-        cy='58'
-        r='34'
-        fill='none'
-        stroke='var(--sb-blue)'
-        strokeWidth='1.5'
-      />
-      <circle
-        cx='78'
-        cy='44'
-        r='30'
-        fill='var(--sb-paper)'
-      />
+      {/* Растровая луна: вырез настоящий, а не круг цвета бумаги — на карточке другого цвета тот виден пятном */}
+      <g mask={`url(#${moon})`}>
+        <circle
+          cx='58'
+          cy='58'
+          r='34'
+          fill={`url(#${dots})`}
+          opacity='0.35'
+        />
+        <circle
+          cx='58'
+          cy='58'
+          r='34'
+          fill='none'
+          stroke='var(--sb-blue)'
+          strokeWidth='1.5'
+        />
+      </g>
       <Star
         x={120}
         y={28}
