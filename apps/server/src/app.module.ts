@@ -59,6 +59,7 @@ import { SocialModule } from './social/social.module';
 import { StarsModule } from './stars/stars.module';
 import { StatsModule } from './stats/stats.module';
 import { SyncModule } from './sync/sync.module';
+import { VkIdModule } from './vk-id/vk-id.module';
 import { WorkoutModule } from './workout/workout.module';
 
 @Module({
@@ -87,6 +88,7 @@ import { WorkoutModule } from './workout/workout.module';
     ...messengerIntegrations(),
 
     AuthModule,
+    VkIdModule,
     MailModule,
     UploadModule,
     UserModule,

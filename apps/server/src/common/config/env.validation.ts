@@ -102,6 +102,9 @@ const envSchema = z
     // Нужны только мини-приложению VK (проверка подписи launch-параметров).
     VK_APP_ID: optionalString,
     VK_APP_SECRET: optionalString,
+    // Вход из мобилки через VK ID (src/vk-id). Не задан ID — вход отвечает 503
+    VKID_CLIENT_ID: optionalString,
+    VKID_SERVICE_TOKEN: optionalString,
   })
   .loose()
   .superRefine((env, ctx) => {

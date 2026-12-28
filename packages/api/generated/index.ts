@@ -39,3 +39,4 @@ export * from './telegram/telegram';
 export * from './user/user';
 export * from './user-block/user-block';
 export * from './workout/workout';
+export * from './vk-id/vk-id';

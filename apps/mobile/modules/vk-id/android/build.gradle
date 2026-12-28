@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.vkid'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.vkid"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // Репозиторий VK — в app.config.ts (expo-build-properties), placeholders — plugins/with-vk-id.js
+  implementation 'com.vk.id:vkid:2.7.3'
+}

@@ -143,6 +143,14 @@ adb -d install -r app/build/outputs/apk/release/app-release.apk
 - Подписан debug-ключом: для своего телефона достаточно, для Google Play — нет.
 - Release Android по умолчанию не пускает `http://` — адрес API должен быть `https` (прод).
 
+## Вход через VK ID
+
+Кнопка «Войти через VK ID» на экранах входа и регистрации: нативный модуль `modules/vk-id` (VK ID Android SDK), плагин `plugins/with-vk-id.js`, сервер — `apps/server/src/vk-id`. Только Android и своя сборка, не Expo Go.
+
+- Приложение в кабинете https://id.vk.ru/business/go: платформа Android, пакет `ru.sportbot.app`, SHA-1 релизного ключа (`apksigner verify --print-certs <apk>`). Dev-сборка подписана debug-ключом и имеет другой пакет — для входа из неё их нужно добавить в кабинете.
+- `apps/mobile/.env`: `EXPO_PUBLIC_VKID_CLIENT_ID` (ID приложения) и `VKID_CLIENT_SECRET` (защищённый ключ; SDK кладёт его в APK). Без ID кнопки нет.
+- `apps/server/.env`: `VKID_CLIENT_ID` — тот же ID.
+
 ## RuStore
 
 ```bash

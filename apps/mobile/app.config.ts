@@ -113,7 +113,12 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       // Библиотека требует Android 8 (API 26)
       'react-native-health-connect',
       './plugins/with-health-connect',
-      ['expo-build-properties', { android: { minSdkVersion: 26 } }],
+      // Репозиторий VK нужен SDK входа из modules/vk-id
+      [
+        'expo-build-properties',
+        { android: { minSdkVersion: 26, extraMavenRepos: ['https://nexus-external.vkteam.ru/repository/maven/'] } },
+      ],
+      './plugins/with-vk-id',
       [
         'expo-splash-screen',
         {

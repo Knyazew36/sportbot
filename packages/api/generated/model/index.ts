@@ -874,3 +874,8 @@ export * from './workoutSummaryResponseDto';
 export * from './workoutSummaryResponseDtoStatus';
 export * from './workoutTimingResponseDto';
 export * from './workoutTonnageRecordResponseDto';
+export * from './completeVkIdDto';
+export * from './vkIdControllerComplete200';
+export * from './vkIdControllerStart200';
+export * from './vkIdSessionResponseDto';
+export * from './vkIdStartResponseDto';

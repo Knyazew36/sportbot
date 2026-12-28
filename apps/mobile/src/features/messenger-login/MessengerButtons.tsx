@@ -5,6 +5,8 @@ import { View } from 'react-native';
 import { useAppSettings } from '@sportbot/api/entities/app-settings';
 import type { MessengerProvider } from '@sportbot/api/entities/session';
 
+import { VkIdButton } from '@/features/vk-id-login/VkIdButton';
+import { VK_ID_AVAILABLE } from '@/features/vk-id-login/vk-id';
 import { ROUTES } from '@/shared/config/routes';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { LegalNotice } from '@/widgets/legal-links/LegalNotice';
@@ -13,7 +15,7 @@ import { AuthDivider } from './AuthDivider';
 import { setPendingLogin } from './pending-login';
 import { useOpenMessengerLogin } from './use-open-messenger-login';
 
-// Вход и регистрация через бота — одно действие: аккаунта нет, он заведётся сам
+// Вход и регистрация через VK ID или бота — одно действие: аккаунта нет, он заведётся сам
 export const MessengerButtons = () => {
   const messenger = useOpenMessengerLogin();
   const showTelegram = useAppSettings().data?.showTelegram ?? false;
@@ -27,6 +29,7 @@ export const MessengerButtons = () => {
 
   return (
     <>
+      {VK_ID_AVAILABLE ? <VkIdButton /> : null}
       <AuthDivider>или через бота</AuthDivider>
       <View className="flex-row gap-2">
         {showTelegram ? (
@@ -50,7 +53,7 @@ export const MessengerButtons = () => {
           MAX
         </SoftButton>
       </View>
-      <LegalNotice lead="Входя через бота, я даю согласие на" />
+      <LegalNotice lead={`Входя через ${VK_ID_AVAILABLE ? 'VK или бота' : 'бота'}, я даю согласие на`} />
     </>
   );
 };
