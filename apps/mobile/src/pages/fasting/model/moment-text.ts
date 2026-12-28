@@ -8,7 +8,7 @@ export const MOMENT_TEXT: Record<MomentKind, { title: string; description: strin
     submit: 'Начать с этого времени',
   },
   finish: {
-    title: 'Когда поел?',
+    title: 'Когда закончил?',
     description: 'Голодание закончится этим временем, а не текущим.',
     label: 'Первая еда',
     submit: 'Закончить этим временем',

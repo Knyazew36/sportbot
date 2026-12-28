@@ -18,7 +18,9 @@ internal data class FastingWidgetSnapshot(
   /** Начало идущего голодания, мс; null — голодание не идёт */
   val startedAt: Long?,
   /** Цель идущего голодания, мин */
-  val targetMinutes: Int
+  val targetMinutes: Int,
+  /** Когда поел в последний раз, мс; null — записей нет */
+  val lastEndedAt: Long?
 ) {
   companion object {
     /** Приложение ещё не открывали или из аккаунта вышли */
@@ -28,7 +30,8 @@ internal data class FastingWidgetSnapshot(
       fastMinutes = 16 * 60,
       protocol = "16:8",
       startedAt = null,
-      targetMinutes = 16 * 60
+      targetMinutes = 16 * 60,
+      lastEndedAt = null
     )
 
     fun fromJson(raw: String): FastingWidgetSnapshot {
@@ -40,7 +43,9 @@ internal data class FastingWidgetSnapshot(
         fastMinutes = json.getInt("fastMinutes"),
         protocol = json.getString("protocol"),
         startedAt = running?.getLong("startedAt"),
-        targetMinutes = running?.getInt("targetMinutes") ?: json.getInt("fastMinutes")
+        targetMinutes = running?.getInt("targetMinutes") ?: json.getInt("fastMinutes"),
+        // Записи старой версии приложения поля не содержат
+        lastEndedAt = if (json.isNull("lastEndedAt")) null else json.getLong("lastEndedAt")
       )
     }
   }

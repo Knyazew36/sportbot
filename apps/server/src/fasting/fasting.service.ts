@@ -149,6 +149,7 @@ export class FastingService {
       });
       if (running) throw new ConflictException('Голодание уже идёт.');
     }
+    await this.checkOverlap(userId, startedAt, endedAt);
     const targetMinutes =
       dto.targetMinutes ??
       (
@@ -226,10 +227,12 @@ export class FastingService {
     return row;
   }
 
+  /** @param fromClient правка с телефона: пересечения не проверяем, как и в createFromClient */
   public async update(
     userId: number,
     clientId: string,
     dto: UpdateFastDto,
+    fromClient = false,
   ): Promise<FastResponseDto> {
     const current = await this.one(userId, clientId);
     const startedAt = new Date(dto.startedAt ?? current.startedAt);
@@ -238,6 +241,13 @@ export class FastingService {
         ? current.endedAt && new Date(current.endedAt)
         : dto.endedAt && new Date(dto.endedAt);
     this.checkRange(startedAt, endedAt || null);
+    // «Поел» (конец у идущего) не проверяем: старое пересечение не должно мешать закрыть запись
+    const moved =
+      +startedAt !== Date.parse(current.startedAt) ||
+      (current.endedAt !== null &&
+        (endedAt ? +endedAt : null) !== Date.parse(current.endedAt));
+    if (moved && !fromClient)
+      await this.checkOverlap(userId, startedAt, endedAt || null, current.id);
     const fast = await this.prisma.fast.update({
       where: { id: current.id },
       data: {
@@ -462,7 +472,7 @@ export class FastingService {
 
   private goalMessage(fast: Fast): MessengerMessage {
     return msg(
-      `Цель взята: ${hoursLabel(fast.targetMinutes)} без еды. Можно есть — отметь «Поел» в приложении.`,
+      `Цель взята: ${hoursLabel(fast.targetMinutes)} без еды. Можно есть — нажми «Закончить» в приложении.`,
     );
   }
 
@@ -479,6 +489,31 @@ export class FastingService {
       throw new BadRequestException('Конец голодания ещё не наступил.');
     if (+endedAt - +startedAt > FAST_MAX_DURATION_MS)
       throw new BadRequestException('Голодание не может быть дольше 72 часов.');
+  }
+
+  /** Время без еды не накладывается на другие законченные записи; встык — можно */
+  private async checkOverlap(
+    userId: number,
+    startedAt: Date,
+    endedAt: Date | null,
+    exceptId?: number,
+  ): Promise<void> {
+    // Время в форме вводят с точностью до минуты: «поел в 10:00:35, начал в 10:00» — не пересечение
+    const other = await this.prisma.fast.findFirst({
+      where: {
+        userId,
+        id: exceptId ? { not: exceptId } : undefined,
+        endedAt: { gte: new Date(+startedAt + MINUTE_MS) },
+        ...(endedAt
+          ? { startedAt: { lte: new Date(+endedAt - MINUTE_MS) } }
+          : {}),
+      },
+      select: { id: true },
+    });
+    if (other)
+      throw new ConflictException(
+        'Это время пересекается с другой записью о голодании.',
+      );
   }
 
   private toSettings(profile: SportProfile): FastingSettingsResponseDto {

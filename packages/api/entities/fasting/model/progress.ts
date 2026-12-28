@@ -20,12 +20,12 @@ export type FastingNow =
       goalAt: number
     }
   | {
-      /** Окно еды открыто: до его конца ещё есть время */
+      /** Окно еды: открыто по расписанию или уже поел в этом цикле. Дальше — автостарт в closesAt */
       phase: 'eating'
       leftMs: number
       /** Когда окно закроется */
       closesAt: number
-      /** 0..1 — какая часть окна прошла */
+      /** 0..1 — какая часть окна прошла; 0, пока до его конца дольше самого окна (поел раньше) */
       progress: number
     }
   | {
@@ -38,7 +38,10 @@ export type FastingNow =
 
 export const activeFast = (fasts: Fast[]): Fast | undefined => fasts.find(f => !f.endedAt)
 
-/** Что сейчас: идёт голодание, открыто окно еды или окно закрылось без старта. Время — по часам устройства */
+/**
+ * Что сейчас: идёт голодание, окно еды или окно закрылось без старта. Время — по часам устройства.
+ * Расписание фиксированное, но после «Поел» до следующего fastStart начинать нечего, даже вне окна
+ */
 export const fastingNow = (settings: FastingSettings, fasts: Fast[], now: number): FastingNow => {
   const fast = activeFast(fasts)
   if (fast) {
@@ -61,10 +64,15 @@ export const fastingNow = (settings: FastingSettings, fasts: Fast[], now: number
   const eatMinutes = MINUTES_IN_DAY - settings.fastMinutes
   const eatFrom = toDayMinutes(settings.fastStart) + settings.fastMinutes
   const sinceOpen = wrapDay(nowMinutes - eatFrom)
+  const sinceStart = wrapDay(nowMinutes - toDayMinutes(settings.fastStart))
+  // То же условие, по которому автостарт пропускает цикл (auto.ts)
+  const lastStart = now - sinceStart * MINUTE_MS
+  const ate = fasts.some(f => f.endedAt != null && Date.parse(f.endedAt) > lastStart)
 
-  if (sinceOpen < eatMinutes) {
-    const leftMs = (eatMinutes - sinceOpen) * MINUTE_MS
-    return { phase: 'eating', leftMs, closesAt: now + leftMs, progress: sinceOpen / eatMinutes }
+  if (ate || sinceOpen < eatMinutes) {
+    const left = MINUTES_IN_DAY - sinceStart
+    const leftMs = left * MINUTE_MS
+    return { phase: 'eating', leftMs, closesAt: now + leftMs, progress: Math.max(0, 1 - left / eatMinutes) }
   }
   const sinceMs = (sinceOpen - eatMinutes) * MINUTE_MS
   return { phase: 'overdue', sinceMs, closedAt: now - sinceMs }

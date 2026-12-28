@@ -1,4 +1,4 @@
-import { eq, isNull } from 'drizzle-orm';
+import { and, eq, gte, isNull, lte, ne } from 'drizzle-orm';
 
 import { fastCycleStart, type FastingSettings, planFastAutoStart } from '@sportbot/api/entities/fasting';
 import { newClientId } from '@sportbot/api/entities/workout';
@@ -13,6 +13,7 @@ import { readFasting } from './read-fasting';
 // Голодание на телефоне — проверки как на сервере (fasting.service.ts)
 
 const HOUR_MS = 3_600_000;
+const MINUTE_MS = 60_000;
 /** Дольше трёх суток запись — это забытый таймер, а не голодание */
 const MAX_DURATION_MS = 72 * HOUR_MS;
 /** Запас на расхождение часов: начало чуть в будущем не отклоняем */
@@ -29,6 +30,23 @@ const checkRange = (startedAt: string, endedAt: string | null) => {
   if (end <= start) throw new Error('Конец должен быть позже начала.');
   if (end > limit) throw new Error('Конец голодания ещё не наступил.');
   if (end - start > MAX_DURATION_MS) throw new Error('Голодание не может быть дольше 72 часов.');
+};
+
+/** Время без еды не накладывается на другие законченные записи; встык — можно. Даты в базе — ISO, сравниваются строками */
+const checkOverlap = (tx: LocalTx, startedAt: string, endedAt: string | null, exceptId?: string) => {
+  // Время в форме вводят с точностью до минуты: «поел в 10:00:35, начал в 10:00» — не пересечение
+  const other = tx
+    .select({ clientId: fasts.clientId })
+    .from(fasts)
+    .where(
+      and(
+        exceptId ? ne(fasts.clientId, exceptId) : undefined,
+        gte(fasts.endedAt, new Date(Date.parse(startedAt) + MINUTE_MS).toISOString()),
+        endedAt ? lte(fasts.startedAt, new Date(Date.parse(endedAt) - MINUTE_MS).toISOString()) : undefined,
+      ),
+    )
+    .get();
+  if (other) throw new Error('Это время пересекается с другой записью о голодании.');
 };
 
 const mustFast = (tx: LocalTx, clientId: string) => {
@@ -115,6 +133,7 @@ export const startFast = (db: LocalDb, startedAt = now()): void =>
     checkRange(startedAt, null);
     if (tx.select({ clientId: fasts.clientId }).from(fasts).where(isNull(fasts.endedAt)).get())
       throw new Error('Голодание уже идёт.');
+    checkOverlap(tx, startedAt, null);
     const targetMinutes = profileOf(tx).fastMinutes;
     const clientId = newClientId();
     tx.insert(fasts).values({ clientId, startedAt, endedAt: null, targetMinutes, updatedAt: now() }).run();
@@ -128,6 +147,9 @@ export const updateFast = (db: LocalDb, clientId: string, patch: { startedAt?: s
     const startedAt = patch.startedAt ?? row.startedAt;
     const endedAt = patch.endedAt === undefined ? row.endedAt : patch.endedAt;
     checkRange(startedAt, endedAt);
+    // «Поел» (конец у идущего) не проверяем: старое пересечение не должно мешать закрыть запись
+    if (startedAt !== row.startedAt || (row.endedAt !== null && endedAt !== row.endedAt))
+      checkOverlap(tx, startedAt, endedAt, clientId);
     tx.update(fasts).set({ startedAt, endedAt, updatedAt: now() }).where(eq(fasts.clientId, clientId)).run();
     enqueue(tx, { type: 'fast.update', entity: 'Fast', clientId, payload: { startedAt, endedAt } });
   });

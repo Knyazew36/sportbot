@@ -98,12 +98,12 @@ export const FastingTile = ({ data }: { data: Fasting }) => {
 
       {state.phase !== 'fasting' ? (
         <SoftButton
-          variant='primary'
+          variant={state.phase === 'eating' ? 'tonal' : 'primary'}
           size='sm'
           disabled={pending}
           onClick={() => start.mutate(undefined)}
         >
-          Начать
+          {state.phase === 'eating' ? 'Начать раньше' : 'Начать'}
         </SoftButton>
       ) : state.reached ? (
         <SoftButton
@@ -112,7 +112,7 @@ export const FastingTile = ({ data }: { data: Fasting }) => {
           disabled={pending}
           onClick={() => finish.mutate({ id: state.fast.id })}
         >
-          Поел
+          Закончить
         </SoftButton>
       ) : (
         <ConfirmAction
@@ -128,7 +128,7 @@ export const FastingTile = ({ data }: { data: Fasting }) => {
           confirmLabel='Закончить'
           onConfirm={() => finish.mutateAsync({ id: state.fast.id })}
         >
-          Поел
+          Закончить
         </ConfirmAction>
       )}
     </section>

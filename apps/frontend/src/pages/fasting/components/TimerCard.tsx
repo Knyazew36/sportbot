@@ -25,7 +25,7 @@ const RING_TRACK = 'color-mix(in oklab, currentColor 30%, transparent)'
 type Fasting = Extract<FastingNow, { phase: 'fasting' }>
 
 // Идёт голодание: кольцо хода к цели. Цвет палитры — «идёт по плану», мятный — цель взята
-const Running = ({ state, flow }: { state: Fasting; flow: FastingFlow }) => {
+const Running = ({ state, settings, flow }: { state: Fasting } & TimerCardProps) => {
   const over = state.elapsedMs - state.targetMs
   const target = formatFastDuration(state.fast.targetMinutes)
   const finish = (
@@ -35,7 +35,7 @@ const Running = ({ state, flow }: { state: Fasting; flow: FastingFlow }) => {
       icon={UtensilsIcon}
       disabled={flow.pending}
     >
-      Поел
+      Закончить
     </KeyButton>
   )
 
@@ -113,6 +113,13 @@ const Running = ({ state, flow }: { state: Fasting; flow: FastingFlow }) => {
         />
       </HeroStats>
 
+      <Text
+        size='xs'
+        className='text-center text-balance opacity-70'
+      >
+        Расписание не меняется: голодание начинается само в {settings.fastStart}
+      </Text>
+
       {state.reached ? (
         <KeyButton
           tone='ink'
@@ -121,7 +128,7 @@ const Running = ({ state, flow }: { state: Fasting; flow: FastingFlow }) => {
           disabled={flow.pending}
           onClick={() => void flow.finishNow()}
         >
-          Поел
+          Закончить
         </KeyButton>
       ) : (
         <ConfirmAction
@@ -131,7 +138,7 @@ const Running = ({ state, flow }: { state: Fasting; flow: FastingFlow }) => {
           confirmLabel='Закончить'
           onConfirm={flow.finishNow}
         >
-          Поел
+          Закончить
         </ConfirmAction>
       )}
       <div className='grid grid-cols-2 gap-2'>
@@ -147,7 +154,7 @@ const Running = ({ state, flow }: { state: Fasting; flow: FastingFlow }) => {
           className={ON_CARD}
           onClick={() => flow.openMoment('finish')}
         >
-          Поел раньше
+          Закончил раньше
         </SoftButton>
       </div>
     </HeroCard>
@@ -166,6 +173,7 @@ export const TimerCard = ({ settings, flow }: TimerCardProps) => {
     return (
       <Running
         state={state}
+        settings={settings}
         flow={flow}
       />
     )
@@ -193,7 +201,7 @@ export const TimerCard = ({ settings, flow }: TimerCardProps) => {
           size='sm'
           className='text-sb-ink/55'
         >
-          {eating ? 'До конца окна' : `Окно закрылось в ${clockOf(state.closedAt)}`}
+          {eating ? 'До начала голодания' : `Окно закрылось в ${clockOf(state.closedAt)}`}
         </Text>
         {eating ? (
           <Poster
@@ -216,36 +224,47 @@ export const TimerCard = ({ settings, flow }: TimerCardProps) => {
           className='text-sb-ink/70'
         >
           {eating
-            ? `Закроется в ${clockOf(state.closesAt)}. После этого — ${formatFastDuration(settings.fastMinutes)} без еды`
+            ? `Начнётся само в ${clockOf(state.closesAt)} — ${formatFastDuration(settings.fastMinutes)} без еды. Если начать раньше, расписание не изменится`
             : `Прошло ${formatElapsed(state.sinceMs)}. Если с тех пор не ел — запусти таймер с этого времени`}
         </Text>
       </div>
 
-      <KeyButton
-        tone='blue'
-        icon={TimerIcon}
-        disabled={flow.pending}
-        onClick={flow.startNow}
-      >
-        {eating ? 'Начать голодание' : 'Начать сейчас'}
-      </KeyButton>
-      <div className={eating ? 'grid' : 'grid grid-cols-2 gap-2'}>
-        {!eating && (
-          <SoftButton
-            variant='tonal'
-            disabled={flow.pending}
-            onClick={() => flow.startAt(state.closedAt)}
-          >
-            Начать с {clockOf(state.closedAt)}
-          </SoftButton>
-        )}
+      {state.phase === 'eating' ? (
+        // Начнётся и без нажатия — кнопка только отклоняется от расписания, поэтому тихая
         <SoftButton
           variant='tonal'
-          onClick={() => flow.openMoment('start')}
+          disabled={flow.pending}
+          onClick={flow.startNow}
         >
-          {eating ? 'Начал раньше' : 'Другое время'}
+          Начать раньше
         </SoftButton>
-      </div>
+      ) : (
+        <>
+          <KeyButton
+            tone='blue'
+            icon={TimerIcon}
+            disabled={flow.pending}
+            onClick={flow.startNow}
+          >
+            Начать сейчас
+          </KeyButton>
+          <div className='grid grid-cols-2 gap-2'>
+            <SoftButton
+              variant='tonal'
+              disabled={flow.pending}
+              onClick={() => flow.startAt(state.closedAt)}
+            >
+              Начать с {clockOf(state.closedAt)}
+            </SoftButton>
+            <SoftButton
+              variant='tonal'
+              onClick={() => flow.openMoment('start')}
+            >
+              Другое время
+            </SoftButton>
+          </div>
+        </>
+      )}
     </HeroCard>
   )
 }

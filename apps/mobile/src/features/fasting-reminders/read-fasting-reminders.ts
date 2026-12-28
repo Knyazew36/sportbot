@@ -39,7 +39,7 @@ export const readFastingReminders = (db: LocalDb, now = new Date()): FastingRemi
       add(
         `goal:${running.id}`,
         new Date(Date.parse(running.startedAt) + running.targetMinutes * MINUTE_MS),
-        `Цель взята: ${formatFastDuration(running.targetMinutes)} без еды. Можно есть — отметь «Поел».`,
+        `Цель взята: ${formatFastDuration(running.targetMinutes)} без еды. Можно есть — нажми «Закончить».`,
       );
     // Пока голодание идёт, окно еды закрыто — напоминать о его конце незачем. «Поел» меняет таблицу fasts,
     // и следующие дни встанут пересчётом

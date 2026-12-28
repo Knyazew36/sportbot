@@ -81,7 +81,7 @@ export class FastingSyncService implements OnModuleInit {
   /** «Поел», правка начала и конца — одна операция: телефон шлёт итоговые значения. */
   private async update({ userId, op }: SyncOpContext): Promise<SyncOpOutcome> {
     const dto = await parsePayload(SyncFastUpdateDto, op.payload);
-    return this.orGone(() => this.fasting.update(userId, op.clientId, dto));
+    return this.orGone(() => this.fasting.update(userId, op.clientId, dto, true));
   }
 
   private async remove({ userId, op }: SyncOpContext): Promise<SyncOpOutcome> {

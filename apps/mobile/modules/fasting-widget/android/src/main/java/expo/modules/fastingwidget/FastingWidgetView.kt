@@ -86,7 +86,7 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
         value = goal,
         note = "Цель $target ч взята",
         detail = detail,
-        action = "Поел",
+        action = "Закончить",
         url = URL_FASTING,
         nextAt = null
       )
@@ -112,18 +112,22 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
   val eatMinutes = MINUTES_IN_DAY - snapshot.fastMinutes
   val sinceOpen = wrapDay(nowMinutes - (snapshot.fastStartMinutes + snapshot.fastMinutes))
 
-  if (sinceOpen < eatMinutes) {
-    val leftMs = ((eatMinutes - sinceOpen) * MINUTE_MS).roundToLong()
+  val sinceStart = wrapDay(nowMinutes - snapshot.fastStartMinutes)
+  val lastStart = now - (sinceStart * MINUTE_MS).roundToLong()
+  val ate = snapshot.lastEndedAt != null && snapshot.lastEndedAt > lastStart
+
+  if (ate || sinceOpen < eatMinutes) {
+    val leftMs = ((MINUTES_IN_DAY - sinceStart) * MINUTE_MS).roundToLong()
     val hours = leftMs / HOUR_MS
     return FastingWidgetView(
       tone = FastingWidgetTone.CALM,
       icon = FastingWidgetIcon.UTENSILS,
-      ring = (1 - sinceOpen / eatMinutes).toFloat(),
+      ring = ((MINUTES_IN_DAY - sinceStart) / eatMinutes).coerceAtMost(1.0).toFloat(),
       label = "Есть можно до",
       value = clockOf(now + leftMs),
       note = if (hours > 0) "Ещё больше $hours ч" else "Меньше часа",
       detail = "Дальше ${protocol.substringBefore(':')} ч без еды",
-      action = "Начать",
+      action = "Начать раньше",
       url = URL_FASTING,
       // Счётчик часов уменьшится либо окно закроется — что раньше
       nextAt = now + if (hours > 0) leftMs - hours * HOUR_MS else leftMs

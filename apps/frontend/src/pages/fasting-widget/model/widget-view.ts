@@ -59,7 +59,7 @@ export const widgetView = ({ settings, state }: Mock): WidgetView => {
           note: `Цель ${target} ч взята`,
           detail,
           lock: 'Ешь',
-          action: 'Поел',
+          action: 'Закончить',
         }
       : {
           tone: 'fill',
@@ -85,7 +85,7 @@ export const widgetView = ({ settings, state }: Mock): WidgetView => {
       note: hours ? `Ещё больше ${hours} ч` : 'Меньше часа',
       detail: `Дальше ${protocol.split(':')[0]} ч без еды`,
       lock: closes,
-      action: 'Начать',
+      action: 'Начать раньше',
     }
   }
 
