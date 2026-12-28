@@ -30,7 +30,8 @@
         "Отбиваешь гриф от груди — коснись груди, сделай короткую паузу и только потом жми.",
         "Локти строго в стороны — держи их под углом около 45° к корпусу."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Bench_Press_-_Medium_Grip/1.jpg",
+      "variantGroup": "жим штанги лёжа"
     },
     {
       "code": "incline-bench-press",
@@ -91,7 +92,8 @@
         "Опускаешь слишком глубоко, болит плечо — опускай только до комфортного растяжения груди.",
         "Локти разведены в стороны — держи их под углом около 45° к корпусу."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press/1.jpg",
+      "variantGroup": "жим гантелей лёжа"
     },
     {
       "code": "incline-db-press",
@@ -268,7 +270,8 @@
         "Таз поднят — опусти его на линию плеч и пяток.",
         "Неполная амплитуда — опускайся, пока грудь почти не коснётся пола."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pushups/1.jpg",
+      "variantGroup": "отжимания от пола"
     },
     {
       "code": "cable-crossover",
@@ -328,7 +331,8 @@
         "Тянешься подбородком за счёт шеи — тянись грудью к перекладине.",
         "Половинная амплитуда — опускайся до почти прямых рук."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pullups/1.jpg",
+      "variantGroup": "подтягивания"
     },
     {
       "code": "lat-pulldown",
@@ -358,7 +362,8 @@
         "Тянешь за голову — тяни рукоять к верху груди.",
         "Сильно отклоняешься назад с рывком — корпус почти неподвижен, двигаются руки."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Lat_Pulldown/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Lat_Pulldown/1.jpg",
+      "variantGroup": "тяга верхнего блока"
     },
     {
       "code": "barbell-row",
@@ -391,7 +396,8 @@
         "Округляешь спину — держи спину прямой весь подход.",
         "Рывок корпусом вверх на каждом повторе — корпус неподвижен, работают руки и спина."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Barbell_Row/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Bent_Over_Barbell_Row/1.jpg",
+      "variantGroup": "тяга штанги в наклоне"
     },
     {
       "code": "db-row",
@@ -454,7 +460,8 @@
         "Раскачиваешь корпус вперёд-назад — держи корпус почти неподвижным.",
         "Округляешь поясницу — держи спину прямой, грудь вперёд."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Rows/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Cable_Rows/1.jpg",
+      "variantGroup": "тяга нижнего блока сидя"
     },
     {
       "code": "t-bar-row",
@@ -487,7 +494,8 @@
         "Округляешь спину — держи спину прямой.",
         "Поднимаешь корпус рывком — тяни без рывков, корпус неподвижен."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/T-Bar_Row_with_Handle/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/T-Bar_Row_with_Handle/1.jpg",
+      "variantGroup": "тяга т-грифа"
     },
     {
       "code": "deadlift",
@@ -674,7 +682,8 @@
         "Прогибаешь поясницу — держи спину прижатой к спинке.",
         "Опускаешь локти слишком низко — опускай гантели до уровня ушей."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Press/1.jpg",
+      "variantGroup": "жим гантелей над головой"
     },
     {
       "code": "arnold-press",
@@ -704,7 +713,8 @@
         "Слишком большой вес — возьми такой, чтобы контролировать разворот.",
         "Теряешь контроль на развороте — разворачивай кисти медленно."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Arnold_Dumbbell_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Arnold_Dumbbell_Press/1.jpg",
+      "variantGroup": "жим гантелей над головой"
     },
     {
       "code": "lateral-raise",
@@ -843,7 +853,8 @@
         "Раскачиваешь корпус — стой ровно, работают только руки.",
         "Выносишь локти вперёд — держи локти прижатыми к корпусу."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Curl/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Curl/1.jpg",
+      "variantGroup": "подъём штанги на бицепс"
     },
     {
       "code": "db-curl",
@@ -870,7 +881,8 @@
         "Читинг корпусом — стой ровно, работают только руки.",
         "Неполное разгибание — опускай до прямых рук."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bicep_Curl/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bicep_Curl/1.jpg",
+      "variantGroup": "подъём гантелей на бицепс"
     },
     {
       "code": "hammer-curl",
@@ -896,7 +908,8 @@
         "Раскачка — стой ровно, работают только руки.",
         "Разводишь локти в стороны — держи их у корпуса."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hammer_Curls/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Hammer_Curls/1.jpg",
+      "variantGroup": "молотки"
     },
     {
       "code": "preacher-curl",
@@ -949,7 +962,8 @@
         "Подключаешь плечи и корпус — двигаются только предплечья.",
         "Локти гуляют вперёд-назад — держи их прижатыми к бокам."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown/1.jpg",
+      "variantGroup": "разгибание рук на блоке"
     },
     {
       "code": "skull-crusher",
@@ -1030,7 +1044,8 @@
         "Слишком узкий хват — страдают запястья; держи хват на ширине плеч.",
         "Локти в стороны — веди их вдоль корпуса."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Barbell_Bench_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Barbell_Bench_Press/1.jpg",
+      "variantGroup": "жим штанги лёжа"
     },
     {
       "code": "wrist-curl",
@@ -1090,7 +1105,8 @@
         "Отрываешь пятки — толкайся пятками, вес на всей стопе.",
         "Поясница округляется внизу — держи спину прямой, опускайся только пока это получается."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Squat/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Barbell_Squat/1.jpg",
+      "variantGroup": "приседания со штангой"
     },
     {
       "code": "front-squat",
@@ -1153,7 +1169,8 @@
         "Таз отрывается от спинки — не опускай платформу ниже, чем держится поясница.",
         "Сводишь колени — держи колени по линии стоп."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Press/1.jpg",
+      "variantGroup": "жим ногами"
     },
     {
       "code": "lunges",
@@ -1600,7 +1617,8 @@
         "Локти строго в стороны под 90° — держи предплечья вертикально.",
         "Отбив от груди — коснись груди и сделай паузу."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Barbell_Bench_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Barbell_Bench_Press/1.jpg",
+      "variantGroup": "жим штанги лёжа"
     },
     {
       "code": "smith-bench-press",
@@ -1632,7 +1650,8 @@
         "Таз отрывается — держи таз на скамье.",
         "Не выставлены ограничители — выставь их до подхода."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Bench_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Bench_Press/1.jpg",
+      "variantGroup": "жим штанги лёжа"
     },
     {
       "code": "smith-incline-press",
@@ -1727,7 +1746,8 @@
         "Запястья заломлены — держи кисти прямо.",
         "Таз отрывается от скамьи — держи таз на скамье."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/1.jpg",
+      "variantGroup": "жим гантелей лёжа"
     },
     {
       "code": "db-floor-press",
@@ -1757,7 +1777,8 @@
         "Отбиваешься от пола — сделай паузу внизу.",
         "Локти под 90° к корпусу — держи их ближе к телу."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Floor_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Floor_Press/1.jpg",
+      "variantGroup": "жим гантелей лёжа"
     },
     {
       "code": "incline-db-fly",
@@ -1995,7 +2016,8 @@
         "Отбив — сделай паузу внизу.",
         "Жмёшь без страховочных упоров — выставь их до подхода."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Floor_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Floor_Press/1.jpg",
+      "variantGroup": "жим штанги лёжа"
     },
     {
       "code": "feet-elevated-push-ups",
@@ -2027,7 +2049,8 @@
         "Таз поднят — опусти его на линию плеч и пяток.",
         "Неполная амплитуда — опускайся до касания грудью пола."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Ups_With_Feet_Elevated/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Ups_With_Feet_Elevated/1.jpg",
+      "variantGroup": "отжимания от пола"
     },
     {
       "code": "incline-push-ups",
@@ -2058,7 +2081,8 @@
         "Локти строго в стороны — держи их под 45°.",
         "Киваешь головой вместо движения корпусом — опускай грудь, голова на линии тела."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Push-Up/1.jpg",
+      "variantGroup": "отжимания от пола"
     },
     {
       "code": "wide-push-ups",
@@ -2089,7 +2113,8 @@
         "Провисает таз — держи тело прямым.",
         "Половина амплитуды — опускайся до касания грудью пола."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Up_Wide/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Up_Wide/1.jpg",
+      "variantGroup": "отжимания от пола"
     },
     {
       "code": "chin-ups",
@@ -2120,7 +2145,8 @@
         "Неполное опускание — опускайся до прямых рук.",
         "Тянешься подбородком вверх вместо груди — тяни локти вниз, грудь к перекладине."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chin-Up/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Chin-Up/1.jpg",
+      "variantGroup": "подтягивания"
     },
     {
       "code": "neutral-grip-pull-ups",
@@ -2151,7 +2177,8 @@
         "Тянешь одними руками, не опуская лопатки — начинай с лопаток.",
         "Неполная амплитуда — опускайся до прямых рук."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/V-Bar_Pullup/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/V-Bar_Pullup/1.jpg",
+      "variantGroup": "подтягивания"
     },
     {
       "code": "close-grip-lat-pulldown",
@@ -2182,7 +2209,8 @@
         "Тянешь рывком — двигайся плавно.",
         "Плечи подняты к ушам — опусти плечи и лопатки."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Front_Lat_Pulldown/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Front_Lat_Pulldown/1.jpg",
+      "variantGroup": "тяга верхнего блока"
     },
     {
       "code": "reverse-grip-lat-pulldown",
@@ -2213,7 +2241,8 @@
         "Раскачиваешь корпус — держи его почти неподвижным.",
         "Не выпрямляешь руки до конца — возвращай до прямых рук."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Underhand_Cable_Pulldowns/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Underhand_Cable_Pulldowns/1.jpg",
+      "variantGroup": "тяга верхнего блока"
     },
     {
       "code": "v-bar-pulldown",
@@ -2244,7 +2273,8 @@
         "Рывки — двигайся плавно.",
         "Округляешь спину — грудь вперёд, спина ровная."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/V-Bar_Pulldown/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/V-Bar_Pulldown/1.jpg",
+      "variantGroup": "тяга верхнего блока"
     },
     {
       "code": "behind-neck-pulldown",
@@ -2274,7 +2304,8 @@
         "Бьёшь грифом по шее — тяни только до уровня ушей — затылка.",
         "Большой вес — возьми легче."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Pulldown_Behind_The_Neck/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Pulldown_Behind_The_Neck/1.jpg",
+      "variantGroup": "тяга верхнего блока"
     },
     {
       "code": "one-arm-lat-pulldown",
@@ -2304,7 +2335,8 @@
         "Тянешь бицепсом — веди локоть к боку, работай спиной.",
         "Рывки — двигайся плавно."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One_Arm_Lat_Pulldown/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One_Arm_Lat_Pulldown/1.jpg",
+      "variantGroup": "тяга верхнего блока"
     },
     {
       "code": "straight-arm-pulldown",
@@ -2396,7 +2428,8 @@
         "Рывок корпусом — корпус неподвижен.",
         "Поднимаешь корпус с каждым повтором — держи наклон весь подход."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Grip_Bent-Over_Rows/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Grip_Bent-Over_Rows/1.jpg",
+      "variantGroup": "тяга штанги в наклоне"
     },
     {
       "code": "db-bent-over-row",
@@ -2492,7 +2525,8 @@
         "Рывки — двигайся плавно.",
         "Неполная амплитуда — опускай до прямых рук."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_T-Bar_Row/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_T-Bar_Row/1.jpg",
+      "variantGroup": "тяга т-грифа"
     },
     {
       "code": "one-arm-landmine-row",
@@ -2525,7 +2559,8 @@
         "Круглая спина — грудь вверх, спина прямая.",
         "Рывок — тяни плавно."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Arm_Long_Bar_Row/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/One-Arm_Long_Bar_Row/1.jpg",
+      "variantGroup": "тяга т-грифа"
     },
     {
       "code": "smith-row",
@@ -2559,7 +2594,8 @@
         "Поднимаешь корпус — держи наклон весь подход.",
         "Тянешь к груди — тяни к низу живота."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Bent_Over_Row/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Smith_Machine_Bent_Over_Row/1.jpg",
+      "variantGroup": "тяга штанги в наклоне"
     },
     {
       "code": "machine-high-row",
@@ -2655,7 +2691,8 @@
         "Раскачка вперёд-назад — корпус неподвижен.",
         "Круглая поясница — держи спину прямой."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_One-arm_Cable_Pulley_Rows/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_One-arm_Cable_Pulley_Rows/1.jpg",
+      "variantGroup": "тяга нижнего блока сидя"
     },
     {
       "code": "rack-pull",
@@ -3149,7 +3186,8 @@
         "Толкаешь ногами — работают только руки.",
         "Локти уходят вперёд — держи их в стороны."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Dumbbell_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Dumbbell_Press/1.jpg",
+      "variantGroup": "жим гантелей над головой"
     },
     {
       "code": "alternating-db-press",
@@ -3180,7 +3218,8 @@
         "Раскачка — двигайся плавно.",
         "Не выпрямляешь руку до конца — жми до прямой руки."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Alternating_Dumbbell_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Alternating_Dumbbell_Press/1.jpg",
+      "variantGroup": "жим гантелей над головой"
     },
     {
       "code": "one-arm-db-press",
@@ -3212,7 +3251,8 @@
         "Прогибаешься в пояснице — напряги пресс.",
         "Толкаешь ногами — работает только рука."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_One-Arm_Shoulder_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_One-Arm_Shoulder_Press/1.jpg",
+      "variantGroup": "жим гантелей над головой"
     },
     {
       "code": "neutral-grip-shoulder-press",
@@ -3242,7 +3282,8 @@
         "Прогибаешься в пояснице — напряги пресс.",
         "Рывок — двигайся плавно."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Palms-In_Dumbbell_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_Palms-In_Dumbbell_Press/1.jpg",
+      "variantGroup": "жим гантелей над головой"
     },
     {
       "code": "front-db-raise",
@@ -3640,7 +3681,8 @@
         "Локти уходят вперёд — держи их у боков.",
         "Бросаешь вес вниз — опускай медленно."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/EZ-Bar_Curl/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/EZ-Bar_Curl/1.jpg",
+      "variantGroup": "подъём штанги на бицепс"
     },
     {
       "code": "wide-grip-barbell-curl",
@@ -3669,7 +3711,8 @@
         "Заламываешь запястья — держи кисти прямо.",
         "Неполное опускание — опускай до прямых рук."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Standing_Barbell_Curl/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide-Grip_Standing_Barbell_Curl/1.jpg",
+      "variantGroup": "подъём штанги на бицепс"
     },
     {
       "code": "close-grip-barbell-curl",
@@ -3698,7 +3741,8 @@
         "Раскачка — двигаются только предплечья.",
         "Болят запястья от прямого грифа — возьми EZ-гриф."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Standing_Barbell_Curl/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Close-Grip_Standing_Barbell_Curl/1.jpg",
+      "variantGroup": "подъём штанги на бицепс"
     },
     {
       "code": "reverse-barbell-curl",
@@ -3842,7 +3886,8 @@
         "Локоть уходит вперёд — держи его у корпуса.",
         "Спешишь — двигайся медленно, особенно вниз."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Alternate_Bicep_Curl/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Dumbbell_Alternate_Bicep_Curl/1.jpg",
+      "variantGroup": "подъём гантелей на бицепс"
     },
     {
       "code": "incline-db-curl",
@@ -3899,7 +3944,8 @@
         "Локти уходят вперёд — держи их у корпуса.",
         "Неполное опускание — опускай до прямых рук."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Curl/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Dumbbell_Curl/1.jpg",
+      "variantGroup": "подъём гантелей на бицепс"
     },
     {
       "code": "concentration-curl",
@@ -4016,7 +4062,8 @@
         "Локоть уходит вперёд — держи его у корпуса.",
         "Рывок — двигайся плавно."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cross_Body_Hammer_Curl/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cross_Body_Hammer_Curl/1.jpg",
+      "variantGroup": "молотки"
     },
     {
       "code": "cable-curl",
@@ -4152,7 +4199,8 @@
         "Наклоняешься корпусом на вес — корпус неподвижен.",
         "Неполное разгибание — выпрямляй руки до конца."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_Rope_Attachment/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_Rope_Attachment/1.jpg",
+      "variantGroup": "разгибание рук на блоке"
     },
     {
       "code": "v-bar-pushdown",
@@ -4178,7 +4226,8 @@
         "Наваливаешься плечами на рукоять — работают только руки.",
         "Рывки — двигайся плавно."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_V-Bar_Attachment/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_V-Bar_Attachment/1.jpg",
+      "variantGroup": "разгибание рук на блоке"
     },
     {
       "code": "reverse-grip-pushdown",
@@ -4206,7 +4255,8 @@
         "Локти отрываются — держи их у боков.",
         "Большой вес — возьми меньше, чем при обычном хвате."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Grip_Triceps_Pushdown/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Grip_Triceps_Pushdown/1.jpg",
+      "variantGroup": "разгибание рук на блоке"
     },
     {
       "code": "one-arm-pushdown",
@@ -4233,7 +4283,8 @@
         "Локоть уходит вперёд — держи его у бока.",
         "Рывок — двигайся плавно."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_One_Arm_Tricep_Extension/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_One_Arm_Tricep_Extension/1.jpg",
+      "variantGroup": "разгибание рук на блоке"
     },
     {
       "code": "rope-overhead-extension",
@@ -4528,7 +4579,8 @@
         "Провисает таз — держи тело прямым.",
         "Ладони слишком близко, заламываются запястья — ставь их под плечами."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Ups_-_Close_Triceps_Position/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Push-Ups_-_Close_Triceps_Position/1.jpg",
+      "variantGroup": "отжимания от пола"
     },
     {
       "code": "smith-close-grip-press",
@@ -4590,7 +4642,8 @@
         "Заламываешь кисти — держи их прямыми.",
         "Локти в стороны — веди их вдоль корпуса."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Triceps_Bench_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Triceps_Bench_Press/1.jpg",
+      "variantGroup": "жим штанги лёжа"
     },
     {
       "code": "reverse-wrist-curl",
@@ -4846,7 +4899,8 @@
         "Расслабляешь спину внизу — держи корпус напряжённым.",
         "Раскачиваешься для подъёма — вставай без отскока от ящика."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Box_Squat/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Box_Squat/1.jpg",
+      "variantGroup": "приседания со штангой"
     },
     {
       "code": "wide-stance-squat",
@@ -4880,7 +4934,8 @@
         "Округляешь поясницу — держи спину прямой.",
         "Слишком широкая стойка — ставь шире плеч, но так, чтобы колени шли по носкам."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide_Stance_Barbell_Squat/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wide_Stance_Barbell_Squat/1.jpg",
+      "variantGroup": "приседания со штангой"
     },
     {
       "code": "zercher-squat",
@@ -5317,7 +5372,8 @@
         "Колени в стороны или внутрь — веди их по линии стоп.",
         "Выключаешь колени вверху — оставляй их чуть согнутыми."
       ],
-      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Narrow_Stance_Leg_Press/1.jpg"
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Narrow_Stance_Leg_Press/1.jpg",
+      "variantGroup": "жим ногами"
     },
     {
       "code": "stiff-leg-deadlift",
@@ -6445,7 +6501,8 @@
         "shoulder",
         "elbow",
         "wrist"
-      ]
+      ],
+      "variantGroup": "отжимания от пола"
     },
     {
       "code": "pike-push-ups",
@@ -7343,6 +7400,1127 @@
       "imageSource": "https://commons.wikimedia.org/wiki/File:Samakonasana.jpg",
       "imageLicense": "CC BY-SA 4.0",
       "imageAuthor": "Mohan Yoga India"
+    },
+    {
+      "code": "weighted-pull-ups",
+      "name": "Подтягивания с отягощением",
+      "technique": "Вес крепят на пояс для отягощений. Хват сверху примерно на ширине плеч, грудь вперёд, корпус чуть отклонён назад.",
+      "steps": [
+        "Закрепи вес на поясе и застегни его на талии.",
+        "Повисни на перекладине хватом сверху на прямых руках.",
+        "Отклони корпус назад примерно на 30°, прогни поясницу и выведи грудь вперёд.",
+        "На выдохе подтянись, пока голова не окажется выше кистей, сводя лопатки назад и вниз.",
+        "После короткой паузы на вдохе медленно опустись до прямых рук."
+      ],
+      "mistakes": [
+        "Неполное опускание — внизу выпрями руки и дай широчайшим растянуться.",
+        "Падаешь вниз без контроля — опускайся медленно."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Weighted_Pull_Ups/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Weighted_Pull_Ups/1.jpg",
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "biceps"
+      ],
+      "joints": [
+        "shoulder",
+        "elbow"
+      ],
+      "variantGroup": "подтягивания"
+    },
+    {
+      "code": "pendlay-row",
+      "name": "Тяга Пендлея",
+      "technique": "Тяга штанги в наклоне, где гриф возвращается на пол после каждого повтора. Двигаются только штанга и руки.",
+      "steps": [
+        "Наклонись, отведя таз назад, и возьми штангу хватом сверху.",
+        "Тяни гриф к себе как можно выше, в идеале до живота или груди, не двигая корпусом.",
+        "Подконтрольно опусти штангу на пол.",
+        "Начинай следующий повтор с пола."
+      ],
+      "mistakes": [
+        "Помогаешь корпусом — двигаться должны только руки и штанга.",
+        "Не ставишь штангу на пол — возвращай её туда после каждого повтора."
+      ],
+      "equipment": "BARBELL",
+      "primary": [
+        "lats",
+        "traps",
+        "rear-delts"
+      ],
+      "secondary": [
+        "biceps",
+        "lower-back",
+        "forearms"
+      ],
+      "joints": [
+        "shoulder",
+        "elbow",
+        "lower-back",
+        "hip"
+      ],
+      "variantGroup": "тяга штанги в наклоне"
+    },
+    {
+      "code": "seal-row",
+      "name": "Тяга штанги лёжа на высокой скамье",
+      "technique": "Лёжа животом на высокой скамье, штанга лежит на полу под тобой. Тяга идёт снизу к скамье.",
+      "steps": [
+        "Ляг на скамью животом, штанга на полу под тобой.",
+        "Возьми гриф хватом сверху чуть шире плеч.",
+        "Сделай вдох и тяни штангу к себе, в идеале до нижней стороны скамьи.",
+        "Подконтрольно опусти в исходное положение."
+      ],
+      "mistakes": [
+        "Бросаешь штангу вниз — опускай её подконтрольно."
+      ],
+      "equipment": "BARBELL",
+      "primary": [
+        "lats",
+        "traps",
+        "rear-delts"
+      ],
+      "secondary": [
+        "biceps",
+        "forearms"
+      ],
+      "joints": [
+        "shoulder",
+        "elbow"
+      ],
+      "variantGroup": "тяга штанги в наклоне"
+    },
+    {
+      "code": "wide-grip-seated-cable-row",
+      "name": "Тяга нижнего блока широким хватом",
+      "technique": "Сидя у нижнего блока, рукоять берут чуть шире плеч. Лопатки двигаются свободно: в начале расходятся вперёд.",
+      "steps": [
+        "Возьми рукоять чуть шире плеч и сядь в исходное положение.",
+        "В начале чуть наклонись вперёд и дай лопаткам уйти вперёд.",
+        "Сделай вдох и тяни рукоять к животу, слегка отклоняясь назад.",
+        "На выдохе медленно выпрями руки и вернись чуть вперёд."
+      ],
+      "mistakes": [
+        "Лопатки зажаты — дай им свободно уходить вперёд в начале и сводиться в конце."
+      ],
+      "equipment": "MACHINE",
+      "primary": [
+        "lats",
+        "traps",
+        "rear-delts"
+      ],
+      "secondary": [
+        "biceps",
+        "forearms"
+      ],
+      "joints": [
+        "shoulder",
+        "elbow"
+      ],
+      "variantGroup": "тяга нижнего блока сидя"
+    },
+    {
+      "code": "trap-bar-deadlift",
+      "name": "Становая тяга с трэп-грифом",
+      "technique": "Стоишь внутри трэп-грифа и держишь его за боковые ручки. Грудь поднята, спина не округляется.",
+      "steps": [
+        "Встань в центр грифа и возьмись за обе ручки.",
+        "Опусти таз, смотри вперёд, грудь подними.",
+        "Толкаясь пятками, разогни колени и таз.",
+        "Подконтрольно опусти вес на пол."
+      ],
+      "mistakes": [
+        "Округляешь спину — держи её прямой весь подход.",
+        "Бросаешь вес вниз — опускай подконтрольно."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Trap_Bar_Deadlift/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Trap_Bar_Deadlift/1.jpg",
+      "equipment": "BARBELL",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings",
+        "lower-back",
+        "traps"
+      ],
+      "joints": [
+        "hip",
+        "knee",
+        "lower-back"
+      ]
+    },
+    {
+      "code": "snatch-grip-deadlift",
+      "name": "Становая тяга рывковым хватом",
+      "technique": "Становая тяга очень широким, рывковым хватом. Стопы под тазом, носки развёрнуты, спина всё время прямая.",
+      "steps": [
+        "Возьми штангу широким хватом, стопы под тазом, носки чуть наружу.",
+        "Присядь к грифу, спина прямая, смотри вперёд.",
+        "Начинай движение, толкаясь пятками; наклон спины не меняй, пока гриф не пройдёт колени.",
+        "Затем подай таз к грифу и выпрямись.",
+        "Верни штангу на помост тем же путём."
+      ],
+      "mistakes": [
+        "Наклон спины меняется на старте — сохраняй его, пока гриф не пройдёт колени.",
+        "Округляешь спину — держи её прямой."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Snatch_Deadlift/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Snatch_Deadlift/1.jpg",
+      "equipment": "BARBELL",
+      "primary": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary": [
+        "quads",
+        "lower-back",
+        "traps"
+      ],
+      "joints": [
+        "hip",
+        "knee",
+        "lower-back"
+      ]
+    },
+    {
+      "code": "archer-push-ups",
+      "name": "Отжимания «лучник»",
+      "technique": "Отжимания с переносом веса на одну руку: она сгибается, вторая уходит в сторону почти прямой. Сначала освой обычные отжимания.",
+      "steps": [
+        "Встань в упор лёжа, руки чуть шире плеч, тело — прямая линия.",
+        "Напряги пресс и перенеси вес к одной руке.",
+        "Опускайся на неё, сгибая локоть, а вторую руку выпрямляй в сторону.",
+        "Выжми себя вверх и вернись в центр.",
+        "Следующий повтор сделай на другую руку."
+      ],
+      "mistakes": [
+        "Таз уезжает или корпус крутится — напряги пресс и держи тело прямым.",
+        "Переходы рывком — двигайся плавно.",
+        "Вес остаётся на обеих руках поровну — смещайся к рабочей."
+      ],
+      "equipment": "BODYWEIGHT",
+      "primary": [
+        "chest",
+        "triceps"
+      ],
+      "secondary": [
+        "front-delts",
+        "abs"
+      ],
+      "joints": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ],
+      "variantGroup": "отжимания от пола"
+    },
+    {
+      "code": "svend-press",
+      "name": "Жим Свенда с блинами",
+      "technique": "Стоя, сжимаешь два лёгких блина ладонями и выжимаешь их перед собой. Нагрузку на грудь даёт постоянное сжатие.",
+      "steps": [
+        "Встань, сожми два лёгких блина ладонями и прижми их близко к груди, пальцы вперёд.",
+        "Не переставая сжимать, плавно выпрями руки прямо перед собой.",
+        "Сделай паузу.",
+        "Медленно верни блины к груди."
+      ],
+      "mistakes": [
+        "Ладони расслабляются — сжимай блины весь подход.",
+        "Рывки — веди блины подконтрольно."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Svend_Press/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Svend_Press/1.jpg",
+      "equipment": "DUMBBELL",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "front-delts"
+      ],
+      "joints": [
+        "shoulder",
+        "elbow"
+      ]
+    },
+    {
+      "code": "push-press",
+      "name": "Швунг жимовой",
+      "technique": "Жим штанги стоя с толчком ногами: короткий подсед, мощное выпрямление и сразу жим.",
+      "steps": [
+        "Возьми штангу на грудь или сними со стоек: гриф на передней части плеч, хват чуть шире плеч.",
+        "Сделай вдох и слегка напряги корпус.",
+        "Согни колени и резко вытолкни себя и штангу вверх ногами.",
+        "Как только ноги выпрямятся, сразу дожми штангу до прямых рук.",
+        "Подконтрольно опусти штангу на плечи."
+      ],
+      "mistakes": [
+        "Пауза между толчком и жимом — начинай жать сразу, как выпрямил ноги.",
+        "Роняешь штангу на плечи — опускай подконтрольно."
+      ],
+      "equipment": "BARBELL",
+      "primary": [
+        "front-delts"
+      ],
+      "secondary": [
+        "quads",
+        "glutes",
+        "triceps",
+        "mid-delts"
+      ],
+      "joints": [
+        "shoulder",
+        "elbow",
+        "wrist",
+        "hip",
+        "knee"
+      ]
+    },
+    {
+      "code": "z-press",
+      "name": "Z-жим сидя на полу",
+      "technique": "Жим вверх сидя на полу с прямыми ногами, без опоры для спины. Корпус держится только за счёт мышц.",
+      "steps": [
+        "Сядь на пол, ноги прямые, пятки упираются в пол, корпус вертикален.",
+        "Напряги пресс и выжми вес вверх, не раскрывая рёбра.",
+        "Подконтрольно опусти, сохраняя корпус вертикальным."
+      ],
+      "mistakes": [
+        "Сильно отклоняешься назад — держи корпус вертикально, иначе плечи выключаются из работы.",
+        "Рёбра выпирают вперёд — напряги пресс до, во время и после повтора."
+      ],
+      "equipment": "BARBELL",
+      "primary": [
+        "front-delts"
+      ],
+      "secondary": [
+        "triceps",
+        "abs",
+        "lower-back"
+      ],
+      "joints": [
+        "shoulder",
+        "elbow",
+        "wrist"
+      ]
+    },
+    {
+      "code": "landmine-press",
+      "name": "Жим штанги в упоре-лендмайне",
+      "technique": "Один конец грифа закреплён в упоре, второй выжимают от груди. Можно стоять или стоять на коленях.",
+      "steps": [
+        "Встань или опустись на колени, стопы примерно на ширине плеч, напряги корпус.",
+        "Возьми конец грифа и положи его к груди.",
+        "Выжми, разгибая локти и поднимая плечи, до полного выпрямления.",
+        "Медленно опусти в исходное положение."
+      ],
+      "mistakes": [
+        "Расслабленный корпус — напрягай пресс весь подход.",
+        "Бросаешь гриф вниз — опускай медленно."
+      ],
+      "equipment": "BARBELL",
+      "primary": [
+        "front-delts"
+      ],
+      "secondary": [
+        "triceps",
+        "chest"
+      ],
+      "joints": [
+        "shoulder",
+        "elbow"
+      ]
+    },
+    {
+      "code": "cuban-press",
+      "name": "Кубинский жим",
+      "technique": "Три движения подряд: локти до уровня плеч, разворот предплечий вверх и жим над головой. Обратно — в обратном порядке.",
+      "steps": [
+        "Встань, гантели в руках хватом сверху.",
+        "Подними плечи до параллели с полом, предплечья свисают вниз.",
+        "Не опуская локти, разверни плечи так, чтобы кисти оказались над локтями.",
+        "Выжми гантели над головой, разгибая локти.",
+        "На вдохе вернись теми же шагами в обратном порядке."
+      ],
+      "mistakes": [
+        "Локти опускаются при развороте — держи плечи на месте, крути только в плечевом суставе."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cuban_Press/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cuban_Press/1.jpg",
+      "equipment": "DUMBBELL",
+      "primary": [
+        "mid-delts",
+        "rear-delts"
+      ],
+      "secondary": [
+        "front-delts",
+        "traps"
+      ],
+      "joints": [
+        "shoulder",
+        "elbow"
+      ]
+    },
+    {
+      "code": "machine-lateral-raise",
+      "name": "Махи в стороны в тренажёре",
+      "technique": "Подушки тренажёра упираются в локти. Начинай с небольшого веса и следи, чтобы работали дельты.",
+      "steps": [
+        "Настрой тренажёр так, чтобы подушки прилегали к локтям.",
+        "Разведи руки в стороны, пока плечи не станут горизонтальны.",
+        "Опусти руки."
+      ],
+      "mistakes": [
+        "Слишком большой вес — возьми меньше и делай чисто."
+      ],
+      "equipment": "MACHINE",
+      "primary": [
+        "mid-delts"
+      ],
+      "secondary": [
+        "front-delts"
+      ],
+      "joints": [
+        "shoulder"
+      ]
+    },
+    {
+      "code": "front-plate-raise",
+      "name": "Подъём блина перед собой",
+      "technique": "Блин держат обеими руками по бокам, руки почти прямые. Корпус неподвижен.",
+      "steps": [
+        "Встань прямо, возьми блин за боковые края, ладони друг к другу, блин у пояса.",
+        "На выдохе подними блин чуть выше уровня плеч, не меняя угол в локтях.",
+        "Задержись на секунду.",
+        "На вдохе медленно опусти."
+      ],
+      "mistakes": [
+        "Раскачиваешься — корпус неподвижен.",
+        "Сгибаешь локти по ходу подъёма — оставь их чуть согнутыми и зафиксируй."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Plate_Raise/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Front_Plate_Raise/1.jpg",
+      "equipment": "DUMBBELL",
+      "primary": [
+        "front-delts"
+      ],
+      "secondary": [],
+      "joints": [
+        "shoulder"
+      ],
+      "weightMode": "TOTAL"
+    },
+    {
+      "code": "bayesian-curl",
+      "name": "Байесовское сгибание на блоке из-за спины",
+      "technique": "Стоя спиной к нижнему блоку, рука с рукоятью начинает движение за корпусом. Локоть близко к телу.",
+      "steps": [
+        "Встань спиной к тренажёру с рукоятью нижнего блока в одной руке.",
+        "Шагни чуть вперёд, чтобы трос натянулся, и слегка наклони корпус вперёд.",
+        "Локоть у корпуса, рука выпрямлена чуть позади тебя.",
+        "Согни локоть, поднимая рукоять вперёд и вверх, напряги бицепс.",
+        "Медленно вернись и повтори, затем поменяй руку."
+      ],
+      "mistakes": [
+        "Локоть отходит от корпуса — держи его рядом.",
+        "Бросаешь рукоять назад — возвращай медленно."
+      ],
+      "equipment": "MACHINE",
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "joints": [
+        "elbow"
+      ],
+      "weightMode": "PER_SIDE"
+    },
+    {
+      "code": "one-arm-cable-curl",
+      "name": "Сгибание одной руки на нижнем блоке",
+      "technique": "Стоя лицом к нижнему блоку, рукоять в одной руке. Плечо неподвижно, двигается только предплечье.",
+      "steps": [
+        "Возьми рукоять нижнего блока и отойди так, чтобы рука держала вес.",
+        "Плечо вертикально, локоть у корпуса, ладонь смотрит вперёд; свободную руку положи на пояс для равновесия.",
+        "На выдохе согни руку до конца.",
+        "Задержись, напрягая бицепс.",
+        "На вдохе опусти и после подхода поменяй руку."
+      ],
+      "mistakes": [
+        "Двигается плечо — оставь его на месте, работает только предплечье."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_One-Arm_Cable_Curl/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Standing_One-Arm_Cable_Curl/1.jpg",
+      "equipment": "MACHINE",
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "joints": [
+        "elbow"
+      ],
+      "weightMode": "PER_SIDE"
+    },
+    {
+      "code": "cable-preacher-curl",
+      "name": "Сгибание на скамье Скотта на нижнем блоке",
+      "technique": "Скамью Скотта ставят перед нижним блоком с прямой рукоятью. Плечи и локти лежат на подушке.",
+      "steps": [
+        "Поставь скамью Скотта примерно в полуметре перед блоком и пристегни прямую рукоять.",
+        "Сядь, положи плечи и локти на подушку, возьми рукоять на прямых руках.",
+        "На выдохе согни руки к плечам.",
+        "Задержись на секунду, напрягая бицепс.",
+        "Медленно опусти."
+      ],
+      "mistakes": [
+        "Локти отрываются от подушки — держи плечи прижатыми.",
+        "Бросаешь вес вниз — опускай медленно."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Preacher_Curl/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Cable_Preacher_Curl/1.jpg",
+      "equipment": "MACHINE",
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "joints": [
+        "elbow",
+        "wrist"
+      ]
+    },
+    {
+      "code": "reverse-preacher-curl",
+      "name": "Подъём EZ-штанги на скамье Скотта обратным хватом",
+      "technique": "EZ-гриф берут хватом сверху на ширине плеч, верхняя часть рук лежит на скамье Скотта.",
+      "steps": [
+        "Возьми EZ-гриф хватом сверху на ширине плеч.",
+        "Положи плечи на подушку скамьи, руки выпрями.",
+        "На выдохе подними гриф до уровня плеч.",
+        "Задержись на секунду.",
+        "На вдохе медленно опусти, пока бицепс полностью не растянется."
+      ],
+      "mistakes": [
+        "Неполное опускание — внизу выпрямляй руки.",
+        "Плечи отрываются от подушки — держи их прижатыми."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Barbell_Preacher_Curls/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Barbell_Preacher_Curls/1.jpg",
+      "equipment": "BARBELL",
+      "primary": [
+        "biceps",
+        "forearms"
+      ],
+      "secondary": [],
+      "joints": [
+        "elbow",
+        "wrist"
+      ]
+    },
+    {
+      "code": "incline-hammer-curl",
+      "name": "Молотки на наклонной скамье",
+      "technique": "Сидя на наклонной скамье, спина прижата, ладони смотрят друг на друга всё движение.",
+      "steps": [
+        "Сядь на наклонную скамью, прижми спину, стопы вместе, гантели свисают вниз нейтральным хватом.",
+        "Сгибай руки в локтях, стараясь не двигать плечи.",
+        "Вверху сделай паузу.",
+        "Медленно опусти."
+      ],
+      "mistakes": [
+        "Плечи уходят вперёд — оставь их на месте.",
+        "Спина отрывается от скамьи — держи её прижатой."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Hammer_Curls/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Incline_Hammer_Curls/1.jpg",
+      "equipment": "DUMBBELL",
+      "primary": [
+        "biceps",
+        "forearms"
+      ],
+      "secondary": [],
+      "joints": [
+        "elbow"
+      ]
+    },
+    {
+      "code": "jm-press",
+      "name": "Жим JM",
+      "technique": "Гибрид жима узким хватом и французского жима лёжа: штанга опускается по пути разгибания, потом выжимается как жим узким хватом.",
+      "steps": [
+        "Ляг на скамью, штанга на прямых руках над верхом груди, локти внутрь.",
+        "На вдохе опускай гриф, сгибая локти, как во французском жиме.",
+        "На середине пути дай грифу сместиться чуть назад: плечи идут к ногам до вертикали, угол в локтях не меняется.",
+        "На выдохе выжми штангу трицепсами, как в жиме узким хватом.",
+        "Вернись в исходное положение над верхом груди."
+      ],
+      "mistakes": [
+        "Локти расходятся в стороны — держи их внутри."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/JM_Press/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/JM_Press/1.jpg",
+      "equipment": "BARBELL",
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [
+        "chest"
+      ],
+      "joints": [
+        "elbow",
+        "shoulder",
+        "wrist"
+      ]
+    },
+    {
+      "code": "tate-press",
+      "name": "Жим Тейта",
+      "technique": "Лёжа на скамье, локти смотрят в стороны, гантели идут по дуге к груди и обратно. Плечи неподвижны.",
+      "steps": [
+        "Ляг на скамью, гантели перед собой на руках шире плеч, хват сверху, локти в стороны.",
+        "На вдохе по дуге опусти гантели внутрь и вниз до касания верха груди.",
+        "На выдохе по той же дуге выжми их трицепсами.",
+        "Вверху выпрями руки и задержись на секунду."
+      ],
+      "mistakes": [
+        "Двигаются плечи — держи их на месте, работают локти.",
+        "Кладёшь гантели на грудь — только коснись.",
+        "Быстро опускаешь — вниз вдвое медленнее, чем вверх."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Tate_Press/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Tate_Press/1.jpg",
+      "equipment": "DUMBBELL",
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [
+        "chest",
+        "front-delts"
+      ],
+      "joints": [
+        "elbow",
+        "shoulder"
+      ]
+    },
+    {
+      "code": "wrist-roller",
+      "name": "Накручивание груза на ролик",
+      "technique": "Ролик с грузом на верёвке держат на вытянутых перед собой руках и накручивают верёвку кистями по очереди.",
+      "steps": [
+        "Встань, стопы на ширине плеч, возьми ролик хватом сверху; верёвка размотана.",
+        "Подними прямые руки перед собой до параллели с полом.",
+        "Вращая кисти по очереди, накрути верёвку, пока груз не дойдёт до ролика.",
+        "Так же медленно размотай груз вниз."
+      ],
+      "mistakes": [
+        "Помогаешь корпусом — неподвижно всё, кроме предплечий.",
+        "Отпускаешь груз свободно — спускай его медленно."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wrist_Roller/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Wrist_Roller/1.jpg",
+      "primary": [
+        "forearms"
+      ],
+      "secondary": [
+        "front-delts"
+      ],
+      "joints": [
+        "wrist",
+        "shoulder"
+      ]
+    },
+    {
+      "code": "pause-squat",
+      "name": "Приседания с паузой",
+      "technique": "Приседания со штангой с отчётливой остановкой внизу хотя бы на секунду. Начинай с лёгкого веса.",
+      "steps": [
+        "Положи гриф на верх спины, сделай вдох, напряги корпус и сними штангу.",
+        "Отойди на два шага и поставь стопы.",
+        "Присядь так глубоко, как получается с хорошей техникой.",
+        "Замри внизу на отчётливую паузу.",
+        "Встань, выдыхая на подъёме или вверху."
+      ],
+      "mistakes": [
+        "Пауза смазана — остановись внизу полностью хотя бы на секунду.",
+        "Берёшь рабочий вес приседаний — с паузой начинай легче."
+      ],
+      "equipment": "BARBELL",
+      "primary": [
+        "quads",
+        "glutes",
+        "adductors",
+        "lower-back"
+      ],
+      "secondary": [
+        "calves"
+      ],
+      "joints": [
+        "hip",
+        "knee",
+        "ankle",
+        "lower-back"
+      ],
+      "variantGroup": "приседания со штангой"
+    },
+    {
+      "code": "pendulum-squat",
+      "name": "Маятниковые приседания",
+      "technique": "Приседания в тренажёре с качающейся платформой для плеч. Спина всё время прижата, спине достаётся мало нагрузки.",
+      "steps": [
+        "Настрой тренажёр, встань плечами под подушки, стопы на платформе примерно на ширине таза.",
+        "Напряги корпус, спину прижми к спинке.",
+        "Сними фиксатор и медленно присядь до параллели бёдер с полом или чуть ниже.",
+        "Толкаясь пятками, выпрями колени."
+      ],
+      "mistakes": [
+        "Спина отходит от спинки — держи её прижатой весь подход."
+      ],
+      "equipment": "MACHINE",
+      "primary": [
+        "quads",
+        "glutes",
+        "adductors"
+      ],
+      "secondary": [],
+      "joints": [
+        "hip",
+        "knee",
+        "ankle"
+      ]
+    },
+    {
+      "code": "belt-squat",
+      "name": "Приседания с поясом в тренажёре",
+      "technique": "Вес подвешен на поясе, гриф на спине не нужен. Трос должен идти строго между стоп.",
+      "steps": [
+        "Надень пояс и встань на платформу так, чтобы трос был между стоп.",
+        "Выпрями колени, натянув трос, и сними упоры.",
+        "Слегка придерживаясь за раму, опускай таз вниз как можно глубже.",
+        "Встань в исходное положение."
+      ],
+      "mistakes": [
+        "Стоишь впереди или позади троса — поставь стопы по обе стороны от него.",
+        "Вытягиваешь себя руками — держись только для равновесия.",
+        "Сразу большой вес, как в жиме ногами, — прибавляй постепенно."
+      ],
+      "equipment": "MACHINE",
+      "primary": [
+        "quads",
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary": [],
+      "joints": [
+        "hip",
+        "knee",
+        "ankle"
+      ]
+    },
+    {
+      "code": "sissy-squat",
+      "name": "Приседания «сисси»",
+      "technique": "Приседания на носках с отклонением корпуса назад: колени уходят далеко вперёд, бёдра не сгибаются. Пока учишься, держись за опору.",
+      "steps": [
+        "Встань прямо, стопы под тазом.",
+        "Поднимаясь на носки, уводи колени вперёд, а корпус назад; руки для баланса вытягивай вперёд.",
+        "Опускайся настолько, насколько можешь контролировать.",
+        "Сделай паузу и вставай, напрягая квадрицепсы."
+      ],
+      "mistakes": [
+        "Сгибаешься в тазу — держи его разогнутым, пресс напряжён.",
+        "Слишком отклоняешься и заваливаешься — отклоняйся ровно столько, чтобы держать равновесие.",
+        "Помогаешь махом рук — вставай квадрицепсами."
+      ],
+      "equipment": "BODYWEIGHT",
+      "primary": [
+        "quads"
+      ],
+      "secondary": [
+        "abs"
+      ],
+      "joints": [
+        "knee",
+        "ankle"
+      ]
+    },
+    {
+      "code": "single-leg-press",
+      "name": "Жим одной ногой",
+      "technique": "Жим ногами в тренажёре по одной ноге. Спина и голова прижаты к спинке, колено не выключается вверху.",
+      "steps": [
+        "Сядь в тренажёр, прижми спину и голову, поставь на платформу одну стопу, вторую убери.",
+        "Начальный угол в колене около 90°, напряги корпус и возьмись за ручки.",
+        "Выжми платформу, не выключая колено.",
+        "Подконтрольно вернись до угла около 90°.",
+        "Сделай все повторы и поменяй ногу."
+      ],
+      "mistakes": [
+        "Колено заваливается внутрь — веди его по линии носка.",
+        "Выключаешь колено вверху — оставляй чуть согнутым.",
+        "Опускаешь платформу слишком глубоко — останавливайся около 90°."
+      ],
+      "equipment": "MACHINE",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings",
+        "adductors"
+      ],
+      "joints": [
+        "hip",
+        "knee",
+        "ankle"
+      ],
+      "weightMode": "PER_SIDE",
+      "variantGroup": "жим ногами"
+    },
+    {
+      "code": "curtsy-lunge",
+      "name": "Реверанс-выпады",
+      "technique": "Выпад назад с заведением ноги крест-накрест за опорную. Корпус вертикально.",
+      "steps": [
+        "Встань, стопы на ширине таза, напряги корпус.",
+        "Шагни одной ногой назад и по диагонали за другую ногу.",
+        "Согни оба колена, пока заднее почти не коснётся пола.",
+        "Толкаясь передней пяткой, вернись назад.",
+        "Сделай все повторы на одну сторону и поменяй ногу."
+      ],
+      "mistakes": [
+        "Переднее колено уходит с линии носка — направляй его по носку.",
+        "Корпус заваливается — держи его прямо."
+      ],
+      "equipment": "BODYWEIGHT",
+      "primary": [
+        "quads",
+        "glutes",
+        "adductors"
+      ],
+      "secondary": [],
+      "joints": [
+        "hip",
+        "knee",
+        "ankle"
+      ]
+    },
+    {
+      "code": "machine-hip-thrust",
+      "name": "Ягодичный мост в тренажёре",
+      "technique": "Разгибание таза против подушки тренажёра. Настрой тренажёр под себя перед подходом.",
+      "steps": [
+        "Настрой тренажёр и займи положение.",
+        "Разгибая таз, толкай подушку вверх.",
+        "Опусти вес и повтори."
+      ],
+      "mistakes": [
+        "Бросаешь вес вниз — опускай подконтрольно."
+      ],
+      "equipment": "MACHINE",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "adductors",
+        "quads"
+      ],
+      "joints": [
+        "hip",
+        "knee"
+      ]
+    },
+    {
+      "code": "b-stance-hip-thrust",
+      "name": "Ягодичный мост от скамьи с упором на одну ногу",
+      "technique": "Основную работу делает одна нога, вторая выставлена вперёд на пятку и только помогает. Сначала освой без веса, штангу добавляй лёгкую.",
+      "steps": [
+        "Закрепи скамью, чтобы не скользила, и обопрись о её край лопатками.",
+        "Рабочую стопу поставь на пол, вторую ногу чуть вперёд: пятка на уровне носка рабочей, носок приподнят.",
+        "Подверни таз и напряги корпус.",
+        "Толкаясь рабочей стопой, подними таз: плечи, таз и колени в одну линию.",
+        "Опусти таз; после подхода поменяй ногу."
+      ],
+      "mistakes": [
+        "Прогибаешься в пояснице — держи рёбра внизу и подверни таз.",
+        "Слишком давишь передней ногой — она только помогает."
+      ],
+      "equipment": "BARBELL",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [],
+      "joints": [
+        "hip",
+        "knee"
+      ],
+      "weightMode": "PER_SIDE"
+    },
+    {
+      "code": "donkey-calf-raise",
+      "name": "Подъём на носки «ослик»",
+      "technique": "Подъём на носки в наклоне: подушка тренажёра лежит на крестце, пятки свисают с подставки.",
+      "steps": [
+        "Подставь низ спины под подушку, руки положи на опоры.",
+        "Встань передней частью стоп на подставку, пятки на весу, колени прямые, но не выключены.",
+        "На выдохе поднимись на носки как можно выше.",
+        "Задержись на секунду.",
+        "На вдохе медленно опусти пятки до растяжения икр."
+      ],
+      "mistakes": [
+        "Сгибаешь колени — держи их неподвижными, работает только голеностоп.",
+        "Неполная амплитуда — опускай пятки до растяжения."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Donkey_Calf_Raises/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Donkey_Calf_Raises/1.jpg",
+      "equipment": "MACHINE",
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "joints": [
+        "ankle"
+      ]
+    },
+    {
+      "code": "wall-sit",
+      "name": "Стульчик у стены",
+      "technique": "Удержание приседа спиной к стене. В плане вместо повторов — секунды. Новичку не обязательно сразу садиться до прямого угла.",
+      "steps": [
+        "Прижми спину к стене и выстави стопы примерно на два шага стопы вперёд — около 60 см.",
+        "Сползай вниз, пока в тазу, коленях и голеностопах не будет около 90°.",
+        "Напряги пресс и держи спину ровно нужное время.",
+        "Оттолкнись стопами и встань."
+      ],
+      "mistakes": [
+        "Колени заваливаются внутрь — веди их по линии носков.",
+        "Расслабленный корпус — держи пресс напряжённым."
+      ],
+      "equipment": "BODYWEIGHT",
+      "primary": [
+        "quads"
+      ],
+      "secondary": [
+        "glutes",
+        "calves",
+        "abs"
+      ],
+      "joints": [
+        "knee",
+        "hip"
+      ],
+      "measure": "TIME"
+    },
+    {
+      "code": "hanging-knee-raise",
+      "name": "Подъём коленей в висе",
+      "technique": "Вис на перекладине, ноги согнуты. Поднимай колени как можно выше без раскачки.",
+      "steps": [
+        "Повисни на перекладине так высоко, чтобы ноги не касались пола.",
+        "Согни ноги и подними колени перед собой как можно выше.",
+        "Подконтрольно опусти ноги."
+      ],
+      "mistakes": [
+        "Раскачиваешься — поднимай колени без маха.",
+        "Роняешь ноги — опускай их подконтрольно."
+      ],
+      "equipment": "BODYWEIGHT",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "joints": [
+        "hip",
+        "shoulder",
+        "lower-back"
+      ]
+    },
+    {
+      "code": "captains-chair-knee-raise",
+      "name": "Подъём коленей в упоре на предплечья",
+      "technique": "В упоре на предплечьях, поясница прижата к спинке. Поднимай колени без раскачки.",
+      "steps": [
+        "Обопрись предплечьями о подушки, локти согнуты под прямым углом, возьмись за рукояти.",
+        "Прижми поясницу к спинке, ноги свисают вниз.",
+        "На выдохе подними колени, пока бёдра не станут примерно параллельны полу.",
+        "Задержись на секунду.",
+        "На вдохе медленно опусти ноги."
+      ],
+      "mistakes": [
+        "Мах ногами — поднимай без инерции.",
+        "Поясница отходит от спинки — прижми её."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Knee_Hip_Raise_On_Parallel_Bars/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Knee_Hip_Raise_On_Parallel_Bars/1.jpg",
+      "equipment": "BODYWEIGHT",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [],
+      "joints": [
+        "hip",
+        "lower-back",
+        "shoulder"
+      ]
+    },
+    {
+      "code": "ab-wheel-rollout",
+      "name": "Раскатка с роликом для пресса",
+      "technique": "На коленях, ролик в руках. Раскатывайся вперёд, не касаясь корпусом пола, пресс напряжён всё время.",
+      "steps": [
+        "Встань на колени, поставь ролик перед собой и держи его двумя руками.",
+        "На вдохе медленно катись вперёд, вытягиваясь, насколько можешь, не касаясь пола.",
+        "Сделай паузу.",
+        "На выдохе подтяни себя обратно."
+      ],
+      "mistakes": [
+        "Расслабляешь пресс — держи его напряжённым весь подход.",
+        "Катишься быстро — двигайся медленно."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ab_Roller/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Ab_Roller/1.jpg",
+      "equipment": "BODYWEIGHT",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "lats",
+        "front-delts",
+        "lower-back"
+      ],
+      "joints": [
+        "shoulder",
+        "lower-back"
+      ]
+    },
+    {
+      "code": "copenhagen-plank",
+      "name": "Копенгагенская планка",
+      "technique": "Боковая планка, где верхняя нога лежит на скамье, а нижняя на весу. В плане вместо повторов — секунды.",
+      "steps": [
+        "Ляг на бок, верхнюю ногу положи на скамью.",
+        "Предплечье поставь на пол под плечом.",
+        "Напряги корпус и подними нижнее бедро, вытянув тело в прямую линию.",
+        "Нижнюю ногу держи на весу под скамьёй или слегка касайся её для равновесия.",
+        "Держи нужное время и поменяй сторону."
+      ],
+      "mistakes": [
+        "Таз провисает — держи тело в одну линию."
+      ],
+      "equipment": "BODYWEIGHT",
+      "primary": [
+        "adductors"
+      ],
+      "secondary": [
+        "abs"
+      ],
+      "joints": [
+        "hip",
+        "shoulder",
+        "knee"
+      ],
+      "measure": "TIME"
+    },
+    {
+      "code": "hollow-hold",
+      "name": "Лодочка на спине",
+      "technique": "Удержание лёжа на спине: пола касаются только поясница и таз. Начинай с 5–10 секунд; чтобы было легче, держи колени согнутыми, а руки вдоль тела.",
+      "steps": [
+        "Ляг на спину, колени согни, стопы на полу.",
+        "Прижми поясницу к полу.",
+        "Оторви от пола лопатки, руки и ноги.",
+        "Выпрями ноги и вытяни руки за голову.",
+        "Держи, напрягая пресс, затем расслабься."
+      ],
+      "mistakes": [
+        "Поясница отрывается от пола — согни колени или опусти руки вдоль тела."
+      ],
+      "equipment": "BODYWEIGHT",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "quads",
+        "glutes"
+      ],
+      "joints": [
+        "lower-back",
+        "hip"
+      ],
+      "measure": "TIME"
+    },
+    {
+      "code": "bird-dog",
+      "name": "Птица-собака",
+      "technique": "На четвереньках одновременно вытягиваешь противоположные руку и ногу, удерживая поясницу в нейтральном положении.",
+      "steps": [
+        "Встань на четвереньки: колени на ширине таза, ладони под плечами.",
+        "Напряги пресс и выстрой спину в нейтраль.",
+        "Медленно выпрями левую ногу назад и правую руку вперёд.",
+        "Плавно вернись.",
+        "Повтори с другой рукой и ногой."
+      ],
+      "mistakes": [
+        "Поясница провисает — поднимай руку и ногу только до высоты, где спину удаётся удержать.",
+        "Рывки — двигайся медленно."
+      ],
+      "equipment": "BODYWEIGHT",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "lower-back",
+        "glutes"
+      ],
+      "joints": [
+        "lower-back",
+        "hip",
+        "shoulder"
+      ]
+    },
+    {
+      "code": "farmers-walk",
+      "name": "Прогулка фермера",
+      "technique": "Ходьба с тяжёлыми гантелями в опущенных руках, спина прямая, голова поднята. В плане вместо повторов — секунды.",
+      "steps": [
+        "Встань между гантелями.",
+        "Подними их, толкаясь пятками, спина прямая, смотри вперёд.",
+        "Иди короткими быстрыми шагами и не задерживай дыхание.",
+        "Пройдя нужное время, поставь гантели на пол."
+      ],
+      "mistakes": [
+        "Округляешь спину при подъёме — держи её прямой.",
+        "Задерживаешь дыхание — дыши всю дорогу."
+      ],
+      "image": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Farmers_Walk/0.jpg",
+      "imageEnd": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Farmers_Walk/1.jpg",
+      "equipment": "DUMBBELL",
+      "primary": [
+        "forearms"
+      ],
+      "secondary": [
+        "traps",
+        "abs",
+        "quads",
+        "glutes"
+      ],
+      "joints": [
+        "hip",
+        "knee",
+        "ankle",
+        "wrist",
+        "shoulder"
+      ],
+      "measure": "TIME"
     }
   ],
   "stretches": [
