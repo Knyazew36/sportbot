@@ -40,8 +40,8 @@ export const useFastingSetupFlow = (settings: FastingSettings) => {
         enabled: true,
         disclaimerAcceptedAt: settings.disclaimerAcceptedAt ?? new Date().toISOString(),
       })
-      // dismissTo: пришли с экрана таймера — возвращаемся на него, а не кладём второй поверх;
-      // при первом включении его в стеке нет, и настройка заменяется таймером
+      // dismissTo: пришли с экрана голодания — возвращаемся на него, а не кладём второй поверх;
+      // при первом включении его в стеке нет, и настройка заменяется им
       .then(() => router.dismissTo(routeHref(ROUTES.FASTING)))
       .catch((error) => applyFieldErrors(error, setError));
 

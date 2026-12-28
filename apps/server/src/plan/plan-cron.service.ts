@@ -159,6 +159,7 @@ export class PlanCronService {
     }
 
     // Голодание идёт по своему расписанию и на паузе тренировок тоже
+    if (await this.fasting.autoFinish(profile, now)) actions++;
     if (await this.fasting.autoStart(profile, now)) actions++;
 
     // На паузе бот не задаёт вопросов; по окончании срока — спрашивает, а не возобновляет молча

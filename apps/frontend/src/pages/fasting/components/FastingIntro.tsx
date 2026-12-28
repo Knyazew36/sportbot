@@ -6,8 +6,8 @@ import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
 import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle'
 
 const POINTS = [
-  { icon: TimerIcon, title: 'Таймер', meta: 'Сколько прошло без еды и когда можно есть' },
-  { icon: BellRingIcon, title: 'Напоминания', meta: 'Перед концом окна еды и когда цель достигнута' },
+  { icon: TimerIcon, title: 'Расписание', meta: 'Видно, можно ли сейчас есть и сколько осталось' },
+  { icon: BellRingIcon, title: 'Напоминания', meta: 'Перед концом окна еды и когда снова можно есть' },
   { icon: FlameIcon, title: 'Серия', meta: 'Каждый день или столько дней в неделю, сколько выберешь' },
 ]
 
@@ -16,7 +16,7 @@ export const FastingIntro = () => (
   <>
     <ScreenTitle
       title='Интервальное голодание'
-      description='Ешь в выбранное окно, остальное время — без еды. Приложение считает часы и ведёт историю.'
+      description='Ешь в выбранное окно, остальное время — без еды. Приложение само считает отрезки и ведёт серию.'
     />
     <div className='px-gutter flex flex-col gap-4'>
       <RowGroup>

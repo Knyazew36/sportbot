@@ -17,4 +17,7 @@ export class FastResponseDto {
 
   @ApiProperty({ example: 960, description: 'Цель на момент старта, мин' })
   targetMinutes: number;
+
+  @ApiProperty({ description: 'Не считать: в серию отрезок не идёт' })
+  skipped: boolean;
 }

@@ -4,15 +4,15 @@ import { addDatabaseChangeListener } from 'expo-sqlite';
 import { AppState } from 'react-native';
 
 import { useLocalDb } from '@/shared/db';
-import { autoStartFast } from '@/shared/local/entities/fasting';
+import { syncFastSchedule } from '@/shared/local/entities/fasting';
 
 import { AUTO_START_TABLES, AUTO_START_TICK_MS } from './constants';
 
 /**
- * Голодание начинается само по расписанию — один на приложение, внутри DbProvider.
+ * Отрезки голодания начинаются и заканчиваются сами по расписанию — один на приложение, внутри DbProvider.
  * Проверяем при открытии, раз в минуту, пока приложение на экране, и после изменений профиля
- * (включили режим, пришёл pull). Закрытое приложение догоняет при следующем открытии: начало всё равно
- * ставится ровно по расписанию
+ * (включили режим, пришёл pull). Закрытое приложение догоняет при следующем открытии: начало и конец
+ * всё равно ставятся ровно по расписанию
  */
 export const FastingAutoStart = () => {
   const db = useLocalDb();
@@ -22,9 +22,9 @@ export const FastingAutoStart = () => {
     const check = () => {
       if (AppState.currentState !== 'active') return;
       try {
-        autoStartFast(db);
+        syncFastSchedule(db);
       } catch (error) {
-        if (__DEV__) console.warn('[fasting-auto-start] не удалось начать голодание', error);
+        if (__DEV__) console.warn('[fasting-auto-start] не удалось записать отрезок', error);
       }
     };
     check();

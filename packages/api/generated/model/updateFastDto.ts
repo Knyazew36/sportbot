@@ -13,4 +13,6 @@ export interface UpdateFastDto {
      * @nullable
      */
   endedAt?: string | null;
+  /** Не считать отрезок в серию */
+  skipped?: boolean;
 }

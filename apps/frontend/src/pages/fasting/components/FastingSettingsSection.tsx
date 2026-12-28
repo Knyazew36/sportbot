@@ -6,7 +6,7 @@ import { ROUTES } from '@/shared/config/paths'
 import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
 import { SoftSection } from '@/shared/ui/kit/SoftSection'
 
-// Низ экрана таймера: вход в настройку словами, а не только значком в шапке, и выключение —
+// Низ экрана голодания: вход в настройку словами, а не только значком в шапке, и выключение —
 // с главной сюда попадают напрямую, и искать его в настройке никто не догадается
 export const FastingSettingsSection = ({ settings }: { settings: FastingSettings }) => (
   <SoftSection title='Настройки'>

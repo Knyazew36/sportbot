@@ -625,6 +625,9 @@ export class SyncFastRowDto {
   @ApiProperty({ ...nullableStr, description: 'null — идёт' })
   endedAt: string | null;
 
+  @ApiProperty({ description: 'Не считать в серию' })
+  skipped: boolean;
+
   @ApiProperty({ description: 'Цель на момент старта, мин' })
   targetMinutes: number;
 

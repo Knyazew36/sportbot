@@ -54,6 +54,3 @@ export const dayKeyOf = (value: string | number | Date): string => {
   const d = new Date(value)
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
-
-/** ISO → значение для <input type="datetime-local"> */
-export const toLocalInput = (value: string | number | Date): string => `${dayKeyOf(value)}T${clockOf(value)}`

@@ -200,7 +200,7 @@ export class FastingService {
         })
       ).fastMinutes;
     // Тот же цикл уже завёл автостарт сервера (телефон был без сети и завёл свой) — остаётся запись
-    // телефона: на неё ссылаются его следующие операции. Конец, отмеченный в вебе, переносим
+    // телефона: на неё ссылаются его следующие операции. Конец и «не считать» из веба переносим
     const twin = await this.prisma.fast.findFirst({
       where: { userId, startedAt, clientId: { not: clientId } },
     });
@@ -212,6 +212,7 @@ export class FastingService {
           clientId,
           startedAt,
           endedAt: endedAt ?? twin?.endedAt ?? null,
+          skipped: twin?.skipped ?? false,
           targetMinutes,
         },
       ],
@@ -255,9 +256,12 @@ export class FastingService {
         endedAt: endedAt || null,
         // Начало сдвинули — цель наступит в другое время, напоминание о ней нужно заново
         ...(dto.startedAt ? { goalNotifiedAt: null } : {}),
+        ...(dto.skipped === undefined ? {} : { skipped: dto.skipped }),
       },
     });
-    this.logger.log(`Голодание изменено: fastId=${fast.id}, userId=${userId}`);
+    this.logger.log(
+      `Голодание изменено: fastId=${fast.id}, userId=${userId}, ${fast.skipped ? 'не считается' : 'считается'}`,
+    );
     return this.toFast(fast);
   }
 
@@ -295,11 +299,39 @@ export class FastingService {
     return count > 0;
   }
 
-  // ── Автостарт ───────────────────────────────────────────────────────────
+  // ── Расписание ──────────────────────────────────────────────────────────
+
+  /**
+   * Отрезок заканчивается сам в момент цели и идёт в зачёт без нажатий: кнопок старта и конца в приложении
+   * нет. Конец — ровно время цели, а не время тика: телефон офлайн ставит то же значение.
+   * @returns закрыт ли отрезок
+   */
+  public async autoFinish(profile: SportProfile, now: Date): Promise<boolean> {
+    if (!profile.fastingEnabled) return false;
+    const { userId } = profile;
+    const running = await this.prisma.fast.findFirst({
+      where: { userId, endedAt: null },
+      orderBy: { startedAt: 'desc' },
+    });
+    if (!running) return false;
+    const goalAt = new Date(
+      +running.startedAt + running.targetMinutes * MINUTE_MS,
+    );
+    if (+goalAt > +now) return false;
+    const { count } = await this.prisma.fast.updateMany({
+      where: { id: running.id, endedAt: null },
+      data: { endedAt: goalAt },
+    });
+    if (count)
+      this.logger.log(
+        `Голодание закончилось по расписанию: fastId=${running.id}, userId=${userId}, ${running.skipped ? 'не считается' : 'засчитано'}`,
+      );
+    return count > 0;
+  }
 
   /**
    * Голодание начинается само в fastStart. Решение за цикл принимается один раз (fastAutoStartedAt):
-   * удалённую или законченную раньше запись крон не возвращает. Те же правила — на телефоне
+   * удалённую запись крон не возвращает. Те же правила — на телефоне
    * (packages/api, entities/fasting/model/auto.ts), иначе офлайн-запись разойдётся с серверной.
    * @returns началось ли новое голодание
    */
@@ -416,31 +448,38 @@ export class FastingService {
     if (!profile.fastingEnabled) return [];
     const { userId } = profile;
     const messages: MessengerMessage[] = [];
-    const running = await this.prisma.fast.findFirst({
-      where: { userId, endedAt: null },
+    const last = await this.prisma.fast.findFirst({
+      where: { userId },
       orderBy: { startedAt: 'desc' },
     });
 
-    if (running && profile.fastRemindGoal && !running.goalNotifiedAt) {
-      const lateMs =
-        +now - +running.startedAt - running.targetMinutes * MINUTE_MS;
-      if (lateMs >= 0) {
+    if (
+      last &&
+      profile.fastRemindGoal &&
+      !last.goalNotifiedAt &&
+      !last.skipped
+    ) {
+      const goalAt = +last.startedAt + last.targetMinutes * MINUTE_MS;
+      const lateMs = +now - goalAt;
+      // Запись прежней версии могли закрыть кнопкой раньше цели — о ней не пишем
+      const held = !last.endedAt || +last.endedAt >= goalAt;
+      if (lateMs >= 0 && held) {
         const { count } = await this.prisma.fast.updateMany({
-          where: { id: running.id, goalNotifiedAt: null },
+          where: { id: last.id, goalNotifiedAt: null },
           data: { goalNotifiedAt: now },
         });
-        // Сервер простаивал или начало вписали задним числом — отметку ставим, а писать поздно
+        // Сервер простаивал — отметку ставим, а писать поздно
         if (count && lateMs < FAST_REMIND_LATE_MINUTES * MINUTE_MS) {
-          messages.push(this.goalMessage(running));
+          messages.push(this.goalMessage(last, profile));
           this.logger.log(
-            `Напоминание «цель взята»: fastId=${running.id}, userId=${userId}`,
+            `Напоминание «можно есть»: fastId=${last.id}, userId=${userId}`,
           );
         }
       }
     }
 
     // Пока голодание идёт, окно еды закрыто — напоминать о его конце незачем
-    if (!running && profile.fastRemindBefore > 0) {
+    if (!(last && !last.endedAt) && profile.fastRemindBefore > 0) {
       const at =
         (hhmmToMinutes(profile.fastStart) -
           profile.fastRemindBefore +
@@ -466,13 +505,13 @@ export class FastingService {
 
   private windowMessage(profile: SportProfile): MessengerMessage {
     return msg(
-      `Окно еды закрывается в ${profile.fastStart}. Дальше ${hoursLabel(profile.fastMinutes)} без еды — голодание начнётся само.`,
+      `Окно еды закрывается в ${profile.fastStart}. Дальше ${hoursLabel(profile.fastMinutes)} без еды.`,
     );
   }
 
-  private goalMessage(fast: Fast): MessengerMessage {
+  private goalMessage(fast: Fast, profile: SportProfile): MessengerMessage {
     return msg(
-      `Цель взята: ${hoursLabel(fast.targetMinutes)} без еды. Можно есть — нажми «Закончить» в приложении.`,
+      `${hoursLabel(fast.targetMinutes)} без еды позади. Можно есть до ${profile.fastStart}.`,
     );
   }
 
@@ -537,6 +576,7 @@ export class FastingService {
       startedAt: fast.startedAt.toISOString(),
       endedAt: fast.endedAt?.toISOString() ?? null,
       targetMinutes: fast.targetMinutes,
+      skipped: fast.skipped,
     };
   }
 }

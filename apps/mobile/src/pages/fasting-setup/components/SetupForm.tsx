@@ -74,15 +74,15 @@ export const SetupForm = ({ settings, flow }: SetupFormProps) => {
             name='remindGoal'
             render={({ field }) => (
               <Row
-                title='Цель достигнута'
-                meta='Когда интервал дошёл до цели и можно есть'
+                title='Можно есть'
+                meta='Когда отрезок без еды закончился'
                 // Строка переключает тумблер целиком — замена htmlFor фронта
                 onPress={() => field.onChange(!field.value)}
                 trail={
                   <SoftSwitch
                     checked={field.value}
                     onCheckedChange={field.onChange}
-                    accessibilityLabel='Цель достигнута'
+                    accessibilityLabel='Напомнить, когда можно есть'
                     className={field.value ? 'bg-sb-fast' : undefined}
                   />
                 }
@@ -94,7 +94,7 @@ export const SetupForm = ({ settings, flow }: SetupFormProps) => {
 
       <SoftSection
         title='Серия'
-        note='Что считать серией. День засчитан, когда голод дошёл до цели'
+        note='Что считать серией. Отрезок идёт в зачёт сам, если не попросить его не считать'
       >
         <Controller
           control={control}

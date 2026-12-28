@@ -14,6 +14,8 @@ export interface SyncFastRowDto {
      * @nullable
      */
   endedAt: string | null;
+  /** Не считать в серию */
+  skipped: boolean;
   /** Цель на момент старта, мин */
   targetMinutes: number;
   updatedAt: string;

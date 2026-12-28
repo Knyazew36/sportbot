@@ -11,7 +11,7 @@ const send = (snapshot: string | null) => {
   });
 };
 
-/** Передать виджету режим и идущее голодание из базы телефона */
+/** Передать виджету расписание из базы телефона */
 export const syncFastingWidget = (db: LocalDb): void => {
   if (!FastingWidget) return;
   const fasting = readFasting(db);

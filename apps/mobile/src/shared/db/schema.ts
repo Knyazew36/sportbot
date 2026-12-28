@@ -300,7 +300,7 @@ export const bodyWeights = sqliteTable(
   (t) => [index('body_weights_date').on(t.date)],
 );
 
-/** Голодания: идущее — endedAt = null. Экраны знают запись по clientId, поэтому localId не нужен */
+/** Отрезки голодания: идущий — endedAt = null. Экраны знают запись по clientId, поэтому localId не нужен */
 export const fasts = sqliteTable(
   'fasts',
   {
@@ -309,6 +309,8 @@ export const fasts = sqliteTable(
     startedAt: text('startedAt').notNull(),
     endedAt: text('endedAt'),
     targetMinutes: integer('targetMinutes').notNull(),
+    /** «Не считать»: отрезок остаётся в истории, но в серию не идёт */
+    skipped: bool('skipped').notNull().default(false),
     updatedAt: text('updatedAt').notNull(),
   },
   (t) => [index('fasts_startedAt').on(t.startedAt)],

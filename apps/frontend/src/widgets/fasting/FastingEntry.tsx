@@ -5,7 +5,7 @@ import { ROUTES } from '@/shared/config/paths'
 import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
 import { SoftSection } from '@/shared/ui/kit/SoftSection'
 
-// Вход в интервальное голодание (профиль, низ «Программ»): режим виден строкой, настройка и таймер на своих экранах
+// Вход в интервальное голодание (профиль, низ «Программ»): режим виден строкой, настройка и расписание на своих экранах
 export const FastingEntry = ({ title }: { title?: string }) => {
   const settings = useFasting().data?.settings
 
@@ -22,7 +22,7 @@ export const FastingEntry = ({ title }: { title?: string }) => {
           meta={
             settings?.enabled
               ? `еда с ${eatingStart(settings.fastStart, settings.fastMinutes)} до ${settings.fastStart}`
-              : 'Таймер окна еды, напоминания и серия'
+              : 'Окно еды по часам, напоминания и серия'
           }
           to={settings?.enabled ? ROUTES.FASTING : ROUTES.FASTING_SETUP}
         />

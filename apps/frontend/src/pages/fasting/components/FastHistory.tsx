@@ -1,29 +1,25 @@
-import { CheckIcon } from 'lucide-react'
-
 import { useState } from 'react'
 
-import {
-  clockOf,
-  type Fast,
-  fastMinutesOf,
-  formatFastDuration,
-  isFastCompleted,
-} from '@sportbot/api/entities/fasting'
+import { type Fast, fastMinutesOf, formatFastDuration } from '@sportbot/api/entities/fasting'
 import { formatDate } from '@/shared/lib/format'
 import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
 import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { SoftSection } from '@/shared/ui/kit/SoftSection'
+import { SoftSwitch } from '@/shared/ui/kit/SoftSwitch'
 import { Text } from '@/shared/ui/kit/Typography'
+
+import type { FastingFlow } from '../model/use-fasting-flow'
 
 const PAGE = 5
 
 type FastHistoryProps = {
   fasts: Fast[]
-  onEdit: (fast: Fast) => void
+  flow: FastingFlow
 }
 
-// Законченные голодания, от новых к старым. Нажатие открывает правку: время записывают и задним числом
-export const FastHistory = ({ fasts, onEdit }: FastHistoryProps) => {
+// Законченные отрезки, от новых к старым. Время не правится — оно всегда по расписанию;
+// свитч решает только, идёт ли отрезок в серию
+export const FastHistory = ({ fasts, flow }: FastHistoryProps) => {
   const [shown, setShown] = useState(PAGE)
   const finished = fasts.filter(f => f.endedAt)
 
@@ -34,38 +30,46 @@ export const FastHistory = ({ fasts, onEdit }: FastHistoryProps) => {
     >
       {finished.length ? (
         <RowGroup>
-          {finished.slice(0, shown).map(fast => (
-            <Row
-              key={fast.id}
-              title={formatFastDuration(fastMinutesOf(fast))}
-              meta={`${formatDate(fast.endedAt, 'EEEEEE, d MMM')} · ${clockOf(fast.startedAt)} → ${clockOf(fast.endedAt!)}`}
-              trail={
-                isFastCompleted(fast) ? (
-                  <span
-                    role='img'
-                    aria-label='Цель взята'
-                    className='bg-sb-blue text-sb-paper flex size-6 items-center justify-center rounded-full'
-                  >
-                    <CheckIcon
-                      className='size-4'
-                      strokeWidth={3}
-                      aria-hidden
-                    />
-                  </span>
-                ) : (
-                  `из ${formatFastDuration(fast.targetMinutes)}`
-                )
-              }
-              onClick={() => onEdit(fast)}
-            />
-          ))}
+          {finished.slice(0, shown).map(fast => {
+            const minutes = fastMinutesOf(fast)
+            const duration = `${formatFastDuration(minutes)} без еды`
+            const title = formatDate(fast.endedAt, 'EEEEEE, d MMM').replace(/^./, c => c.toUpperCase())
+            // Запись прежней версии, закрытая раньше цели: в зачёт она не шла и не пойдёт
+            if (minutes < fast.targetMinutes)
+              return (
+                <Row
+                  key={fast.id}
+                  title={title}
+                  meta={duration}
+                  trail={`из ${formatFastDuration(fast.targetMinutes)}`}
+                />
+              )
+            const id = `fast-${fast.id}`
+            return (
+              <Row
+                key={fast.id}
+                title={title}
+                meta={`${duration} · ${fast.skipped ? 'не в зачёте' : 'в зачёте'}`}
+                htmlFor={id}
+                trail={
+                  <SoftSwitch
+                    id={id}
+                    aria-label='В зачёте'
+                    checked={!fast.skipped}
+                    disabled={flow.pending}
+                    onCheckedChange={counted => flow.setSkipped(fast, !counted)}
+                  />
+                }
+              />
+            )
+          })}
         </RowGroup>
       ) : (
         <Text
           size='sm'
           className='text-sb-ink/55 px-2'
         >
-          Здесь появятся законченные голодания. Каждое можно поправить, если таймер нажат не вовремя.
+          Здесь появятся законченные отрезки. Каждый идёт в серию сам — выключи его, если сорвался или не голодал.
         </Text>
       )}
       {finished.length > shown && (

@@ -4,7 +4,7 @@ import { CaptionLink } from '@/shared/ui/kit/CaptionLink';
 import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { FastingStatsSection } from '@/widgets/fasting/FastingStatsSection';
 
-// Вкладка статистики: те же итоги, что на экране голодания; таймер и история — там
+// Вкладка статистики: те же итоги, что на экране голодания; расписание и история — там
 export const FastingTab = () => {
   const fasting = useFasting();
 
@@ -13,7 +13,7 @@ export const FastingTab = () => {
       {(data) => (
         <>
           <FastingStatsSection data={data} />
-          <CaptionLink to={routeHref(ROUTES.FASTING)}>Таймер и история</CaptionLink>
+          <CaptionLink to={routeHref(ROUTES.FASTING)}>Расписание и история</CaptionLink>
         </>
       )}
     </SoftQueryState>

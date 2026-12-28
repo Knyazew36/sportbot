@@ -22,30 +22,65 @@ export const fastCycleStart = (fastStart: string, timeZone: string, now: number)
   return Math.floor(now / MINUTE_MS) * MINUTE_MS - passed * MINUTE_MS
 }
 
-export type FastAutoStart = {
-  /** Идущее голодание, которое надо закрыть временем взятой цели */
-  close?: { id: string; endedAt: string }
-  /** Новое голодание цикла */
-  start?: { startedAt: string; targetMinutes: number }
+/**
+ * Начала циклов, по которым ещё не решено, от старых к новым: после отметки `after` и до текущего.
+ * Телефон мог быть закрыт несколько дней — пропущенные отрезки идут в зачёт задним числом.
+ * Отметки нет — только текущий цикл
+ */
+export const fastCycleStarts = (
+  fastStart: string,
+  timeZone: string,
+  after: number | null,
+  now: number,
+  limit = 30,
+): number[] => {
+  const starts: number[] = []
+  let start = fastCycleStart(fastStart, timeZone, now)
+  while (starts.length < limit && (after == null ? !starts.length : start > after)) {
+    starts.unshift(start)
+    start = fastCycleStart(fastStart, timeZone, start - MINUTE_MS)
+  }
+  return starts
+}
+
+export type FastSchedulePlan = {
+  /** Идущие отрезки, которые дошли до цели: закрываются её временем */
+  close: { id: string; endedAt: string }[]
+  /** Отрезки новых циклов; endedAt — если цель уже позади */
+  start: { startedAt: string; endedAt: string | null; targetMinutes: number }[]
 }
 
 /**
- * Что сделать в начале цикла — те же правила, что FastingService.autoStart на сервере: решение за цикл
- * принимается один раз, поэтому вызывать только когда отметка цикла ещё старая.
- * Прошлое голодание не закрыли кнопкой, а цель взята — закрываем по цели и начинаем новое; цель не взята —
- * не трогаем. В цикле уже что-то было (начал сам, закончил после времени старта) — не начинаем
+ * Что записать по расписанию — те же правила, что FastingService.autoFinish и autoStart на сервере:
+ * отрезок начинается в fastStart и заканчивается в момент цели сам. Цикл пропускаем, если на его начало
+ * уже приходится другая запись (прежняя версия с ручным стартом, смена расписания)
+ * @param cycleStarts начала циклов, по которым ещё не решено, от старых к новым
  */
-export const planFastAutoStart = (settings: FastingSettings, fasts: Fast[], cycleStart: number): FastAutoStart => {
-  const running = fasts.find(f => !f.endedAt)
-  const start = { startedAt: new Date(cycleStart).toISOString(), targetMinutes: settings.fastMinutes }
-  if (running) {
-    const startedAt = Date.parse(running.startedAt)
-    const goalAt = startedAt + running.targetMinutes * MINUTE_MS
-    if (startedAt >= cycleStart || goalAt > cycleStart) return {}
-    return { close: { id: running.id, endedAt: new Date(goalAt).toISOString() }, start }
+export const planFastSchedule = (
+  settings: FastingSettings,
+  fasts: Fast[],
+  cycleStarts: number[],
+  now: number,
+): FastSchedulePlan => {
+  const plan: FastSchedulePlan = { close: [], start: [] }
+  const spans = fasts.map(fast => {
+    const from = Date.parse(fast.startedAt)
+    const goalAt = from + fast.targetMinutes * MINUTE_MS
+    if (fast.endedAt) return { from, to: Date.parse(fast.endedAt) }
+    if (goalAt > now) return { from, to: Infinity }
+    plan.close.push({ id: fast.id, endedAt: new Date(goalAt).toISOString() })
+    return { from, to: goalAt }
+  })
+  const targetMs = settings.fastMinutes * MINUTE_MS
+  for (const from of cycleStarts) {
+    if (spans.some(span => span.from < from + targetMs && span.to > from)) continue
+    const goalAt = from + targetMs
+    spans.push({ from, to: goalAt > now ? Infinity : goalAt })
+    plan.start.push({
+      startedAt: new Date(from).toISOString(),
+      endedAt: goalAt > now ? null : new Date(goalAt).toISOString(),
+      targetMinutes: settings.fastMinutes,
+    })
   }
-  const touched = fasts.some(
-    f => Date.parse(f.startedAt) >= cycleStart || (f.endedAt != null && Date.parse(f.endedAt) > cycleStart),
-  )
-  return touched ? {} : { start }
+  return plan
 }

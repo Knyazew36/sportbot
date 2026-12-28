@@ -4,7 +4,7 @@ import { useFastingPromo } from '../model/use-fasting-promo'
 import { FastingPromo } from './FastingPromo'
 import { FastingTile } from './FastingTile'
 
-// Голодание на главной: включено — плитка с таймером, не включено — баннер-приглашение, пока его не закрыли.
+// Голодание на главной: включено — плитка «можно ли есть», не включено — баннер-приглашение, пока его не закрыли.
 // Пока данные грузятся, блока нет: главная не должна прыгать из-за побочной возможности
 export const FastingBlock = () => {
   const fasting = useFasting()

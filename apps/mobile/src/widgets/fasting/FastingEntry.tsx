@@ -7,7 +7,7 @@ import { useFasting } from '@/shared/local/entities/fasting';
 import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
 import { SoftSection } from '@/shared/ui/kit/SoftSection';
 
-// Вход в интервальное голодание (профиль, низ «Программ»): режим виден строкой, настройка и таймер на своих экранах
+// Вход в интервальное голодание (профиль, низ «Программ»): режим виден строкой, настройка и расписание на своих экранах
 export const FastingEntry = ({ title }: { title?: string }) => {
   const settings = useFasting().data?.settings;
 
@@ -26,7 +26,7 @@ export const FastingEntry = ({ title }: { title?: string }) => {
           <Row
             icon={Timer}
             title="Выключено"
-            meta="Таймер окна еды, напоминания и серия"
+            meta="Окно еды по часам, напоминания и серия"
             to={routeHref(ROUTES.FASTING_SETUP)}
           />
         )}

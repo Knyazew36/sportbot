@@ -25,6 +25,6 @@ export const readFasting = (db: Pick<LocalDb, 'select'>): Fasting | null => {
       .from(fasts)
       .orderBy(desc(fasts.startedAt))
       .all()
-      .map((f) => ({ id: f.clientId, startedAt: f.startedAt, endedAt: f.endedAt, targetMinutes: f.targetMinutes })),
+      .map((f) => ({ id: f.clientId, startedAt: f.startedAt, endedAt: f.endedAt, targetMinutes: f.targetMinutes, skipped: f.skipped })),
   };
 };

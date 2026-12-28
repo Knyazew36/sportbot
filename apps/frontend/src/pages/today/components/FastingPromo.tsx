@@ -67,7 +67,7 @@ export const FastingPromo = ({ onDismiss }: { onDismiss: () => void }) => (
           size='sm'
           className='opacity-80'
         >
-          Таймер окна еды, напоминания и серия
+          Окно еды по часам, напоминания и серия
         </Text>
       </div>
     </div>

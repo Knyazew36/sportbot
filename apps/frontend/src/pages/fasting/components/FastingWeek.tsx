@@ -10,7 +10,7 @@ import { Tile } from '@/shared/ui/kit/Tile'
 import { Text, Title } from '@/shared/ui/kit/Typography'
 import { type WeekDot, WeekDots } from '@/shared/ui/kit/WeekDots'
 
-// Неделя кружками: какие дни засчитаны. Неполное голодание — серый крестик, день без записи — просто число
+// Неделя кружками: какие дни засчитаны. Отрезок не в зачёте — серый крестик, день без записи — просто число
 export const FastingWeek = ({ data, now }: { data: Fasting; now: number }) => {
   const today = dayKeyOf(now)
   const streak = fastingStreak(data.settings, data.fasts, today)
@@ -25,7 +25,9 @@ export const FastingWeek = ({ data, now }: { data: Fasting; now: number }) => {
       isToday,
       ariaLabel: day.completed
         ? `${title}: цель взята, ${formatFastDuration(day.minutes)}`
-        : day.minutes > 0
+        : day.skipped
+          ? `${title}: не в зачёте`
+          : day.minutes > 0
           ? `${title}: ${formatFastDuration(day.minutes)} из ${formatFastDuration(day.targetMinutes)}`
           : `${title}: записей нет`,
     }

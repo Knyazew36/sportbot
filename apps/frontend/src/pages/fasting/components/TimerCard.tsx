@@ -1,61 +1,80 @@
-import { TimerIcon, UtensilsIcon } from 'lucide-react'
-
 import {
   clockOf,
+  eatingStart,
+  type Fast,
   type FastingNow,
   type FastingSettings,
   formatElapsed,
   formatElapsedSeconds,
   formatFastDuration,
+  isFastCompleted,
   protocolLabel,
 } from '@sportbot/api/entities/fasting'
-import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
+import { cn } from '@/shared/lib/utils'
 import { HeroCard, HeroChip, HeroStat, HeroStats } from '@/shared/ui/kit/HeroCard'
-import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { Ring } from '@/shared/ui/kit/Ring'
 import { SoftButton } from '@/shared/ui/kit/SoftButton'
-import { Digits, Poster, Suffix, Text, Title } from '@/shared/ui/kit/Typography'
+import { Digits, Poster, Suffix, Text } from '@/shared/ui/kit/Typography'
 
 import type { FastingFlow } from '../model/use-fasting-flow'
 
-// Второстепенная кнопка на цветной карточке: берёт цвет текста карточки, а не чернила экрана
+// Кнопка на цветной карточке: берёт цвет текста карточки, а не чернила экрана
 const ON_CARD = 'bg-[color-mix(in_oklab,currentColor_15%,transparent)] text-current'
 const RING_TRACK = 'color-mix(in oklab, currentColor 30%, transparent)'
 
-type Fasting = Extract<FastingNow, { phase: 'fasting' }>
+type CountRowProps = {
+  fast: Fast
+  /** Что сказать, пока отрезок в зачёте */
+  counted: string
+  flow: FastingFlow
+  onCard?: boolean
+}
 
-// Идёт голодание: кольцо хода к цели. Цвет палитры — «идёт по плану», мятный — цель взята
-const Running = ({ state, settings, flow }: { state: Fasting } & TimerCardProps) => {
-  const over = state.elapsedMs - state.targetMs
-  const target = formatFastDuration(state.fast.targetMinutes)
-  const finish = (
-    <KeyButton
-      tone='ink'
-      flat
-      icon={UtensilsIcon}
-      disabled={flow.pending}
+// Зачёт отрезка: он идёт в серию сам, единственное действие — попросить его не считать
+const CountRow = ({ fast, counted, flow, onCard }: CountRowProps) => (
+  <div className='flex items-center justify-between gap-3'>
+    <Text
+      size='sm'
+      className='opacity-80'
     >
-      Закончить
-    </KeyButton>
-  )
+      {fast.skipped ? 'Этот отрезок не в зачёте' : counted}
+    </Text>
+    <SoftButton
+      variant='tonal'
+      size='sm'
+      className={cn('shrink-0', onCard && ON_CARD)}
+      disabled={flow.pending}
+      onClick={() => flow.setSkipped(fast, !fast.skipped)}
+    >
+      {fast.skipped ? 'Вернуть' : 'Не считать'}
+    </SoftButton>
+  </div>
+)
+
+type PhaseProps<P extends FastingNow['phase']> = {
+  state: Extract<FastingNow, { phase: P }>
+  settings: FastingSettings
+  flow: FastingFlow
+}
+
+// Есть нельзя: кольцо хода отрезка и сколько осталось до еды
+const Fasting = ({ state, settings, flow }: PhaseProps<'fasting'>) => {
+  const until = clockOf(state.goalAt)
 
   return (
     <HeroCard
-      tone={state.reached ? 'work' : 'plan'}
+      tone='plan'
       className='mx-3'
     >
       <div className='flex items-center justify-between gap-3'>
-        <HeroChip>Режим {protocolLabel(state.fast.targetMinutes)}</HeroChip>
-        {/* Что голодание идёт, видно по таймеру — подписываем только взятую цель */}
-        {state.reached && (
-          <Text
-            as='span'
-            size='sm'
-            className='font-medium'
-          >
-            Цель взята
-          </Text>
-        )}
+        <HeroChip>Режим {protocolLabel(settings.fastMinutes)}</HeroChip>
+        <Text
+          as='span'
+          size='sm'
+          className='font-medium'
+        >
+          Есть нельзя
+        </Text>
       </div>
 
       <div className='relative mx-auto'>
@@ -68,7 +87,7 @@ const Running = ({ state, settings, flow }: { state: Fasting } & TimerCardProps)
         />
         <div
           role='timer'
-          aria-label={`Без еды ${formatElapsed(state.elapsedMs)} из ${target}`}
+          aria-label={`Не ешь до ${until}, осталось ${formatElapsed(state.leftMs)}`}
           className='absolute inset-0 flex flex-col items-center justify-center gap-1.5'
         >
           <Text
@@ -76,16 +95,16 @@ const Running = ({ state, settings, flow }: { state: Fasting } & TimerCardProps)
             size='xs'
             className='opacity-70'
           >
-            без еды
+            не ешь ещё
           </Text>
           <Poster
             as='span'
             size='3xl'
             numeric
           >
-            <Digits>{formatElapsed(state.elapsedMs)}</Digits>
+            <Digits>{formatElapsed(state.leftMs)}</Digits>
             <Suffix className='opacity-60'>
-              <Digits>{formatElapsedSeconds(state.elapsedMs)}</Digits>
+              <Digits>{formatElapsedSeconds(state.leftMs)}</Digits>
             </Suffix>
           </Poster>
           <Text
@@ -93,92 +112,42 @@ const Running = ({ state, settings, flow }: { state: Fasting } & TimerCardProps)
             size='sm'
             className='font-medium'
           >
-            из {target}
+            до {until}
           </Text>
         </div>
       </div>
 
       <HeroStats>
         <HeroStat
-          label='Начал'
-          value={clockOf(state.fast.startedAt)}
+          label='Начало'
+          value={clockOf(state.startedAt)}
         />
         <HeroStat
           label='Можно есть'
-          value={clockOf(state.goalAt)}
+          value={until}
         />
         <HeroStat
-          label={state.reached ? 'Сверх цели' : 'Осталось'}
-          value={formatElapsed(Math.abs(over))}
+          label='Прошло'
+          value={formatElapsed(state.elapsedMs)}
         />
       </HeroStats>
 
-      <Text
-        size='xs'
-        className='text-center text-balance opacity-70'
-      >
-        Расписание не меняется: голодание начинается само в {settings.fastStart}
-      </Text>
-
-      {state.reached ? (
-        <KeyButton
-          tone='ink'
-          flat
-          icon={UtensilsIcon}
-          disabled={flow.pending}
-          onClick={() => void flow.finishNow()}
-        >
-          Закончить
-        </KeyButton>
-      ) : (
-        <ConfirmAction
-          trigger={finish}
-          title='Закончить раньше цели?'
-          description={`Прошло ${formatElapsed(state.elapsedMs)} из ${target}. Запись сохранится, но день в серию не пойдёт.`}
-          confirmLabel='Закончить'
-          onConfirm={flow.finishNow}
-        >
-          Закончить
-        </ConfirmAction>
+      {state.fast && (
+        <CountRow
+          fast={state.fast}
+          counted={`Засчитается сам в ${until}`}
+          flow={flow}
+          onCard
+        />
       )}
-      <div className='grid grid-cols-2 gap-2'>
-        <SoftButton
-          variant='tonal'
-          className={ON_CARD}
-          onClick={() => flow.openMoment('restart')}
-        >
-          Изменить начало
-        </SoftButton>
-        <SoftButton
-          variant='tonal'
-          className={ON_CARD}
-          onClick={() => flow.openMoment('finish')}
-        >
-          Закончил раньше
-        </SoftButton>
-      </div>
     </HeroCard>
   )
 }
 
-type TimerCardProps = {
-  settings: FastingSettings
-  flow: FastingFlow
-}
-
-// Карточка таймера — главное на экране: что идёт сейчас и одно действие
-export const TimerCard = ({ settings, flow }: TimerCardProps) => {
-  const { state } = flow
-  if (state.phase === 'fasting')
-    return (
-      <Running
-        state={state}
-        settings={settings}
-        flow={flow}
-      />
-    )
-
-  const eating = state.phase === 'eating'
+// Окно еды: сколько ещё можно есть и что дальше
+const Eating = ({ state, settings, flow }: PhaseProps<'eating'>) => {
+  const { fast } = state
+  const until = clockOf(state.closesAt)
 
   return (
     <HeroCard
@@ -192,7 +161,7 @@ export const TimerCard = ({ settings, flow }: TimerCardProps) => {
           size='sm'
           className='text-sb-ink/55'
         >
-          {eating ? 'Окно еды открыто' : 'Окно еды закрыто'}
+          Окно еды
         </Text>
       </div>
 
@@ -201,70 +170,56 @@ export const TimerCard = ({ settings, flow }: TimerCardProps) => {
           size='sm'
           className='text-sb-ink/55'
         >
-          {eating ? 'До начала голодания' : `Окно закрылось в ${clockOf(state.closedAt)}`}
+          Можно есть ещё
         </Text>
-        {eating ? (
-          <Poster
-            as='h2'
-            size='4xl'
-            numeric
-          >
-            <Digits>{formatElapsed(state.leftMs)}</Digits>
-          </Poster>
-        ) : (
-          <Title
-            as='h2'
-            size='2xl'
-          >
-            Пора начинать
-          </Title>
-        )}
+        <Poster
+          as='h2'
+          size='4xl'
+          numeric
+          role='timer'
+          aria-label={`Можно есть до ${until}, осталось ${formatElapsed(state.leftMs)}`}
+        >
+          <Digits>{formatElapsed(state.leftMs)}</Digits>
+        </Poster>
         <Text
           size='sm'
           className='text-sb-ink/70'
         >
-          {eating
-            ? `Начнётся само в ${clockOf(state.closesAt)} — ${formatFastDuration(settings.fastMinutes)} без еды. Если начать раньше, расписание не изменится`
-            : `Прошло ${formatElapsed(state.sinceMs)}. Если с тех пор не ел — запусти таймер с этого времени`}
+          Окно с {eatingStart(settings.fastStart, settings.fastMinutes)} до {until}. Потом{' '}
+          {formatFastDuration(settings.fastMinutes)} без еды
         </Text>
       </div>
 
-      {state.phase === 'eating' ? (
-        // Начнётся и без нажатия — кнопка только отклоняется от расписания, поэтому тихая
-        <SoftButton
-          variant='tonal'
-          disabled={flow.pending}
-          onClick={flow.startNow}
-        >
-          Начать раньше
-        </SoftButton>
-      ) : (
-        <>
-          <KeyButton
-            tone='blue'
-            icon={TimerIcon}
-            disabled={flow.pending}
-            onClick={flow.startNow}
-          >
-            Начать сейчас
-          </KeyButton>
-          <div className='grid grid-cols-2 gap-2'>
-            <SoftButton
-              variant='tonal'
-              disabled={flow.pending}
-              onClick={() => flow.startAt(state.closedAt)}
-            >
-              Начать с {clockOf(state.closedAt)}
-            </SoftButton>
-            <SoftButton
-              variant='tonal'
-              onClick={() => flow.openMoment('start')}
-            >
-              Другое время
-            </SoftButton>
-          </div>
-        </>
+      {/* Запись прежней версии могли закрыть раньше цели — про зачёт у неё спрашивать нечего */}
+      {fast && (fast.skipped || isFastCompleted(fast)) && (
+        <CountRow
+          fast={fast}
+          counted='Прошлый отрезок засчитан'
+          flow={flow}
+        />
       )}
     </HeroCard>
   )
 }
+
+type TimerCardProps = {
+  settings: FastingSettings
+  flow: FastingFlow
+}
+
+// Главное на экране: можно ли сейчас есть и сколько осталось. Запускать и останавливать нечего —
+// расписание идёт само
+export const TimerCard = ({ settings, flow }: TimerCardProps) =>
+  flow.state.phase === 'fasting' ? (
+    <Fasting
+      state={flow.state}
+      settings={settings}
+      flow={flow}
+    />
+  ) : (
+    <Eating
+      state={flow.state}
+      settings={settings}
+      flow={flow}
+    />
+  )

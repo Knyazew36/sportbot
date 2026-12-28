@@ -3,7 +3,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { FastingStreakMode } from '@/generated/prisma/client';
 
 export class FastingSettingsResponseDto {
-  @ApiProperty({ description: 'Голодание включено: таймер и напоминания' })
+  @ApiProperty({ description: 'Голодание включено: расписание и напоминания' })
   enabled: boolean;
 
   @ApiProperty({

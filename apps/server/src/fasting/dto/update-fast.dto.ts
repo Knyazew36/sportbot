@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsISO8601, IsOptional, ValidateIf } from 'class-validator';
+import { IsBoolean, IsISO8601, IsOptional, ValidateIf } from 'class-validator';
 
 export class UpdateFastDto {
   @ApiPropertyOptional({ description: 'Начало (ISO)' })
@@ -16,4 +16,9 @@ export class UpdateFastDto {
   @ValidateIf((_, value) => value !== null)
   @IsISO8601({}, { message: 'Время в формате ISO' })
   endedAt?: string | null;
+
+  @ApiPropertyOptional({ description: 'Не считать отрезок в серию' })
+  @IsOptional()
+  @IsBoolean()
+  skipped?: boolean;
 }

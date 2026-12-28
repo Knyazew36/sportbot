@@ -1,4 +1,4 @@
-import { activeFast, formatFastDuration } from '@sportbot/api/entities/fasting';
+import { formatFastDuration } from '@sportbot/api/entities/fasting';
 import { activePauseOf } from '@sportbot/api/lib/day';
 import { addDays, localToday } from '@sportbot/api/lib/time';
 
@@ -33,25 +33,25 @@ export const readFastingReminders = (db: LocalDb, now = new Date()): FastingRemi
     if (at > now) planned.push({ id: `${FAST_PREFIX}${key}`, at, title: FAST_TITLE, body });
   };
 
-  const running = activeFast(fasting.fasts);
-  if (running) {
-    if (remindGoal)
+  // Телефон мог не открываться несколько дней, и записи отрезка ещё нет — ставим по расписанию, а не по записям.
+  // Со вчерашнего дня: отрезок, начавшийся вчера, заканчивается сегодня
+  for (let offset = -1; offset < WINDOW_DAYS; offset++) {
+    const date = addDays(today, offset);
+    const startAt = +zonedDate(date, fastStart, timeZone);
+    if (remindBefore > 0)
       add(
-        `goal:${running.id}`,
-        new Date(Date.parse(running.startedAt) + running.targetMinutes * MINUTE_MS),
-        `Цель взята: ${formatFastDuration(running.targetMinutes)} без еды. Можно есть — нажми «Закончить».`,
+        `window:${date}`,
+        new Date(startAt - remindBefore * MINUTE_MS),
+        `Окно еды закрывается в ${fastStart}. Дальше ${formatFastDuration(fastMinutes)} без еды.`,
       );
-    // Пока голодание идёт, окно еды закрыто — напоминать о его конце незачем. «Поел» меняет таблицу fasts,
-    // и следующие дни встанут пересчётом
-    return planned;
-  }
-
-  if (remindBefore > 0) {
-    const body = `Окно еды закрывается в ${fastStart}. Дальше ${formatFastDuration(fastMinutes)} без еды.`;
-    for (let offset = 0; offset < WINDOW_DAYS; offset++) {
-      const date = addDays(today, offset);
-      add(`window:${date}`, new Date(+zonedDate(date, fastStart, timeZone) - remindBefore * MINUTE_MS), body);
-    }
+    // Отрезок попросили не считать — поздравлять не с чем
+    const skipped = fasting.fasts.some((f) => f.skipped && Math.abs(Date.parse(f.startedAt) - startAt) < MINUTE_MS);
+    if (remindGoal && !skipped)
+      add(
+        `goal:${date}`,
+        new Date(startAt + fastMinutes * MINUTE_MS),
+        `${formatFastDuration(fastMinutes)} без еды позади. Можно есть до ${fastStart}.`,
+      );
   }
   return planned;
 };

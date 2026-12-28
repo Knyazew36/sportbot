@@ -1,0 +1,1 @@
+ALTER TABLE `fasts` ADD `skipped` integer DEFAULT false NOT NULL;

@@ -85,7 +85,7 @@ export const fastingControllerOne = (
       );
     }
   /**
- * @summary Исправить начало и конец голодания
+ * @summary Изменить голодание: не считать в серию, исправить время
  */
 export const fastingControllerUpdate = (
     clientId: string,

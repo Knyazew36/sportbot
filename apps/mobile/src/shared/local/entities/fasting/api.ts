@@ -7,9 +7,9 @@ import { type LocalDb, useLocalDb } from '@/shared/db';
 import { useLocalMutation } from '../../local-mutation';
 import { LOCAL_ROOT, useLocalQuery } from '../../local-query';
 import { readFasting } from './read-fasting';
-import { deleteFast, finishFast, startFast, updateFast, updateFastingSettings } from './write-fasting';
+import { skipFast, updateFastingSettings } from './write-fasting';
 
-// Голодание на базе телефона: таймер и кнопки работают без сети, на сервер правки уходят синком.
+// Голодание на базе телефона: расписание и «не считать» работают без сети, на сервер правки уходят синком.
 // Имена и формы хуков — как у веба (@sportbot/api/entities/fasting): экраны переносятся без правок логики
 
 const useDb = () => {
@@ -22,7 +22,7 @@ const useDb = () => {
 
 const FASTING_KEY = [LOCAL_ROOT, 'db', 'fasting'] as const;
 
-/** После правки — сразу в кэш: кнопка «Поел» не ждёт перечитывания по событию базы */
+/** После правки — сразу в кэш: свитч «в зачёте» не ждёт перечитывания по событию базы */
 const fastingOf = (db: LocalDb): Fasting => {
   const data = readFasting(db);
   if (!data) throw new Error('Профиль ещё не загружен');
@@ -35,11 +35,11 @@ const fromServer = async (): Promise<Fasting> => {
   const [settings, list] = await Promise.all([fastingControllerSettings(), fastingControllerList({ limit: 1000 })]);
   return {
     settings,
-    fasts: (list.items ?? []).map((f) => ({ id: f.clientId, startedAt: f.startedAt, endedAt: f.endedAt, targetMinutes: f.targetMinutes })),
+    fasts: (list.items ?? []).map((f) => ({ id: f.clientId, startedAt: f.startedAt, endedAt: f.endedAt, targetMinutes: f.targetMinutes, skipped: f.skipped })),
   };
 };
 
-/** Режим голодания и история: таймер, серия и график считаются из них на экране */
+/** Режим голодания и история: серия и график считаются из них на экране */
 export const useFasting = () => useLocalQuery({ key: ['fasting'], read: readFasting, fallback: fromServer, instant: true });
 
 export const useUpdateFastingSettings = () => {
@@ -53,48 +53,15 @@ export const useUpdateFastingSettings = () => {
   });
 };
 
-/** Начать голодание сейчас или с указанного времени (ISO), если таймер включили позже */
-export const useStartFast = () => {
+/** «Не считать» и обратно: отрезок остаётся в истории, но в серию не идёт */
+export const useSkipFast = () => {
   const db = useDb();
   return useLocalMutation({
-    mutationFn: async (startedAt?: string) => {
-      startFast(db(), startedAt);
+    mutationFn: async ({ id, skipped }: Pick<Fast, 'id' | 'skipped'>) => {
+      skipFast(db(), id, skipped);
       return fastingOf(db());
     },
-    meta: { successMessage: 'Голодание началось' },
-  });
-};
-
-/** Закончить голодание сейчас или указанным временем (ISO) */
-export const useFinishFast = () => {
-  const db = useDb();
-  return useLocalMutation({
-    mutationFn: async ({ id, endedAt }: { id: string; endedAt?: string }) => {
-      finishFast(db(), id, endedAt);
-      return fastingOf(db());
-    },
-    meta: { successMessage: 'Голодание записал' },
-  });
-};
-
-export const useUpdateFast = () => {
-  const db = useDb();
-  return useLocalMutation({
-    mutationFn: async ({ id, ...patch }: Pick<Fast, 'id' | 'startedAt' | 'endedAt'>) => {
-      updateFast(db(), id, patch);
-      return fastingOf(db());
-    },
-    meta: { successMessage: 'Запись исправил' },
-  });
-};
-
-export const useDeleteFast = () => {
-  const db = useDb();
-  return useLocalMutation({
-    mutationFn: async (id: string) => {
-      deleteFast(db(), id);
-      return fastingOf(db());
-    },
-    meta: { successMessage: 'Запись удалил' },
+    // Результат виден на месте: свитч, карточка и неделя меняются сразу
+    meta: { skipSuccessToast: true },
   });
 };

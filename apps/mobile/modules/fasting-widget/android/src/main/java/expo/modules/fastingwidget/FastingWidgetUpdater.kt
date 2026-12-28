@@ -96,7 +96,7 @@ internal object FastingWidgetUpdater {
       views.setViewVisibility(R.id.fasting_widget_detail, if (view.action == null) View.VISIBLE else View.GONE)
     }
 
-    // Сам виджет ничего не записывает: «Начать» и «Закончить» нажимают уже в приложении
+    // Сам виджет ничего не записывает: любой тап открывает приложение
     views.setOnClickPendingIntent(android.R.id.background, openApp(context, view.url))
     return views
   }

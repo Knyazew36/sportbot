@@ -7,75 +7,68 @@ const MINUTE_MS = 60_000
 
 // ── Состояние сейчас ────────────────────────────────────────────────────────
 
+type Shared = {
+  /** Запись текущего цикла — того, что начался в последний fastStart. null — цикл не в зачёте: режим включили после его начала */
+  fast: Fast | null
+  /** 0..1 — какая часть отрезка или окна прошла */
+  progress: number
+  /** Сколько осталось до смены состояния */
+  leftMs: number
+}
+
 export type FastingNow =
-  | {
+  | (Shared & {
+      /** Есть нельзя */
       phase: 'fasting'
-      fast: Fast
-      elapsedMs: number
-      targetMs: number
-      /** 0..1, после цели остаётся 1 */
-      progress: number
-      reached: boolean
+      startedAt: number
       /** Когда можно есть */
       goalAt: number
-    }
-  | {
-      /** Окно еды: открыто по расписанию или уже поел в этом цикле. Дальше — автостарт в closesAt */
+      elapsedMs: number
+      targetMs: number
+    })
+  | (Shared & {
+      /** Окно еды */
       phase: 'eating'
-      leftMs: number
-      /** Когда окно закроется */
+      /** Когда окно закроется и начнётся следующий отрезок */
       closesAt: number
-      /** 0..1 — какая часть окна прошла; 0, пока до его конца дольше самого окна (поел раньше) */
-      progress: number
-    }
-  | {
-      /** Окно по расписанию уже закрыто, а голодание не запущено */
-      phase: 'overdue'
-      sinceMs: number
-      /** Когда окно закрылось */
-      closedAt: number
-    }
-
-export const activeFast = (fasts: Fast[]): Fast | undefined => fasts.find(f => !f.endedAt)
+    })
 
 /**
- * Что сейчас: идёт голодание, окно еды или окно закрылось без старта. Время — по часам устройства.
- * Расписание фиксированное, но после «Поел» до следующего fastStart начинать нечего, даже вне окна
+ * Можно ли сейчас есть — только по расписанию и часам устройства: кнопок старта и конца нет,
+ * поэтому состояние не зависит от того, что и когда нажимали
  */
 export const fastingNow = (settings: FastingSettings, fasts: Fast[], now: number): FastingNow => {
-  const fast = activeFast(fasts)
-  if (fast) {
-    const startedAt = Date.parse(fast.startedAt)
-    const targetMs = fast.targetMinutes * MINUTE_MS
-    const elapsedMs = Math.max(0, now - startedAt)
+  const date = new Date(now)
+  const nowMinutes = date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60
+  const sinceStart = wrapDay(nowMinutes - toDayMinutes(settings.fastStart))
+  const startedAt = now - sinceStart * MINUTE_MS
+  // Начало записи ставят сервер и телефон ровно по минуте расписания
+  const fast = fasts.find(f => Math.abs(Date.parse(f.startedAt) - startedAt) < MINUTE_MS) ?? null
+
+  if (sinceStart < settings.fastMinutes) {
+    const targetMs = settings.fastMinutes * MINUTE_MS
+    const elapsedMs = sinceStart * MINUTE_MS
     return {
       phase: 'fasting',
       fast,
+      startedAt,
+      goalAt: startedAt + targetMs,
       elapsedMs,
       targetMs,
-      progress: Math.min(1, elapsedMs / targetMs),
-      reached: elapsedMs >= targetMs,
-      goalAt: startedAt + targetMs,
+      leftMs: targetMs - elapsedMs,
+      progress: elapsedMs / targetMs,
     }
   }
 
-  const date = new Date(now)
-  const nowMinutes = date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60
   const eatMinutes = MINUTES_IN_DAY - settings.fastMinutes
-  const eatFrom = toDayMinutes(settings.fastStart) + settings.fastMinutes
-  const sinceOpen = wrapDay(nowMinutes - eatFrom)
-  const sinceStart = wrapDay(nowMinutes - toDayMinutes(settings.fastStart))
-  // То же условие, по которому автостарт пропускает цикл (auto.ts)
-  const lastStart = now - sinceStart * MINUTE_MS
-  const ate = fasts.some(f => f.endedAt != null && Date.parse(f.endedAt) > lastStart)
-
-  if (ate || sinceOpen < eatMinutes) {
-    const left = MINUTES_IN_DAY - sinceStart
-    const leftMs = left * MINUTE_MS
-    return { phase: 'eating', leftMs, closesAt: now + leftMs, progress: Math.max(0, 1 - left / eatMinutes) }
+  const leftMs = (MINUTES_IN_DAY - sinceStart) * MINUTE_MS
+  return {
+    phase: 'eating',
+    fast,
+    leftMs,
+    closesAt: now + leftMs,
+    progress: (sinceStart - settings.fastMinutes) / eatMinutes,
   }
-  const sinceMs = (sinceOpen - eatMinutes) * MINUTE_MS
-  return { phase: 'overdue', sinceMs, closedAt: now - sinceMs }
 }
 
 // ── История по дням ─────────────────────────────────────────────────────────
@@ -83,15 +76,19 @@ export const fastingNow = (settings: FastingSettings, fasts: Fast[], now: number
 export const fastMinutesOf = (fast: Fast, now = Date.now()): number =>
   Math.max(0, ((fast.endedAt ? Date.parse(fast.endedAt) : now) - Date.parse(fast.startedAt)) / MINUTE_MS)
 
-export const isFastCompleted = (fast: Fast): boolean => !!fast.endedAt && fastMinutesOf(fast) >= fast.targetMinutes
+/** Отрезок в зачёте: дошёл до цели и его не просили не считать */
+export const isFastCompleted = (fast: Fast): boolean =>
+  !fast.skipped && !!fast.endedAt && fastMinutesOf(fast) >= fast.targetMinutes
 
 export type FastingDay = {
   /** 'YYYY-MM-DD' — день, когда голодание закончилось */
   date: string
-  /** Самое длинное голодание дня, мин; 0 — записей нет */
+  /** Отрезок дня, мин; 0 — записей нет */
   minutes: number
   targetMinutes: number
   completed: boolean
+  /** Отрезок был, но его попросили не считать */
+  skipped: boolean
 }
 
 /** Законченные голодания по дням окончания: голод идёт через полночь, и засчитывается дню, когда поел */
@@ -101,9 +98,11 @@ const groupByDay = (fasts: Fast[]): Map<string, FastingDay> => {
     if (!fast.endedAt) continue
     const date = dayKeyOf(fast.endedAt)
     const minutes = fastMinutesOf(fast)
+    const completed = isFastCompleted(fast)
     const prev = days.get(date)
-    if (prev && prev.minutes >= minutes) continue
-    days.set(date, { date, minutes, targetMinutes: fast.targetMinutes, completed: minutes >= fast.targetMinutes })
+    // Двух отрезков в дне по расписанию не бывает — только у записей прежней версии: засчитанный важнее длинного
+    if (prev && (prev.completed > completed || (prev.completed === completed && prev.minutes >= minutes))) continue
+    days.set(date, { date, minutes, targetMinutes: fast.targetMinutes, completed, skipped: fast.skipped })
   }
   return days
 }
@@ -113,7 +112,7 @@ export const fastingDays = (fasts: Fast[], today: string, count: number, targetM
   const days = groupByDay(fasts)
   return Array.from({ length: count }, (_, i) => {
     const date = addDays(today, i - count + 1)
-    return days.get(date) ?? { date, minutes: 0, targetMinutes, completed: false }
+    return days.get(date) ?? { date, minutes: 0, targetMinutes, completed: false, skipped: false }
   })
 }
 
@@ -123,7 +122,7 @@ export const fastingWeek = (fasts: Fast[], today: string, targetMinutes: number)
   const monday = weekStart(today)
   return Array.from({ length: 7 }, (_, i) => {
     const date = addDays(monday, i)
-    return days.get(date) ?? { date, minutes: 0, targetMinutes, completed: false }
+    return days.get(date) ?? { date, minutes: 0, targetMinutes, completed: false, skipped: false }
   })
 }
 
@@ -180,9 +179,5 @@ export const fastingStreak = (settings: FastingSettings, fasts: Fast[], today: s
   return { ...base, current: runFromEnd(flags), best: bestRun(flags) }
 }
 
-/** Средняя длина законченных голоданий, мин; null — считать не из чего */
-export const averageFastMinutes = (fasts: Fast[]): number | null => {
-  const finished = fasts.filter(f => f.endedAt)
-  if (!finished.length) return null
-  return finished.reduce((sum, f) => sum + fastMinutesOf(f), 0) / finished.length
-}
+/** Сколько отрезков в зачёте за всё время */
+export const countedFasts = (fasts: Fast[]): number => fasts.filter(isFastCompleted).length

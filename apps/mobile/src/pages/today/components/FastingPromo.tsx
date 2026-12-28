@@ -30,7 +30,7 @@ export const FastingPromo = ({ onDismiss }: { onDismiss: () => void }) => {
               Интервальное голодание
             </Title>
             <Text size="sm" className="opacity-80">
-              Таймер окна еды, напоминания и серия
+              Окно еды по часам, напоминания и серия
             </Text>
           </View>
         </View>

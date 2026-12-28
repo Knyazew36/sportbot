@@ -4,8 +4,8 @@ import android.content.Context
 import org.json.JSONObject
 
 /**
- * Режим и идущее голодание, как их передало приложение. Строк здесь нет намеренно:
- * виджет меняет состояние без приложения (цель взята, окно еды закрылось) и считает их сам по текущему времени
+ * Расписание голодания, как его передало приложение. Строк здесь нет намеренно: виджет меняет состояние
+ * без приложения (окно еды открылось, закрылось) и считает их сам по текущему времени
  */
 internal data class FastingWidgetSnapshot(
   val enabled: Boolean,
@@ -14,13 +14,7 @@ internal data class FastingWidgetSnapshot(
   /** Длина голода, мин */
   val fastMinutes: Int,
   /** «16:8» у готового режима, у своего — длина голода */
-  val protocol: String,
-  /** Начало идущего голодания, мс; null — голодание не идёт */
-  val startedAt: Long?,
-  /** Цель идущего голодания, мин */
-  val targetMinutes: Int,
-  /** Когда поел в последний раз, мс; null — записей нет */
-  val lastEndedAt: Long?
+  val protocol: String
 ) {
   companion object {
     /** Приложение ещё не открывали или из аккаунта вышли */
@@ -28,24 +22,17 @@ internal data class FastingWidgetSnapshot(
       enabled = false,
       fastStartMinutes = 20 * 60,
       fastMinutes = 16 * 60,
-      protocol = "16:8",
-      startedAt = null,
-      targetMinutes = 16 * 60,
-      lastEndedAt = null
+      protocol = "16:8"
     )
 
+    // Записи прежней версии несут ещё и идущее голодание — лишние поля просто не читаем
     fun fromJson(raw: String): FastingWidgetSnapshot {
       val json = JSONObject(raw)
-      val running = json.optJSONObject("running")
       return FastingWidgetSnapshot(
         enabled = json.getBoolean("enabled"),
         fastStartMinutes = json.getInt("fastStartMinutes"),
         fastMinutes = json.getInt("fastMinutes"),
-        protocol = json.getString("protocol"),
-        startedAt = running?.getLong("startedAt"),
-        targetMinutes = running?.getInt("targetMinutes") ?: json.getInt("fastMinutes"),
-        // Записи старой версии приложения поля не содержат
-        lastEndedAt = if (json.isNull("lastEndedAt")) null else json.getLong("lastEndedAt")
+        protocol = json.getString("protocol")
       )
     }
   }

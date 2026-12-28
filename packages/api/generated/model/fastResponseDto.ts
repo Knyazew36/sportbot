@@ -17,4 +17,6 @@ export interface FastResponseDto {
   endedAt: string | null;
   /** Цель на момент старта, мин */
   targetMinutes: number;
+  /** Не считать: в серию отрезок не идёт */
+  skipped: boolean;
 }

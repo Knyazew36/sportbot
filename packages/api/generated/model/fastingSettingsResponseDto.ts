@@ -7,7 +7,7 @@
 import type { FastingStreakMode } from './fastingStreakMode';
 
 export interface FastingSettingsResponseDto {
-  /** Голодание включено: таймер и напоминания */
+  /** Голодание включено: расписание и напоминания */
   enabled: boolean;
   /** Последняя еда, ЧЧ:ММ в поясе пользователя */
   fastStart: string;

@@ -9,7 +9,7 @@ import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
 
 import { FastingBoard } from './components/FastingBoard'
 
-// Интервальное голодание: таймер, неделя, итоги и история. Режим и окно настраиваются на своём экране
+// Интервальное голодание: что сейчас, неделя, итоги и история. Режим и окно настраиваются на своём экране
 const FastingPage = () => {
   const fasting = useFasting()
 

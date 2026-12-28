@@ -109,8 +109,8 @@ export const SetupForm = ({ settings }: { settings: FastingSettings }) => {
             name='remindGoal'
             render={({ field }) => (
               <Row
-                title='Цель достигнута'
-                meta='Когда интервал дошёл до цели и можно есть'
+                title='Можно есть'
+                meta='Когда отрезок без еды закончился'
                 htmlFor='remind-goal'
                 trail={
                   <SoftSwitch
@@ -127,7 +127,7 @@ export const SetupForm = ({ settings }: { settings: FastingSettings }) => {
 
       <SoftSection
         title='Серия'
-        note='Что считать серией. День засчитан, когда интервал дошёл до цели'
+        note='Что считать серией. Отрезок идёт в зачёт сам, если не попросить его не считать'
       >
         <Controller
           control={control}

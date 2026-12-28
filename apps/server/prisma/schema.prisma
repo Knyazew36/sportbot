@@ -586,7 +586,8 @@ model Fast {
   startedAt      DateTime
   endedAt        DateTime? /// null — идёт
   targetMinutes  Int /// цель на момент старта: смена режима старые записи не пересчитывает
-  goalNotifiedAt DateTime? /// когда бот написал «цель взята»; сбрасывается при правке начала
+  goalNotifiedAt DateTime? /// когда бот написал «можно есть»; сбрасывается при правке начала
+  skipped        Boolean   @default(false) /// «не считать»: отрезок остаётся в истории, но в серию не идёт
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt

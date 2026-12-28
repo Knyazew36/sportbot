@@ -370,6 +370,7 @@ export class SyncPullService {
         clientId: f.clientId,
         startedAt: timeOf(f.startedAt),
         endedAt: timeOrNull(f.endedAt),
+        skipped: f.skipped,
         targetMinutes: f.targetMinutes,
         updatedAt: timeOf(f.updatedAt),
       })),

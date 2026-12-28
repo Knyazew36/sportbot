@@ -104,7 +104,7 @@ export class FastingController {
 
   @Post('update/:clientId')
   @Swagger({
-    title: 'Исправить начало и конец голодания',
+    title: 'Изменить голодание: не считать в серию, исправить время',
     param: CLIENT_ID_PARAM,
     body: UpdateFastDto,
     response: FastResponseDto,
