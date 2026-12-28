@@ -4,6 +4,7 @@ import { useMuscleLoad } from '@/shared/local/entities/stats'
 import { MuscleMap3D } from '@/widgets/muscle-body/MuscleMap3D'
 
 import { statsLink } from './links'
+import { SectionSkeleton } from './SectionSkeleton'
 import { balanceText, ZONE_HEAT, ZONE_LABEL, zoneOf, zonesText } from './muscle-zones'
 import { MuscleLoad } from './MuscleLoad'
 import { type Period, PERIOD_TEXT, PERIOD_WEEKS } from './periods'
@@ -14,6 +15,7 @@ import { type Period, PERIOD_TEXT, PERIOD_WEEKS } from './periods'
 export const MuscleLoadSection = ({ period, userId }: { period: Period; userId?: number }) => {
   const load = useMuscleLoad(PERIOD_WEEKS[period], userId)
 
+  if (load.isPending) return <SectionSkeleton shape='chart' />
   if (!load.data?.length) return null
 
   const items = load.data

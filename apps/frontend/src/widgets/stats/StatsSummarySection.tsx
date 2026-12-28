@@ -4,6 +4,8 @@ import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { SoftSection } from '@/shared/ui/kit/SoftSection'
 import { StatTiles } from '@/shared/ui/kit/StatTiles'
 
+import { SectionSkeleton } from './SectionSkeleton'
+
 // Серия и её рекорд (frontend-tz, 12.1): от периода не зависят, поэтому стоят над переключателем.
 // Посещаемость за период — отдельным блоком ниже. userId — статистика друга
 export const StatsSummarySection = ({ userId }: { userId?: number }) => {
@@ -12,7 +14,7 @@ export const StatsSummarySection = ({ userId }: { userId?: number }) => {
   return (
     <QueryScreen
       query={summary}
-      rows={1}
+      loading={<SectionSkeleton shape='tiles' />}
     >
       {s => (
         <SoftSection

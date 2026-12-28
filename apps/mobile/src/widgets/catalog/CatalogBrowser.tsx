@@ -16,6 +16,7 @@ import { catalogMeta } from './catalog-labels';
 import { type CatalogFilterState, EMPTY_CATALOG_FILTER } from './catalog-filter';
 import { CatalogFilterBar } from './CatalogFilterBar';
 import { CatalogRow } from './CatalogRow';
+import { CatalogSkeleton } from './CatalogSkeleton';
 import { SoftLoadMore } from './SoftLoadMore';
 
 type CatalogBrowserProps = {
@@ -136,6 +137,7 @@ const Results = ({
   <SoftQueryState
     query={query}
     className=""
+    loading={<CatalogSkeleton />}
     isEmpty={(data) => !data.pages[0]?.items?.length}
     empty={{
       title: 'Ничего не нашлось',

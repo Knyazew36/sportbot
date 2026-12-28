@@ -16,6 +16,7 @@ import { AccountCard } from './components/AccountCard';
 import { AdminTile } from './components/AdminTile';
 import { GuestCard } from './components/GuestCard';
 import { GuestRecordsCard } from './components/GuestRecordsCard';
+import { MeSkeleton } from './components/MeSkeleton';
 import { RejectedCopyCard } from './components/RejectedCopyCard';
 import { LogoutButton } from '@/features/logout/LogoutButton';
 import { FeedbackButton } from '@/features/send-feedback/FeedbackButton';
@@ -38,7 +39,7 @@ const MePage = () => {
       <SessionExpiredBanner />
       {!guest && hasRecords && <GuestRecordsCard />}
       {!guest && rejectedCopy && <RejectedCopyCard copyId={rejectedCopy} />}
-      <SoftQueryState query={profile}>
+      <SoftQueryState query={profile} loading={<MeSkeleton />}>
         {(p) => (
           <>
             {guest ? <GuestCard /> : <AccountCard profile={p} />}

@@ -10,6 +10,7 @@ import { Text } from '@/shared/ui/kit/Typography'
 import { exerciseStatsLink, statsLink } from './links'
 import { type Period, PERIOD_TEXT, periodDays } from './periods'
 import { ProgressRow } from './ProgressRow'
+import { SectionSkeleton } from './SectionSkeleton'
 
 const TOP = 6
 
@@ -21,6 +22,7 @@ export const ProgressListSection = ({ period, userId }: { period: Period; userId
   // Список целиком, а показываем первые: вывод «сколько растёт и сколько просело» считается по всем упражнениям
   const list = useProgressList({ days: periodDays(period) }, userId)
 
+  if (list.isPending) return <SectionSkeleton shape='rows' />
   if (!list.data) return null
 
   const active = list.data.filter(e => e.status !== 'idle')

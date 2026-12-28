@@ -5,6 +5,7 @@ import { lazy, Suspense } from 'react'
 import { ROUTES } from '@/shared/config/paths'
 
 import { statsLink } from './links'
+import { SectionSkeleton } from './SectionSkeleton'
 import { balanceText, loadDescription, ZONE_HEAT, ZONE_LABEL, zoneOf } from './muscle-zones'
 import { MuscleLoad } from './MuscleLoad'
 import { type Period, PERIOD_TEXT, PERIOD_WEEKS } from './periods'
@@ -22,6 +23,7 @@ const MuscleMap3D = lazy(() =>
 export const MuscleLoadSection = ({ period, userId }: { period: Period; userId?: number }) => {
   const load = useMuscleLoad(PERIOD_WEEKS[period], userId)
 
+  if (load.isPending) return <SectionSkeleton shape='chart' />
   if (!load.data?.length) return null
 
   const items = load.data

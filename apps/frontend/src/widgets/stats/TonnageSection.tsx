@@ -4,6 +4,7 @@ import { useTonnageWeeks } from '@sportbot/api/entities/stats'
 import { WORKOUT_FORMS } from '@/shared/lib/plural-forms'
 
 import { type Period, PERIOD_BEFORE_TEXT, PERIOD_TEXT, PERIOD_WEEKS } from './periods'
+import { SectionSkeleton } from './SectionSkeleton'
 import { TrendSection } from './TrendSection'
 import { changeText, foldMonths, splitPeriods, sumOf, weekBars } from './week-points'
 
@@ -27,6 +28,7 @@ export const TonnageSection = ({ period, userId }: { period: Period; userId?: nu
   }))
 
   // Не тренировались с весом — блока нет, нулевой график ни о чём не говорит
+  if (weeks.isPending) return <SectionSkeleton shape='chart' />
   if (!total) return null
 
   const change = average != null ? changeText(average, before, PERIOD_BEFORE_TEXT[period]) : null

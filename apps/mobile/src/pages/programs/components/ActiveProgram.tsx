@@ -18,6 +18,7 @@ import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { Text, Title } from '@/shared/ui/kit/Typography';
 import { ComplexQueue } from '@/widgets/complex-queue/ComplexQueue';
 
+import { ActiveProgramSkeleton } from './ActiveProgramSkeleton';
 import { AddComplexTicket } from './AddComplexTicket';
 
 // Активная программа: синяя карточка с названием и сводкой, очередь комплексов лентой (последняя плитка —
@@ -29,7 +30,7 @@ export const ActiveProgram = ({ programId }: { programId: number }) => {
   const guest = useIsGuest();
 
   return (
-    <SoftQueryState query={program} rows={3}>
+    <SoftQueryState query={program} loading={<ActiveProgramSkeleton />}>
       {(p) => {
         const exercises = p.complexes.reduce((sum, c) => sum + c.exercises.length, 0);
         const publishable = !guest && isPublishable(p);

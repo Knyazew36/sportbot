@@ -16,6 +16,7 @@ import { NextUpTile } from './components/NextUpTile'
 import { OtherComplexSheet } from './components/OtherComplexSheet'
 import { PermissionBanner } from './components/PermissionBanner'
 import { PlanChange } from './components/PlanChange'
+import { TodaySkeleton } from './components/TodaySkeleton'
 import { TodayTop } from './components/TodayTop'
 import { VariantSwitch } from './components/VariantSwitch'
 import { useTrainingDay } from './model/use-training-day'
@@ -37,7 +38,10 @@ const TodayPage = () => {
       header={me.data && !me.data.canMessage && <PermissionBanner />}
       className='gap-6 pt-4'
     >
-      <QueryScreen query={today}>
+      <QueryScreen
+        query={today}
+        loading={<TodaySkeleton />}
+      >
         {day => {
           const complex = day.state === 'TRAINING' ? day.complex : null
           const empty = day.state === 'NO_PROGRAM' || (day.state === 'TRAINING' && !day.complex)

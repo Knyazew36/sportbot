@@ -2,6 +2,7 @@ import { capitalize } from '@/shared/lib/format'
 import { useAttendanceWeeks } from '@/shared/local/entities/stats'
 
 import { type Period, PERIOD_BEFORE_TEXT, PERIOD_TEXT, PERIOD_WEEKS } from './periods'
+import { SectionSkeleton } from './SectionSkeleton'
 import { TrendSection } from './TrendSection'
 import { foldMonths, splitPeriods, sumOf, weekBars } from './week-points'
 
@@ -28,6 +29,8 @@ export const AttendanceSection = ({ period, userId }: { period: Period; userId?:
       cap: w.planned,
     }),
   )
+
+  if (weeks.isPending) return <SectionSkeleton shape='chart' />
 
   return (
     <TrendSection

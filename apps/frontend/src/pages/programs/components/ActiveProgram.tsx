@@ -11,6 +11,7 @@ import { SoftLink } from '@/shared/ui/kit/SoftButton'
 import { Poster, Text } from '@/shared/ui/kit/Typography'
 import { ComplexQueue } from '@/widgets/complex-queue/ComplexQueue'
 
+import { ActiveProgramSkeleton } from './ActiveProgramSkeleton'
 import { AddComplexTicket } from './AddComplexTicket'
 
 import { PublishSheet } from '@/features/publish-program/PublishSheet'
@@ -28,7 +29,7 @@ export const ActiveProgram = ({ programId }: { programId: number }) => {
   return (
     <QueryScreen
       query={program}
-      rows={3}
+      loading={<ActiveProgramSkeleton />}
     >
       {p => {
         const exercises = p.complexes.reduce((sum, c) => sum + c.exercises.length, 0)

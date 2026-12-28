@@ -9,6 +9,7 @@ import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 
 import { ActiveProgram } from './components/ActiveProgram';
 import { CatalogPicks } from './components/CatalogPicks';
+import { ProgramsSkeleton } from './components/ProgramsSkeleton';
 import { SourceUpdate } from './components/SourceUpdate';
 import { SwitchProgram } from './components/SwitchProgram';
 
@@ -21,7 +22,7 @@ const ProgramsPage = () => {
   return (
     <Screen className="gap-6 pt-4">
       <ScreenTitle title="Программы" />
-      <SoftQueryState query={programs}>
+      <SoftQueryState query={programs} loading={<ProgramsSkeleton />}>
         {(list) => {
           if (!list.length) {
             return (

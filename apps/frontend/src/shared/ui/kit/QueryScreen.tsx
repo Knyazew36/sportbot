@@ -14,14 +14,17 @@ type QueryScreenProps<T> = {
   empty?: { title?: string; description?: ReactNode; action?: ReactNode }
   /** Строк-скелетов при загрузке */
   rows?: number
+  /** Свой скелетон — когда экран не похож на список плиток */
+  loading?: ReactNode
   /** Поля состояний загрузки, пустоты и ошибки */
   className?: string
   children: (data: T) => ReactNode
 }
 
 // Три состояния любого экрана данных (frontend-tz, раздел 15) в стиле Mini App: загрузка, пусто, ошибка с «Повторить»
-export const QueryScreen = <T,>({ query, isEmpty, empty, rows, className = 'mx-gutter', children }: QueryScreenProps<T>) => {
+export const QueryScreen = <T,>({ query, isEmpty, empty, rows, loading, className = 'mx-gutter', children }: QueryScreenProps<T>) => {
   if (query.isPending) {
+    if (loading) return <>{loading}</>
     return (
       <ScreenState
         state='loading'

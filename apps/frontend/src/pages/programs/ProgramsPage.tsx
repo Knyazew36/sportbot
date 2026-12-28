@@ -7,6 +7,7 @@ import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty'
 
 import { ActiveProgram } from './components/ActiveProgram'
 import { CatalogPicks } from './components/CatalogPicks'
+import { ProgramsSkeleton } from './components/ProgramsSkeleton'
 import { SourceUpdate } from './components/SourceUpdate'
 import { SwitchProgram } from './components/SwitchProgram'
 
@@ -18,7 +19,10 @@ const ProgramsPage = () => {
   return (
     <Screen className='gap-6 pt-4'>
       <ScreenTitle title='Программы' />
-      <QueryScreen query={programs}>
+      <QueryScreen
+        query={programs}
+        loading={<ProgramsSkeleton />}
+      >
         {list => {
           if (!list.length)
             return (

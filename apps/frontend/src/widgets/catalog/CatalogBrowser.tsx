@@ -23,6 +23,7 @@ import { Text } from '@/shared/ui/kit/Typography'
 
 import { CatalogFilterBar } from './CatalogFilterBar'
 import { CatalogRow } from './CatalogRow'
+import { CatalogSkeleton } from './CatalogSkeleton'
 
 export type CatalogFilterState = {
   query: string
@@ -165,6 +166,7 @@ const Results = ({
   <QueryScreen
     query={query}
     className=''
+    loading={<CatalogSkeleton />}
   >
     {data =>
       data.pages[0]?.items?.length ? (
