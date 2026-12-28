@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { matchPath, NavLink, useLocation } from 'react-router'
 
-import { memo, type MouseEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { memo, type MouseEvent, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/miniapp'
@@ -17,8 +17,7 @@ type TabBarItem = {
 }
 
 // Геометрия в px: по этим числам считается место пилюли, и увеличенный корневой шрифт не должен их развести.
-// ITEM — свёрнутый пункт (иконка 22 + поля по 11), INSET и GAP — поле острова и зазор из классов ul
-const ITEM = 44
+// INSET и GAP — поле острова и зазор из классов ul
 const INSET = 6
 const GAP = 4
 
@@ -39,11 +38,12 @@ const Badge = ({ count }: { count?: number }) =>
 type TabProps = TabBarItem & {
   isActive: boolean
   width: number
+  labelWidth: number
   animated: boolean
   onSelect: (to: string) => void
 }
 
-const Tab = memo(({ to, label, icon: Icon, badge, isActive, width, animated, onSelect }: TabProps) => {
+const Tab = memo(({ to, label, icon: Icon, badge, isActive, width, labelWidth, animated, onSelect }: TabProps) => {
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     // Открытие в новой вкладке раздел не меняет
     if (event.metaKey || event.ctrlKey || event.shiftKey) return
@@ -59,7 +59,7 @@ const Tab = memo(({ to, label, icon: Icon, badge, isActive, width, animated, onS
         onClick={handleClick}
         style={{ width }}
         className={cn(
-          'group flex h-[48px] items-center rounded-full px-[11px]',
+          'group flex h-[48px] items-center justify-center overflow-visible rounded-full',
           'focus-visible:outline-sb-blue focus-visible:outline-2 focus-visible:outline-offset-2',
           animated && ['transition-[width,color]', MOTION],
           isActive ? 'text-sb-paper' : 'text-sb-ink/55',
@@ -73,8 +73,12 @@ const Tab = memo(({ to, label, icon: Icon, badge, isActive, width, animated, onS
           />
           <Badge count={badge} />
         </span>
-        {/* Подпись есть у каждого пункта и своей ширины не меняет: её обрезает это окно, растущее вместе с пунктом */}
-        <span className='min-w-0 flex-1 overflow-hidden'>
+        {/* Подпись есть у каждого пункта и своей ширины не меняет: её обрезает это окно, растущее вместе с пунктом.
+            У свёрнутого окно пустое, и значок стоит по центру */}
+        <span
+          className={cn('overflow-hidden', animated && ['transition-[width]', MOTION])}
+          style={{ width: isActive ? labelWidth : 0 }}
+        >
           <span
             data-tab-label
             className={cn(
@@ -122,8 +126,26 @@ const useLabelWidths = (labels: string) => {
   return { ref, widths }
 }
 
-// Меню-остров: парит над контентом, подпись только у активного раздела — остальным хватает иконки.
-// Ширина при 375px: 4×44 + активный ~122 + зазоры 16 + поля 12 + рамка 2 ≈ 338 из доступных 351
+// Ширина списка без рамки: от неё делится место между пунктами
+const useListWidth = (ref: RefObject<HTMLUListElement | null>) => {
+  const [width, setWidth] = useState(0)
+
+  useLayoutEffect(() => {
+    const list = ref.current
+    if (!list) return
+    const measure = () => setWidth(list.clientWidth)
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [ref])
+
+  return width
+}
+
+// Меню-остров: парит над контентом шириной в его колонку, подпись только у активного раздела.
+// Пункты делят ширину поровну, активный шире на свою подпись — остров при переключении не меняется
 export const TabBar = ({ items, ariaLabel = 'Разделы' }: { items: TabBarItem[]; ariaLabel?: string }) => {
   const { pathname } = useLocation()
   // Страницы грузятся чанками, и роутер меняет адрес уже после загрузки: пилюля едет сразу по тапу
@@ -139,7 +161,8 @@ export const TabBar = ({ items, ariaLabel = 'Разделы' }: { items: TabBarI
   const select = useCallback((to: string) => setTapped(to), [])
 
   const { ref, widths } = useLabelWidths(items.map(item => item.label).join())
-  const measured = widths.length === items.length
+  const listWidth = useListWidth(ref)
+  const measured = widths.length === items.length && listWidth > 0
   // Переходы включаются кадром позже замера, иначе при загрузке меню разъезжается на глазах
   const [animated, setAnimated] = useState(false)
   useEffect(() => {
@@ -148,16 +171,19 @@ export const TabBar = ({ items, ariaLabel = 'Разделы' }: { items: TabBarI
     return () => cancelAnimationFrame(frame)
   }, [measured])
 
-  const activeWidth = ITEM + (widths[activeIndex] ?? 0)
+  const labelWidth = widths[activeIndex] ?? 0
+  const free = listWidth - 2 * INSET - (items.length - 1) * GAP
+  const share = Math.max(0, (free - labelWidth) / items.length)
+  const activeWidth = share + labelWidth
 
   return (
     <nav
       aria-label={ariaLabel}
-      className='pointer-events-none sticky bottom-0 z-30 flex justify-center px-3 pt-2 pb-[max(0.75rem,var(--sb-bottom-inset))]'
+      className='pointer-events-none sticky bottom-0 z-30 px-gutter pt-2 pb-[max(0.75rem,var(--sb-bottom-inset))]'
     >
       <ul
         ref={ref}
-        className='border-sb-ink/10 bg-sb-sheet/85 backdrop-blur-glass pointer-events-auto relative flex items-center gap-[4px] rounded-full border p-[6px]'
+        className='border-sb-ink/10 bg-sb-sheet/85 backdrop-blur-glass pointer-events-auto relative flex w-full items-center gap-[4px] rounded-full border p-[6px]'
       >
         {activeIndex >= 0 && (
           <li
@@ -167,7 +193,7 @@ export const TabBar = ({ items, ariaLabel = 'Разделы' }: { items: TabBarI
               animated && ['transition-[transform,width]', MOTION],
             )}
             // Все пункты левее активного свёрнуты, поэтому место — просто номер на шаг
-            style={{ transform: `translate3d(${INSET + activeIndex * (ITEM + GAP)}px,0,0)`, width: activeWidth }}
+            style={{ transform: `translate3d(${INSET + activeIndex * (share + GAP)}px,0,0)`, width: activeWidth }}
           />
         )}
         {items.map((item, index) => (
@@ -175,7 +201,8 @@ export const TabBar = ({ items, ariaLabel = 'Разделы' }: { items: TabBarI
             key={item.to}
             {...item}
             isActive={index === activeIndex}
-            width={index === activeIndex ? activeWidth : ITEM}
+            width={index === activeIndex ? activeWidth : share}
+            labelWidth={widths[index] ?? 0}
             animated={animated}
             onSelect={select}
           />

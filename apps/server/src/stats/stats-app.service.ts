@@ -173,6 +173,10 @@ export class StatsAppService {
       weightMode: result.weightMode,
       summary: result.summary && itemView(result.summary),
       points: result.points.map((p) => ({ ...p, date: isoDate(p.date) })),
+      supersetPoints: result.supersetPoints.map((p) => ({
+        ...p,
+        date: isoDate(p.date),
+      })),
       e1rm: result.e1rm && {
         current: e1rmView(result.e1rm.current),
         best: e1rmView(result.e1rm.best),

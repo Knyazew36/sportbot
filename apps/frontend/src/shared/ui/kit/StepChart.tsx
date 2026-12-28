@@ -10,18 +10,31 @@ import { haptic } from '@/shared/miniapp'
 import { levelDomain, tickIndexes } from './trend-ticks'
 import { Poster, Text } from './Typography'
 
-type Point = {
+type Value = {
+  value: number
+  /** Значение выбранной точки целиком, если одного числа мало: «65 кг × 8» */
+  valueText?: string
+  /** Короткая подпись под точкой: повторы «×8» */
+  mark?: string
+}
+
+type Point = Omit<Value, 'value'> & {
   /** Подпись на оси: «21 окт.» */
   label: string
   /** Подпись выбранной точки, если нужна длиннее оси: «21 октября». По умолчанию — label */
   title?: string
-  value: number
+  /** null — в этот день есть только вторая серия */
+  value: number | null
+  /** Вторая серия — подходы в суперсете: своя пунктирная линия, с основной не соединяется */
+  alt?: Value
 }
 
 const defaultFormat = (v: number) => v.toString().replace('.', ',')
 
 // На длинном ряду точки сливаются в сплошную полосу и только мешают линии
 const MAX_DOTS = 40
+// Подписи под точками на 375px не налезают друг на друга примерно до дюжины
+const MAX_MARKS = 12
 
 type TickProps = {
   x?: number | string
@@ -29,6 +42,8 @@ type TickProps = {
   index?: number
   payload?: { value?: unknown }
 }
+
+type DotProps = { cx?: number | null; cy?: number | null; index?: number }
 
 type StepChartProps = {
   data: Point[]
@@ -56,7 +71,12 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
   const index = picked != null && picked <= last ? picked : start
   const point = data[index]
   const ticks = tickIndexes(data.length)
-  const scale = levelDomain(data.map(p => p.value))
+  const hasAlt = data.some(p => p.alt)
+  const scale = levelDomain(data.flatMap(p => [p.value, p.alt?.value].filter(v => v != null)))
+  const altCount = data.filter(p => p.alt).length
+  // День только со второй серией показывает её значение
+  const shown = (p: Point): Value => (p.value == null ? p.alt! : { ...p, value: p.value })
+  const textOf = (v: Value) => v.valueText ?? `${format(v.value)}${unit ? ` ${unit}` : ''}`
   const scaleLabel = (value: number) => ({
     value: `${format(value)}${unit ? ` ${unit}` : ''}`,
     position: 'insideBottomRight' as const,
@@ -65,7 +85,7 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
   })
   const still = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Ось по номеру точки, а не по подписи: у двух точек может совпасть дата, и по подписи они слипнутся
-  const rows = data.map((p, i) => ({ ...p, i }))
+  const rows = data.map((p, i) => ({ ...p, i, altValue: p.alt?.value ?? null }))
 
   const pick = (next: number | string | null | undefined) => {
     const i = Number(next)
@@ -92,6 +112,44 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
     )
   }
 
+  // Кружок и подпись под ним. Подпись — у той серии, чьё значение показывает день; крайние прижаты внутрь, как даты
+  const dot =
+    (series: 'main' | 'alt') =>
+    ({ cx, cy, index: i = 0 }: DotProps) => {
+      const p = data[i]
+      const own = series === 'main' ? p?.value != null : Boolean(p?.alt)
+      if (!p || !own || cx == null || cy == null) return <g key={`${series}-${i}`} />
+      const mark = data.length <= MAX_MARKS && (series === 'main') === (p.value != null) ? shown(p).mark : undefined
+      // Одна точка линии не образует — без кружка её не было бы видно и на длинном ряду
+      const visible = data.length <= MAX_DOTS || (series === 'alt' && altCount === 1)
+      return (
+        <g key={`${series}-${i}`}>
+          {visible && (
+            <circle
+              cx={cx}
+              cy={cy}
+              r={3}
+              fill={series === 'main' ? 'var(--sb-blue)' : 'var(--sb-gold)'}
+              stroke='var(--sb-sheet)'
+              strokeWidth={1.5}
+            />
+          )}
+          {mark && (
+            <text
+              x={cx}
+              y={cy + 16}
+              textAnchor={i === 0 && last > 0 ? 'start' : i === last && last > 0 ? 'end' : 'middle'}
+              fontSize={11}
+              fontWeight={500}
+              fill='var(--sb-ink)'
+            >
+              {mark}
+            </text>
+          )}
+        </g>
+      )
+    }
+
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       <div className='flex min-h-12 items-end justify-between gap-3 px-2'>
@@ -102,8 +160,7 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
               numeric
               className='normal-case'
             >
-              {format(point.value)}
-              {unit && ` ${unit}`}
+              {textOf(shown(point))}
             </Poster>
             <Text
               size='xs'
@@ -111,7 +168,16 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
             >
               {picked == null && index === last ? 'последняя, ' : ''}
               {point.title ?? point.label}
+              {point.value == null ? ', в суперсете' : ''}
             </Text>
+            {point.value != null && point.alt && (
+              <Text
+                size='xs'
+                className='text-sb-gold'
+              >
+                в суперсете: {textOf(point.alt)}
+              </Text>
+            )}
           </div>
         )}
         {picked == null && (
@@ -132,7 +198,7 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
         role='img'
         aria-label={
           data.length
-            ? `График: от ${format(scale.min)} до ${format(scale.max)}${unit ? ` ${unit}` : ''}, последнее значение ${format(data[last]!.value)}`
+            ? `График: от ${format(scale.min)} до ${format(scale.max)}${unit ? ` ${unit}` : ''}, последнее значение ${textOf(shown(data[last]!))}${data[last]!.value == null ? ', в суперсете' : ''}`
             : undefined
         }
         className='h-[190px]'
@@ -178,21 +244,35 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
               content={() => null}
               cursor={false}
             />
+            {/* Ступенька с центром на точке: у каждого дня своя площадка, последний не схлопывается в черту у края.
+                Линия — прямыми отрезками: сглаживание дорисовывало бы плавность между редкими замерами.
+                Вторая серия — первой в разметке: основная линия лежит поверх */}
+            {hasAlt && (
+              <Area
+                type={curve === 'step' ? 'step' : 'linear'}
+                dataKey='altValue'
+                connectNulls
+                stroke='var(--sb-gold)'
+                strokeWidth={2}
+                strokeDasharray='5 4'
+                strokeLinejoin='round'
+                fill='none'
+                dot={dot('alt')}
+                activeDot={false}
+                animationDuration={1200}
+                isAnimationActive={!still}
+              />
+            )}
             <Area
-              // Ступенька с центром на точке: у каждого дня своя площадка, последний не схлопывается в черту у края
-              // Линия — прямыми отрезками: сглаживание дорисовывало бы плавность между редкими замерами
               type={curve === 'step' ? 'step' : 'linear'}
               dataKey='value'
+              connectNulls
               stroke='var(--sb-blue)'
               strokeWidth={2.5}
               strokeLinecap='round'
               strokeLinejoin='round'
               fill='none'
-              dot={
-                data.length <= MAX_DOTS
-                  ? { r: 3, fill: 'var(--sb-blue)', stroke: 'var(--sb-sheet)', strokeWidth: 1.5 }
-                  : false
-              }
+              dot={dot('main')}
               activeDot={false}
               animationDuration={1200}
               isAnimationActive={!still}
@@ -205,7 +285,17 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
                 strokeDasharray='3 3'
               />
             )}
-            {point && (
+            {point?.alt && (
+              <ReferenceDot
+                x={index}
+                y={point.alt.value}
+                r={5}
+                fill='var(--sb-gold)'
+                stroke='var(--sb-sheet)'
+                strokeWidth={2}
+              />
+            )}
+            {point && point.value != null && (
               <ReferenceDot
                 x={index}
                 y={point.value}
@@ -218,6 +308,32 @@ export const StepChart = ({ data, initial, unit, format = defaultFormat, curve =
           </AreaChart>
         </ResponsiveContainer>
       </div>
+      {hasAlt && (
+        <div className='flex gap-4 px-2'>
+          <Text
+            as='span'
+            size='2xs'
+            className='text-sb-ink/55 flex items-center gap-1.5'
+          >
+            <span
+              className='border-sb-blue w-4 border-t-2'
+              aria-hidden
+            />
+            обычные
+          </Text>
+          <Text
+            as='span'
+            size='2xs'
+            className='text-sb-ink/55 flex items-center gap-1.5'
+          >
+            <span
+              className='border-sb-gold w-4 border-t-2 border-dashed'
+              aria-hidden
+            />
+            в суперсете
+          </Text>
+        </div>
+      )}
     </div>
   )
 }

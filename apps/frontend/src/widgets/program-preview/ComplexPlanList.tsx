@@ -9,7 +9,7 @@ type ComplexPlanListProps = {
   /** Номера строк слева: «01», «A1» у суперсета */
   numbered?: boolean
   /** Есть — строка упражнения открывает его карточку */
-  onSelect?: (exercise: { id: number; name: string }) => void
+  onSelect?: (exercise: { id: number; name: string; itemId: number }) => void
   /** Разминка перед первым упражнением, минут */
   warmup?: number | null
 }
@@ -50,7 +50,7 @@ export const ComplexPlanList = ({ complex, numbered, onSelect, warmup }: Complex
           lead={numbered ? <Mark>{label ?? `${i + 1}`.padStart(2, '0')}</Mark> : undefined}
           title={e.name}
           meta={e.muscles || undefined}
-          onClick={onSelect && (() => onSelect({ id: e.exerciseId, name: e.name }))}
+          onClick={onSelect && (() => onSelect({ id: e.exerciseId, name: e.name, itemId: e.id }))}
           trail={<Value>{planText(e.sets, e.repsMin, e.repsMax, e.measure)}</Value>}
         />
       )}

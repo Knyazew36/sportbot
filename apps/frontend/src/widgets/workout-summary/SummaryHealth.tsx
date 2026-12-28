@@ -4,13 +4,14 @@ import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
 import { SoftSection } from '@/shared/ui/kit/SoftSection'
 import { Poster } from '@/shared/ui/kit/Typography'
 
-// Пульс и калории с часов — их читает приложение из Health Connect, веб только показывает
+// Пульс с часов — его читает приложение из Health Connect, веб только показывает
 export const SummaryHealth = ({ health }: { health: NonNullable<WorkoutSummary['health']> }) => {
   const rows = [
     { title: 'Средний пульс', value: health.heartRateAvg, unit: 'уд/мин' },
     { title: 'Максимальный пульс', value: health.heartRateMax, unit: 'уд/мин' },
-    { title: 'Калории', value: health.calories, unit: 'ккал' },
   ].filter(r => r.value !== null)
+  // В старых записях могли сохраниться только калории — пустой блок не показываем
+  if (!rows.length) return null
 
   return (
     <SoftSection title='С часов'>

@@ -9,6 +9,8 @@ import type { StatsSessionSetResponseDto } from './statsSessionSetResponseDto';
 export interface StatsSessionResponseDto {
   id: number;
   date: string;
+  /** Делалось в суперсете */
+  superset: boolean;
   sets: StatsSessionSetResponseDto[];
   /** Номер лучшего подхода в sets; -1 — подходов с весом нет */
   bestIndex: number;

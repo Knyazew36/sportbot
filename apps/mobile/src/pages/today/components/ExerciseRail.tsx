@@ -11,10 +11,9 @@ import { EXERCISE_FORMS } from '@/shared/lib/plural-forms';
 import { Icon } from '@/shared/ui/kit/Icon';
 import { Rail, RailItem } from '@/shared/ui/kit/Rail';
 import { SectionHead } from '@/shared/ui/kit/SectionHead';
-import { SoftLink } from '@/shared/ui/kit/SoftButton';
 import { Tile } from '@/shared/ui/kit/Tile';
 import { Text, Title } from '@/shared/ui/kit/Typography';
-import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet';
+import { PlanExerciseSheet } from '@/widgets/exercise-sheet/PlanExerciseSheet';
 
 import { muscleList } from '../model/day-summary';
 import { ExtraTile } from './ExtraTile';
@@ -22,7 +21,7 @@ import { ExtraTile } from './ExtraTile';
 // Состав тренировки лентой; тап по упражнению открывает его карточку.
 // Упражнение на зону с ограничением помечено знаком (business-tz, 11)
 export const ExerciseRail = ({ complex }: { complex: NonNullable<DayToday['complex']> }) => {
-  const [opened, setOpened] = useState<{ id: number; name: string } | null>(null);
+  const [openedId, setOpenedId] = useState<number | null>(null);
   const count = complex.exercises.length;
 
   return (
@@ -44,7 +43,7 @@ export const ExerciseRail = ({ complex }: { complex: NonNullable<DayToday['compl
               <RailItem key={e.id} className="w-[150px]">
                 <Tile
                   className="min-h-[148px] grow justify-between gap-3"
-                  onPress={() => setOpened({ id: e.exerciseId, name: e.name })}
+                  onPress={() => setOpenedId(e.id)}
                 >
                   <View className="flex-row items-center justify-between gap-2">
                     <View className="flex-row items-center gap-1.5">
@@ -87,22 +86,7 @@ export const ExerciseRail = ({ complex }: { complex: NonNullable<DayToday['compl
         </View>
       )}
 
-      <ExerciseSheet
-        exercise={opened}
-        onOpenChange={(open) => !open && setOpened(null)}
-        action={
-          opened && (
-            <SoftLink
-              to={{ pathname: ROUTES.EXERCISE, params: { exerciseId: String(opened.id) } }}
-              onPress={() => setOpened(null)}
-              variant="tonal"
-              size="lg"
-            >
-              Подробнее в справочнике
-            </SoftLink>
-          )
-        }
-      />
+      <PlanExerciseSheet exercises={complex.exercises} openedId={openedId} onOpenedChange={setOpenedId} />
     </View>
   );
 };

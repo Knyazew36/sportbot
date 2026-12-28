@@ -2,8 +2,7 @@ import { useParams, useSearchParams } from 'react-router'
 
 import { useState } from 'react'
 
-import { PROGRESS_UNIT, useProgress } from '@sportbot/api/entities/stats'
-import type { StatsProgressPointResponseDto } from '@sportbot/api/generated/model'
+import { PROGRESS_UNIT, setText, useProgress } from '@sportbot/api/entities/stats'
 import { formatDate } from '@/shared/lib/format'
 import { durationText } from '@sportbot/api/lib/measure'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
@@ -24,15 +23,7 @@ import { E1rmSheet } from './components/E1rmSheet'
 import { ProgressHeadline } from './components/ProgressHeadline'
 import { RelativeStrength } from './components/RelativeStrength'
 import { SessionsSection } from './components/SessionsSection'
-
-// Сервер отдаёт точку на каждую тренировку, а на графике день — одна точка, иначе даты на оси повторяются
-const bestPerDay = (points: StatsProgressPointResponseDto[]) =>
-  points.reduce<StatsProgressPointResponseDto[]>((days, p) => {
-    const prev = days.at(-1)
-    if (prev?.date.slice(0, 10) !== p.date.slice(0, 10)) days.push(p)
-    else if (p.value > prev.value) days[days.length - 1] = p
-    return days
-  }, [])
+import { chartDays } from './model/progress'
 
 // Прогресс одного упражнения: лучший подход, рост за период, график, история тренировок.
 // Расчётный 1ПМ — сразу на кнопке, в шторке — как считается и насколько точен. userId — статистика друга
@@ -70,7 +61,15 @@ const StatsExercisePage = () => {
           // На талоне — лучшая оценка за период, а если в периоде не делали — последняя
           const e1rm = d.e1rm?.best ?? d.e1rm?.current
           const e1rmPoints = d.e1rm?.points ?? []
-          const days = bestPerDay(d.points)
+          const days = chartDays(d.points, d.supersetPoints ?? [])
+          const chartValue = (point: (typeof d.points)[number]) => ({
+            value: point.value,
+            // Вес без повторов ни о чём не говорит; у остальных единиц значение и есть результат
+            ...(d.unit === 'kg' && {
+              valueText: setText(point, d.unit, d.weightMode),
+              mark: `×${point.reps}`,
+            }),
+          })
           // Куда идёт оценка за период: последняя тренировка против первой
           const e1rmTrend = e1rmPoints.length > 1 ? e1rmPoints.at(-1)!.value - e1rmPoints[0]!.value : null
           return (
@@ -78,6 +77,7 @@ const StatsExercisePage = () => {
               <ProgressHeadline
                 summary={d.summary!}
                 points={d.points}
+                supersetOnly={!d.points.length && Boolean(d.supersetPoints?.length)}
                 periodText={PERIOD_TEXT[period]}
               />
               {e1rm && (
@@ -99,10 +99,11 @@ const StatsExercisePage = () => {
                 <Tile>
                   {days.length > 1 ? (
                     <StepChart
-                      data={days.map(p => ({
-                        label: formatDate(p.date, 'd MMM'),
-                        title: formatDate(p.date, 'd MMMM'),
-                        value: p.value,
+                      data={days.map(day => ({
+                        label: formatDate(day.date, 'd MMM'),
+                        title: formatDate(day.date, 'd MMMM'),
+                        ...(day.main ? chartValue(day.main) : { value: null }),
+                        alt: day.superset && chartValue(day.superset),
                       }))}
                       unit={d.unit === 'sec' ? '' : unit}
                       format={d.unit === 'sec' ? durationText : undefined}

@@ -10,6 +10,9 @@ export class StatsSessionResponseDto {
   @ApiProperty({ example: '2026-10-13' })
   date: string;
 
+  @ApiProperty({ description: 'Делалось в суперсете' })
+  superset: boolean;
+
   @ApiProperty({ type: [StatsSessionSetResponseDto] })
   sets: StatsSessionSetResponseDto[];
 

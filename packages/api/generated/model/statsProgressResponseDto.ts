@@ -23,6 +23,8 @@ export interface StatsProgressResponseDto {
   summary: StatsProgressItemResponseDto | null;
   /** Точки за период */
   points: StatsProgressPointResponseDto[];
+  /** Подходы в суперсете — отдельная серия графика; пусто, если суперсет и есть основная */
+  supersetPoints: StatsProgressPointResponseDto[];
   /** Только с add_e1rm и у упражнений с весом */
   e1rm?: StatsE1rmResponseDto;
 }

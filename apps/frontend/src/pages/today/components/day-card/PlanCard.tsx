@@ -1,8 +1,10 @@
 import { pluralize } from '@front-cmdt/utils/pluralize'
 import { DumbbellIcon, LayersIcon, ShuffleIcon, TimerIcon } from 'lucide-react'
+import { Link } from 'react-router'
 
 import type { DayToday } from '@sportbot/api/entities/day'
 import { queueIndexOf, queueOf } from '@sportbot/api/entities/program'
+import { buildPath, ROUTES } from '@/shared/config/paths'
 import { EXERCISE_FORMS, SET_FORMS } from '@/shared/lib/plural-forms'
 import { HeroCard, HeroChip, HeroFacts, HeroIconButton } from '@/shared/ui/kit/HeroCard'
 import { KeyLink } from '@/shared/ui/kit/KeyButton'
@@ -29,7 +31,7 @@ export const PlanCard = ({ day, onOpenOther }: { day: DayToday; onOpenOther: () 
   return (
     <HeroCard
       tone='plan'
-      className='mx-3'
+      className='relative mx-3'
     >
       <div className='flex items-center justify-between gap-3'>
         <HeroChip>
@@ -39,6 +41,7 @@ export const PlanCard = ({ day, onOpenOther }: { day: DayToday; onOpenOther: () 
           icon={ShuffleIcon}
           aria-label='Другая тренировка'
           disabled={day.complexes.length < 2}
+          className='relative z-10 disabled:pointer-events-auto'
           onClick={onOpenOther}
         />
       </div>
@@ -48,12 +51,25 @@ export const PlanCard = ({ day, onOpenOther }: { day: DayToday; onOpenOther: () 
           size={complexTitleSize(complex.name)}
           className='text-balance wrap-break-word'
         >
-          {complex.name}
+          {/* Зона нажатия растянута на всю карточку: тап открывает состав, кнопки лежат поверх */}
+          <Link
+            to={buildPath(ROUTES.TODAY_WORKOUT, { complexId: complex.id })}
+            className='after:rounded-hero outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-(--sb-focus,var(--sb-blue))'
+          >
+            {complex.name}
+          </Link>
         </Poster>
         {muscles && <Text className='opacity-85'>{muscles}</Text>}
       </div>
       <HeroFacts items={facts} />
-      {cta && <KeyLink to={cta.to}>Начать тренировку</KeyLink>}
+      {cta && (
+        <KeyLink
+          to={cta.to}
+          className='relative z-10 disabled:pointer-events-auto'
+        >
+          Начать тренировку
+        </KeyLink>
+      )}
     </HeroCard>
   )
 }

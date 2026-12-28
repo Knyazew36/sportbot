@@ -31,15 +31,23 @@ export const ExerciseSessions = ({ exerciseId, unit, weightMode, userId }: Exerc
                     key={s.id}
                     title={formatDate(s.date, 'd MMMM')}
                     trail={
-                      s.isRecord && (
+                      s.isRecord ? (
                         <Text
                           as='span'
                           size='xs'
                           className='text-sb-gold font-semibold'
                         >
-                          рекорд
+                          {s.superset ? 'суперсет, рекорд' : 'рекорд'}
                         </Text>
-                      )
+                      ) : s.superset ? (
+                        <Text
+                          as='span'
+                          size='xs'
+                          className='text-sb-ink/55'
+                        >
+                          суперсет
+                        </Text>
+                      ) : undefined
                     }
                     meta={
                       <>

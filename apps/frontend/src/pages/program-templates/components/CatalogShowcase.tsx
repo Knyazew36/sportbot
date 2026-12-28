@@ -15,7 +15,7 @@ import { byPopularity } from '../model/by-popularity'
 import { CatalogHeading } from './CatalogHeading'
 
 /** Мест в рейтинге */
-const CHART = 5
+const CHART = 3
 /** Меньше — это не рейтинг, а пара случайных добавлений: плашку не показываем */
 const CHART_MIN = 3
 /** Программ в ленте «От сообщества»: дальше — весь список пользователей фильтром */

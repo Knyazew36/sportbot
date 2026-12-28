@@ -9,10 +9,9 @@ import { buildPath, ROUTES } from '@/shared/config/paths'
 import { EXERCISE_FORMS } from '@/shared/lib/plural-forms'
 import { Rail, RailItem } from '@/shared/ui/kit/Rail'
 import { SectionHead } from '@/shared/ui/kit/SectionHead'
-import { SoftLink } from '@/shared/ui/kit/SoftButton'
 import { Tile } from '@/shared/ui/kit/Tile'
 import { Text, Title } from '@/shared/ui/kit/Typography'
-import { ExerciseSheet } from '@/widgets/exercise-sheet/ExerciseSheet'
+import { PlanExerciseSheet } from '@/widgets/exercise-sheet/PlanExerciseSheet'
 
 import { muscleList } from '../model/day-summary'
 
@@ -43,7 +42,7 @@ const ExtraTile = ({ title, note }: { title: string; note?: string }) => (
 
 // Состав тренировки лентой; тап по упражнению открывает его карточку
 export const ExerciseRail = ({ complex }: { complex: NonNullable<DayToday['complex']> }) => {
-  const [opened, setOpened] = useState<{ id: number; name: string } | null>(null)
+  const [openedId, setOpenedId] = useState<number | null>(null)
   const count = complex.exercises.length
 
   return (
@@ -77,7 +76,7 @@ export const ExerciseRail = ({ complex }: { complex: NonNullable<DayToday['compl
             >
               <Tile
                 className={TILE}
-                onClick={() => setOpened({ id: e.exerciseId, name: e.name })}
+                onClick={() => setOpenedId(e.id)}
               >
                 <span className='flex items-center justify-between gap-2'>
                   <span className='flex items-center gap-1.5'>
@@ -141,21 +140,10 @@ export const ExerciseRail = ({ complex }: { complex: NonNullable<DayToday['compl
         </Rail>
       )}
 
-      <ExerciseSheet
-        exercise={opened}
-        onOpenChange={open => !open && setOpened(null)}
-        action={
-          opened && (
-            <SoftLink
-              to={buildPath(ROUTES.EXERCISE, { exerciseId: opened.id })}
-              variant='tonal'
-              size='lg'
-              className='w-full'
-            >
-              Подробнее в справочнике
-            </SoftLink>
-          )
-        }
+      <PlanExerciseSheet
+        exercises={complex.exercises}
+        openedId={openedId}
+        onOpenedChange={setOpenedId}
       />
     </section>
   )

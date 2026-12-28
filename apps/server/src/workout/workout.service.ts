@@ -219,23 +219,32 @@ export class WorkoutService {
     return item;
   }
 
-  /** Прошлый результат: последняя завершённая тренировка пользователя с этим упражнением. */
+  /**
+   * Прошлый результат: последняя завершённая тренировка пользователя с этим упражнением.
+   * Сначала того же вида (суперсет или обычные подходы): вес в них разный. Такого не было — любая.
+   */
   public async lastResult(
     userId: number,
     exerciseId: number,
+    superset: boolean,
   ): Promise<LastResult | null> {
-    const item = await this.prisma.workoutExercise.findFirst({
-      where: {
-        exerciseId,
-        sets: { some: {} },
-        workout: { userId, status: { in: ['FINISHED', 'AUTO_CLOSED'] } },
-      },
-      orderBy: [{ workout: { date: 'desc' } }, { id: 'desc' }],
-      include: {
-        sets: { orderBy: { number: 'asc' } },
-        workout: { select: { date: true } },
-      },
-    });
+    const find = (where: Prisma.WorkoutExerciseWhereInput = {}) =>
+      this.prisma.workoutExercise.findFirst({
+        where: {
+          ...where,
+          exerciseId,
+          sets: { some: {} },
+          workout: { userId, status: { in: ['FINISHED', 'AUTO_CLOSED'] } },
+        },
+        orderBy: [{ workout: { date: 'desc' } }, { id: 'desc' }],
+        include: {
+          sets: { orderBy: { number: 'asc' } },
+          workout: { select: { date: true } },
+        },
+      });
+    const item =
+      (await find({ superset: superset ? { not: null } : null })) ??
+      (await find());
     if (!item) return null;
     const rests = exerciseRests(item.sets);
     return {

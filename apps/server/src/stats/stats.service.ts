@@ -113,6 +113,8 @@ export interface RecordEntry {
 interface ProgressRow {
   workout: { date: Date };
   sets: SetRow[];
+  /** Номер суперсета в тренировке; null — обычные подходы, с ними суперсет не сравнивается */
+  superset: number | null;
 }
 
 /** Строка истории упражнения: подходы со временем — для отдыха между ними. */
@@ -332,26 +334,18 @@ export class StatsService {
 
   // ── Прогресс весов ──────────────────────────────────────────────────────
 
-  /** Точки прогресса упражнения: в кг или, у упражнений без веса, в повторах. До 30 последних. */
+  /**
+   * Точки прогресса упражнения: в кг или, у упражнений без веса, в повторах. До 30 последних.
+   * Суперсет не в счёт, пока есть обычные подходы: по графику бота сравнивают «было → стало».
+   */
   public async progressPoints(
     userId: number,
     exerciseId: number,
   ): Promise<Progress> {
-    const items = await this.prisma.workoutExercise.findMany({
-      where: {
-        exerciseId,
-        sets: { some: {} },
-        workout: { userId, status: { in: [...DONE_STATUSES] } },
-      },
-      orderBy: [{ workout: { date: 'desc' } }, { id: 'desc' }],
-      take: CHART_POINTS,
-      select: {
-        workout: { select: { date: true } },
-        exercise: { select: { measure: true } },
-        sets: { select: { weight: true, reps: true } },
-      },
-    });
-    return progressOf(items.reverse(), items[0]?.exercise.measure ?? 'REPS');
+    const rows = await this.historyRows(userId, { exerciseId });
+    const { unit } = progressOf(rows, rows[0]?.exercise.measure ?? 'REPS');
+    const points = pointsOf(splitRows(rows, unit).main, unit);
+    return { unit, points: points.slice(-CHART_POINTS) };
   }
 
   /**
@@ -408,6 +402,7 @@ export class StatsService {
     unit: ProgressUnit;
     weightMode: WeightMode;
     points: ProgressPoint[];
+    supersetPoints: ProgressPoint[];
     e1rm?: {
       current: E1rm | null;
       best: E1rm | null;
@@ -423,17 +418,21 @@ export class StatsService {
       this.historyRows(userId, { exerciseId }),
     ]);
     if (!exercise) throw new NotFoundException('Упражнение не найдено.');
-    const { unit, points } = progressOf(rows, exercise.measure);
+    const { unit } = progressOf(rows, exercise.measure);
+    const { main, superset } = splitRows(rows, unit);
+    const inPeriod = (list: HistoryRow[]) =>
+      pointsOf(list, unit).filter((p) => p.date >= from);
     const result = {
       name: exercise.name,
       summary: rows.length ? summarize(rows, from, today) : null,
       unit,
       weightMode: exercise.weightMode,
-      points: points.filter((p) => p.date >= from),
+      points: inPeriod(main),
+      supersetPoints: inPeriod(superset),
     };
     // 1ПМ считается только по весу: у упражнений без веса и на время его нет
     if (!addE1rm || unit !== 'kg') return result;
-    const e1rm = rows.flatMap((r) => {
+    const e1rm = main.flatMap((r) => {
       const estimate = e1rmOf(r.sets);
       return estimate ? [{ date: r.workout.date, ...estimate }] : [];
     });
@@ -485,7 +484,7 @@ export class StatsService {
       }),
     ]);
     const unit = progressOf(rows, rows[0]?.exercise.measure ?? 'REPS').unit;
-    const records = recordRows(rows, unit);
+    const records = recordRows(splitRows(rows, unit).main, unit);
     return {
       meta: result.meta,
       items: (result.items as unknown as SessionRow[]).map((r) => {
@@ -493,6 +492,7 @@ export class StatsService {
         return {
           id: r.id,
           date: r.workout.date,
+          superset: r.superset !== null,
           sets: r.sets.map((s, index) => ({
             weight: Number(s.weight),
             reps: s.reps,
@@ -517,7 +517,8 @@ export class StatsService {
     const rows = await this.historyRows(userId);
     const feed: RecordEntry[] = [];
     for (const [exerciseId, group] of groupByExercise(rows)) {
-      const { unit, points } = progressOf(group, group[0].exercise.measure);
+      const { unit } = progressOf(group, group[0].exercise.measure);
+      const points = pointsOf(splitRows(group, unit).main, unit);
       let top: ProgressPoint | null = null;
       for (const point of points) {
         if (top && betterSet(point, top) && (!from || point.date >= from))
@@ -542,47 +543,21 @@ export class StatsService {
 
   /**
    * Упражнения, по которым есть хотя бы две точки прогресса, и в чём он считается.
-   * Точки в кг — только тренировки с весом, в повторах — любые тренировки с подходами.
+   * Точки те же, что на графике: в кг — только тренировки с весом, суперсет — пока нет обычных.
    */
   public async progressExercises(
     userId: number,
   ): Promise<{ id: number; name: string; unit: ProgressUnit }[]> {
-    const where = {
-      sets: { some: {} },
-      workout: { userId, status: { in: [...DONE_STATUSES] } },
-    };
-    const [all, weighted] = await Promise.all([
-      this.prisma.workoutExercise.groupBy({
-        by: ['exerciseId'],
-        where,
-        _count: { _all: true },
-      }),
-      this.prisma.workoutExercise.groupBy({
-        by: ['exerciseId'],
-        where: { ...where, sets: { some: { weight: { gt: 0 } } } },
-        _count: { _all: true },
-      }),
-    ]);
-    const withWeight = new Map(
-      weighted.map((g) => [g.exerciseId, g._count._all]),
-    );
-    const units = new Map<number, ProgressUnit>();
-    for (const g of all) {
-      const kg = withWeight.get(g.exerciseId);
-      if ((kg ?? g._count._all) >= 2)
-        units.set(g.exerciseId, kg ? 'kg' : 'reps');
-    }
-    if (!units.size) return [];
-    const exercises = await this.prisma.exercise.findMany({
-      where: { id: { in: [...units.keys()] } },
-      select: { id: true, name: true, measure: true },
-      orderBy: { name: 'asc' },
-    });
-    // У упражнений на время прогресс всегда в секундах, даже если когда-то записали вес
-    return exercises.map(({ measure, ...e }) => ({
-      ...e,
-      unit: timedUnit(measure) ?? units.get(e.id)!,
-    }));
+    const rows = await this.historyRows(userId);
+    return [...groupByExercise(rows)]
+      .flatMap(([id, group]) => {
+        const { name, measure } = group[0].exercise;
+        const { unit } = progressOf(group, measure);
+        return pointsOf(splitRows(group, unit).main, unit).length >= 2
+          ? [{ id, name, unit }]
+          : [];
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
   }
 
   /**
@@ -626,6 +601,7 @@ export class StatsService {
    * Личные рекорды тренировки: лучший подход лучше, чем во всех более ранних тренировках —
    * больше вес или столько же, но больше повторов. Первый раз — не рекорд, иначе первая
    * тренировка целиком из «рекордов».
+   * Обычные подходы сравниваются с обычными, суперсет — только пока обычных у упражнения не было.
    */
   public async records(
     userId: number,
@@ -636,28 +612,40 @@ export class StatsService {
         exerciseId: number;
         exercise: { name: string; measure: ExerciseMeasure };
         sets: { weight: unknown; reps: number }[];
+        superset: number | null;
       }[];
     },
   ): Promise<PersonalRecord[]> {
+    // Одно упражнение и в суперсете, и отдельно — это два разных сравнения
     const today = new Map<
-      number,
-      { name: string; measure: ExerciseMeasure; sets: SetRow[] }
+      string,
+      {
+        exerciseId: number;
+        name: string;
+        measure: ExerciseMeasure;
+        superset: boolean;
+        sets: SetRow[];
+      }
     >();
     for (const item of workout.exercises) {
       if (!item.sets.length) continue;
-      const entry = today.get(item.exerciseId) ?? {
+      const superset = item.superset !== null;
+      const key = `${item.exerciseId}:${superset}`;
+      const entry = today.get(key) ?? {
+        exerciseId: item.exerciseId,
         name: item.exercise.name,
         measure: item.exercise.measure,
+        superset,
         sets: [],
       };
       entry.sets.push(...item.sets);
-      today.set(item.exerciseId, entry);
+      today.set(key, entry);
     }
     if (!today.size) return [];
 
     const history = await this.prisma.workoutExercise.findMany({
       where: {
-        exerciseId: { in: [...today.keys()] },
+        exerciseId: { in: [...today.values()].map((e) => e.exerciseId) },
         sets: { some: {} },
         workout: {
           userId,
@@ -668,14 +656,18 @@ export class StatsService {
       },
       select: {
         exerciseId: true,
+        superset: true,
         sets: { select: { weight: true, reps: true } },
       },
     });
 
     const records: PersonalRecord[] = [];
-    for (const [exerciseId, { name, measure, sets }] of today) {
-      const before = history
-        .filter((h) => h.exerciseId === exerciseId)
+    for (const { exerciseId, name, measure, superset, sets } of today.values()) {
+      const earlier = comparableRows(
+        history.filter((h) => h.exerciseId === exerciseId),
+      );
+      const before = earlier
+        .filter((h) => (h.superset !== null) === superset)
         .flatMap((h) => h.sets);
       if (!before.length) continue;
       const unit = unitOf([...before, ...sets], measure);
@@ -805,6 +797,7 @@ export class StatsService {
         id: true,
         exerciseId: true,
         repsMax: true,
+        superset: true,
         exercise: { select: { name: true, measure: true, weightMode: true } },
         workout: { select: { date: true } },
         sets: {
@@ -960,9 +953,14 @@ function summarize(
   from: Date,
   today: Date,
 ): ExerciseProgress | null {
-  const { unit, points } = progressOf(rows, rows[0].exercise.measure);
-  if (!points.length) return null;
+  const all = progressOf(rows, rows[0].exercise.measure);
+  if (!all.points.length) return null;
+  const { unit } = all;
+  const { main } = splitRows(rows, unit);
+  const points = pointsOf(main, unit);
   const period = points.filter((p) => p.date >= from);
+  // Тренировки и давность — по всем: суперсет тоже «делали»
+  const done = all.points.filter((p) => p.date >= from);
   const { delta, deltaUnit } = deltaOf(period, unit);
   const top = topOf(points);
   const periodTop = period.length ? topOf(period) : null;
@@ -979,25 +977,23 @@ function summarize(
     },
     delta,
     deltaUnit,
-    sessions: period.length,
-    lastDate: points.at(-1)!.date,
-    status: statusOf(points, period, delta, today),
-    raise: period.length > 0 && raiseOf(rows.at(-1)!, unit),
+    sessions: done.length,
+    lastDate: all.points.at(-1)!.date,
+    status: done.length ? statusOf(points, delta, today) : 'idle',
+    raise: period.length > 0 && raiseOf(main.at(-1)!, unit),
     spark: period.slice(-SPARK_POINTS).map((p) => sparkOf(p, unit)),
   };
 }
 
 /**
- * «Не делали» — в периоде тренировок нет. «Стоит» — за STALL_DAYS ≥2 тренировки, и ни одна не побила
+ * «Не делали» — в периоде пусто, это решает summarize: суперсет тоже считается. «Стоит» — за STALL_DAYS ≥2 тренировки, и ни одна не побила
  * лучший подход до них: считаем по тренировкам, иначе редкое упражнение «стояло» бы всегда.
  */
 function statusOf(
   points: ProgressPoint[],
-  period: ProgressPoint[],
   delta: number,
   today: Date,
 ): ProgressStatus {
-  if (!period.length) return 'idle';
   const since = addDays(today, -(STALL_DAYS - 1));
   const recent = points.filter((p) => p.date >= since);
   const before = points.filter((p) => p.date < since);
@@ -1074,11 +1070,34 @@ function progressOf(rows: ProgressRow[], measure: ExerciseMeasure): Progress {
     rows.flatMap((r) => r.sets),
     measure,
   );
-  return {
-    unit,
-    points: rows.flatMap((r) => {
-      const best = bestSetOf(r.sets, unit);
-      return best ? [{ date: r.workout.date, ...best }] : [];
-    }),
-  };
+  return { unit, points: pointsOf(rows, unit) };
+}
+
+function pointsOf(rows: ProgressRow[], unit: ProgressUnit): ProgressPoint[] {
+  return rows.flatMap((r) => {
+    const best = bestSetOf(r.sets, unit);
+    return best ? [{ date: r.workout.date, ...best }] : [];
+  });
+}
+
+/**
+ * С чем сравнивать: в суперсете вес берут меньше, и рядом с обычными такие подходы читались бы
+ * как спад. Были обычные — только их; делали только в суперсете — остаётся он.
+ */
+function comparableRows<T extends { superset: number | null }>(rows: T[]): T[] {
+  const regular = rows.filter((r) => r.superset === null);
+  return regular.length ? regular : rows;
+}
+
+/**
+ * Строки для сравнений (тренд, дельта, 1ПМ, рекорды) и отдельная серия суперсета. Обычных
+ * с результатом нет — суперсет и есть основная серия, второй нет.
+ */
+function splitRows<T extends ProgressRow>(rows: T[], unit: ProgressUnit) {
+  const regular = rows.filter(
+    (r) => r.superset === null && bestSetOf(r.sets, unit),
+  );
+  return regular.length
+    ? { main: regular, superset: rows.filter((r) => r.superset !== null) }
+    : { main: rows, superset: [] as T[] };
 }

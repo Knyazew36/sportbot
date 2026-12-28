@@ -37,6 +37,13 @@ export class StatsProgressResponseDto {
   })
   points: StatsProgressPointResponseDto[];
 
+  @ApiProperty({
+    type: [StatsProgressPointResponseDto],
+    description:
+      'Подходы в суперсете — отдельная серия графика; пусто, если суперсет и есть основная',
+  })
+  supersetPoints: StatsProgressPointResponseDto[];
+
   @ApiPropertyOptional({
     type: StatsE1rmResponseDto,
     description: 'Только с add_e1rm и у упражнений с весом',

@@ -61,6 +61,8 @@ type RowProps = {
   disabled?: boolean
   /** Строка-кнопка того, что идёт сейчас: для скринридера */
   current?: boolean
+  /** Строка-кнопка, раскрывающая список: открыт ли он */
+  expanded?: boolean
   /** Дополнительное содержимое под строкой: предупреждения, кнопки */
   children?: ReactNode
   className?: string
@@ -89,6 +91,7 @@ export const Row = ({
   tone = 'default',
   disabled,
   current,
+  expanded,
   children,
   className,
 }: RowProps) => {
@@ -124,6 +127,7 @@ export const Row = ({
         className={OVERLAY}
         disabled={disabled}
         aria-current={current ? 'step' : undefined}
+        aria-expanded={expanded}
         onClick={handleClick}
         data-row-action
       >

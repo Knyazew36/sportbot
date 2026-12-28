@@ -147,7 +147,11 @@ export class WorkoutFlow {
         [btn('Отменить тренировку', `wo:cancel:${workout.id}`)],
       ]);
     await this.sessions.set(ctx, `wo.set:${item.id}`);
-    const last = await this.workouts.lastResult(ctx.user.id, item.exerciseId);
+    const last = await this.workouts.lastResult(
+      ctx.user.id,
+      item.exerciseId,
+      item.superset !== null,
+    );
     return stepMessage(workout, item, last, limited);
   }
 

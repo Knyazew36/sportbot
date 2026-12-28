@@ -21,13 +21,24 @@ type RequestEditFieldsProps = {
   errors: FieldErrors<ModerationValues>
 }
 
-// Исход «С правками»: картинка, инвентарь, вес, суставы и описание — с ними запись попадёт в справочник
+// Исход «С правками»: название, картинка, инвентарь, вес, суставы и описание — с ними запись попадёт в справочник
 export const RequestEditFields = ({ request, control, register, setValue, errors }: RequestEditFieldsProps) => {
   const joints = useJoints()
   const upload = useUploadCatalogImage()
 
   return (
     <>
+      <SoftSection title='Название'>
+        <SoftFieldBox
+          label='Название в справочнике'
+          error={errors.name?.message}
+        >
+          <SoftTextarea
+            {...register('name')}
+            className='min-h-14'
+          />
+        </SoftFieldBox>
+      </SoftSection>
       <SoftSection title='Картинка'>
         <ImageField
           initialUrl={null}

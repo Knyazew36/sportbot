@@ -7,7 +7,8 @@ export const moderationSchema = z
     reason: z.string().trim().max(200, 'До 200 символов'),
     targetId: z.number().int().nullable(),
     // «Одобрить с правками»: что админ поправил и дописал
-    name: z.string().trim(),
+    // Поле многострочное: перенос строки в название попасть не должен
+    name: z.string().trim().overwrite(v => v.replace(/\s+/g, ' ')),
     text: z.string().trim().max(2000, 'До 2000 символов'),
     imagePath: z.string().nullable(),
     equipment: z.enum(['BARBELL', 'DUMBBELL', 'MACHINE', 'BODYWEIGHT']).nullable(),

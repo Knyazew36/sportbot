@@ -472,7 +472,11 @@ export class WorkoutAppService {
       this.limitations.activeJointIds(profile),
       Promise.all(
         workout.exercises.map((item) =>
-          this.workouts.lastResult(profile.userId, item.exerciseId),
+          this.workouts.lastResult(
+            profile.userId,
+            item.exerciseId,
+            item.superset !== null,
+          ),
         ),
       ),
     ]);
