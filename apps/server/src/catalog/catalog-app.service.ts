@@ -7,7 +7,7 @@ import {
 import { PrismaService } from 'prisma/prisma.service';
 
 import { BotSender, isAdmin } from '@/bot';
-import { paginatePrisma } from '@/common/prisma';
+import { paginatePrisma, photoFirst } from '@/common/prisma';
 import { Prisma, User } from '@/generated/prisma/client';
 import { UploadService } from '@/upload/upload.service';
 
@@ -116,7 +116,15 @@ export class CatalogAppService {
           : []),
       ],
     };
-    const page = await paginatePrisma(this.prisma.exercise, {
+    // Без поиска и фильтров записи с фото идут первыми
+    const browsing =
+      !nameWords(query.search).length &&
+      !query.filter_muscle?.length &&
+      !query.filter_equipment;
+    const model = browsing
+      ? photoFirst(this.prisma.exercise)
+      : this.prisma.exercise;
+    const page = await paginatePrisma(model, {
       page: query.page,
       limit: query.limit,
       where,
@@ -196,7 +204,12 @@ export class CatalogAppService {
           : []),
       ],
     };
-    const page = await paginatePrisma(this.prisma.stretch, {
+    const browsing =
+      !nameWords(query.search).length && !query.filter_muscle?.length;
+    const model = browsing
+      ? photoFirst(this.prisma.stretch)
+      : this.prisma.stretch;
+    const page = await paginatePrisma(model, {
       page: query.page,
       limit: query.limit,
       where,

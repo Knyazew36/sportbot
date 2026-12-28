@@ -39,6 +39,10 @@ const muscleIdsOf = (filter?: string) =>
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'ru');
 
+/** Без поиска и фильтров записи с фото идут первыми — как на сервере */
+const photoFirst = (a: { name: string; imageUrl: string | null }, b: { name: string; imageUrl: string | null }) =>
+  Number(!a.imageUrl) - Number(!b.imageUrl) || byName(a, b);
+
 /** Страница выдачи — как paginatePrisma на сервере: экран листает так же, как раньше */
 const pageOf = (items: CatalogListItem[], page: number, limit: number): CatalogPage => {
   const totalPages = Math.max(1, Math.ceil(items.length / limit));
@@ -71,7 +75,7 @@ export const readExercisePage = (db: LocalDb, filter: ExerciseFilter, page: numb
         (!muscleIds.length || e.muscles.some((m) => m.role === 'PRIMARY' && muscleIds.includes(m.muscleId))) &&
         (!filter.filter_equipment || e.equipment === filter.filter_equipment),
     )
-    .sort(byName)
+    .sort(!words.length && !muscleIds.length && !filter.filter_equipment ? photoFirst : byName)
     .map(
       (e): CatalogListItem => ({
         id: e.id,
@@ -105,7 +109,7 @@ export const readStretchPage = (db: LocalDb, filter: StretchFilter, page: number
         matchesWords(s.nameNormalized, words) &&
         (!muscleIds.length || s.muscleIds.some((id) => muscleIds.includes(id))),
     )
-    .sort(byName)
+    .sort(!words.length && !muscleIds.length ? photoFirst : byName)
     .map(
       (s): CatalogListItem => ({
         id: s.id,
