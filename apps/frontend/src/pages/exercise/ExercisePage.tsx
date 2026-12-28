@@ -17,6 +17,7 @@ import { CatalogGuide } from '@/widgets/catalog-guide/CatalogGuide'
 
 import { ExerciseHero } from './components/ExerciseHero'
 import { ExerciseMuscles } from './components/ExerciseMuscles'
+import { ExerciseVariants } from './components/ExerciseVariants'
 import { OverlaySheet } from './components/OverlaySheet'
 import { OwnVideoSection } from './components/OwnVideoSection'
 
@@ -71,6 +72,8 @@ const ExercisePage = () => {
               guide={exerciseGuide(e)}
               title='Техника'
             />
+            {/* Ответ, сохранённый в кэше до появления поля, приходит без него */}
+            <ExerciseVariants variants={e.variants ?? []} />
             <OwnVideoSection onOpen={() => setOverlayOpen(true)} />
 
             {program.data && (

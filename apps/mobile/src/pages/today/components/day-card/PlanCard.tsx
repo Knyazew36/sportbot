@@ -45,7 +45,7 @@ export const PlanCard = ({ day, onOpenOther }: { day: DayToday; onOpenOther: () 
           </HeroChip>
           <HeroIconButton
             icon={Shuffle}
-            accessibilityLabel="Заменить тренировку"
+            accessibilityLabel="Поменять тренировку"
             disabled={day.complexes.length < 2}
             onPress={onOpenOther}
           />

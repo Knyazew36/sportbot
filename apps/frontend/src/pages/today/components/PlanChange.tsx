@@ -22,7 +22,7 @@ export const PlanChange = ({ canPick, onOpenOther, onSkip }: PlanChangeProps) =>
         onClick={onOpenOther}
       >
         <ShuffleIcon aria-hidden />
-        Другая тренировка
+        Поменять
       </SoftButton>
       <ConfirmAction
         title='Сегодня не будешь?'
