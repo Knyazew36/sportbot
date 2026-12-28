@@ -16,6 +16,8 @@ type SoftQueryStateProps<T> = {
   empty?: { title?: string; description?: ReactNode; action?: ReactNode };
   /** Плиток-скелетов при загрузке */
   rows?: number;
+  /** Свой скелетон — когда экран не похож на список плиток */
+  loading?: ReactNode;
   /** Поля состояний загрузки, пустоты и ошибки */
   className?: string;
   children: (data: T) => ReactNode;
@@ -23,8 +25,8 @@ type SoftQueryStateProps<T> = {
 
 // Развилка состояний запроса в мягкой системе: загрузка, нет прав (403), ошибка с повтором, пусто, данные.
 // Внутри шторки и внутри экрана одинаково — QueryState и QueryScreen фронта
-export const SoftQueryState = <T,>({ query, isEmpty, empty, rows, className = 'mx-gutter', children }: SoftQueryStateProps<T>) => {
-  if (query.isPending) return <SoftScreenState state="loading" rows={rows} className={className} />;
+export const SoftQueryState = <T,>({ query, isEmpty, empty, rows, loading, className = 'mx-gutter', children }: SoftQueryStateProps<T>) => {
+  if (query.isPending) return loading ?? <SoftScreenState state="loading" rows={rows} className={className} />;
 
   if (query.isError) {
     if (getApiErrorStatus(query.error) === 403) {

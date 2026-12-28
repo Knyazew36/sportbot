@@ -164,7 +164,11 @@ export class LinkEmailService {
           where: {
             id: userId,
             AND: { email: { not: null } },
-            OR: [{ telegramId: { not: null } }, { maxId: { not: null } }],
+            OR: [
+              { telegramId: { not: null } },
+              { maxId: { not: null } },
+              { vkId: { not: null } },
+            ],
           },
           data: {
             email: null,

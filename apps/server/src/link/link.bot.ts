@@ -48,7 +48,7 @@ const sideOf = (letter: string | undefined): LinkSide =>
 
 /**
  * Привязка второго мессенджера: экран «Мессенджеры» в настройках, ссылка `start=ln_<code>`,
- * выбор аккаунта, если данные есть в обоих, и вопрос, куда писать.
+ * объединение, если данные есть в обоих аккаунтах, и вопрос, куда писать.
  */
 @Injectable()
 @BotHandler({ prefixes: ['ln'], startPayloads: ['ln'] })
@@ -149,7 +149,7 @@ export class LinkBot implements BotFeature {
 
   // ── Привязка ────────────────────────────────────────────────────────────
 
-  /** Вопрос во втором мессенджере: простое подтверждение либо выбор, чей аккаунт оставить. */
+  /** Вопрос во втором мессенджере: простое подтверждение либо объединение данных. */
   private async offer(
     ctx: BotContext,
     code: string,
@@ -176,23 +176,31 @@ export class LinkBot implements BotFeature {
     const cancel = [btn('Отмена', `ln:no:${code}`)];
     const foreign = hint('Если ссылку прислал кто-то другой — нажми «Отмена».');
 
-    if (!owner.empty && !visitor.empty)
+    if (!owner.empty && !visitor.empty) {
+      // Администратора платформы стереть при привязке нельзя — тогда выживает его аккаунт
+      const keepsVisitor =
+        ctx.user.isPlatformAdmin && !link.user.isPlatformAdmin;
       return msg(
         [
-          `${fromApp ? 'И в приложении, и здесь' : 'В обоих мессенджерах'} уже есть данные. Оставить можно один аккаунт — второй удалю без возможности вернуть.`,
+          `${fromApp ? 'И в приложении, и здесь' : 'В обоих мессенджерах'} уже есть данные. Объединю их в один аккаунт: тренировки, программы, вес и друзья сохранятся.`,
           '',
           this.summaryLine(source, owner),
           this.summaryLine(TITLE[here], visitor),
           '',
-          hint('Выбери, какой оставить.'),
+          `Настройки и текущая программа останутся те, что ${keepsVisitor ? 'здесь' : fromApp ? 'в приложении' : `в ${TITLE[there]}`}. Разделить аккаунты обратно не получится.`,
+          '',
+          'Вход в тот аккаунт:',
+          ...this.logins(link.user),
+          'Его владелец увидит все твои тренировки.',
+          '',
           foreign,
         ].join('\n'),
         [
-          [btn(`Оставить ${source}`, `ln:keep:${code}:a`)],
-          [btn(`Оставить ${TITLE[here]}`, `ln:keep:${code}:b`)],
+          [btn('✅ Объединить', `ln:ok:${code}:${keepsVisitor ? 'b' : 'a'}`)],
           cancel,
         ],
       );
+    }
 
     // Данные только с одной стороны — остаётся она; пусто везде — аккаунт, где создали ссылку
     const keepVisitor = owner.empty && !visitor.empty;
@@ -200,7 +208,7 @@ export class LinkBot implements BotFeature {
       [
         keepVisitor
           ? fromApp
-            ? 'Привязать аккаунт из приложения к этому? Там данных пока нет — останутся тренировки и настройки отсюда, вход по почте сохранится.'
+            ? 'Привязать аккаунт из приложения к этому? Там данных пока нет — останутся тренировки и настройки отсюда, вход в приложение сохранится.'
             : `Привязать ${TITLE[there]} к этому аккаунту? В ${TITLE[there]} данных пока нет — останутся тренировки и настройки отсюда.`
           : `Привязать этот ${TITLE[here]} к аккаунту «${owner.name}» из ${fromApp ? 'приложения' : TITLE[there]}?`,
         ...(keepVisitor
@@ -237,9 +245,6 @@ export class LinkBot implements BotFeature {
     if (!link) return ctx.edit(msg(LINK_EXPIRED, [[BACK_TO_MENU]]));
     const here = ctx.channel;
     const there = otherBotChannel(here);
-    const loser = await this.links.summary(
-      keep === 'owner' ? ctx.user.id : link.userId,
-    );
     // Выживает открывший ссылку — чужой вход появляется в его данных: это подтверждается всегда
     const added = keep === 'visitor' ? this.logins(link.user, ctx.user) : [];
     // Подтверждение действует на то, что было показано: сменили способ входа после экрана — спросим снова
@@ -249,45 +254,25 @@ export class LinkBot implements BotFeature {
       .slice(0, 8);
     const confirmed = action === 'del' && seen === stamp;
 
-    // Без предупреждения стирается только пустой аккаунт, и только когда чужой вход не приезжает
-    if (!confirmed && (added.length || !loser.empty)) {
-      const owners = link.user[COLUMN_ID[there]]
-        ? `из ${TITLE[there]}`
-        : 'из приложения';
-      const visitors = `из ${TITLE[here]}`;
-      const [lost, kept] =
-        keep === 'owner' ? [visitors, owners] : [owners, visitors];
-      const lines = added.length
-        ? [
+    if (!confirmed && added.length)
+      return ctx.edit(
+        msg(
+          [
             'К твоему аккаунту добавится вход:',
             ...added,
             '',
             'Владелец этого входа получит доступ ко всем твоим тренировкам.',
             'Если ссылку прислал кто-то другой — не подтверждай.',
             '',
-          ]
-        : [`Останется аккаунт ${kept}.`];
-      if (!loser.empty)
-        lines.push(
-          `Аккаунт ${lost} «${loser.name}» будет удалён безвозвратно: ${this.counts(loser)}, вес тела, ограничения и черновики.`,
-          '',
-        );
-      return ctx.edit(
-        msg(
-          [...lines, 'Точно?'].join('\n'),
+            'Точно?',
+          ].join('\n'),
           [
-            [
-              btn(
-                loser.empty ? 'Да, привязать' : 'Да, удалить и привязать',
-                `ln:del:${code}:${keep === 'owner' ? 'a' : 'b'}:${stamp}`,
-              ),
-            ],
+            [btn('Да, привязать', `ln:del:${code}:b:${stamp}`)],
             [btn('Отмена', `ln:no:${code}`)],
             [btn('⬅️ Назад', `ln:back:${code}`)],
           ],
         ),
       );
-    }
 
     const result = await this.links.link({
       code,
@@ -300,7 +285,11 @@ export class LinkBot implements BotFeature {
     const back = link.user[COLUMN_ID[there]] ? undefined : openPageUrl();
     const lines = both
       ? this.linkedLines()
-      : [`${TITLE[here]}: привязан`, 'Вход по почте: привязан'];
+      : [
+          `${TITLE[here]}: привязан`,
+          ...(result.keeper.vkId ? ['Вход через VK: привязан'] : []),
+          ...(result.keeper.email ? ['Вход по почте: привязан'] : []),
+        ];
     await ctx.edit(
       msg(
         [
@@ -338,7 +327,7 @@ export class LinkBot implements BotFeature {
           [
             keep === 'owner'
               ? `✅ ${TITLE[here]} привязан к твоему аккаунту.`
-              : `✅ ${TITLE[here]} привязан. Остался аккаунт из ${TITLE[here]} — данные, которые были здесь, удалены.`,
+              : `✅ ${TITLE[here]} привязан. Данные отсюда теперь в аккаунте из ${TITLE[here]}.`,
             '',
             ...lines,
             '',
@@ -415,24 +404,36 @@ export class LinkBot implements BotFeature {
   private logins(user: User, except?: User): string[] {
     const lines =
       user.email && !except?.email ? [`• почта ${user.email}`] : [];
+    if (user.vkId && !except?.vkId)
+      lines.push(this.loginLine('VK', user.vkId, user.vkData));
     for (const channel of ['TELEGRAM', 'MAX'] as const) {
       const id = user[COLUMN_ID[channel]];
       if (!id || except?.[COLUMN_ID[channel]]) continue;
-      const data = (channel === 'TELEGRAM' ? user.telegramData : user.maxData) as {
-        name?: string;
-        first_name?: string;
-        last_name?: string;
-        username?: string;
-      } | null;
-      const name =
-        [data?.first_name, data?.last_name].filter(Boolean).join(' ') ||
-        data?.name ||
-        `id ${id}`;
-      const nick = data?.username ? ` (@${data.username})` : '';
-      // Имя задаёт сам владелец: переносы строк позволили бы подделать текст предупреждения
-      lines.push(`• ${TITLE[channel]}: ${cut(name.replace(/\s+/g, ' '), 64)}${nick}`);
+      lines.push(
+        this.loginLine(
+          TITLE[channel],
+          id,
+          channel === 'TELEGRAM' ? user.telegramData : user.maxData,
+        ),
+      );
     }
     return lines;
+  }
+
+  private loginLine(title: string, id: string, profile: unknown): string {
+    const data = profile as {
+      name?: string;
+      first_name?: string;
+      last_name?: string;
+      username?: string;
+    } | null;
+    const name =
+      [data?.first_name, data?.last_name].filter(Boolean).join(' ') ||
+      data?.name ||
+      `id ${id}`;
+    const nick = data?.username ? ` (@${data.username})` : '';
+    // Имя задаёт сам владелец: переносы строк позволили бы подделать текст предупреждения
+    return `• ${title}: ${cut(name.replace(/\s+/g, ' '), 64)}${nick}`;
   }
 
   private summaryLine(source: string, account: AccountSummary): string {

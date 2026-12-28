@@ -19,6 +19,7 @@ import { ExerciseRail } from './components/ExerciseRail';
 import { NextUpTile } from './components/NextUpTile';
 import { OtherComplexSheet } from './components/OtherComplexSheet';
 import { PlanChange } from './components/PlanChange';
+import { TodaySkeleton } from './components/TodaySkeleton';
 import { TodayTop } from './components/TodayTop';
 import { workoutHref } from './model/cta';
 import { useTrainingDay } from './model/use-training-day';
@@ -41,7 +42,7 @@ const TodayPage = () => {
     <Screen onRefresh={() => void today.refetch()} refreshing={today.isRefetching} className="gap-6 pt-4">
       <SessionExpiredBanner />
       <UpdateBanner />
-      <SoftQueryState query={today}>
+      <SoftQueryState query={today} loading={<TodaySkeleton />}>
         {(day) => {
           const complex = day.state === 'TRAINING' ? day.complex : null;
           const empty = day.state === 'NO_PROGRAM' || (day.state === 'TRAINING' && !day.complex);

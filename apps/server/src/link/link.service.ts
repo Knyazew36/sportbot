@@ -17,6 +17,8 @@ import { AccountLinkCode, Prisma, User } from '@/generated/prisma/client';
 import { ProfileService } from '@/profile/profile.service';
 import { UploadService } from '@/upload/upload.service';
 
+import { LinkMergeService } from './link-merge.service';
+
 const CODE_TTL_MS = 15 * 60 * 1000;
 
 export const LINK_EXPIRED =
@@ -63,16 +65,16 @@ const CHANNELS = ['TELEGRAM', 'MAX'] as const;
 const unlinkable = (
   user: Pick<
     User,
-    'telegramId' | 'maxId' | 'email' | 'emailVerified' | 'passwordHash'
+    'telegramId' | 'maxId' | 'vkId' | 'email' | 'emailVerified' | 'passwordHash'
   >,
 ): LinkState['canUnlink'] => {
   // Без пароля по почте не войти — такая почта способом входа не считается
   const emailLogin =
     !!user.email && user.emailVerified && !!user.passwordHash;
   return {
-    email: !!user.email && !!(user.telegramId || user.maxId),
-    telegram: !!user.telegramId && !!(user.maxId || emailLogin),
-    max: !!user.maxId && !!(user.telegramId || emailLogin),
+    email: !!user.email && !!(user.telegramId || user.maxId || user.vkId),
+    telegram: !!user.telegramId && !!(user.maxId || user.vkId || emailLogin),
+    max: !!user.maxId && !!(user.telegramId || user.vkId || emailLogin),
   };
 };
 
@@ -94,8 +96,8 @@ const pickData = (
   );
 
 /**
- * Способы входа одного аккаунта: мессенджеры и почта (Б15а). Аккаунты не сливаются: если данные есть
- * в обоих, пользователь выбирает, какой оставить, второй стирается как при «удалить мои данные».
+ * Способы входа одного аккаунта: мессенджеры, VK и почта (Б15а). Если данные есть в обоих аккаунтах,
+ * записи второго переезжают к выжившему (LinkMergeService), пустая оболочка второго стирается.
  */
 @Injectable()
 export class LinkService {
@@ -105,6 +107,7 @@ export class LinkService {
     private readonly prisma: PrismaService,
     private readonly profiles: ProfileService,
     private readonly uploads: UploadService,
+    private readonly merger: LinkMergeService,
   ) {}
 
   // ── Код привязки ────────────────────────────────────────────────────────
@@ -169,6 +172,8 @@ export class LinkService {
     // Переехать может и второй мессенджер открывшего — если у создавшего ссылку его нет
     if (visitor[COLUMNS[other].id] && owner[COLUMNS[other].id])
       return `Этот ${title[target]} уже привязан к другому ${title[other]}. Сначала отвяжи его: Настройки → Способы входа.`;
+    if (owner.vkId && visitor.vkId)
+      return 'К обоим аккаунтам привязаны разные профили VK — объединить их нельзя.';
     if (owner.email && visitor.email)
       return 'У обоих аккаунтов есть вход по почте — объединить их нельзя. Отвяжи почту у одного из них: Настройки → Способы входа.';
     return null;
@@ -206,7 +211,7 @@ export class LinkService {
   // ── Привязка ────────────────────────────────────────────────────────────
 
   /**
-   * Одной транзакцией: погасить код, стереть проигравший аккаунт, отдать его способы входа выжившему.
+   * Одной транзакцией: погасить код, перенести записи второго аккаунта к выжившему, отдать ему способы входа.
    * Бросает понятный пользователю отказ, если ссылка устарела или пара аккаунтов не подходит.
    */
   public async link(params: {
@@ -247,6 +252,7 @@ export class LinkService {
         (c) => loser[COLUMNS[c].id] && !keeper[COLUMNS[c].id],
       );
       const movesEmail = !keeper.email && !!loser.email;
+      const movesVk = !keeper.vkId && !!loser.vkId;
       if (loser.isPlatformAdmin) {
         this.logger.warn(
           `Отказ в привязке: проигравший — админ платформы, userId=${loser.id}`,
@@ -255,6 +261,7 @@ export class LinkService {
           'Второй аккаунт — администратора платформы, удалить его при привязке нельзя.',
         );
       }
+      await this.merger.absorb(tx, keeper.id, loser.id);
       // Сначала стираем проигравшего: пока он жив, его email и id мессенджеров заняты (unique)
       const loserAvatar = await this.profiles.eraseUser(tx, loser.id);
 
@@ -278,6 +285,10 @@ export class LinkService {
         where: { id: keeper.id },
         data: {
           ...identity,
+          ...(movesVk && {
+            vkId: loser.vkId,
+            vkData: loser.vkData ?? Prisma.DbNull,
+          }),
           ...(movesEmail && {
             email: loser.email,
             passwordHash: loser.passwordHash,
@@ -299,14 +310,15 @@ export class LinkService {
         select: { onboardedAt: true },
       });
       this.logger.log(
-        `Аккаунты связаны: остался userId=${keeper.id}, стёрт userId=${loser.id}, переехало: ${[...moved, ...(movesEmail ? ['почта'] : [])].join(', ') || 'ничего'}`,
+        `Аккаунты связаны: остался userId=${keeper.id}, стёрт userId=${loser.id}, переехало: ${[...moved, ...(movesVk ? ['VK'] : []), ...(movesEmail ? ['почта'] : [])].join(', ') || 'ничего'}`,
       );
       return {
         keeper: merged,
         onboarded: !!profile?.onboardedAt,
         orphanAvatar: keeper.avatarPath ? loserAvatar : null,
       };
-    });
+      // Перенос большой истории не укладывается в стандартные 5 секунд
+    }, { timeout: 60_000 });
     const result = await run.catch((error: unknown) => {
       // Организации держат пользователя без каскада: такой аккаунт стирать при привязке нельзя
       if (
@@ -366,6 +378,7 @@ export class LinkService {
       select: {
         telegramId: true,
         maxId: true,
+        vkId: true,
         email: true,
         emailVerified: true,
         passwordHash: true,
@@ -427,6 +440,7 @@ export class LinkService {
           id: userId,
           OR: [
             { [COLUMNS[rest].id]: { not: null } },
+            { vkId: { not: null } },
             {
               AND: [
                 { email: { not: null } },

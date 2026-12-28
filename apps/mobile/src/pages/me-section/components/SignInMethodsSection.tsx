@@ -102,7 +102,7 @@ export const SignInMethodsSection = ({ title }: { title?: string }) => {
         open={code.data != null}
         onOpenChange={(open) => !open && code.reset()}
         title={`Привязать ${code.data ? MESSENGER_LABEL[code.data.channel] : ''}`}
-        description="Открой ссылку и нажми «Старт» у бота. Если в мессенджере уже есть аккаунт, бот спросит, какой оставить."
+        description="Открой ссылку и нажми «Старт» у бота. Если в мессенджере уже есть аккаунт, бот предложит объединить данные."
       >
         <View className="gap-3 pb-2">
           {code.data && (

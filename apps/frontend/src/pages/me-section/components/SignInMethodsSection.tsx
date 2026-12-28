@@ -114,7 +114,7 @@ export const SignInMethodsSection = ({ title }: { title?: string }) => {
           <SheetHeader>
             <SheetTitle>Привязать {code.data && MESSENGER_LABEL[code.data.channel]}</SheetTitle>
             <SheetDescription>
-              Открой ссылку и нажми «Старт» у бота. Если в мессенджере уже есть аккаунт, бот спросит, какой оставить.
+              Открой ссылку и нажми «Старт» у бота. Если в мессенджере уже есть аккаунт, бот предложит объединить данные.
             </SheetDescription>
           </SheetHeader>
           <SheetSection className='pb-6'>

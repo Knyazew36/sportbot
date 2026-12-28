@@ -12,7 +12,7 @@ import Animated, {
 import { cn } from '@/shared/lib/utils';
 
 /** Мерцание того, что ещё грузится */
-const Pulse = ({ className, children }: { className?: string; children?: ReactNode }) => {
+export const Pulse = ({ className, children }: { className?: string; children?: ReactNode }) => {
   const still = useReducedMotion();
   const pulse = useSharedValue(1);
 
@@ -33,6 +33,11 @@ const Pulse = ({ className, children }: { className?: string; children?: ReactNo
 /** Заглушка плитки на время загрузки; высоту и ширину задаёт className */
 export const SkeletonTile = ({ className }: { className?: string }) => (
   <Pulse className={cn('rounded-tile bg-sb-ink/6 h-24', className)} />
+);
+
+/** Полоска на месте строки текста или кнопки. Сама не мерцает — кладётся внутрь Pulse */
+export const SkeletonLine = ({ className }: { className?: string }) => (
+  <View className={cn('bg-sb-ink/6 rounded-full', className)} />
 );
 
 /** Строки внутри мягкой плитки — повторяют форму RowGroup, чтобы экран не прыгал, когда придут данные */
