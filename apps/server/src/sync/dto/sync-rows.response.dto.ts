@@ -93,6 +93,12 @@ export class SyncProfileRowDto {
   @ApiProperty(nullableStr)
   fastDisclaimerAcceptedAt: string | null;
 
+  @ApiProperty({
+    ...nullableStr,
+    description: 'Начало цикла, для которого автостарт голодания уже решён',
+  })
+  fastAutoStartedAt: string | null;
+
   @ApiProperty(nullableInt)
   activeProgramId: number | null;
 

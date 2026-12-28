@@ -59,6 +59,8 @@ export const profile = sqliteTable('profile', {
   fastStreakMode: text('fastStreakMode').$type<FastingStreakMode>().notNull().default('WEEKLY'),
   fastWeeklyGoal: integer('fastWeeklyGoal').notNull().default(5),
   fastDisclaimerAcceptedAt: text('fastDisclaimerAcceptedAt'),
+  /** Начало цикла, для которого автостарт уже решён, ISO */
+  fastAutoStartedAt: text('fastAutoStartedAt'),
   activeProgramId: integer('activeProgramId'),
   activeProgramClientId: text('activeProgramClientId'),
   nextComplexId: integer('nextComplexId'),

@@ -117,7 +117,7 @@ export class PlanCronService {
         actions += await this.tickUser(profile, now);
       } catch (error) {
         this.logger.error(
-          `Шаги крона упали: userId=${profile.userId}`,
+          `Шаги крона упали: userId=${profile.userId}: ${(error as Error).message}`,
           (error as Error).stack,
         );
       }
@@ -157,6 +157,9 @@ export class PlanCronService {
       );
       actions++;
     }
+
+    // Голодание идёт по своему расписанию и на паузе тренировок тоже
+    if (await this.fasting.autoStart(profile, now)) actions++;
 
     // На паузе бот не задаёт вопросов; по окончании срока — спрашивает, а не возобновляет молча
     const pause = await this.planDays.activePause(userId, today);

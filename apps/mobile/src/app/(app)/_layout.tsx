@@ -13,6 +13,7 @@ import { ROUTES, routeHref } from '@/shared/config/routes';
 import { DbProvider, GUEST_DB_KEY, useLocalDb } from '@/shared/db';
 import { KeptCopyWatcher } from '@/features/guest-transfer/KeptCopyWatcher';
 import { TransferGate } from '@/features/guest-transfer/TransferGate';
+import { FastingAutoStart } from '@/features/fasting-auto-start/FastingAutoStart';
 import { FastingReminders } from '@/features/fasting-reminders/FastingReminders';
 import { syncFastingReminders } from '@/features/fasting-reminders/schedule';
 import { HealthImporter } from '@/features/health-connect/HealthImporter';
@@ -153,6 +154,7 @@ const AppGuard = () => {
       <SyncRunner />
       <HealthImporter />
       <PlanReminders />
+      <FastingAutoStart />
       <FastingReminders />
       <FastingWidgetSync />
       {typeof dbKey === 'number' && <KeptCopyWatcher userId={dbKey} />}

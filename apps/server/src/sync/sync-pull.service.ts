@@ -177,6 +177,7 @@ export class SyncPullService {
         fastStreakMode: profile.fastStreakMode,
         fastWeeklyGoal: profile.fastWeeklyGoal,
         fastDisclaimerAcceptedAt: timeOrNull(profile.fastDisclaimerAcceptedAt),
+        fastAutoStartedAt: timeOrNull(profile.fastAutoStartedAt),
         activeProgramId: profile.activeProgramId,
         activeProgramClientId: profile.activeProgram?.clientId ?? null,
         nextComplexId: profile.nextComplexId,

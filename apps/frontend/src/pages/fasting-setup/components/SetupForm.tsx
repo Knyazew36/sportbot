@@ -1,7 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router'
-
 import {
   type FastingSettings,
   type FastingSetupInput,
@@ -9,6 +6,9 @@ import {
   type FastingSetupValues,
   useUpdateFastingSettings,
 } from '@sportbot/api/entities/fasting'
+import { Controller, useForm } from 'react-hook-form'
+import { useNavigate } from 'react-router'
+
 import { ROUTES } from '@/shared/config/paths'
 import { applyFieldErrors } from '@/shared/lib/form'
 import { ErrorText } from '@/shared/ui/kit/ErrorText'
@@ -21,6 +21,7 @@ import { Tile } from '@/shared/ui/kit/Tile'
 import { Text } from '@/shared/ui/kit/Typography'
 
 import { FORM_ID, REMIND_BEFORE, STREAK_MODES } from '../model/options'
+
 import { ContraNote } from './ContraNote'
 import { WindowField } from './WindowField'
 
@@ -81,7 +82,7 @@ export const SetupForm = ({ settings }: { settings: FastingSettings }) => {
 
       <SoftSection
         title='Напоминания'
-        note='Приложение напомнит. На общей паузе молчит'
+        note='Приложение напомнит.'
       >
         <RowGroup>
           <Row
@@ -109,7 +110,7 @@ export const SetupForm = ({ settings }: { settings: FastingSettings }) => {
             render={({ field }) => (
               <Row
                 title='Цель достигнута'
-                meta='Когда голод дошёл до цели и можно есть'
+                meta='Когда интервал дошёл до цели и можно есть'
                 htmlFor='remind-goal'
                 trail={
                   <SoftSwitch
@@ -126,7 +127,7 @@ export const SetupForm = ({ settings }: { settings: FastingSettings }) => {
 
       <SoftSection
         title='Серия'
-        note='Что считать серией. День засчитан, когда голод дошёл до цели'
+        note='Что считать серией. День засчитан, когда интервал дошёл до цели'
       >
         <Controller
           control={control}

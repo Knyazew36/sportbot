@@ -120,6 +120,13 @@
       "when": 1798476650026,
       "tag": "0016_fasting",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798478742216,
+      "tag": "0017_fasting_auto_start",
+      "breakpoints": true
     }
   ]
 }

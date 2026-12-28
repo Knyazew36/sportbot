@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from 'prisma/prisma.service';
 
-import { hhmmToMinutes, msg } from '@/bot';
+import { hhmmToMinutes, localMinutes, msg } from '@/bot';
 import { paginatePrisma } from '@/common/prisma';
 import { Fast, Prisma, SportProfile } from '@/generated/prisma/client';
 import { MessengerMessage } from '@/messengers';
@@ -76,7 +76,14 @@ export class FastingService {
   ): Promise<FastingSettingsResponseDto> {
     const profile = await this.profiles.update(
       userId,
-      this.toColumns(dto),
+      {
+        ...this.toColumns(dto),
+        // Включили после времени старта — сегодняшний цикл задним числом не начинаем:
+        // экран сам предложит «Начать сейчас» или «с 20:00»
+        ...(dto.enabled
+          ? { fastAutoStartedAt: await this.cycleStartOf(userId, dto) }
+          : {}),
+      },
       at,
     );
     if (dto.enabled !== undefined)
@@ -191,8 +198,22 @@ export class FastingService {
           select: { fastMinutes: true },
         })
       ).fastMinutes;
+    // Тот же цикл уже завёл автостарт сервера (телефон был без сети и завёл свой) — остаётся запись
+    // телефона: на неё ссылаются его следующие операции. Конец, отмеченный в вебе, переносим
+    const twin = await this.prisma.fast.findFirst({
+      where: { userId, startedAt, clientId: { not: clientId } },
+    });
+    if (twin) await this.prisma.fast.delete({ where: { id: twin.id } });
     await this.prisma.fast.createMany({
-      data: [{ userId, clientId, startedAt, endedAt, targetMinutes }],
+      data: [
+        {
+          userId,
+          clientId,
+          startedAt,
+          endedAt: endedAt ?? twin?.endedAt ?? null,
+          targetMinutes,
+        },
+      ],
       skipDuplicates: true,
     });
     const row = await this.prisma.fast.findFirst({
@@ -264,6 +285,110 @@ export class FastingService {
     return count > 0;
   }
 
+  // ── Автостарт ───────────────────────────────────────────────────────────
+
+  /**
+   * Голодание начинается само в fastStart. Решение за цикл принимается один раз (fastAutoStartedAt):
+   * удалённую или законченную раньше запись крон не возвращает. Те же правила — на телефоне
+   * (packages/api, entities/fasting/model/auto.ts), иначе офлайн-запись разойдётся с серверной.
+   * @returns началось ли новое голодание
+   */
+  public async autoStart(profile: SportProfile, now: Date): Promise<boolean> {
+    if (!profile.fastingEnabled) return false;
+    const { userId } = profile;
+    const cycleStart = this.cycleStart(
+      profile.fastStart,
+      profile.timeZone,
+      now,
+    );
+    if (
+      profile.fastAutoStartedAt &&
+      +profile.fastAutoStartedAt >= +cycleStart
+    )
+      return false;
+    const { count } = await this.prisma.sportProfile.updateMany({
+      where: {
+        userId,
+        OR: [
+          { fastAutoStartedAt: null },
+          { fastAutoStartedAt: { lt: cycleStart } },
+        ],
+      },
+      data: { fastAutoStartedAt: cycleStart },
+    });
+    if (!count) return false;
+
+    const running = await this.prisma.fast.findFirst({
+      where: { userId, endedAt: null },
+      orderBy: { startedAt: 'desc' },
+    });
+    if (running) {
+      const goalAt = new Date(
+        +running.startedAt + running.targetMinutes * MINUTE_MS,
+      );
+      // Прошлое голодание не закрыли кнопкой: цель взята до нового старта — считаем, что поел по плану.
+      // Цель не взята (начал поздно) — не трогаем и новое не начинаем
+      if (+running.startedAt >= +cycleStart || +goalAt > +cycleStart)
+        return false;
+      await this.prisma.fast.update({
+        where: { id: running.id },
+        data: { endedAt: goalAt },
+      });
+      this.logger.log(
+        `Голодание закрыто по цели перед новым циклом: fastId=${running.id}, userId=${userId}`,
+      );
+    } else {
+      // В этом цикле уже что-то было: начал сам или закончил после времени старта
+      const touched = await this.prisma.fast.findFirst({
+        where: {
+          userId,
+          OR: [
+            { startedAt: { gte: cycleStart } },
+            { endedAt: { gt: cycleStart } },
+          ],
+        },
+        select: { id: true },
+      });
+      if (touched) return false;
+    }
+    const fast = await this.prisma.fast.create({
+      data: {
+        userId,
+        startedAt: cycleStart,
+        targetMinutes: profile.fastMinutes,
+      },
+    });
+    this.logger.log(
+      `Голодание началось по расписанию: fastId=${fast.id}, userId=${userId}, с ${cycleStart.toISOString()}`,
+    );
+    return true;
+  }
+
+  /** Последний наступивший момент fastStart в поясе пользователя, ровно по минуте. */
+  private cycleStart(fastStart: string, timeZone: string, now: Date): Date {
+    const passed =
+      (localMinutes(timeZone, now) - hhmmToMinutes(fastStart) + MINUTES_IN_DAY) %
+      MINUTES_IN_DAY;
+    return new Date(
+      Math.floor(+now / MINUTE_MS) * MINUTE_MS - passed * MINUTE_MS,
+    );
+  }
+
+  private async cycleStartOf(
+    userId: number,
+    dto: UpdateFastingSettingsDto,
+  ): Promise<Date> {
+    const profile = await this.prisma.sportProfile.findUniqueOrThrow({
+      where: { userId },
+      select: { fastStart: true, timeZone: true },
+    });
+    return this.cycleStart(
+      dto.fastStart ?? profile.fastStart,
+      profile.timeZone,
+      new Date(),
+    );
+  }
+
   // ── Напоминания ─────────────────────────────────────────────────────────
 
   /**
@@ -331,7 +456,7 @@ export class FastingService {
 
   private windowMessage(profile: SportProfile): MessengerMessage {
     return msg(
-      `Окно еды закрывается в ${profile.fastStart}. Дальше ${hoursLabel(profile.fastMinutes)} без еды — начало отметь в приложении.`,
+      `Окно еды закрывается в ${profile.fastStart}. Дальше ${hoursLabel(profile.fastMinutes)} без еды — голодание начнётся само.`,
     );
   }
 

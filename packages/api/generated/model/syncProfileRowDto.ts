@@ -41,6 +41,11 @@ export interface SyncProfileRowDto {
   fastWeeklyGoal: number;
   /** @nullable */
   fastDisclaimerAcceptedAt: string | null;
+  /**
+     * Начало цикла, для которого автостарт голодания уже решён
+     * @nullable
+     */
+  fastAutoStartedAt: string | null;
   /** @nullable */
   activeProgramId: number | null;
   /** @nullable */

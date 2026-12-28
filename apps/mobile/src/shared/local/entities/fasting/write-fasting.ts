@@ -1,6 +1,6 @@
 import { eq, isNull } from 'drizzle-orm';
 
-import type { FastingSettings } from '@sportbot/api/entities/fasting';
+import { fastCycleStart, type FastingSettings, planFastAutoStart } from '@sportbot/api/entities/fasting';
 import { newClientId } from '@sportbot/api/entities/workout';
 
 import type { LocalDb } from '@/shared/db';
@@ -8,6 +8,7 @@ import { fasts, profile } from '@/shared/db/schema';
 import { enqueue, type LocalTx } from '@/shared/sync/outbox';
 
 import { profileOf } from '../workout/write-workout';
+import { readFasting } from './read-fasting';
 
 // Голодание на телефоне — проверки как на сервере (fasting.service.ts)
 
@@ -53,14 +54,57 @@ const COLUMNS = {
 /** Только присланные поля; на сервер уходят именами API */
 export const updateFastingSettings = (db: LocalDb, patch: Partial<FastingSettings>): void =>
   db.transaction((tx) => {
-    profileOf(tx);
+    const row = profileOf(tx);
     // null в «принято» серверу не шлём: поле только выставляется
     const payload = Object.fromEntries(Object.entries(patch).filter(([, value]) => value != null));
     if (!Object.keys(payload).length) return;
     tx.update(profile)
-      .set(Object.fromEntries(Object.entries(payload).map(([field, value]) => [COLUMNS[field as keyof FastingSettings], value])))
+      .set({
+        ...Object.fromEntries(Object.entries(payload).map(([field, value]) => [COLUMNS[field as keyof FastingSettings], value])),
+        // Включили после времени старта — сегодняшний цикл задним числом не начинаем: экран сам предложит
+        // «Начать сейчас» или «с 20:00». Так же делает сервер
+        ...(patch.enabled && {
+          fastAutoStartedAt: new Date(fastCycleStart(patch.fastStart ?? row.fastStart, row.timeZone, Date.now())).toISOString(),
+        }),
+      })
       .run();
     enqueue(tx, { type: 'fasting.settings', entity: 'SportProfile', clientId: newClientId(), payload });
+  });
+
+// ── Автостарт ───────────────────────────────────────────────────────────────
+
+/**
+ * Голодание начинается само в fastStart — и без сети. Решение за цикл одно (fastAutoStartedAt в профиле).
+ * Сервер делает то же по крону; запись телефона с тем же началом заменяет серверную (createFromClient)
+ * @returns изменилось ли что-то
+ */
+export const autoStartFast = (db: LocalDb, now = Date.now()): boolean =>
+  db.transaction((tx) => {
+    const row = tx.select().from(profile).get();
+    if (!row?.fastingEnabled) return false;
+    const cycleStart = fastCycleStart(row.fastStart, row.timeZone, now);
+    if (row.fastAutoStartedAt && Date.parse(row.fastAutoStartedAt) >= cycleStart) return false;
+    tx.update(profile).set({ fastAutoStartedAt: new Date(cycleStart).toISOString() }).run();
+    const data = readFasting(tx);
+    if (!data) return false;
+    const { close, start } = planFastAutoStart(data.settings, data.fasts, cycleStart);
+    const stamp = new Date(now).toISOString();
+    if (close) {
+      const closing = mustFast(tx, close.id);
+      tx.update(fasts).set({ endedAt: close.endedAt, updatedAt: stamp }).where(eq(fasts.clientId, close.id)).run();
+      enqueue(tx, {
+        type: 'fast.update',
+        entity: 'Fast',
+        clientId: close.id,
+        payload: { startedAt: closing.startedAt, endedAt: close.endedAt },
+      });
+    }
+    if (start) {
+      const clientId = newClientId();
+      tx.insert(fasts).values({ clientId, ...start, endedAt: null, updatedAt: stamp }).run();
+      enqueue(tx, { type: 'fast.start', entity: 'Fast', clientId, payload: start });
+    }
+    return Boolean(close || start);
   });
 
 // ── Записи ──────────────────────────────────────────────────────────────────
