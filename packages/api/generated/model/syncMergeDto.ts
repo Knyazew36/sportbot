@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.0.1
  */
 import type { SyncMergeBodyWeightDto } from './syncMergeBodyWeightDto';
+import type { SyncMergeFastDto } from './syncMergeFastDto';
 import type { SyncMergeLimitationDto } from './syncMergeLimitationDto';
 import type { SyncMergePauseDto } from './syncMergePauseDto';
 import type { SyncMergeProgramDto } from './syncMergeProgramDto';
@@ -20,6 +21,8 @@ export interface SyncMergeDto {
   limitations: SyncMergeLimitationDto[];
   stretchExclusions: SyncMergeStretchExclusionDto[];
   stretchSessions: SyncMergeStretchSessionDto[];
+  /** Голодания гостя; сборки до голодания поле не шлют */
+  fasts?: SyncMergeFastDto[];
   /**
      * Активная программа гостя — берётся, только если в аккаунте своей нет
      * @nullable

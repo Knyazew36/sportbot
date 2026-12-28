@@ -100,7 +100,7 @@ export class OnboardingService {
       },
     });
     this.logger.log(
-      `Шаг 2, время: userId=${userId}, ${dto.morningTime} / ${dto.eveningTime}, вопросы=${dto.questionsEnabled ?? 'без изменений'}, напоминания=${dto.remindersEnabled ?? 'без изменений'}`,
+      `Шаг 2, время: userId=${userId}, ${dto.morningTime}, вопросы=${dto.questionsEnabled ?? 'без изменений'}, напоминания=${dto.remindersEnabled ?? 'без изменений'}`,
     );
     return this.state(userId);
   }

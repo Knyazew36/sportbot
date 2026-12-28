@@ -15,12 +15,15 @@ import { StatsSummarySection } from '@/widgets/stats/StatsSummarySection';
 import { TonnageSection } from '@/widgets/stats/TonnageSection';
 
 import { AddWorkoutButton } from './components/AddWorkoutButton';
-import { TABS, useTab } from './model/use-tab';
+import { FastingTab } from './components/FastingTab';
+import { useStatsTabs } from './model/use-stats-tabs';
+import { useTab } from './model/use-tab';
 
 // В посещениях период стоит у графика, а не над календарём: календарь листается по месяцам и от периода не зависит
 const StatsPage = () => {
   const [tab, setTab] = useTab();
   const [period] = usePeriod();
+  const tabs = useStatsTabs();
 
   return (
     <Screen
@@ -28,7 +31,7 @@ const StatsPage = () => {
         <View className="gap-3 pb-2">
           <ScreenTitle title="Статистика" />
           <View className="px-gutter">
-            <SoftTabs stretch ariaLabel="Разделы статистики" options={TABS} value={tab} onValueChange={setTab} />
+            <SoftTabs stretch ariaLabel="Разделы статистики" options={tabs} value={tab} onValueChange={setTab} />
           </View>
         </View>
       }
@@ -58,6 +61,7 @@ const StatsPage = () => {
           <DurationSection period={period} />
         </>
       )}
+      {tab === 'fasting' && <FastingTab />}
     </Screen>
   );
 };

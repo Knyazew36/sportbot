@@ -14,6 +14,8 @@ import { TextClassContext } from './Typography';
 
 export type SoftButtonProps = PressTarget & {
   variant?: SoftVariant;
+  /** Свои цвета вместо варианта: кнопка на цветной карточке берёт её чернила, а не чернила экрана */
+  tone?: { box: string; text: string; spinner?: string };
   size?: SoftSize;
   /** Иконка перед подписью; у size="icon" — единственное содержимое */
   icon?: LucideIcon;
@@ -30,6 +32,7 @@ export type SoftButtonProps = PressTarget & {
 // Второстепенные действия без тени. По ширине родителя в столбце; в строке — по содержимому
 export const SoftButton = ({
   variant = 'outline',
+  tone,
   size = 'md',
   icon,
   iconRight,
@@ -42,7 +45,7 @@ export const SoftButton = ({
   accessibilityLabel,
   children,
 }: SoftButtonProps) => {
-  const colors = SOFT_VARIANT[variant];
+  const colors: { box: string; text: string; spinner?: string } = tone ?? SOFT_VARIANT[variant];
   const box = SOFT_SIZE[size];
 
   return (

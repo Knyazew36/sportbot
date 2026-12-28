@@ -8,20 +8,23 @@ export class OnboardingTimesDto {
   @Matches(TIME, { message: 'Время в формате ЧЧ:ММ' })
   morningTime: string;
 
-  @ApiProperty({ example: '20:00', description: 'Вечерний вопрос, HH:mm' })
+  // Вечернего вопроса нет; поле шлют только старые сборки
+  @ApiPropertyOptional({ example: '20:00', deprecated: true })
+  @IsOptional()
   @Matches(TIME, { message: 'Время в формате ЧЧ:ММ' })
-  eveningTime: string;
+  eveningTime?: string;
 
   // Необязательно: открытая до обновления Mini App шлёт только время
   @ApiPropertyOptional({
-    description: 'Повторять вопрос без ответа: утренний через 2 часа, вечерний наутро',
+    description: 'Не используется: повтора нет, поле шлют старые сборки',
+    deprecated: true,
   })
   @IsOptional()
   @IsBoolean()
   remindersEnabled?: boolean;
 
   @ApiPropertyOptional({
-    description: 'false — бот не пишет утренний и вечерний вопросы',
+    description: 'false — бот не пишет утренний вопрос',
   })
   @IsOptional()
   @IsBoolean()

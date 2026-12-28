@@ -16,13 +16,12 @@ import { BotPreview } from './BotPreview';
 type StepRemindProps = {
   defaultValues: Partial<OnboardingRemindValues>;
   morningTime: string;
-  eveningTime: string;
   onSubmit: (values: OnboardingRemindValues) => Promise<unknown>;
   onPick: (remind: OnboardingRemindValues['remind']) => void;
 };
 
 // Шаг 2: писать ли вообще. «Пиши мне» ведёт к выбору времени, «Не надо» заканчивает настройку
-export const StepRemind = forwardRef<StepHandle, StepRemindProps>(({ defaultValues, morningTime, eveningTime, onSubmit, onPick }, ref) => {
+export const StepRemind = forwardRef<StepHandle, StepRemindProps>(({ defaultValues, morningTime, onSubmit, onPick }, ref) => {
   const {
     control,
     handleSubmit,
@@ -41,7 +40,7 @@ export const StepRemind = forwardRef<StepHandle, StepRemindProps>(({ defaultValu
         name="remind"
         render={({ field }) => (
           <>
-            <BotPreview morningTime={morningTime} eveningTime={eveningTime} muted={field.value === 'no'} />
+            <BotPreview morningTime={morningTime} muted={field.value === 'no'} />
             <ChoiceGroup accessibilityLabel="Напоминания" columns={2}>
               {REMIND_OPTIONS.map((option) => (
                 <ChoiceTile

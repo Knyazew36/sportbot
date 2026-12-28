@@ -4,9 +4,10 @@ export const TABS = [
   { value: 'progress', label: 'Прогресс' },
   { value: 'muscles', label: 'Мышцы' },
   { value: 'attendance', label: 'Посещения' },
+  { value: 'fasting', label: 'Голодание' },
 ] as const
 
-type Tab = (typeof TABS)[number]['value']
+export type Tab = (typeof TABS)[number]['value']
 
 /** Вкладка из адреса (?tab=): на неё ведут ссылки с «Сегодня», и она переживает возврат со страницы упражнения */
 export const useTab = () => {

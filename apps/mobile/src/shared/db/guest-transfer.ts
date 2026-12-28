@@ -23,7 +23,7 @@ const openMigrated = async (key: DbKey): Promise<LocalDb> => {
 };
 
 // Всё, что человек завёл сам: настройки и пустой профиль записями не считаются
-const RECORD_TABLES = [t.bodyWeights, t.limitations, t.pauses, t.stretchSessions, t.stretchExclusions] as const;
+const RECORD_TABLES = [t.bodyWeights, t.fasts, t.limitations, t.pauses, t.stretchSessions, t.stretchExclusions] as const;
 
 export type GuestData = {
   workouts: number;
@@ -225,6 +225,11 @@ export const readGuestSnapshot = async (): Promise<GuestMergeData> => {
       .from(t.bodyWeights)
       .all()
       .map((b) => ({ clientId: b.clientId, date: b.date, value: b.value })),
+    fasts: db
+      .select()
+      .from(t.fasts)
+      .all()
+      .map((f) => ({ clientId: f.clientId, startedAt: f.startedAt, endedAt: f.endedAt, targetMinutes: f.targetMinutes })),
     pauses: db
       .select()
       .from(t.pauses)

@@ -27,6 +27,12 @@ export type TrendBar = {
 
 const defaultFormat = (v: number) => v.toLocaleString('ru-RU');
 
+// Классы цвета столбцов — строками целиком: собранные из частей Tailwind не увидит
+const TONE = {
+  blue: { bar: 'bg-sb-blue', pending: 'border-sb-blue border border-dashed', picked: 'bg-sb-blue/30', rest: 'bg-sb-blue/10' },
+  fast: { bar: 'bg-sb-fast', pending: 'border-sb-fast border border-dashed', picked: 'bg-sb-fast/30', rest: 'bg-sb-fast/10' },
+} as const;
+
 // Высота поля столбцов: столбцы и линия среднего считаются от неё одной
 const PLOT = 130;
 
@@ -42,6 +48,8 @@ type SoftBarTrendProps = {
   average?: number;
   /** Что нарисовано — для экранного диктора: «Тоннаж по неделям» */
   label: string;
+  /** Цвет столбцов: fast — график голодания */
+  tone?: keyof typeof TONE;
 };
 
 // Столбцы от нуля — порт shared/ui/kit/BarTrend.tsx: суммы и доли по интервалам, высота столбца и есть количество.
@@ -54,7 +62,9 @@ export const SoftBarTrend = ({
   hint = 'нажми на неделю',
   average,
   label,
+  tone = 'blue',
 }: SoftBarTrendProps) => {
+  const bar = TONE[tone];
   const { colors } = useTheme();
   const [picked, setPicked] = useState<number | null>(null);
   const last = data.length - 1;
@@ -123,8 +133,8 @@ export const SoftBarTrend = ({
               <View
                 className={cn(
                   'absolute inset-x-0 bottom-0 rounded-t-[8px]',
-                  d.pending ? 'border-sb-blue border border-dashed' : 'bg-sb-blue',
-                  d.pending && (i === index ? 'bg-sb-blue/30' : 'bg-sb-blue/10'),
+                  d.pending ? bar.pending : bar.bar,
+                  d.pending && (i === index ? bar.picked : bar.rest),
                   !d.pending && i !== index && 'opacity-45',
                 )}
                 style={{ height: share(d.value), minHeight: d.value > 0 ? 4 : 0 }}

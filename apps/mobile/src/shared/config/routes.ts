@@ -45,6 +45,9 @@ export const ROUTES = {
   STRETCH_ROUTINES: '/stretch-routines',
   STRETCH_ROUTINE: '/stretch-routines/[routineId]',
   STRETCH_ROUTINE_RUN: '/stretch-routines/[routineId]/run',
+  /** Интервальное голодание: таймер и история; настройка режима — отдельным экраном */
+  FASTING: '/fasting',
+  FASTING_SETUP: '/fasting/setup',
   ME: '/me',
   ME_SECTION: '/me-section/[section]',
   ME_DEVELOPER: '/me-developer',

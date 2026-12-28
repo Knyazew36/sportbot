@@ -8,7 +8,7 @@ import { type LocalDb, useLocalDb } from '@/shared/db';
 import { useLocalMutation } from '../../local-mutation';
 import { LOCAL_ROOT, useLocalQuery } from '../../local-query';
 import { readToday } from './read-today';
-import { endPause, eveningAnswer, fixDay, pickComplex, rescheduleAnswer, skipDay, startPause } from './write-day';
+import { endPause, fixDay, pickComplex, rescheduleAnswer, skipDay, startPause } from './write-day';
 
 // День и пауза на базе телефона: ответ пишется сразу, «Сегодня» перечитывается от изменения базы,
 // сервер узнаёт из очереди: SyncRunner отправит её, когда правки притихнут
@@ -41,16 +41,6 @@ export const useSkipDay = () => {
   return useLocalMutation({
     mutationFn: async () => skipDay(db()),
     meta: { successMessage: 'Записал пропуск' },
-  });
-};
-
-/** Вечерний ответ «потренировался сегодня?» */
-export const useEveningAnswer = () => {
-  const db = useDb();
-  return useLocalMutation({
-    mutationFn: async (yes: boolean) => eveningAnswer(db(), yes),
-    // Итог — засчитано или пропуск — сразу виден на экране дня
-    meta: { skipSuccessToast: true },
   });
 };
 

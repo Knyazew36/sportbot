@@ -27,10 +27,15 @@ export interface ProfileResponseDto {
   trainingDays: number[];
   morningTime: string;
   eveningTime: string;
-  /** Повторять вопрос без ответа: утренний через 2 часа, вечерний наутро */
+  /**
+     * Не используется: повтора нет
+     * @deprecated
+     */
   remindersEnabled: boolean;
   /** false — бот не пишет утренний и вечерний вопросы */
   questionsEnabled: boolean;
+  /** Присылать недельную сводку */
+  weeklySummaryEnabled: boolean;
   weightAskFrequency: ProfileResponseDtoWeightAskFrequency;
   /** Показывать таймер отдыха на экране тренировки */
   showRestTimer: boolean;

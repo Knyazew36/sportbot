@@ -95,7 +95,6 @@ export const Wizard = ({ state }: { state: OnboardingState }) => {
                   ref={stepRef}
                   defaultValues={{ remind: wizard.remind ?? 'no' }}
                   morningTime={wizard.times.morningTime}
-                  eveningTime={wizard.times.eveningTime}
                   onSubmit={wizard.submitRemind}
                   onPick={wizard.pickRemind}
                 />

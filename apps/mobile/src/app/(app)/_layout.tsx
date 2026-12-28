@@ -13,6 +13,8 @@ import { ROUTES, routeHref } from '@/shared/config/routes';
 import { DbProvider, GUEST_DB_KEY, useLocalDb } from '@/shared/db';
 import { KeptCopyWatcher } from '@/features/guest-transfer/KeptCopyWatcher';
 import { TransferGate } from '@/features/guest-transfer/TransferGate';
+import { FastingReminders } from '@/features/fasting-reminders/FastingReminders';
+import { syncFastingReminders } from '@/features/fasting-reminders/schedule';
 import { HealthImporter } from '@/features/health-connect/HealthImporter';
 import { PlanReminders } from '@/features/plan-reminders/PlanReminders';
 import { syncPlanReminders } from '@/features/plan-reminders/schedule';
@@ -25,6 +27,8 @@ import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { UndoBar } from '@/shared/ui/kit/UndoBar';
 import { tabBarHeight } from '@/shared/ui/kit/tab-bar';
 import { isTabPath } from '@/widgets/bottom-nav/nav';
+import { FastingWidgetSync } from '@/widgets/fasting-widget/FastingWidgetSync';
+import { resetFastingWidget } from '@/widgets/fasting-widget/model/sync';
 import { CurrentWorkoutBar } from '@/widgets/live-workout-bar/CurrentWorkoutBar';
 
 /**
@@ -109,9 +113,13 @@ const AppGuard = () => {
   // Протухший токен — не выход: аккаунт на телефоне известен, работаем на его базе
   const signedIn = isAuthenticated || expired || guest;
 
-  // Вышли или стёрли гостя — напоминания прежних данных не остаются
+  // Вышли или стёрли гостя — напоминания прежних данных не остаются, виджет голодания — «не настроено»
   useEffect(() => {
-    if (!signedIn) syncPlanReminders([]);
+    if (!signedIn) {
+      syncPlanReminders([]);
+      syncFastingReminders([]);
+      resetFastingWidget();
+    }
   }, [signedIn]);
 
   useEffect(() => {
@@ -145,6 +153,8 @@ const AppGuard = () => {
       <SyncRunner />
       <HealthImporter />
       <PlanReminders />
+      <FastingReminders />
+      <FastingWidgetSync />
       {typeof dbKey === 'number' && <KeptCopyWatcher userId={dbKey} />}
       <TransferRedirect choose={transfer === 'choose'} />
       {/* Свой хост шторок под базой: портал gorhom не переносит контекст, и в шторках корневого хоста

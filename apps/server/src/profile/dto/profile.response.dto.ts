@@ -36,7 +36,7 @@ export class ProfileResponseDto {
   eveningTime: string;
 
   @ApiProperty({
-    description: 'Повторять вопрос без ответа: утренний через 2 часа, вечерний наутро',
+    description: 'Не используется: повтора нет', deprecated: true,
   })
   remindersEnabled: boolean;
 
@@ -44,6 +44,9 @@ export class ProfileResponseDto {
     description: 'false — бот не пишет утренний и вечерний вопросы',
   })
   questionsEnabled: boolean;
+
+  @ApiProperty({ description: 'Присылать недельную сводку' })
+  weeklySummaryEnabled: boolean;
 
   @ApiProperty({ enum: ['OFF', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'] })
   weightAskFrequency: 'OFF' | 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY';

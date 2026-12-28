@@ -14,7 +14,6 @@ type StepRemindProps = {
   formId: string
   defaultValues: Partial<OnboardingRemindValues>
   morningTime: string
-  eveningTime: string
   onSubmit: (values: OnboardingRemindValues) => Promise<unknown>
   onPick: (remind: OnboardingRemindValues['remind']) => void
 }
@@ -22,7 +21,7 @@ type StepRemindProps = {
 const ICONS = { yes: BellIcon, no: BellOffIcon }
 
 // Шаг 2: писать ли вообще. «Пиши мне» ведёт к выбору времени, «Не надо» заканчивает настройку
-export const StepRemind = ({ formId, defaultValues, morningTime, eveningTime, onSubmit, onPick }: StepRemindProps) => {
+export const StepRemind = ({ formId, defaultValues, morningTime, onSubmit, onPick }: StepRemindProps) => {
   const {
     control,
     handleSubmit,
@@ -43,7 +42,6 @@ export const StepRemind = ({ formId, defaultValues, morningTime, eveningTime, on
           <>
             <BotPreview
               morningTime={morningTime}
-              eveningTime={eveningTime}
               muted={field.value === 'no'}
             />
             <ChoiceGroup

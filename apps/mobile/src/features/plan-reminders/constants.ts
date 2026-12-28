@@ -9,9 +9,6 @@ export const HORIZON_DAYS = 30;
 /** iOS держит не больше 64 запланированных — оставляем запас остальным уведомлениям */
 export const MAX_PLANNED = 48;
 
-/** Повтор утреннего напоминания — как REMIND_AFTER_MS в кроне бота */
-export const REPEAT_AFTER_MS = 2 * 60 * 60 * 1000;
-
 /** Системный диалог сами показываем один раз; дальше — по кнопке в расписании */
 export const ASKED_KEY = 'reminders:asked';
 

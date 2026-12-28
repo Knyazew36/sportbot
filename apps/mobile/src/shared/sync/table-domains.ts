@@ -4,7 +4,7 @@
 const WORKOUT = ['workout', 'day', 'stats', 'program'];
 const PLAN = ['day', 'stats', 'workout'];
 const PROGRAM = ['program', 'day', 'workout'];
-const PROFILE = ['profile', 'day', 'stats', 'workout', 'program', 'onboarding'];
+const PROFILE = ['profile', 'day', 'stats', 'workout', 'program', 'onboarding', 'fasting'];
 const CATALOG = ['stretch-routine', 'catalog', 'program', 'day', 'workout', 'stats', 'profile', 'limitation', 'stretch-exclusion'];
 
 export const TABLE_DOMAINS: Record<string, string[]> = {
@@ -21,6 +21,7 @@ export const TABLE_DOMAINS: Record<string, string[]> = {
   limitations: ['limitation', ...PROFILE],
   stretch_exclusions: ['stretch-exclusion', ...PROFILE],
   body_weights: ['profile', 'stats'],
+  fasts: ['fasting'],
   muscles: CATALOG,
   joints: CATALOG,
   tag_groups: CATALOG,

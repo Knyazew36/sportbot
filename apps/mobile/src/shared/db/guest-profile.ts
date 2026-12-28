@@ -30,6 +30,7 @@ export const seedGuestProfile = (db: LocalDb): void => {
       // Повтор у гостя выключен: шага про напоминания в его онбординге нет, три уведомления в день — много
       remindersEnabled: false,
       questionsEnabled: true,
+      weeklySummaryEnabled: false,
       weightAskFrequency: 'OFF',
       onboardingStep: 1,
       currentStreak: 0,

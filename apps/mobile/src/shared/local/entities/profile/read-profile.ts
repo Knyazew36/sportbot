@@ -30,6 +30,7 @@ export const readProfile = (db: LocalDb): Profile | null => {
     eveningTime: row.eveningTime,
     remindersEnabled: row.remindersEnabled,
     questionsEnabled: row.questionsEnabled,
+    weeklySummaryEnabled: row.weeklySummaryEnabled,
     weightAskFrequency: row.weightAskFrequency,
     showRestTimer: row.showRestTimer,
     restSeconds: row.restSeconds,

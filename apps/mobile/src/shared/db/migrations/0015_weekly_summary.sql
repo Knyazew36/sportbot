@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `weeklySummaryEnabled` integer DEFAULT false NOT NULL;

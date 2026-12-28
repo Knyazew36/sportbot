@@ -45,7 +45,11 @@ const ICON_TONE = {
   danger: { box: 'bg-sb-danger/10', icon: 'text-sb-danger' },
   accent: { box: 'bg-sb-blue', icon: 'text-sb-paper' },
   gold: { box: 'bg-sb-gold-tint', icon: 'text-sb-gold' },
+  fast: { box: 'bg-sb-fast', icon: 'text-sb-paper' },
 } as const;
+
+// Тон, у которого вторая строка говорит цветом знака, а не приглушённо
+const META_TONE: Partial<Record<keyof typeof ICON_TONE, string>> = { accent: 'text-sb-blue', fast: 'text-sb-fast' };
 
 type RowProps = PressTarget & {
   title: ReactNode;
@@ -59,7 +63,7 @@ type RowProps = PressTarget & {
   trail?: ReactNode;
   /** Шеврон справа. По умолчанию есть у нажимаемой строки без trail */
   chevron?: boolean;
-  /** accent — состояние, о котором стоит помнить (пауза); gold — «спасибо» звёздами */
+  /** accent — состояние, о котором стоит помнить (пауза); gold — «спасибо» звёздами; fast — accent в цвете голодания */
   tone?: keyof typeof ICON_TONE;
   disabled?: boolean;
   /** Строка того, что идёт сейчас: для скринридера */
@@ -114,7 +118,7 @@ export const Row = ({
         <Label size="lg" className={cn('font-sans-medium', tone === 'danger' ? 'text-sb-danger' : 'text-sb-ink')}>
           {title}
         </Label>
-        <Label size="xs" className={tone === 'accent' ? 'text-sb-blue' : 'text-sb-ink/55'}>
+        <Label size="xs" className={META_TONE[tone] ?? 'text-sb-ink/55'}>
           {meta}
         </Label>
         {children ? <View className="mt-1 items-start">{children}</View> : null}

@@ -29,6 +29,11 @@ export class LinkMergeService {
     const workouts = await this.moveWorkouts(tx, keeperId, loserId);
     await this.movePlanDays(tx, keeperId, loserId);
     await this.moveBodyWeights(tx, keeperId, loserId);
+    // Голодания — история: переезжают все. Настройки остаются от основного аккаунта
+    await tx.fast.updateMany({
+      where: { userId: loserId },
+      data: { userId: keeperId },
+    });
     await this.moveRegime(tx, keeperId, loserId);
     await this.moveStretching(tx, keeperId, loserId);
     await this.moveSocial(tx, keeperId, loserId);

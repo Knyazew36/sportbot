@@ -14,8 +14,6 @@ import { SportAuth } from '@/miniapp/decorators/sport-auth.decorator';
 
 import { DayService } from './day.service';
 import { DayComplexDto } from './dto/day-complex.dto';
-import { DayEveningDto } from './dto/day-evening.dto';
-import { DayEveningResponseDto } from './dto/day-evening.response.dto';
 import { DayFixDto } from './dto/day-fix.dto';
 import { DayFixResponseDto } from './dto/day-fix.response.dto';
 import { DayRescheduleDto } from './dto/day-reschedule.dto';
@@ -59,20 +57,6 @@ export class DayController {
   })
   public skip(@CurrentUser('id') userId: number) {
     return this.dayService.skip(userId);
-  }
-
-  @Post('evening')
-  @Swagger({
-    title: 'Вечерний ответ «потренировался сегодня?»',
-    body: DayEveningDto,
-    response: DayEveningResponseDto,
-    bearerAuth: true,
-  })
-  public evening(
-    @CurrentUser('id') userId: number,
-    @Body() dto: DayEveningDto,
-  ) {
-    return this.dayService.evening(userId, dto.yes);
   }
 
   @Post('reschedule')

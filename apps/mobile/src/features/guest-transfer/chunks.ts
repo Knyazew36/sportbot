@@ -6,6 +6,7 @@ const KINDS = [
   'programs',
   'workouts',
   'bodyWeights',
+  'fasts',
   'pauses',
   'limitations',
   'stretchExclusions',
@@ -18,6 +19,7 @@ export const chunkGuestData = (data: GuestMergeData): GuestMergeData[] => {
     programs: [],
     workouts: [],
     bodyWeights: [],
+    fasts: [],
     pauses: [],
     limitations: [],
     stretchExclusions: [],
@@ -29,9 +31,9 @@ export const chunkGuestData = (data: GuestMergeData): GuestMergeData[] => {
   let chunk = empty();
   let size = 0;
   for (const kind of KINDS)
-    for (const row of data[kind]) {
+    for (const row of data[kind] ?? []) {
       const length = JSON.stringify(row).length;
-      if (size && (size + length > MERGE_CHUNK_SIZE || chunk[kind].length >= MERGE_CHUNK_ROWS)) {
+      if (size && (size + length > MERGE_CHUNK_SIZE || (chunk[kind] ?? []).length >= MERGE_CHUNK_ROWS)) {
         chunks.push(chunk);
         chunk = empty();
         size = 0;

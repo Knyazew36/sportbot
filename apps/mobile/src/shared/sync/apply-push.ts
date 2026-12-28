@@ -24,6 +24,7 @@ const WITH_SERVER_ID = [
   t.limitations,
   t.bodyWeights,
   t.stretchSessions,
+  t.fasts,
 ] as const;
 
 /**

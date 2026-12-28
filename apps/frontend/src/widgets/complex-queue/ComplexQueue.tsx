@@ -64,7 +64,11 @@ export const ComplexQueue = ({
           </Text>
         )}
       </div>
-      <Rail ref={listRef}>
+      {/* Край ленты — как у карточек экрана (gutter), а не как у текста шапок: плитки стоят в одну линию с остальными */}
+      <Rail
+        ref={listRef}
+        className='scroll-px-gutter px-gutter'
+      >
         {queueOf(complexes).map((c, i) => (
           <RailItem
             key={c.id}

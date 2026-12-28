@@ -66,7 +66,6 @@ export class PollService {
   public morningMessage(
     dayId: number,
     complexName: string | null,
-    reminder: boolean,
     exerciseCount: number | null = null,
   ): MessengerMessage {
     const buttons = [
@@ -77,18 +76,6 @@ export class PollService {
       [appBtn(APP_SCREEN.today)],
     ];
     // Тексты чередуются по дню: одна и та же фраза каждое утро превращается в шум
-    if (reminder)
-      return msg(
-        pick(
-          [
-            'Напоминаю про сегодняшнюю тренировку. Получится?',
-            'Окно для тренировки ещё открыто. Идёшь?',
-            'Как с тренировкой сегодня? Хватит и короткой.',
-          ],
-          dayId,
-        ),
-        buttons,
-      );
     const plan = complexName
       ? `Сегодня по очереди «${complexName}»${exerciseCount ? `: ${exerciseCount} ${pluralExercises(exerciseCount)}` : ''}.`
       : null;
@@ -106,24 +93,6 @@ export class PollService {
         'Идёшь?',
       ].join('\n'),
       buttons,
-    );
-  }
-
-  public eveningMessage(dayId: number, nextMorning = false): MessengerMessage {
-    return msg(
-      nextMorning
-        ? pick(
-            [
-              'Как вчера прошло: тренировка была?',
-              'Вчера бот не дождался отметки. Тренировка была?',
-            ],
-            dayId,
-          )
-        : pick(
-            ['Потренировался сегодня?', 'Как день, получилось потренироваться?'],
-            dayId,
-          ),
-      [[btn('💪 Да', `pd:pm:${dayId}:y`), btn('😴 Нет', `pd:pm:${dayId}:n`)]],
     );
   }
 
@@ -149,61 +118,6 @@ export class PollService {
     );
   }
 
-  /** После двух дней молчания бот предлагает сам снизить частоту, а не копит игнор. */
-  public lessOftenMessage(): MessengerMessage {
-    return msg(
-      'Бот пишет, а ответов нет. Как удобнее?',
-      [
-        [btn('Без повторов', 'pd:fq:0:e')],
-        [btn('Не писать, отмечу в приложении', 'pd:fq:0:o')],
-        [btn('Оставить как есть', 'pd:fq:0:k')],
-      ],
-    );
-  }
-
-  /** Ответ на предложение писать реже. */
-  public async setFrequency(
-    profile: SportProfile,
-    mode: 'e' | 'o' | 'k',
-  ): Promise<string> {
-    const { userId } = profile;
-    if (mode === 'k') {
-      await this.prisma.sportProfile.update({
-        where: { userId },
-        data: { ignoredInRow: 0 },
-      });
-      return 'Хорошо, ничего не меняю.';
-    }
-    await this.prisma.sportProfile.update({
-      where: { userId },
-      data:
-        mode === 'e'
-          ? { ignoredInRow: 0, remindersEnabled: false }
-          : { ignoredInRow: 0, questionsEnabled: false },
-    });
-    this.logger.log(`Частота вопросов снижена: userId=${userId}, режим=${mode}`);
-    return mode === 'e'
-      ? 'Готово: без повторов. Вернуть можно в настройках.'
-      : 'Готово: бот не пишет вопросов. Тренировки отмечай в приложении, вернуть вопросы можно в настройках.';
-  }
-
-  public unfinishedMessage(workout: {
-    id: number;
-    complexName: string;
-    done: number;
-    total: number;
-  }): MessengerMessage {
-    return msg(
-      `Тренировка «${workout.complexName}» не закрыта: сделано ${workout.done} из ${workout.total}. Закончил?`,
-      [
-        [
-          btn('Да, завершить', `wo:fin:${workout.id}`),
-          btn('Продолжаю', 'wo:cont'),
-        ],
-      ],
-    );
-  }
-
   // ── Ответы ──────────────────────────────────────────────────────────────
 
   /**
@@ -222,11 +136,6 @@ export class PollService {
       data: { [field]: answer },
     });
     if (!count) return null;
-    // Любой ответ снимает счётчик молчания
-    await this.prisma.sportProfile.updateMany({
-      where: { userId, ignoredInRow: { gt: 0 } },
-      data: { ignoredInRow: 0 },
-    });
     this.logger.log(
       `Ответ на опрос: planDayId=${dayId}, userId=${userId}, ${poll}=${answer}`,
     );

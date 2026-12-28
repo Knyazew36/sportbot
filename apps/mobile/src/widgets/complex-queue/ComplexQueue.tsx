@@ -68,7 +68,7 @@ export const ComplexQueue = ({
         horizontal
         showsHorizontalScrollIndicator={false}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-        contentContainerClassName="gap-2.5 px-5 py-1"
+        contentContainerClassName="gap-2.5 px-gutter py-1"
       >
         {complexes.map((c, i) => (
           <View key={c.id} className="w-[150px] shrink-0">

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { ThemeSection } from '@/features/change-theme/ThemeSection'
 import type { Profile } from '@sportbot/api/entities/profile'
 import type { MeSectionSlug } from '@/shared/config/me-sections'
+import { FastingEntry } from '@/widgets/fasting/FastingEntry'
 
 import { AboutSection } from './components/AboutSection'
 import { BodyWeightSection } from './components/BodyWeightSection'
@@ -42,6 +43,7 @@ export const SECTION_ITEMS: Partial<Record<MeSectionSlug, MeItem[]>> = {
     { title: 'Вес тела', render: (p, title) => (
       <BodyWeightSection profile={p} title={title} />
     ) },
+    { title: 'Интервальное голодание', render: (_, title) => <FastingEntry title={title} /> },
     { title: 'Ограничения по суставам', render: (_, title) => <LimitsSection title={title} /> },
     { title: 'Исключённые растяжки', render: (_, title) => <ExcludedStretchesSection title={title} /> },
   ],

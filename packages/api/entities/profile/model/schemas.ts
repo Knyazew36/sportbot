@@ -3,11 +3,10 @@ import { z } from 'zod'
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 
-// Расписание: дни 0..6 (0 — воскресенье) и время напоминаний бота
+// Расписание: дни 0..6 (0 — воскресенье) и время утреннего вопроса бота
 export const scheduleSchema = z.object({
   trainingDays: z.array(z.number().int().min(0).max(6)).min(1, 'Выбери хотя бы один день'),
   morningTime: z.string().trim().regex(TIME, 'Время в формате ЧЧ:ММ'),
-  eveningTime: z.string().trim().regex(TIME, 'Время в формате ЧЧ:ММ'),
 })
 export type ScheduleValues = z.infer<typeof scheduleSchema>
 

@@ -55,6 +55,7 @@ export class ProfileAppService {
       eveningTime: profile.eveningTime,
       remindersEnabled: profile.remindersEnabled,
       questionsEnabled: profile.questionsEnabled,
+      weeklySummaryEnabled: profile.weeklySummaryEnabled,
       weightAskFrequency: profile.weightAskFrequency,
       showRestTimer: profile.showRestTimer,
       restSeconds: profile.restSeconds,

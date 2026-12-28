@@ -8,6 +8,7 @@ export type SoftVariant =
   | 'rest'
   | 'warmup'
   | 'gold'
+  | 'fast'
   | 'ghost';
 
 export type SoftSize = 'md' | 'lg' | 'icon' | 'sm' | 'icon-sm';
@@ -25,6 +26,8 @@ export const SOFT_VARIANT: Record<SoftVariant, { box: string; text: string; spin
   warmup: { box: 'bg-warmup', text: 'text-black', spinner: 'accent-black' },
   /** «Спасибо» звёздами */
   gold: { box: 'border-sb-gold/50 border-[1.5px]', text: 'text-sb-gold' },
+  /** Главное действие голодания: primary в его цвете — sb-fast-scope фронта в RN нет */
+  fast: { box: 'bg-sb-fast', text: 'text-sb-paper', spinner: 'accent-sb-paper' },
   ghost: { box: '', text: 'text-sb-ink/70' },
 };
 

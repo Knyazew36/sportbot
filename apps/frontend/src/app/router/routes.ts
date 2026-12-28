@@ -43,6 +43,8 @@ export const miniappRoutes: AppRoute[] = [
   { path: ROUTES.STATS_RECORDS, lazy: () => import('@/pages/stats-records/StatsRecordsPage') },
   { path: ROUTES.STATS_WORKOUT, lazy: () => import('@/pages/stats-workout/StatsWorkoutPage') },
   { path: ROUTES.STATS_DAY, lazy: () => import('@/pages/stats-day/StatsDayPage') },
+  { path: ROUTES.FASTING, lazy: () => import('@/pages/fasting/FastingPage') },
+  { path: ROUTES.FASTING_SETUP, lazy: () => import('@/pages/fasting-setup/FastingSetupPage') },
   { path: ROUTES.ME, Component: MePage },
   { path: ROUTES.ME_SECTION, lazy: () => import('@/pages/me-section/MeSectionPage') },
   { path: ROUTES.ME_EMAIL, lazy: () => import('@/pages/me-email/MeEmailPage') },
@@ -77,6 +79,7 @@ export const publicRoutes: AppRoute[] = [
   { path: ROUTES.UI, lazy: () => import('@/pages/ui/UiPage') },
   // Концепт редизайна главной: мок-данные, без входа из бота
   { path: ROUTES.CONCEPT, lazy: () => import('@/pages/concept/ConceptPage') },
+  { path: ROUTES.CONCEPT_FASTING_WIDGET, lazy: () => import('@/pages/fasting-widget/FastingWidgetPage') },
   // 404 грузим сразу: страница крошечная, отдельный чанк не окупается
   { path: '*', Component: NotFoundPage },
 ]

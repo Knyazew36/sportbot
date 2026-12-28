@@ -58,6 +58,9 @@
       --color-sb-sheet: #fffdf9;
       --color-sb-ink: #0a0a0a;
       --color-sb-blue: #006eff;
+      /* Цвет интервального голодания: один во всех палитрах, как --sb-fast во фронте */
+      --color-sb-fast: #6a3df0;
+      --color-sb-fast-tint: rgba(106, 61, 240, 0.11);
       --color-sb-rule: #e2e8f0;
       --color-sb-tint: rgba(0, 110, 255, 0.09);
       --color-sb-danger: #d92d20;
@@ -109,6 +112,9 @@
       --color-sb-sheet: #0c1527;
       --color-sb-ink: #fff8f1;
       --color-sb-blue: #4c97ff;
+      /* Цвет интервального голодания: один во всех палитрах, как --sb-fast во фронте */
+      --color-sb-fast: #a78bfa;
+      --color-sb-fast-tint: rgba(167, 139, 250, 0.13);
       --color-sb-rule: #1b2740;
       --color-sb-tint: rgba(76, 151, 255, 0.13);
       --color-sb-danger: #ff6b5e;
@@ -160,6 +166,9 @@
       --color-sb-sheet: #fffafc;
       --color-sb-ink: #1f0a14;
       --color-sb-blue: #d6246e;
+      /* Цвет интервального голодания: один во всех палитрах, как --sb-fast во фронте */
+      --color-sb-fast: #6a3df0;
+      --color-sb-fast-tint: rgba(106, 61, 240, 0.11);
       --color-sb-rule: #f3dbe5;
       --color-sb-tint: rgba(214, 36, 110, 0.09);
       --color-sb-danger: #c2410c;
@@ -211,6 +220,9 @@
       --color-sb-sheet: #241020;
       --color-sb-ink: #fff5f8;
       --color-sb-blue: #ff6fa8;
+      /* Цвет интервального голодания: один во всех палитрах, как --sb-fast во фронте */
+      --color-sb-fast: #a78bfa;
+      --color-sb-fast-tint: rgba(167, 139, 250, 0.13);
       --color-sb-rule: #3a1e2f;
       --color-sb-tint: rgba(255, 111, 168, 0.13);
       --color-sb-danger: #ff8a5b;

@@ -5,11 +5,11 @@ import { addDays, localToday, weekdayOf } from '@sportbot/api/lib/time';
 
 import type { LocalDb } from '@/shared/db';
 import { pauses, planDays, programs, workouts } from '@/shared/db/schema';
+import { zonedDate } from '@/shared/lib/zoned-date';
 import { readProfileRow } from '@/shared/local/entities/profile/read-profile';
 import { complexesOf, nextComplexOf } from '@/shared/local/entities/program/read-program';
 
-import { HORIZON_DAYS, MAX_PLANNED, PLAN_PREFIX, REPEAT_AFTER_MS } from './constants';
-import { zonedDate } from './zoned-date';
+import { HORIZON_DAYS, MAX_PLANNED, PLAN_PREFIX } from './constants';
 
 export type PlannedReminder = { id: string; at: Date; title: string; body: string };
 
@@ -29,13 +29,13 @@ const complexName = (db: LocalDb, programClientId: string | null, pointer: strin
 
 /**
  * Какие напоминания должны стоять сейчас — те же правила, что у крона бота (server plan/plan-cron.service.ts):
- * questionsEnabled — напоминать ли вообще, remindersEnabled — повторять ли без отметки
+ * questionsEnabled — напоминать ли вообще
  */
 export const readPlan = (db: LocalDb, now = new Date()): PlannedReminder[] => {
   const profile = readProfileRow(db);
   if (!profile?.onboardedAt || !profile.questionsEnabled) return [];
 
-  const { timeZone, morningTime, eveningTime } = profile;
+  const { timeZone, morningTime } = profile;
   const today = localToday(timeZone, now);
   const planned: PlannedReminder[] = [];
   const add = (date: string, kind: string, at: Date, title: string, body: string) => {
@@ -73,30 +73,18 @@ export const readPlan = (db: LocalDb, now = new Date()): PlannedReminder[] => {
     if (day ? day.status !== 'PENDING' : !profile.trainingDays.includes(weekdayOf(date))) continue;
     const ofDate = marked.filter((w) => w.date === date);
     if (ofDate.some((w) => w.status !== 'IN_PROGRESS')) continue;
-    const started = ofDate.length > 0;
+    if (ofDate.length > 0) continue;
 
     const morning = zonedDate(date, morningTime, timeZone);
-    const evening = zonedDate(date, eveningTime, timeZone);
 
-    if (!started && !day?.morningAnswer && !(offset === 0 && setupAfterMorning)) {
+    if (!day?.morningAnswer && !(offset === 0 && setupAfterMorning)) {
       // Очередь сдвигается после каждой тренировки, поэтому название знаем только для ближайшей
       const name = first
         ? complexName(db, profile.activeProgramClientId, profile.nextComplexClientId, day?.suggestedComplexClientId ?? null)
         : null;
       add(date, 'morning', morning, 'Сегодня тренировка', name ? `По плану «${name}»` : 'Сегодня тренировочный день');
-      const repeat = new Date(morning.getTime() + REPEAT_AFTER_MS);
-      if (profile.remindersEnabled && repeat < evening)
-        add(date, 'repeat', repeat, 'Тренировка в плане', 'Напоминаю: сегодня тренировочный день');
     }
 
-    if (!day?.eveningAnswer)
-      add(
-        date,
-        'evening',
-        evening,
-        started ? 'Тренировка не закрыта' : 'Как прошёл день?',
-        started ? 'Открой приложение и заверши её' : 'Тренировка на сегодня ещё не отмечена',
-      );
     first = false;
   }
   return planned;

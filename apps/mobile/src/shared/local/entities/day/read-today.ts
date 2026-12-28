@@ -199,6 +199,5 @@ export const readToday = (db: LocalDb): DayToday | null =>
           : null,
       pause: pause && { endDate: pause.endDate, expired: !!pause.endDate && pause.endDate < today },
       rescheduleOffered: day?.status === 'MISSED' && !!day.rescheduleOfferedAt,
-      eveningAsked: day?.status === 'PENDING' && !!day.eveningAskedAt && !day.eveningAnswer,
     };
   });

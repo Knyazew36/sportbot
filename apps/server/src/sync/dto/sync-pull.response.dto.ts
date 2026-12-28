@@ -5,6 +5,7 @@ import {
   SyncComplexExerciseRowDto,
   SyncComplexRowDto,
   SyncDeletedRowDto,
+  SyncFastRowDto,
   SyncLimitationRowDto,
   SyncPauseRowDto,
   SyncPlanDayRowDto,
@@ -76,6 +77,9 @@ export class SyncPullResponseDto {
 
   @ApiProperty({ type: [SyncBodyWeightRowDto] })
   bodyWeights: SyncBodyWeightRowDto[];
+
+  @ApiProperty({ type: [SyncFastRowDto] })
+  fasts: SyncFastRowDto[];
 
   @ApiProperty({
     type: [SyncDeletedRowDto],

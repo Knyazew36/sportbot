@@ -54,6 +54,4 @@ export interface DayTodayResponseDto {
   pause: DayPauseResponseDto | null;
   /** После пропуска ждём ответа «напомнить завтра?» */
   rescheduleOffered: boolean;
-  /** Бот уже задал вечерний вопрос, ответа нет */
-  eveningAsked: boolean;
 }

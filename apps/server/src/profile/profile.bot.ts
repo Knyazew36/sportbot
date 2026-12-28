@@ -48,24 +48,8 @@ const daysTitle = (days: number[]): string =>
 
 const questionsTitle = (profile: SportProfile): string =>
   profile.questionsEnabled
-    ? `утром в ${profile.morningTime}, вечером в ${profile.eveningTime}`
+    ? `утром в ${profile.morningTime}`
     : 'выключены';
-
-const remindersTitle = (profile: SportProfile): string =>
-  profile.questionsEnabled && profile.remindersEnabled
-    ? 'включены'
-    : 'выключены';
-
-/** Режим вопросов в одном аргументе кнопки: `1` — с напоминаниями, `0` — без, `off` — не писать. */
-const ASK_MODE: Record<
-  string,
-  { questionsEnabled: boolean; remindersEnabled?: boolean }
-> = {
-  '1': { questionsEnabled: true, remindersEnabled: true },
-  '0': { questionsEnabled: true, remindersEnabled: false },
-  // Напоминания не трогаем: включит вопросы обратно — вернётся прежний выбор
-  off: { questionsEnabled: false },
-};
 
 /**
  * Первый запуск (префикс `ob`) и настройки (префикс `st`). Экраны общие: отличаются только
@@ -143,20 +127,18 @@ export class ProfileBot implements BotFeature {
       case 'time':
         return ctx.edit(this.timeScreen(ctx.profile, prefix));
       case 'mt':
-      case 'et':
-        await this.sessions.set(ctx, `${prefix}.${action}`);
+        await this.sessions.set(ctx, `${prefix}.mt`);
         return ctx.edit(
           msg(
-            action === 'mt'
-              ? `Во сколько спрашивать утром «будешь тренироваться?»\n${hint('Напиши время, например «8:00».')}`
-              : `Во сколько спрашивать вечером «потренировался?»\n${hint('Напиши время, например «20:30».')}`,
+            `Во сколько спрашивать утром «будешь тренироваться?»\n${hint('Напиши время, например «8:00».')}`,
             [[btn('Отмена', onboarding ? 'ob:show' : 'st:time')]],
           ),
         );
+      // Писать вопросы или нет; `0` — кнопка из старых сообщений, где выбирали повтор
       case 'rm': {
-        const mode = ASK_MODE[args[0] ?? ''];
-        if (!mode) return ctx.toast('Кнопка устарела');
-        ctx.profile = await this.profiles.update(userId, mode);
+        ctx.profile = await this.profiles.update(userId, {
+          questionsEnabled: args[0] !== 'off',
+        });
         return onboarding
           ? this.advance(ctx, 2)
           : ctx.edit(this.timeScreen(ctx.profile, prefix));
@@ -164,12 +146,8 @@ export class ProfileBot implements BotFeature {
       // Время из свободного ввода: «08:00» в кнопке лежит как «0800» — двоеточие делит payload
       case 'pt': {
         const time = parseUserTime(args[1] ?? '');
-        if (!time || (args[0] !== 'mt' && args[0] !== 'et'))
-          return ctx.toast('Кнопка устарела');
-        ctx.profile = await this.profiles.update(
-          userId,
-          args[0] === 'mt' ? { morningTime: time } : { eveningTime: time },
-        );
+        if (!time || args[0] !== 'mt') return ctx.toast('Кнопка устарела');
+        ctx.profile = await this.profiles.update(userId, { morningTime: time });
         return ctx.edit(
           onboarding
             ? await this.stepScreen(ctx.profile)
@@ -181,13 +159,6 @@ export class ProfileBot implements BotFeature {
       case 'show':
         return ctx.edit(await this.stepScreen(ctx.profile));
       case 'next':
-        // Шаг времени не закрывается без ответа про напоминания — «Далее» ведёт к вопросу
-        if (
-          args[0] === '2' &&
-          !ctx.profile.onboardedAt &&
-          ctx.profile.onboardingStep === 2
-        )
-          return ctx.edit(this.remindersAskScreen());
         return this.advance(ctx, Number(args[0]));
       // Чипов тегов в боте больше нет: нажатие под старым сообщением просто перерисует шаг
       case 'tag':
@@ -224,6 +195,11 @@ export class ProfileBot implements BotFeature {
         });
         return ctx.edit(this.settingsScreen(ctx.profile));
       }
+      case 'ws':
+        ctx.profile = await this.profiles.update(userId, {
+          weeklySummaryEnabled: !ctx.profile.weeklySummaryEnabled,
+        });
+        return ctx.edit(this.settingsScreen(ctx.profile));
       case 'name':
         await this.sessions.set(ctx, 'st.name');
         return ctx.edit(
@@ -270,7 +246,7 @@ export class ProfileBot implements BotFeature {
       return;
     }
 
-    if (field === 'mt' || field === 'et') {
+    if (field === 'mt') {
       const time = parseUserTime(text);
       if (!time) {
         // Ожидание ввода остаётся, поэтому выход нужен прямо здесь
@@ -281,10 +257,7 @@ export class ProfileBot implements BotFeature {
         );
         return;
       }
-      ctx.profile = await this.profiles.update(
-        userId,
-        field === 'mt' ? { morningTime: time } : { eveningTime: time },
-      );
+      ctx.profile = await this.profiles.update(userId, { morningTime: time });
       await this.sessions.clear(ctx);
       await ctx.reply(this.timeScreen(ctx.profile, prefix));
       return;
@@ -346,9 +319,6 @@ export class ProfileBot implements BotFeature {
           `🌍 Часовой пояс: ${zoneTitle(ctx.profile.timeZone)}`,
           `📅 Тренировочные дни: ${daysTitle(ctx.profile.trainingDays)}`,
           `⏰ Вопросы: ${questionsTitle(ctx.profile)}`,
-          ...(ctx.profile.questionsEnabled
-            ? [`🔁 Напоминания: ${remindersTitle(ctx.profile)}`]
-            : []),
           '',
           ctx.profile.questionsEnabled
             ? '🔔 В тренировочные дни я сам спрошу про тренировку.'
@@ -382,7 +352,7 @@ export class ProfileBot implements BotFeature {
         '🏋️ Выдаю тренировку на день и веду по упражнениям: подходы, веса, прошлый результат.',
         '📚 Показываю технику упражнений и растяжек из справочника.',
         '🧘 Собираю заминку под мышцы, которые работали.',
-        '⏰ Напоминаю о тренировке утром и спрашиваю вечером, как прошло.',
+        '⏰ Напоминаю о тренировке утром.',
         '📊 Считаю посещаемость, серию и нагрузку по мышцам.',
         '⚖️ Слежу за весом тела.',
         '🦴 Учитываю ограничения и травмы, ⏸ ставлю паузу на отпуск или болезнь.',
@@ -481,7 +451,7 @@ export class ProfileBot implements BotFeature {
         [
           '⏰ Вопросы',
           '',
-          '🙅 Сейчас выключены: утром и вечером я сам не пишу.',
+          '🙅 Сейчас выключены: сам я не пишу.',
           'Тренировки отмечай в приложении: тренировочный день без отметки засчитаю пропуском.',
         ].join('\n'),
         [
@@ -491,62 +461,18 @@ export class ProfileBot implements BotFeature {
       );
     return msg(
       [
-        `${this.stepTitle(2, onboarding)}⏰ Время опросов`,
+        `${this.stepTitle(2, onboarding)}⏰ Время вопроса`,
         '',
-        'В тренировочные дни я сам напишу тебе дважды:',
-        `🌅 Утром в ${profile.morningTime} — спрошу «Будешь сегодня тренироваться?» и пришлю тренировку на день.`,
-        `🌙 Вечером в ${profile.eveningTime} — спрошу «Потренировался?», чтобы засчитать тренировку.`,
+        `🌅 В тренировочные дни в ${profile.morningTime} спрошу «Будешь сегодня тренироваться?» и пришлю тренировку на день.`,
         '',
         '😴 В остальные дни не беспокою.',
-        // При первом запуске про напоминания спрашивает отдельный экран после «Далее»
-        ...(onboarding
-          ? [hint('Время можно поменять кнопками ниже.')]
-          : [
-              '',
-              `🔁 Напоминания: ${remindersTitle(profile)}. Утренний вопрос без ответа повторю через 2 часа, вечерний — наутро.`,
-              hint('Время и напоминания меняются кнопками ниже.'),
-            ]),
+        hint('Время можно поменять кнопкой ниже.'),
       ].join('\n'),
       [
-        [btn('🌅 Утро', `${prefix}:mt`), btn('🌙 Вечер', `${prefix}:et`)],
-        onboarding
-          ? [btn('Далее ➡️', 'ob:next:2')]
-          : [
-              btn(
-                `${profile.remindersEnabled ? '✅ ' : ''}🔔 Напоминать`,
-                'st:rm:1',
-              ),
-              btn(
-                `${profile.remindersEnabled ? '' : '✅ '}🔕 Не напоминать`,
-                'st:rm:0',
-              ),
-            ],
-        ...(onboarding
-          ? []
-          : [
-              [btn('🙅 Не писать вопросы', 'st:rm:off')],
-              [btn('⬅️ Настройки', 'st:menu')],
-            ]),
-      ],
-    );
-  }
-
-  /** Первый запуск, конец шага 2: напоминания нравятся не всем, поэтому выбор — явный. */
-  private remindersAskScreen(): MessengerMessage {
-    return msg(
-      [
-        `${this.stepTitle(2)}🔁 Напоминания`,
-        '',
-        'Если не ответишь на вопрос, напомнить?',
-        '🌅 Утренний повторю через 2 часа.',
-        '🌙 Вечерний — на следующее утро.',
-        hint('Поменять можно в настройках.'),
-      ].join('\n'),
-      [
-        [btn('🔔 Да, напоминай', 'ob:rm:1')],
-        [btn('🔕 Нет, спроси один раз', 'ob:rm:0')],
-        [btn('🙅 Вообще не пиши — отмечу сам', 'ob:rm:off')],
-        [btn('⬅️ Назад', 'ob:show')],
+        [btn('🌅 Время', `${prefix}:mt`)],
+        ...(onboarding ? [[btn('Далее ➡️', 'ob:next:2')]] : []),
+        [btn('🙅 Не писать вопросы', `${prefix}:rm:off`)],
+        ...(onboarding ? [] : [[btn('⬅️ Настройки', 'st:menu')]]),
       ],
     );
   }
@@ -556,18 +482,15 @@ export class ProfileBot implements BotFeature {
     const time = parseUserTime(text);
     if (!time)
       return msg(
-        `Чтобы поменять время, сначала нажми «🌅 Утро» или «🌙 Вечер», потом напиши время.\n${hint('Устраивает как есть — жми «Далее».')}`,
+        `Чтобы поменять время, нажми «🌅 Время», потом напиши его.\n${hint('Устраивает как есть — жми «Далее».')}`,
         [
-          [btn('🌅 Утро', 'ob:mt'), btn('🌙 Вечер', 'ob:et')],
+          [btn('🌅 Время', 'ob:mt')],
           [btn('Далее ➡️', 'ob:next:2')],
         ],
       );
     const packed = time.replace(':', '');
-    return msg(`Поставить ${time} на утренний или вечерний вопрос?`, [
-      [
-        btn(`🌅 Утро в ${time}`, `ob:pt:mt:${packed}`),
-        btn(`🌙 Вечер в ${time}`, `ob:pt:et:${packed}`),
-      ],
+    return msg(`Спрашивать в ${time}?`, [
+      [btn(`🌅 Да, в ${time}`, `ob:pt:mt:${packed}`)],
       [btn('Отмена', 'ob:show')],
     ]);
   }
@@ -576,6 +499,12 @@ export class ProfileBot implements BotFeature {
     const rows: MessengerButton[][] = [
       [btn('🌍 Часовой пояс', 'st:tz'), btn('📅 Дни', 'st:days')],
       [btn('⏰ Вопросы', 'st:time'), btn('⚖️ Вопрос о весе', 'st:wf')],
+      [
+        btn(
+          `${profile.weeklySummaryEnabled ? '✅' : '▫️'} 📊 Недельная сводка`,
+          'st:ws',
+        ),
+      ],
       [btn('🙂 Имя', 'st:name'), btn('⏸ Пауза', 'pa:menu')],
       [btn('🦴 Ограничения', 'lm:menu'), btn('🗓 История отметок', 'pd:hist')],
       [btn('👥 Друзья', 'fr:menu'), btn('🔗 Мессенджеры', 'ln:menu')],
@@ -590,10 +519,8 @@ export class ProfileBot implements BotFeature {
         `Часовой пояс: ${zoneTitle(profile.timeZone)}`,
         `Тренировочные дни: ${daysTitle(profile.trainingDays)}`,
         `Вопросы: ${questionsTitle(profile)}`,
-        ...(profile.questionsEnabled
-          ? [`Напоминания: ${remindersTitle(profile)}`]
-          : []),
         `Вопрос о весе тела: ${WEIGHT_FREQUENCY_TITLE[profile.weightAskFrequency]}`,
+        `Недельная сводка: ${profile.weeklySummaryEnabled ? 'по воскресеньям' : 'выключена'}`,
       ].join('\n'),
       rows,
     );

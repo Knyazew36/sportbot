@@ -19,6 +19,7 @@ import type {
   StretchPosition,
   SyncTemplateComplexDto,
   TrackingMode,
+  FastingStreakMode,
   WeightAskFrequency,
   WorkoutStatus,
 } from '@sportbot/api/generated/model';
@@ -47,7 +48,17 @@ export const profile = sqliteTable('profile', {
   eveningTime: text('eveningTime').notNull(),
   remindersEnabled: bool('remindersEnabled').notNull(),
   questionsEnabled: bool('questionsEnabled').notNull(),
+  weeklySummaryEnabled: bool('weeklySummaryEnabled').notNull().default(false),
   weightAskFrequency: text('weightAskFrequency').$type<WeightAskFrequency>().notNull(),
+  // Интервальное голодание: значения по умолчанию — как в SportProfile на сервере
+  fastingEnabled: bool('fastingEnabled').notNull().default(false),
+  fastStart: text('fastStart').notNull().default('20:00'),
+  fastMinutes: integer('fastMinutes').notNull().default(960),
+  fastRemindBefore: integer('fastRemindBefore').notNull().default(30),
+  fastRemindGoal: bool('fastRemindGoal').notNull().default(true),
+  fastStreakMode: text('fastStreakMode').$type<FastingStreakMode>().notNull().default('WEEKLY'),
+  fastWeeklyGoal: integer('fastWeeklyGoal').notNull().default(5),
+  fastDisclaimerAcceptedAt: text('fastDisclaimerAcceptedAt'),
   activeProgramId: integer('activeProgramId'),
   activeProgramClientId: text('activeProgramClientId'),
   nextComplexId: integer('nextComplexId'),
@@ -285,6 +296,20 @@ export const bodyWeights = sqliteTable(
     updatedAt: text('updatedAt').notNull(),
   },
   (t) => [index('body_weights_date').on(t.date)],
+);
+
+/** Голодания: идущее — endedAt = null. Экраны знают запись по clientId, поэтому localId не нужен */
+export const fasts = sqliteTable(
+  'fasts',
+  {
+    clientId: text('clientId').primaryKey(),
+    id: integer('id'),
+    startedAt: text('startedAt').notNull(),
+    endedAt: text('endedAt'),
+    targetMinutes: integer('targetMinutes').notNull(),
+    updatedAt: text('updatedAt').notNull(),
+  },
+  (t) => [index('fasts_startedAt').on(t.startedAt)],
 );
 
 // ── Справочник ──────────────────────────────────────────────────────────────

@@ -158,35 +158,6 @@ export const skipDay = (db: LocalDb) =>
     return outcome;
   });
 
-/** Вечерний ответ: «да» засчитывает комплекс дня, «нет» — пропуск */
-export const eveningAnswer = (db: LocalDb, yes: boolean) =>
-  db.transaction((tx) => {
-    const settings = profileOf(tx);
-    const today = localToday(settings.timeZone);
-    const day = todayForAnswer(tx, settings, today);
-    if (day.eveningAnswer) throw new Error('На этот вопрос ответ уже есть.');
-    tx.update(planDays)
-      .set({ eveningAnswer: yes ? 'YES' : 'NO' })
-      .where(eq(planDays.clientId, day.clientId))
-      .run();
-    const fresh = dayOn(tx, today)!;
-    const workoutClientId = yes ? completeFromPlan(tx, settings, fresh, false) : undefined;
-    const missed = yes ? null : missDay(tx, settings, fresh);
-    enqueue(tx, {
-      type: 'day.evening',
-      entity: 'PlanDay',
-      clientId: day.clientId,
-      touched: workoutClientId ? [workoutClientId] : [],
-      payload: { date: today, yes, workoutClientId },
-    });
-    return {
-      done: yes,
-      currentStreak: streakOfProfile(tx),
-      canReschedule: missed?.canReschedule ?? false,
-      suggestPause: missed?.suggestPause ?? false,
-    };
-  });
-
 /** Ответ на «напомнить завтра?» после пропуска сегодняшнего дня */
 export const rescheduleAnswer = (db: LocalDb, accept: boolean): void =>
   db.transaction((tx) => {

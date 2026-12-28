@@ -55,6 +55,7 @@ export class SyncMergeService {
         for (const workout of dto.workouts)
           lost += await this.addWorkout(tx, userId, workout, known);
         lost += await this.addBodyWeights(tx, userId, dto);
+        await this.addFasts(tx, userId, dto);
         lost += await this.addPauses(tx, userId, dto);
         lost += await this.addLimitations(tx, userId, dto);
         lost += await this.addStretching(tx, userId, dto, known);
@@ -438,6 +439,28 @@ export class SyncMergeService {
     ).length;
   }
 
+  /**
+   * Голодания — история, переезжают все. Идущее у гостя при идущем в аккаунте закрываем его же
+   * началом не будем: двух идущих приложение не пугается, показывает свежее
+   */
+  private async addFasts(
+    tx: Tx,
+    userId: number,
+    dto: SyncMergeDto,
+  ): Promise<void> {
+    if (!dto.fasts?.length) return;
+    await tx.fast.createMany({
+      data: dto.fasts.map((f) => ({
+        userId,
+        clientId: f.clientId,
+        startedAt: new Date(f.startedAt),
+        endedAt: f.endedAt ? new Date(f.endedAt) : null,
+        targetMinutes: f.targetMinutes,
+      })),
+      skipDuplicates: true,
+    });
+  }
+
   /** Прошедшие паузы — история. Действующую поверх действующей паузы аккаунта не ставим */
   private async addPauses(
     tx: Tx,
@@ -565,6 +588,7 @@ export class SyncMergeService {
     });
     const counts = [
       await tx.bodyWeight.count({ where: where(dto.bodyWeights) }),
+      await tx.fast.count({ where: where(dto.fasts ?? []) }),
       await tx.pause.count({ where: where(dto.pauses) }),
       await tx.limitation.count({ where: where(dto.limitations) }),
       await tx.stretchExclusion.count({ where: where(dto.stretchExclusions) }),

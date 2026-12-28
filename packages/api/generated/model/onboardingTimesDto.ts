@@ -8,10 +8,13 @@
 export interface OnboardingTimesDto {
   /** Утренний вопрос, HH:mm */
   morningTime: string;
-  /** Вечерний вопрос, HH:mm */
-  eveningTime: string;
-  /** Повторять вопрос без ответа: утренний через 2 часа, вечерний наутро */
+  /** @deprecated */
+  eveningTime?: string;
+  /**
+     * Не используется: повтора нет, поле шлют старые сборки
+     * @deprecated
+     */
   remindersEnabled?: boolean;
-  /** false — бот не пишет утренний и вечерний вопросы */
+  /** false — бот не пишет утренний вопрос */
   questionsEnabled?: boolean;
 }

@@ -4,6 +4,7 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { FastingStreakMode } from './fastingStreakMode';
 import type { Gender } from './gender';
 import type { WeightAskFrequency } from './weightAskFrequency';
 
@@ -24,7 +25,22 @@ export interface SyncProfileRowDto {
   eveningTime: string;
   remindersEnabled: boolean;
   questionsEnabled: boolean;
+  weeklySummaryEnabled: boolean;
   weightAskFrequency: WeightAskFrequency;
+  /** Интервальное голодание включено */
+  fastingEnabled: boolean;
+  /** Последняя еда */
+  fastStart: string;
+  /** Цель без еды, мин */
+  fastMinutes: number;
+  /** Напомнить до конца окна еды, мин; 0 — нет */
+  fastRemindBefore: number;
+  fastRemindGoal: boolean;
+  fastStreakMode: FastingStreakMode;
+  /** Дней в неделю для серии WEEKLY */
+  fastWeeklyGoal: number;
+  /** @nullable */
+  fastDisclaimerAcceptedAt: string | null;
   /** @nullable */
   activeProgramId: number | null;
   /** @nullable */

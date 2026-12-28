@@ -99,7 +99,4 @@ export class DayTodayResponseDto {
     description: 'После пропуска ждём ответа «напомнить завтра?»',
   })
   rescheduleOffered: boolean;
-
-  @ApiProperty({ description: 'Бот уже задал вечерний вопрос, ответа нет' })
-  eveningAsked: boolean;
 }

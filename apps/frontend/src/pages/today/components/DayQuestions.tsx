@@ -1,32 +1,6 @@
-import { type DayToday, useEveningAnswer, useRescheduleAnswer } from '@sportbot/api/entities/day'
+import { type DayToday, useRescheduleAnswer } from '@sportbot/api/entities/day'
 import { QuestionTile } from '@/shared/ui/kit/QuestionTile'
 import { SoftButton } from '@/shared/ui/kit/SoftButton'
-
-// Вечерний вопрос бота, на который можно ответить и здесь: ответ в приложении бот больше не спрашивает
-const EveningTile = ({ onMissed }: { onMissed: (suggestPause: boolean) => void }) => {
-  const answer = useEveningAnswer()
-
-  return (
-    <QuestionTile
-      title='Потренировался сегодня?'
-      className='mx-3'
-    >
-      <SoftButton
-        variant='primary'
-        disabled={answer.isPending}
-        onClick={() => answer.mutate(true)}
-      >
-        Да
-      </SoftButton>
-      <SoftButton
-        disabled={answer.isPending}
-        onClick={() => answer.mutate(false, { onSuccess: result => onMissed(result.suggestPause) })}
-      >
-        Нет
-      </SoftButton>
-    </QuestionTile>
-  )
-}
 
 // Перенос после пропуска: напомнить ли завтра
 const RescheduleTile = () => {
@@ -55,12 +29,11 @@ const RescheduleTile = () => {
   )
 }
 
-type DayQuestionsProps = { day: DayToday; onMissed: (suggestPause: boolean) => void }
+type DayQuestionsProps = { day: DayToday }
 
 // Вопросы бота над карточкой дня
-export const DayQuestions = ({ day, onMissed }: DayQuestionsProps) => (
+export const DayQuestions = ({ day }: DayQuestionsProps) => (
   <>
-    {day.state === 'TRAINING' && day.complex && day.eveningAsked && <EveningTile onMissed={onMissed} />}
     {day.state === 'MISSED' && day.rescheduleOffered && <RescheduleTile />}
   </>
 )

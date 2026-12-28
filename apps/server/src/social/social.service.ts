@@ -4,7 +4,6 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
 import { randomBytes } from 'crypto';
 import { PrismaService } from 'prisma/prisma.service';
 
@@ -25,7 +24,6 @@ import { StatsService } from '@/stats/stats.service';
 
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 /** Об обновлении программы друга напоминаем не чаще раза в сутки. */
-const UPDATE_NOTIFY_EVERY_MS = 24 * 60 * 60 * 1000;
 
 /** Пара хранится один раз: userAId < userBId. */
 const pair = (a: number, b: number) => ({
@@ -263,75 +261,5 @@ export class SocialService {
       where: { id: copyId },
       data: { sourceSyncedAt: copy.sourceProgram.contentUpdatedAt },
     });
-  }
-
-  /**
-   * Раз в час: копии, у которых источник изменился после синхронизации, дружба владельцев жива
-   * и последнее предложение обновиться было больше суток назад.
-   */
-  @Cron(CronExpression.EVERY_HOUR)
-  public async notifyProgramUpdates(): Promise<void> {
-    try {
-      const copies = await this.prisma.program.findMany({
-        where: {
-          ownerId: { not: null },
-          sourceProgram: { isTemplate: false, ownerId: { not: null } },
-          OR: [
-            { updateNotifiedAt: null },
-            {
-              updateNotifiedAt: {
-                lt: new Date(Date.now() - UPDATE_NOTIFY_EVERY_MS),
-              },
-            },
-          ],
-        },
-        include: {
-          owner: true,
-          sourceProgram: {
-            include: { owner: { include: { sportProfile: true } } },
-          },
-        },
-      });
-      let sent = 0;
-      for (const copy of copies) {
-        const source = copy.sourceProgram;
-        if (!source?.owner || !copy.owner) continue;
-        if (
-          copy.sourceSyncedAt &&
-          source.contentUpdatedAt <= copy.sourceSyncedAt
-        )
-          continue;
-        const friendship = await this.prisma.friendship.findUnique({
-          where: { userAId_userBId: pair(copy.owner.id, source.owner.id) },
-          select: { id: true },
-        });
-        // После разрыва дружбы копии остаются, уведомления прекращаются
-        if (!friendship) continue;
-        await this.prisma.program.update({
-          where: { id: copy.id },
-          data: { updateNotifiedAt: new Date() },
-        });
-        await this.sender.send(
-          copy.owner,
-          msg(
-            `${source.owner.sportProfile?.displayName ?? 'Друг'} обновил программу «${source.name}». Обновить у себя?\nТвои правки в этой программе пропадут, история тренировок сохранится.`,
-            [
-              [
-                btn('Обновить', `fr:upd:${copy.id}`),
-                btn('Оставить как есть', `fr:keep:${copy.id}`),
-              ],
-              [appBtn(APP_SCREEN.program(copy.id))],
-            ],
-          ),
-        );
-        sent++;
-      }
-      if (sent) this.logger.log(`Уведомления об обновлении программ: ${sent}`);
-    } catch (error) {
-      this.logger.error(
-        'Рассылка обновлений программ упала',
-        (error as Error).stack,
-      );
-    }
   }
 }

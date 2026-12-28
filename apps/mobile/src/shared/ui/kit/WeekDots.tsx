@@ -33,14 +33,21 @@ const DotContent = ({ day, color }: { day: WeekDot; color: string }) =>
   );
 
 // Неделя кружками: ход недели виден одним взглядом, без календаря
-export const WeekDots = ({ days, className }: { days: WeekDot[]; className?: string }) => (
+type WeekDotsProps = {
+  days: WeekDot[];
+  /** Заливка засчитанного дня, если неделя не синяя: голодание */
+  doneClassName?: string;
+  className?: string;
+};
+
+export const WeekDots = ({ days, doneClassName, className }: WeekDotsProps) => (
   <View className={cn('flex-row', className)}>
     {days.map((day) => {
       // Сегодня ещё не закрыто — сплошное кольцо вместо пунктира плана
       const ring = day.isToday && day.mark !== 'done';
       const color = ring ? DAY_TODAY.text : DAY_MARK[day.mark].text;
       const circle = (
-        <View className={cn('size-10 items-center justify-center rounded-full', DAY_MARK[day.mark].box, ring && DAY_TODAY.box)}>
+        <View className={cn('size-10 items-center justify-center rounded-full', DAY_MARK[day.mark].box, day.mark === 'done' && doneClassName, ring && DAY_TODAY.box)}>
           <DotContent day={day} color={color} />
         </View>
       );

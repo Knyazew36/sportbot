@@ -8,6 +8,7 @@ import type { SyncBodyWeightRowDto } from './syncBodyWeightRowDto';
 import type { SyncComplexExerciseRowDto } from './syncComplexExerciseRowDto';
 import type { SyncComplexRowDto } from './syncComplexRowDto';
 import type { SyncDeletedRowDto } from './syncDeletedRowDto';
+import type { SyncFastRowDto } from './syncFastRowDto';
 import type { SyncLimitationRowDto } from './syncLimitationRowDto';
 import type { SyncPauseRowDto } from './syncPauseRowDto';
 import type { SyncPlanDayRowDto } from './syncPlanDayRowDto';
@@ -43,6 +44,7 @@ export interface SyncPullResponseDto {
   stretchExclusions: SyncStretchExclusionRowDto[];
   stretchSessions: SyncStretchSessionRowDto[];
   bodyWeights: SyncBodyWeightRowDto[];
+  fasts: SyncFastRowDto[];
   /** Удалённые с since; при полном снимке пусто */
   deleted: SyncDeletedRowDto[];
 }

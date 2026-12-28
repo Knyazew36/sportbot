@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import {
   CooldownBlock,
+  FastingStreakMode,
   Gender,
   PauseOrigin,
   PlanDayStatus,
@@ -62,8 +63,35 @@ export class SyncProfileRowDto {
   @ApiProperty()
   questionsEnabled: boolean;
 
+  @ApiProperty()
+  weeklySummaryEnabled: boolean;
+
   @ApiProperty({ enum: WeightAskFrequency, enumName: 'WeightAskFrequency' })
   weightAskFrequency: WeightAskFrequency;
+
+  @ApiProperty({ description: 'Интервальное голодание включено' })
+  fastingEnabled: boolean;
+
+  @ApiProperty({ example: '20:00', description: 'Последняя еда' })
+  fastStart: string;
+
+  @ApiProperty({ description: 'Цель без еды, мин' })
+  fastMinutes: number;
+
+  @ApiProperty({ description: 'Напомнить до конца окна еды, мин; 0 — нет' })
+  fastRemindBefore: number;
+
+  @ApiProperty()
+  fastRemindGoal: boolean;
+
+  @ApiProperty({ enum: FastingStreakMode, enumName: 'FastingStreakMode' })
+  fastStreakMode: FastingStreakMode;
+
+  @ApiProperty({ description: 'Дней в неделю для серии WEEKLY' })
+  fastWeeklyGoal: number;
+
+  @ApiProperty(nullableStr)
+  fastDisclaimerAcceptedAt: string | null;
 
   @ApiProperty(nullableInt)
   activeProgramId: number | null;
@@ -573,6 +601,26 @@ export class SyncBodyWeightRowDto {
 
   @ApiProperty({ description: 'кг' })
   value: number;
+
+  @ApiProperty(time)
+  updatedAt: string;
+}
+
+export class SyncFastRowDto {
+  @ApiProperty()
+  id: number;
+
+  @ApiProperty()
+  clientId: string;
+
+  @ApiProperty(time)
+  startedAt: string;
+
+  @ApiProperty({ ...nullableStr, description: 'null — идёт' })
+  endedAt: string | null;
+
+  @ApiProperty({ description: 'Цель на момент старта, мин' })
+  targetMinutes: number;
 
   @ApiProperty(time)
   updatedAt: string;

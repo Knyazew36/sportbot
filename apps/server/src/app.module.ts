@@ -34,6 +34,7 @@ import { UserBlockModule } from './user-block/user-block.module';
 import { UserModule } from './user/user.module';
 import { AdminModule } from './admin/admin.module';
 import { BodyWeightModule } from './body-weight/body-weight.module';
+import { FastingModule } from './fasting/fasting.module';
 import { BotModule } from './bot';
 import { CatalogModule } from './catalog/catalog.module';
 import { LimitationModule } from './limitation/limitation.module';
@@ -119,6 +120,7 @@ import { WorkoutModule } from './workout/workout.module';
     StretchRoutineModule,
     StretchSessionModule,
     BodyWeightModule,
+    FastingModule,
     StarsModule,
     StatsModule,
     SyncModule,

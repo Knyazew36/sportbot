@@ -31,7 +31,6 @@ const ScheduleForm = ({ profile }: { profile: Profile }) => {
     values: {
       trainingDays: profile.trainingDays,
       morningTime: profile.morningTime,
-      eveningTime: profile.eveningTime,
     },
   })
 
@@ -54,26 +53,15 @@ const ScheduleForm = ({ profile }: { profile: Profile }) => {
         )}
       />
       <ErrorText errors={errors.trainingDays} />
-      <div className='grid grid-cols-2 gap-2'>
-        <SoftFieldBox
-          label='Утром'
-          error={errors.morningTime?.message}
-        >
-          <SoftInput
-            type='time'
-            {...register('morningTime')}
-          />
-        </SoftFieldBox>
-        <SoftFieldBox
-          label='Вечером'
-          error={errors.eveningTime?.message}
-        >
-          <SoftInput
-            type='time'
-            {...register('eveningTime')}
-          />
-        </SoftFieldBox>
-      </div>
+      <SoftFieldBox
+        label='Утром'
+        error={errors.morningTime?.message}
+      >
+        <SoftInput
+          type='time'
+          {...register('morningTime')}
+        />
+      </SoftFieldBox>
       {isDirty && (
         <KeyButton
           type='submit'
@@ -96,7 +84,7 @@ const BotReminders = ({ profile }: { profile: Profile }) => {
         title='Напоминания бота'
         meta={
           profile.questionsEnabled
-            ? 'Утром спросит, будешь ли тренироваться, вечером — как прошло'
+            ? 'Утром спросит, будешь ли тренироваться'
             : 'Выключены: бот сам не пишет. Тренировочный день без отметки здесь — пропуск'
         }
         htmlFor='questions'
@@ -109,31 +97,24 @@ const BotReminders = ({ profile }: { profile: Profile }) => {
           />
         }
       />
-      {/* Повторять нечего, пока сами напоминания выключены */}
-      {profile.questionsEnabled && (
-        <Row
-          title='Повторять'
-          meta={
-            profile.remindersEnabled
-              ? 'Нет ответа — утреннее напоминание повторю через 2 часа, вечернее наутро'
-              : 'Каждое напоминание приходит один раз'
-          }
-          htmlFor='reminders'
-          trail={
-            <SoftSwitch
-              id='reminders'
-              checked={profile.remindersEnabled}
-              disabled={update.isPending}
-              onCheckedChange={remindersEnabled => update.mutate({ remindersEnabled })}
-            />
-          }
-        />
-      )}
+      <Row
+        title='Недельная сводка'
+        meta={profile.weeklySummaryEnabled ? 'Бот пришлёт итоги в воскресенье вечером' : 'Выключена'}
+        htmlFor='weekly-summary'
+        trail={
+          <SoftSwitch
+            id='weekly-summary'
+            checked={profile.weeklySummaryEnabled}
+            disabled={update.isPending}
+            onCheckedChange={weeklySummaryEnabled => update.mutate({ weeklySummaryEnabled })}
+          />
+        }
+      />
     </RowGroup>
   )
 }
 
-// Расписание (frontend-tz, 13.1): дни, время напоминаний бота и их повтор как в боте
+// Расписание (frontend-tz, 13.1): дни, время напоминания бота
 export const ScheduleSection = ({ profile, title }: { profile: Profile; title?: string }) => (
   <SoftSection
     title={title}

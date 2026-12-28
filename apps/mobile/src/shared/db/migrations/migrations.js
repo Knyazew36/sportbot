@@ -16,6 +16,8 @@ import m0011 from './0011_strange_pride.sql';
 import m0012 from './0012_reps_reserve.sql';
 import m0013 from './0013_complex_variant.sql';
 import m0014 from './0014_exercise_variant_group.sql';
+import m0015 from './0015_weekly_summary.sql';
+import m0016 from './0016_fasting.sql';
 
   export default {
     journal,
@@ -34,7 +36,9 @@ m0010,
 m0011,
 m0012,
 m0013,
-m0014
+m0014,
+m0015,
+m0016
     }
   }
   

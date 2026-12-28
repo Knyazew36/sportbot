@@ -1,0 +1,382 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from 'prisma/prisma.service';
+
+import { hhmmToMinutes, msg } from '@/bot';
+import { paginatePrisma } from '@/common/prisma';
+import { Fast, Prisma, SportProfile } from '@/generated/prisma/client';
+import { MessengerMessage } from '@/messengers';
+import { ProfileService } from '@/profile/profile.service';
+
+import { CreateFastDto } from './dto/create-fast.dto';
+import { FastListQueryDto } from './dto/fast-list-query.dto';
+import { FastResponseDto } from './dto/fast.response.dto';
+import { FastingSettingsResponseDto } from './dto/fasting-settings.response.dto';
+import { UpdateFastDto } from './dto/update-fast.dto';
+import { UpdateFastingSettingsDto } from './dto/update-fasting-settings.dto';
+import {
+  FAST_CLOCK_SKEW_MS,
+  FAST_MAX_DURATION_MS,
+  FAST_REMIND_LATE_MINUTES,
+} from './fasting.constants';
+
+const MINUTES_IN_DAY = 24 * 60;
+const MINUTE_MS = 60_000;
+
+const isPrismaCode = (error: unknown, code: string): boolean =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
+
+const hoursLabel = (minutes: number): string =>
+  minutes % 60
+    ? `${Math.floor(minutes / 60)} ч ${minutes % 60} мин`
+    : `${minutes / 60} ч`;
+
+/** Поля настройки в API → колонки профиля. */
+export const SETTINGS_COLUMNS = {
+  enabled: 'fastingEnabled',
+  fastStart: 'fastStart',
+  fastMinutes: 'fastMinutes',
+  remindBefore: 'fastRemindBefore',
+  remindGoal: 'fastRemindGoal',
+  streakMode: 'fastStreakMode',
+  weeklyGoal: 'fastWeeklyGoal',
+  disclaimerAcceptedAt: 'fastDisclaimerAcceptedAt',
+} as const satisfies Record<keyof UpdateFastingSettingsDto, keyof SportProfile>;
+
+export type FastingReminder = 'window' | 'goal';
+
+@Injectable()
+export class FastingService {
+  private readonly logger = new Logger(`🍽 ${FastingService.name}`);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly profiles: ProfileService,
+  ) {}
+
+  // ── Настройки ───────────────────────────────────────────────────────────
+
+  public async settings(userId: number): Promise<FastingSettingsResponseDto> {
+    const profile = await this.prisma.sportProfile.findUniqueOrThrow({
+      where: { userId },
+    });
+    return this.toSettings(profile);
+  }
+
+  /** @param at время правки на телефоне: офлайн-правка отмечает поля им, а не временем сервера */
+  public async updateSettings(
+    userId: number,
+    dto: UpdateFastingSettingsDto,
+    at?: Date,
+  ): Promise<FastingSettingsResponseDto> {
+    const profile = await this.profiles.update(
+      userId,
+      this.toColumns(dto),
+      at,
+    );
+    if (dto.enabled !== undefined)
+      this.logger.log(
+        `Голодание ${dto.enabled ? 'включено' : 'выключено'}: userId=${userId}`,
+      );
+    return this.toSettings(profile);
+  }
+
+  /** Колонки профиля для полей настройки — синк сверяет по ним свежесть правки. */
+  public toColumns(
+    dto: UpdateFastingSettingsDto,
+  ): Prisma.SportProfileUncheckedUpdateInput {
+    return Object.fromEntries(
+      Object.entries(dto)
+        .filter(([, value]) => value !== undefined)
+        .map(([field, value]) => [
+          SETTINGS_COLUMNS[field as keyof UpdateFastingSettingsDto],
+          field === 'disclaimerAcceptedAt' ? new Date(value as string) : value,
+        ]),
+    );
+  }
+
+  // ── Записи: чтение ──────────────────────────────────────────────────────
+
+  public async list(userId: number, query: FastListQueryDto) {
+    const { items, meta } = await paginatePrisma(this.prisma.fast, {
+      page: query.page,
+      limit: query.limit,
+      where: { userId },
+      orderBy: { startedAt: 'desc' },
+    });
+    this.logger.debug(
+      `Список голоданий: userId=${userId}, страница=${meta.page}, всего=${meta.total}`,
+    );
+    return { items: items.map((fast) => this.toFast(fast)), meta };
+  }
+
+  public async one(userId: number, clientId: string): Promise<FastResponseDto> {
+    const fast = await this.prisma.fast.findFirst({
+      where: { clientId, userId },
+    });
+    if (!fast) throw new NotFoundException('Запись о голодании не найдена.');
+    return this.toFast(fast);
+  }
+
+  // ── Записи: правка ──────────────────────────────────────────────────────
+
+  /** Начать голодание или записать прошедшее. Цель берётся из настроек и дальше не меняется. */
+  public async create(
+    userId: number,
+    dto: CreateFastDto,
+  ): Promise<FastResponseDto> {
+    const startedAt = dto.startedAt ? new Date(dto.startedAt) : new Date();
+    const endedAt = dto.endedAt ? new Date(dto.endedAt) : null;
+    this.checkRange(startedAt, endedAt);
+    // Уникальности «одно идущее» в базе нет: частичный индекс Prisma не описывает, а синк
+    // с двух телефонов может честно привезти два старта. Поэтому — проверка запросом
+    if (!endedAt) {
+      const running = await this.prisma.fast.findFirst({
+        where: { userId, endedAt: null },
+        select: { id: true },
+      });
+      if (running) throw new ConflictException('Голодание уже идёт.');
+    }
+    const targetMinutes =
+      dto.targetMinutes ??
+      (
+        await this.prisma.sportProfile.findUniqueOrThrow({
+          where: { userId },
+          select: { fastMinutes: true },
+        })
+      ).fastMinutes;
+    try {
+      const fast = await this.prisma.fast.create({
+        data: {
+          userId,
+          startedAt,
+          endedAt,
+          targetMinutes,
+          ...(dto.clientId ? { clientId: dto.clientId } : {}),
+        },
+      });
+      this.logger.log(
+        `Голодание ${endedAt ? 'записано' : 'начато'}: fastId=${fast.id}, userId=${userId}, цель=${targetMinutes} мин`,
+      );
+      return this.toFast(fast);
+    } catch (error) {
+      if (isPrismaCode(error, 'P2002'))
+        throw new ConflictException('Такая запись о голодании уже есть.');
+      throw error;
+    }
+  }
+
+  /**
+   * Голодание с телефона: правило «одно идущее» не проверяем — старт уже случился офлайн,
+   * отказ потерял бы запись. Повтор операции возвращает уже созданную строку.
+   */
+  public async createFromClient(
+    userId: number,
+    clientId: string,
+    dto: CreateFastDto,
+  ): Promise<{ id: number } | null> {
+    const startedAt = new Date(dto.startedAt ?? Date.now());
+    const endedAt = dto.endedAt ? new Date(dto.endedAt) : null;
+    this.checkRange(startedAt, endedAt);
+    const targetMinutes =
+      dto.targetMinutes ??
+      (
+        await this.prisma.sportProfile.findUniqueOrThrow({
+          where: { userId },
+          select: { fastMinutes: true },
+        })
+      ).fastMinutes;
+    await this.prisma.fast.createMany({
+      data: [{ userId, clientId, startedAt, endedAt, targetMinutes }],
+      skipDuplicates: true,
+    });
+    const row = await this.prisma.fast.findFirst({
+      where: { clientId, userId },
+      select: { id: true },
+    });
+    this.logger.log(
+      `Голодание с телефона: fastId=${row?.id ?? '—'}, userId=${userId}`,
+    );
+    return row;
+  }
+
+  public async update(
+    userId: number,
+    clientId: string,
+    dto: UpdateFastDto,
+  ): Promise<FastResponseDto> {
+    const current = await this.one(userId, clientId);
+    const startedAt = new Date(dto.startedAt ?? current.startedAt);
+    const endedAt =
+      dto.endedAt === undefined
+        ? current.endedAt && new Date(current.endedAt)
+        : dto.endedAt && new Date(dto.endedAt);
+    this.checkRange(startedAt, endedAt || null);
+    const fast = await this.prisma.fast.update({
+      where: { id: current.id },
+      data: {
+        startedAt,
+        endedAt: endedAt || null,
+        // Начало сдвинули — цель наступит в другое время, напоминание о ней нужно заново
+        ...(dto.startedAt ? { goalNotifiedAt: null } : {}),
+      },
+    });
+    this.logger.log(`Голодание изменено: fastId=${fast.id}, userId=${userId}`);
+    return this.toFast(fast);
+  }
+
+  /** «Поел»: закрыть идущее голодание. Уже закрытое не трогаем. */
+  public async finish(
+    userId: number,
+    clientId: string,
+    endedAt?: string,
+  ): Promise<FastResponseDto> {
+    const current = await this.one(userId, clientId);
+    if (current.endedAt)
+      throw new ConflictException('Это голодание уже закончено.');
+    const end = endedAt ? new Date(endedAt) : new Date();
+    this.checkRange(new Date(current.startedAt), end);
+    const fast = await this.prisma.fast.update({
+      where: { id: current.id },
+      data: { endedAt: end },
+    });
+    const minutes = Math.round((+end - +fast.startedAt) / MINUTE_MS);
+    this.logger.log(
+      `Голодание закончено: fastId=${fast.id}, userId=${userId}, ${minutes} из ${fast.targetMinutes} мин`,
+    );
+    return this.toFast(fast);
+  }
+
+  /** @returns false — записи уже нет */
+  public async remove(userId: number, clientId: string): Promise<boolean> {
+    const { count } = await this.prisma.fast.deleteMany({
+      where: { clientId, userId },
+    });
+    if (count)
+      this.logger.log(
+        `Голодание удалено: clientId=${clientId}, userId=${userId}`,
+      );
+    return count > 0;
+  }
+
+  // ── Напоминания ─────────────────────────────────────────────────────────
+
+  /**
+   * Что пора написать пользователю. Вызывает крон раз в минуту; отметки ставятся здесь же,
+   * условием в where — два тика одно напоминание не пошлют.
+   * @param today сегодняшний день в поясе пользователя
+   * @param minutes минуты суток в поясе пользователя
+   */
+  public async dueReminders(
+    profile: SportProfile,
+    today: Date,
+    minutes: number,
+    now: Date,
+  ): Promise<MessengerMessage[]> {
+    if (!profile.fastingEnabled) return [];
+    const { userId } = profile;
+    const messages: MessengerMessage[] = [];
+    const running = await this.prisma.fast.findFirst({
+      where: { userId, endedAt: null },
+      orderBy: { startedAt: 'desc' },
+    });
+
+    if (running && profile.fastRemindGoal && !running.goalNotifiedAt) {
+      const lateMs =
+        +now - +running.startedAt - running.targetMinutes * MINUTE_MS;
+      if (lateMs >= 0) {
+        const { count } = await this.prisma.fast.updateMany({
+          where: { id: running.id, goalNotifiedAt: null },
+          data: { goalNotifiedAt: now },
+        });
+        // Сервер простаивал или начало вписали задним числом — отметку ставим, а писать поздно
+        if (count && lateMs < FAST_REMIND_LATE_MINUTES * MINUTE_MS) {
+          messages.push(this.goalMessage(running));
+          this.logger.log(
+            `Напоминание «цель взята»: fastId=${running.id}, userId=${userId}`,
+          );
+        }
+      }
+    }
+
+    // Пока голодание идёт, окно еды закрыто — напоминать о его конце незачем
+    if (!running && profile.fastRemindBefore > 0) {
+      const at =
+        (hhmmToMinutes(profile.fastStart) -
+          profile.fastRemindBefore +
+          MINUTES_IN_DAY) %
+        MINUTES_IN_DAY;
+      const late = minutes - at;
+      if (late >= 0 && late < FAST_REMIND_LATE_MINUTES) {
+        const { count } = await this.prisma.sportProfile.updateMany({
+          where: {
+            userId,
+            OR: [{ fastRemindedOn: null }, { fastRemindedOn: { lt: today } }],
+          },
+          data: { fastRemindedOn: today },
+        });
+        if (count) {
+          messages.push(this.windowMessage(profile));
+          this.logger.log(`Напоминание о конце окна еды: userId=${userId}`);
+        }
+      }
+    }
+    return messages;
+  }
+
+  private windowMessage(profile: SportProfile): MessengerMessage {
+    return msg(
+      `Окно еды закрывается в ${profile.fastStart}. Дальше ${hoursLabel(profile.fastMinutes)} без еды — начало отметь в приложении.`,
+    );
+  }
+
+  private goalMessage(fast: Fast): MessengerMessage {
+    return msg(
+      `Цель взята: ${hoursLabel(fast.targetMinutes)} без еды. Можно есть — отметь «Поел» в приложении.`,
+    );
+  }
+
+  // ── Проверки и формат ───────────────────────────────────────────────────
+
+  private checkRange(startedAt: Date, endedAt: Date | null): void {
+    const now = Date.now();
+    if (+startedAt > now + FAST_CLOCK_SKEW_MS)
+      throw new BadRequestException('Начало голодания ещё не наступило.');
+    if (!endedAt) return;
+    if (+endedAt <= +startedAt)
+      throw new BadRequestException('Конец должен быть позже начала.');
+    if (+endedAt > now + FAST_CLOCK_SKEW_MS)
+      throw new BadRequestException('Конец голодания ещё не наступил.');
+    if (+endedAt - +startedAt > FAST_MAX_DURATION_MS)
+      throw new BadRequestException('Голодание не может быть дольше 72 часов.');
+  }
+
+  private toSettings(profile: SportProfile): FastingSettingsResponseDto {
+    return {
+      enabled: profile.fastingEnabled,
+      fastStart: profile.fastStart,
+      fastMinutes: profile.fastMinutes,
+      remindBefore: profile.fastRemindBefore,
+      remindGoal: profile.fastRemindGoal,
+      streakMode: profile.fastStreakMode,
+      weeklyGoal: profile.fastWeeklyGoal,
+      disclaimerAcceptedAt:
+        profile.fastDisclaimerAcceptedAt?.toISOString() ?? null,
+    };
+  }
+
+  private toFast(fast: Fast): FastResponseDto {
+    return {
+      id: fast.id,
+      clientId: fast.clientId,
+      startedAt: fast.startedAt.toISOString(),
+      endedAt: fast.endedAt?.toISOString() ?? null,
+      targetMinutes: fast.targetMinutes,
+    };
+  }
+}

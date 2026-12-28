@@ -67,6 +67,7 @@ model User {
   feedbacks          Feedback[]
   stretchSessions    StretchSession[]
   bodyWeights        BodyWeight[]
+  fasts              Fast[]
   botSessions        BotSession[]
   authoredExercises  Exercise[]          @relation("ExerciseAuthor")
   authoredStretches  Stretch[]           @relation("StretchAuthor")
@@ -467,6 +468,8 @@ model SportProfile {
   comebackSentOn DateTime? @db.Date /// когда бот последний раз звал вернуться после пропусков
 
   jointDisclaimerShownAt DateTime? /// дисклеймер «не заменяет врача» показываем один раз
+  /// Личная сводка по воскресеньям; по умолчанию выключена
+  weeklySummaryEnabled   Boolean   @default(false)
   weeklySummarySentOn    DateTime? @db.Date /// понедельник недели, за которую личная сводка уже ушла
 
   /// Куда бот пишет сам (опросы, напоминания), когда привязаны оба мессенджера.
@@ -481,6 +484,17 @@ model SportProfile {
   timerVibration Boolean @default(true) /// вибрация по окончании таймеров
   warmupMinutes  Int     @default(10) /// разминка перед тренировкой, мин; 0 — без разминки
   askReserve     Boolean @default(true) /// спрашивать запас повторов на последнем подходе упражнения
+
+  /// Интервальное голодание: режим один на пользователя, записи — в Fast.
+  fastingEnabled           Boolean           @default(false)
+  fastStart                String            @default("20:00") /// последняя еда, "HH:mm" в поясе пользователя
+  fastMinutes              Int               @default(960) /// цель без еды, мин: 720..1380
+  fastRemindBefore         Int               @default(30) /// за сколько минут до конца окна еды напомнить; 0 — не надо
+  fastRemindGoal           Boolean           @default(true) /// написать, когда цель взята
+  fastStreakMode           FastingStreakMode @default(WEEKLY)
+  fastWeeklyGoal           Int               @default(5) /// дней в неделю для серии WEEKLY, 1..6
+  fastDisclaimerAcceptedAt DateTime? /// «не совет врача» показываем до первого включения
+  fastRemindedOn           DateTime?         @db.Date /// день, за который напоминание о конце окна еды уже ушло
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -549,6 +563,32 @@ model BodyWeight {
 
   /// Повторный ввод за день заменяет значение.
   @@unique([userId, date])
+  @@index([userId, updatedAt]) /// pull офлайн-синка
+}
+
+/// Как считается серия голодания.
+enum FastingStreakMode {
+  DAILY /// дни подряд
+  WEEKLY /// недели, где набрано fastWeeklyGoal дней
+}
+
+/// Одно голодание. Идущее — endedAt = null, такое у пользователя одно.
+model Fast {
+  id       Int    @id @default(autoincrement())
+  /// uuid с клиента: офлайн-синк ссылается на строку по нему, пока нет серверного id
+  clientId String @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId   Int
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  startedAt      DateTime
+  endedAt        DateTime? /// null — идёт
+  targetMinutes  Int /// цель на момент старта: смена режима старые записи не пересчитывает
+  goalNotifiedAt DateTime? /// когда бот написал «цель взята»; сбрасывается при правке начала
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([userId, startedAt])
   @@index([userId, updatedAt]) /// pull офлайн-синка
 }
 

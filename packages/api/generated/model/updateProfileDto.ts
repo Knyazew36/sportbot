@@ -16,10 +16,15 @@ export interface UpdateProfileDto {
   trainingDays?: number[];
   morningTime?: string;
   eveningTime?: string;
-  /** Повторять вопрос без ответа: утренний через 2 часа, вечерний наутро */
+  /**
+     * Не используется: повтора нет, поле шлют старые сборки
+     * @deprecated
+     */
   remindersEnabled?: boolean;
-  /** false — бот не пишет утренний и вечерний вопросы */
+  /** false — бот не пишет утренний вопрос */
   questionsEnabled?: boolean;
+  /** Присылать недельную сводку */
+  weeklySummaryEnabled?: boolean;
   weightAskFrequency?: UpdateProfileDtoWeightAskFrequency;
   /** Показывать таймер отдыха */
   showRestTimer?: boolean;

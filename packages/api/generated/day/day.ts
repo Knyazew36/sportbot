@@ -6,13 +6,11 @@
  */
 import type {
   DayComplexDto,
-  DayControllerEvening200,
   DayControllerFix200,
   DayControllerPickComplex200,
   DayControllerReschedule200,
   DayControllerSkip200,
   DayControllerToday200,
-  DayEveningDto,
   DayFixDto,
   DayRescheduleDto
 } from '../model';
@@ -57,19 +55,6 @@ export const dayControllerSkip = (
       );
     }
   /**
- * @summary Вечерний ответ «потренировался сегодня?»
- */
-export const dayControllerEvening = (
-    dayEveningDto: DayEveningDto,
- ) => {
-      return customInstance<DayControllerEvening200>(
-      {url: `/day/evening`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: dayEveningDto
-    },
-      );
-    }
-  /**
  * @summary Ответ на «напомнить завтра?» после пропуска
  */
 export const dayControllerReschedule = (
@@ -99,6 +84,5 @@ export const dayControllerFix = (
   export type DayControllerTodayResult = NonNullable<Awaited<ReturnType<typeof dayControllerToday>>>
 export type DayControllerPickComplexResult = NonNullable<Awaited<ReturnType<typeof dayControllerPickComplex>>>
 export type DayControllerSkipResult = NonNullable<Awaited<ReturnType<typeof dayControllerSkip>>>
-export type DayControllerEveningResult = NonNullable<Awaited<ReturnType<typeof dayControllerEvening>>>
 export type DayControllerRescheduleResult = NonNullable<Awaited<ReturnType<typeof dayControllerReschedule>>>
 export type DayControllerFixResult = NonNullable<Awaited<ReturnType<typeof dayControllerFix>>>

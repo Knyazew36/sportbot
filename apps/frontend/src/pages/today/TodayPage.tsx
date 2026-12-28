@@ -12,6 +12,7 @@ import { DayQuestions } from './components/DayQuestions'
 import { DoneActions } from './components/DoneActions'
 import { DoneResults } from './components/DoneResults'
 import { ExerciseRail } from './components/ExerciseRail'
+import { FastingBlock } from './components/FastingBlock'
 import { NextUpTile } from './components/NextUpTile'
 import { OtherComplexSheet } from './components/OtherComplexSheet'
 import { PermissionBanner } from './components/PermissionBanner'
@@ -54,10 +55,7 @@ const TodayPage = () => {
                   finishQueued={finishQueued}
                 />
               )}
-              <DayQuestions
-                day={day}
-                onMissed={setSuggestPause}
-              />
+              <DayQuestions day={day} />
               <DayCard
                 day={day}
                 finishQueued={finishQueued}
@@ -72,6 +70,8 @@ const TodayPage = () => {
                   disabled={pick.isPending}
                 />
               )}
+              {/* Без программы главная занята первым шагом — побочное не показываем */}
+              {!empty && <FastingBlock />}
               {complex && <ExerciseRail complex={complex} />}
               {day.state === 'DONE' && day.workout && <DoneResults workoutId={day.workout.id} />}
               {(day.state === 'DONE' || day.state === 'MISSED' || (day.state === 'PAUSE' && !day.pause?.expired)) && (

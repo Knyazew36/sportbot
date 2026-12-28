@@ -26,6 +26,7 @@ const OWN_TABLES = [
   t.stretchExclusions,
   t.stretchSessions,
   t.bodyWeights,
+  t.fasts,
 ] as const;
 
 // Таблицы, где у строк, созданных на телефоне, есть id экрана localId
@@ -116,6 +117,9 @@ const removeByEntity = (tx: Tx, entity: string, ids: string[]) => {
     case 'BodyWeight':
       tx.delete(t.bodyWeights).where(inArray(t.bodyWeights.clientId, ids)).run();
       return;
+    case 'Fast':
+      tx.delete(t.fasts).where(inArray(t.fasts.clientId, ids)).run();
+      return;
     default:
       // Новая сущность на сервере, которой нет в схеме этой версии приложения
       if (__DEV__) console.warn(`[sync] надгробие неизвестной сущности ${entity}`);
@@ -177,6 +181,7 @@ export const applyPull = (db: LocalDb, res: SyncPullResponseDto, syncedAt: strin
     upsertRows(tx, t.stretchExclusions, t.stretchExclusions.clientId, fresh(res.stretchExclusions));
     upsertRows(tx, t.stretchSessions, t.stretchSessions.clientId, fresh(res.stretchSessions));
     upsertRows(tx, t.bodyWeights, t.bodyWeights.clientId, fresh(res.bodyWeights));
+    upsertRows(tx, t.fasts, t.fasts.clientId, fresh(res.fasts ?? []));
 
     for (const { table, rows } of localIds)
       for (const row of rows)

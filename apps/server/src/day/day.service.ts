@@ -13,7 +13,6 @@ import { isDone, WorkoutFull, WorkoutService } from '@/workout/workout.service';
 
 import { DayComplexBriefResponseDto } from './dto/day-complex-brief.response.dto';
 import { DayComplexResponseDto } from './dto/day-complex.response.dto';
-import { DayEveningResponseDto } from './dto/day-evening.response.dto';
 import { DayFixResponseDto } from './dto/day-fix.response.dto';
 import { DayNextResponseDto } from './dto/day-next.response.dto';
 import { DaySkipResponseDto } from './dto/day-skip.response.dto';
@@ -173,8 +172,6 @@ export class DayService {
           }
         : null,
       rescheduleOffered: day?.status === 'MISSED' && !!day.rescheduleOfferedAt,
-      eveningAsked:
-        day?.status === 'PENDING' && !!day.eveningAskedAt && !day.eveningAnswer,
     };
   }
 
@@ -235,22 +232,6 @@ export class DayService {
     return {
       canReschedule: outcome.canReschedule,
       suggestPause: outcome.suggestPause,
-    };
-  }
-
-  /** Вечерний ответ «потренировался?» из приложения. */
-  public async evening(
-    userId: number,
-    yes: boolean,
-  ): Promise<DayEveningResponseDto> {
-    const profile = await this.accounts.profile(userId);
-    const outcome = await this.polls.answerEveningToday(profile, yes);
-    const fresh = await this.accounts.profile(userId);
-    return {
-      done: !!outcome.done,
-      currentStreak: outcome.done?.currentStreak ?? fresh.currentStreak,
-      canReschedule: outcome.missed?.canReschedule ?? false,
-      suggestPause: outcome.missed?.suggestPause ?? false,
     };
   }
 

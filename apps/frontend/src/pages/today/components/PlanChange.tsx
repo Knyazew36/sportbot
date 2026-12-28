@@ -1,4 +1,4 @@
-import { ShuffleIcon } from 'lucide-react'
+import { CalendarXIcon, ShuffleIcon } from 'lucide-react'
 
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
 import { SectionHead } from '@/shared/ui/kit/SectionHead'
@@ -32,6 +32,7 @@ export const PlanChange = ({ canPick, onOpenOther, onSkip }: PlanChangeProps) =>
         onConfirm={onSkip}
         trigger={<SoftButton className='h-auto min-h-12 min-w-0 px-3 py-2 leading-tight whitespace-normal' />}
       >
+        <CalendarXIcon aria-hidden />
         Пропущу
       </ConfirmAction>
     </div>

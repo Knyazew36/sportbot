@@ -38,7 +38,6 @@ const ScheduleForm = ({ profile }: { profile: Profile }) => {
     values: {
       trainingDays: profile.trainingDays,
       morningTime: profile.morningTime,
-      eveningTime: profile.eveningTime,
     },
   });
 
@@ -60,38 +59,19 @@ const ScheduleForm = ({ profile }: { profile: Profile }) => {
         )}
       />
       <ErrorText errors={errors.trainingDays} />
-      <View className="flex-row gap-2">
-        <View className="flex-1">
-          <Controller
-            control={control}
-            name="morningTime"
-            render={({ field }) => (
-              <SoftDateTimeField
-                mode="time"
-                label="Утром"
-                value={field.value}
-                onChange={field.onChange}
-                error={errors.morningTime}
-              />
-            )}
+      <Controller
+        control={control}
+        name="morningTime"
+        render={({ field }) => (
+          <SoftDateTimeField
+            mode="time"
+            label="Утром"
+            value={field.value}
+            onChange={field.onChange}
+            error={errors.morningTime}
           />
-        </View>
-        <View className="flex-1">
-          <Controller
-            control={control}
-            name="eveningTime"
-            render={({ field }) => (
-              <SoftDateTimeField
-                mode="time"
-                label="Вечером"
-                value={field.value}
-                onChange={field.onChange}
-                error={errors.eveningTime}
-              />
-            )}
-          />
-        </View>
-      </View>
+        )}
+      />
       {isDirty && (
         <KeyButton icon={Check} loading={update.isPending} onPress={() => void save()}>
           Сохранить расписание
@@ -109,7 +89,7 @@ const Reminders = ({ profile, viaApp }: { profile: Profile; viaApp: boolean }) =
     update.mutate({ questionsEnabled });
     if (viaApp && questionsEnabled) void ensureNotificationPermission();
   };
-  const toggleReminders = (remindersEnabled: boolean) => update.mutate({ remindersEnabled });
+  const toggleSummary = (weeklySummaryEnabled: boolean) => update.mutate({ weeklySummaryEnabled });
 
   return (
     <RowGroup>
@@ -118,10 +98,10 @@ const Reminders = ({ profile, viaApp }: { profile: Profile; viaApp: boolean }) =
         meta={
           viaApp
             ? profile.questionsEnabled
-              ? 'Уведомления утром и вечером в тренировочные дни'
+              ? 'Уведомление утром в тренировочные дни'
               : 'Выключены: уведомления не приходят'
             : profile.questionsEnabled
-              ? 'Утром спросит, будешь ли тренироваться, вечером — как прошло'
+              ? 'Утром спросит, будешь ли тренироваться'
               : 'Выключены: бот сам не пишет. Тренировочный день без отметки здесь — пропуск'
         }
         onPress={disabled ? undefined : () => toggleQuestions(!profile.questionsEnabled)}
@@ -134,24 +114,18 @@ const Reminders = ({ profile, viaApp }: { profile: Profile; viaApp: boolean }) =
           />
         }
       />
-      {/* Повторять нечего, пока сами напоминания выключены */}
-      {profile.questionsEnabled && (
+      {/* Сводку шлёт только бот */}
+      {!viaApp && (
         <Row
-          title="Повторять"
-          meta={
-            profile.remindersEnabled
-              ? viaApp
-                ? 'Нет отметки — утреннее напоминание повторю через 2 часа'
-                : 'Нет ответа — утреннее напоминание повторю через 2 часа, вечернее наутро'
-              : 'Каждое напоминание приходит один раз'
-          }
-          onPress={disabled ? undefined : () => toggleReminders(!profile.remindersEnabled)}
+          title="Недельная сводка"
+          meta={profile.weeklySummaryEnabled ? 'Бот пришлёт итоги в воскресенье вечером' : 'Выключена'}
+          onPress={disabled ? undefined : () => toggleSummary(!profile.weeklySummaryEnabled)}
           trail={
             <SoftSwitch
-              accessibilityLabel="Повторять"
-              checked={profile.remindersEnabled}
+              accessibilityLabel="Недельная сводка"
+              checked={profile.weeklySummaryEnabled}
               disabled={disabled}
-              onCheckedChange={toggleReminders}
+              onCheckedChange={toggleSummary}
             />
           }
         />
@@ -172,7 +146,7 @@ const AccountReminders = ({ profile }: { profile: Profile }) => {
   );
 };
 
-// Расписание — порт pages/me-section/components/ScheduleSection.tsx: дни, время напоминаний бота и их повтор
+// Расписание — порт pages/me-section/components/ScheduleSection.tsx: дни и время напоминания бота
 export const ScheduleSection = ({ profile, title }: { profile: Profile; title?: string }) => {
   const guest = useIsGuest();
   return (

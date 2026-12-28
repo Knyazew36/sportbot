@@ -13,7 +13,9 @@ import { StatsSummarySection } from '@/widgets/stats/StatsSummarySection'
 import { TonnageSection } from '@/widgets/stats/TonnageSection'
 
 import { AddWorkoutButton } from './components/AddWorkoutButton'
-import { TABS, useTab } from './model/use-tab'
+import { FastingTab } from './components/FastingTab'
+import { useStatsTabs } from './model/use-stats-tabs'
+import { useTab } from './model/use-tab'
 
 // Статистика (frontend-tz, 12): три вопроса, каждый на своей вкладке — «я расту?», «всё ли тело работает?»,
 // «хожу ли регулярно?». С главной в посещения ведёт плашка недели. Вес тела — в профиле. Цифры считает бэк — те же, что в боте.
@@ -21,6 +23,7 @@ import { TABS, useTab } from './model/use-tab'
 const StatsPage = () => {
   const [tab, setTab] = useTab()
   const [period] = usePeriod()
+  const tabs = useStatsTabs()
 
   return (
     <Screen
@@ -30,7 +33,7 @@ const StatsPage = () => {
           <div className='px-gutter'>
             <SoftTabs
               ariaLabel='Раздел статистики'
-              options={TABS}
+              options={tabs}
               value={tab}
               onValueChange={setTab}
               stretch
@@ -64,6 +67,7 @@ const StatsPage = () => {
           <DurationSection period={period} />
         </>
       )}
+      {tab === 'fasting' && <FastingTab />}
     </Screen>
   )
 }

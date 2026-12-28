@@ -7,6 +7,8 @@ export const ROUTES = {
   // Витрина иллюстраций
   UI: '/ui',
   CONCEPT: '/concept',
+  // Превью виджетов голодания для рабочего стола телефона
+  CONCEPT_FASTING_WIDGET: '/concept/fasting-widget',
 
   // Mini App: открывается из бота, пользователь определяется по данным запуска мессенджера
   TODAY: '/today',
@@ -20,6 +22,9 @@ export const ROUTES = {
   STATS_RECORDS: '/stats/records',
   STATS_WORKOUT: '/stats/workouts/:workoutId',
   STATS_DAY: '/stats/days/:date',
+  // Интервальное голодание: таймер с историей и настройка окна
+  FASTING: '/fasting',
+  FASTING_SETUP: '/fasting/setup',
   ME: '/me',
   ME_SECTION: '/me/:section',
   ME_DEVELOPER: '/me/developer',

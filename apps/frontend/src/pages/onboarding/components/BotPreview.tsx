@@ -7,20 +7,18 @@ import { ITEM_VARIANTS } from '../model/motion'
 
 type BotPreviewProps = {
   morningTime: string
-  eveningTime: string
   /** Выбрано «не надо»: сообщения гаснут */
   muted: boolean
 }
 
 // Вместо пояснения — сами сообщения бота, которые придут в тренировочный день
-export const BotPreview = ({ morningTime, eveningTime, muted }: BotPreviewProps) => (
+export const BotPreview = ({ morningTime, muted }: BotPreviewProps) => (
   <div
     aria-hidden
     className={cn('flex flex-col gap-2 transition-opacity duration-300', muted && 'opacity-45')}
   >
     {[
       { time: morningTime, text: 'Сегодня по плану тренировка', side: 'self-start rounded-bl-md' },
-      { time: eveningTime, text: 'Как прошло?', side: 'self-end rounded-br-md' },
     ].map(m => (
       <motion.div
         key={m.text}

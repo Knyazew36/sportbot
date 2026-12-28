@@ -26,13 +26,16 @@ type RingProps = {
   sweep?: { to: number; ms: number };
   /** Цвет дуги, если экран не синий: разминка */
   bar?: string;
+  /** Цвет и плотность дорожки на цветной карточке: чернила экрана там не читаются */
+  track?: string;
+  trackOpacity?: number;
   className?: string;
 };
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 // Кольцо прогресса: value от 0 до 1
-export const Ring = ({ value, size, stroke = 6, sweep, bar, className }: RingProps) => {
+export const Ring = ({ value, size, stroke = 6, sweep, bar, track, trackOpacity = 0.14, className }: RingProps) => {
   const { colors } = useTheme();
   const still = useReducedMotion();
   const radius = (size - stroke) / 2;
@@ -66,8 +69,8 @@ export const Ring = ({ value, size, stroke = 6, sweep, bar, className }: RingPro
         cy={size / 2}
         r={radius}
         strokeWidth={stroke}
-        stroke={colors.ink}
-        opacity={0.14}
+        stroke={track ?? colors.ink}
+        opacity={trackOpacity}
         fill="none"
       />
       <AnimatedCircle

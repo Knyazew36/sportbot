@@ -8,6 +8,8 @@ type RingProps = {
   track?: string
   bar?: string
   ticks?: boolean
+  /** Поле под деления вокруг кольца; у маленького кольца без делений — 0 */
+  inset?: number
   /** Длительность перехода между значениями — под частоту обновления, иначе кольцо отстаёт от цифр */
   transitionMs?: number
   className?: string
@@ -21,10 +23,11 @@ export const Ring = ({
   track = 'var(--sb-rule)',
   bar = 'var(--sb-blue)',
   ticks = true,
+  inset = 10,
   transitionMs = 1000,
   className,
 }: RingProps) => {
-  const r = size / 2 - stroke - 10
+  const r = size / 2 - stroke - inset
   const c = 2 * Math.PI * r
   return (
     <svg

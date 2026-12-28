@@ -26,7 +26,7 @@ export class OnboardingStateResponseDto {
   eveningTime: string;
 
   @ApiProperty({
-    description: 'Повторять вопрос без ответа: утренний через 2 часа, вечерний наутро',
+    description: 'Не используется: повтора нет', deprecated: true,
   })
   remindersEnabled: boolean;
 

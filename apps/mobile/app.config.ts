@@ -143,6 +143,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ['expo-widgets', { widgets: [] }],
       // Локальная база офлайн-режима (src/shared/db)
       'expo-sqlite',
+      // Без системной подложки под кнопками навигации: иначе Android (Samsung) рисует там светлую полосу
+      // поверх фона приложения. Цвет значков по теме ставит <NavigationBar> в ThemeProvider
+      ['expo-navigation-bar', { enforceContrast: false }],
     ],
     experiments: {
       typedRoutes: true,

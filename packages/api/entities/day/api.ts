@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { statsKeys } from '../stats'
 import { PERSIST_GC_TIME } from '../../client'
 import {
-  dayControllerEvening,
   dayControllerFix,
   dayControllerPickComplex,
   dayControllerReschedule,
@@ -51,17 +50,6 @@ export const useSkipDay = () => {
   return useMutation({
     mutationFn: () => dayControllerSkip(),
     meta: { successMessage: 'Записал пропуск' },
-    onSuccess: invalidate,
-  })
-}
-
-/** Вечерний ответ «потренировался сегодня?» */
-export const useEveningAnswer = () => {
-  const invalidate = useInvalidateDay()
-  return useMutation({
-    mutationFn: (yes: boolean) => dayControllerEvening({ yes }),
-    // Итог — засчитано или пропуск — сразу виден на экране дня
-    meta: { skipSuccessToast: true },
     onSuccess: invalidate,
   })
 }

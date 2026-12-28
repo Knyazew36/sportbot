@@ -9,6 +9,7 @@ import {
 } from 'class-validator';
 
 import { SyncMergeBodyWeightDto } from './sync-merge-body-weight.dto';
+import { SyncMergeFastDto } from './sync-merge-fast.dto';
 import { SyncMergeLimitationDto } from './sync-merge-limitation.dto';
 import { SyncMergePauseDto } from './sync-merge-pause.dto';
 import { SyncMergeProgramDto } from './sync-merge-program.dto';
@@ -68,6 +69,18 @@ export class SyncMergeDto {
   @ValidateNested({ each: true })
   @Type(() => SyncMergeStretchSessionDto)
   stretchSessions: SyncMergeStretchSessionDto[];
+
+  @ApiProperty({
+    type: [SyncMergeFastDto],
+    required: false,
+    description: 'Голодания гостя; сборки до голодания поле не шлют',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(SYNC_MERGE_LIMIT)
+  @ValidateNested({ each: true })
+  @Type(() => SyncMergeFastDto)
+  fasts?: SyncMergeFastDto[];
 
   @ApiProperty({
     type: String,

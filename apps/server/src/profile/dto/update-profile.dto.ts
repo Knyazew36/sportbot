@@ -57,18 +57,24 @@ export class UpdateProfileDto {
   eveningTime?: string;
 
   @ApiPropertyOptional({
-    description: 'Повторять вопрос без ответа: утренний через 2 часа, вечерний наутро',
+    description: 'Не используется: повтора нет, поле шлют старые сборки',
+    deprecated: true,
   })
   @IsOptional()
   @IsBoolean()
   remindersEnabled?: boolean;
 
   @ApiPropertyOptional({
-    description: 'false — бот не пишет утренний и вечерний вопросы',
+    description: 'false — бот не пишет утренний вопрос',
   })
   @IsOptional()
   @IsBoolean()
   questionsEnabled?: boolean;
+
+  @ApiPropertyOptional({ description: 'Присылать недельную сводку' })
+  @IsOptional()
+  @IsBoolean()
+  weeklySummaryEnabled?: boolean;
 
   @ApiPropertyOptional({ enum: ['OFF', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'] })
   @IsOptional()

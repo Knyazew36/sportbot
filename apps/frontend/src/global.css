@@ -140,6 +140,8 @@
   --sb-rule: #e2e8f0;
   --sb-tint: color-mix(in oklab, #006eff 9%, transparent);
   --sb-danger: #d92d20;
+  /* Фиолетовый — цвет интервального голодания. Вне палитр, как золото: один и тот же в синей и розовой */
+  --sb-fast: #6a3df0;
   /* Золото — «спасибо» звёздами. Вне палитр: одно и то же в синей и розовой, меняется только со светлой/тёмной */
   --sb-gold: #a8720a;
   --sb-gold-tint: color-mix(in oklab, var(--sb-gold) 12%, transparent);
@@ -231,6 +233,7 @@
   --sb-rule: #1b2740;
   --sb-tint: color-mix(in oklab, #4c97ff 13%, transparent);
   --sb-danger: #ff6b5e;
+  --sb-fast: #a78bfa;
   --sb-positive: #5ee08a;
   --sb-gold: #f2c14e;
   --sb-gold-on-ink: #a8720a;
@@ -653,6 +656,54 @@
     transparent 75%
   );
   animation: sb-live-sheen 6s cubic-bezier(0.45, 0, 0.25, 1) 0.8s infinite;
+}
+
+/* Всё про голодание говорит своим цветом. Внутри блока «голос палитры» подменяется фиолетовым — кнопки, кольца,
+   графики и отметки кита перекрашиваются сами, без отдельных вариантов. Шторки живут в портале: им класс ставим отдельно */
+@utility sb-fast-scope {
+  --sb-blue: var(--sb-fast);
+  --sb-focus: var(--sb-fast);
+  --sb-tint: color-mix(in oklab, var(--sb-fast) 11%, transparent);
+}
+
+/* Баннер голодания: дуга периода наполняется по кругу суток, замирает и гаснет — круг «идёт», пока баннер на экране.
+   Длина дуги задана в долях pathLength=100, поэтому анимация не зависит от размера круга */
+@keyframes sb-fast-arc {
+  0% {
+    stroke-dashoffset: 67;
+    opacity: 1;
+  }
+  45%,
+  82% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@utility sb-fast-arc {
+  animation: sb-fast-arc 4.8s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Фон баннера голодания: свой цвет медленно переливается светлой полосой — баннер живой, его не пролистать. Осветление слабое: текст на нём остаётся читаемым в обеих темах */
+@utility sb-fast-glow {
+  background-image: linear-gradient(
+    115deg,
+    var(--sb-blue) 20%,
+    color-mix(in oklab, var(--sb-blue) 84%, #ffffff) 50%,
+    var(--sb-blue) 80%
+  );
+  background-size: 240% 100%;
+  animation: sb-live-breath 7s ease-in-out infinite alternate;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 }
 
 /* Блик по кнопке «наружу»: редкий проход золотого света — кнопка зовёт, но не мигает.

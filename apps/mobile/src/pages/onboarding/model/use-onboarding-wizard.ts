@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import {
-  ASK_MODE_FIELDS,
   type OnboardingDaysValues,
   type OnboardingGenderValues,
   type OnboardingRemindValues,
@@ -53,12 +52,10 @@ export const useOnboardingWizard = (state: OnboardingState) => {
   // Программу не спрашиваем: ставится первый шаблон витрины («Универсальная»), а выбранная раньше остаётся
   const complete = () => finish.mutateAsync({});
 
-  // Пока время не сохраняли, предлагаем утро в 9:00 и без повторов, а не значения профиля по умолчанию
+  // Пока время не сохраняли, предлагаем утро в 9:00, а не значения профиля по умолчанию
   const saved = state.step > 2;
   const times: OnboardingTimesValues = {
     morningTime: saved ? state.morningTime : '09:00',
-    eveningTime: state.eveningTime,
-    askMode: saved && state.questionsEnabled && state.remindersEnabled ? 'remind' : 'once',
   };
 
   return {
@@ -91,12 +88,11 @@ export const useOnboardingWizard = (state: OnboardingState) => {
       if (values.remind === 'yes') return setStep(SCREEN.times);
       await saveTimes.mutateAsync({
         morningTime: state.morningTime,
-        eveningTime: state.eveningTime,
-        ...ASK_MODE_FIELDS.off,
+        questionsEnabled: false,
       });
       await complete();
     },
-    submitTimes: ({ askMode, ...times }: OnboardingTimesValues) =>
-      saveTimes.mutateAsync({ ...times, ...ASK_MODE_FIELDS[askMode] }).then(complete),
+    submitTimes: (times: OnboardingTimesValues) =>
+      saveTimes.mutateAsync({ ...times, questionsEnabled: true }).then(complete),
   };
 };

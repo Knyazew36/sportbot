@@ -16,27 +16,26 @@ import {
   BodyWeightService,
   WEIGHT_ASK_PERIOD_DAYS,
 } from '@/body-weight/body-weight.service';
+import { FastingService } from '@/fasting/fasting.service';
 import { SportProfile, User } from '@/generated/prisma/client';
 import { PauseService } from '@/pause/pause.service';
 import { ProgramService } from '@/program/program.service';
 import { StatsService } from '@/stats/stats.service';
-import { finishedMessage } from '@/workout/workout.texts';
-import { isDone, WorkoutService } from '@/workout/workout.service';
+import { WorkoutService } from '@/workout/workout.service';
 
 import { PlanDayService } from './plan-day.service';
 import { PollService } from './poll.service';
 
 /** Ключ advisory-lock Postgres для тика крона: два тика не накладываются. */
 const CRON_LOCK_KEY = 20261011;
-const REMIND_AFTER_MS = 2 * 60 * 60 * 1000;
 /** Личная сводка — в воскресенье в 20:00 по времени пользователя. */
 const SUMMARY_MINUTES = 20 * 60;
-/** Столько дней молчания подряд — и бот предлагает снизить частоту. */
-const IGNORED_FOR_OFFER = 2;
 /** Через сколько дней после пропуска бот зовёт вернуться. */
 const COMEBACK_AFTER_DAYS = 2;
 /** Не чаще одного зова за столько дней. */
 const COMEBACK_GAP_DAYS = 5;
+/** Позже этого времени утренний вопрос уже неуместен. */
+const MORNING_UNTIL_MINUTES = 20 * 60;
 /** Тихие часы для не запрошенных пользователем сообщений: вес, возврат. */
 const QUIET_FROM_MINUTES = 22 * 60;
 
@@ -62,6 +61,7 @@ export class PlanCronService {
     private readonly pauses: PauseService,
     private readonly weights: BodyWeightService,
     private readonly stats: StatsService,
+    private readonly fasting: FastingService,
   ) {}
 
   @Cron(CronExpression.EVERY_MINUTE)
@@ -134,49 +134,24 @@ export class PlanCronService {
     const yesterday = addDays(today, -1);
     const minutes = localMinutes(timeZone, now);
     const morning = hhmmToMinutes(profile.morningTime);
-    const evening = hhmmToMinutes(profile.eveningTime);
     let actions = 0;
 
     // Закрытие дня: незавершённые тренировки прошлых дат
-    for (const result of await this.workouts.autoCloseStale(profile, today)) {
-      await this.sender.send(user, finishedMessage(result));
-      actions++;
-    }
+    // Итог не присылаем: он виден в истории, а лишнее сообщение — шум
+    const closed = await this.workouts.autoCloseStale(profile, today);
+    actions += closed.length;
 
     // Пропуск — тренировочный день без тренировки, вопросы тут ни при чём. Сутки после дня
     // оставлены, чтобы успеть отметить вчерашнюю тренировку
     const overdue = await this.prisma.planDay.findMany({
       where: { userId, status: 'PENDING', date: { lt: yesterday } },
-      select: {
-        id: true,
-        morningAskedAt: true,
-        eveningAskedAt: true,
-        morningAnswer: true,
-        eveningAnswer: true,
-      },
+      select: { id: true },
     });
     for (const day of overdue) {
       const result = await this.planDays.markMissed(userId, day.id);
       // Предложение паузы — тоже вопрос: кто их выключил, тому бот сам не пишет
       if (result.suggestPause && profile.questionsEnabled)
         await this.sender.send(user, this.pauses.offerMessage());
-      // Вопросы задавались, ответов нет: после двух таких дней предлагаем писать реже
-      const ignored =
-        profile.questionsEnabled &&
-        !day.morningAnswer &&
-        !day.eveningAnswer &&
-        (day.morningAskedAt || day.eveningAskedAt);
-      if (result.changed && ignored) {
-        const { ignoredInRow } = await this.prisma.sportProfile.update({
-          where: { userId },
-          data: { ignoredInRow: { increment: 1 } },
-          select: { ignoredInRow: true },
-        });
-        if (ignoredInRow === IGNORED_FOR_OFFER && !result.suggestPause) {
-          await this.sender.send(user, this.polls.lessOftenMessage());
-          this.logger.log(`Предложено писать реже: userId=${userId}`);
-        }
-      }
       this.logger.log(
         `Просроченный день → MISSED: planDayId=${day.id}, userId=${userId}`,
       );
@@ -200,42 +175,18 @@ export class PlanCronService {
 
     // День плана не зависит от вопросов: по нему считается пропуск, а вопросы — только стимул
     actions += await this.trainingDayStep(profile, today);
-    if (profile.questionsEnabled) {
-      actions += await this.morningStep(
-        profile,
-        today,
-        minutes,
-        morning,
-        evening,
-        now,
-      );
-      actions += await this.eveningStep(profile, today, minutes, evening);
-    }
+    if (profile.questionsEnabled)
+      actions += await this.morningStep(profile, today, minutes, morning, now);
 
-    // Напоминание наутро: вчера вечером вопрос задан, ответа нет
-    if (
-      profile.questionsEnabled &&
-      profile.remindersEnabled &&
-      minutes >= morning
-    ) {
-      const { count } = await this.prisma.planDay.updateMany({
-        where: {
-          userId,
-          date: yesterday,
-          status: 'PENDING',
-          eveningAskedAt: { not: null },
-          eveningAnswer: null,
-          eveningRemindedAt: null,
-        },
-        data: { eveningRemindedAt: now },
-      });
-      if (count) {
-        const day = await this.planDays.find(userId, yesterday);
-        if (day)
-          await this.sender.send(user, this.polls.eveningMessage(day.id, true));
-        this.logger.log(`Напоминание наутро: userId=${userId}`);
-        actions++;
-      }
+    // Голодание: конец окна еды и взятая цель. Настроил сам — тихие часы и выключенные вопросы не мешают
+    for (const message of await this.fasting.dueReminders(
+      profile,
+      today,
+      minutes,
+      now,
+    )) {
+      await this.sender.send(user, message);
+      actions++;
     }
 
     // Вопрос о весе тела
@@ -256,6 +207,7 @@ export class PlanCronService {
     // Личная сводка: воскресенье вечером, один раз за неделю
     const monday = weekStart(today);
     if (
+      profile.weeklySummaryEnabled &&
       weekdayOf(today) === 0 &&
       minutes >= SUMMARY_MINUTES &&
       profile.weeklySummarySentOn?.getTime() !== monday.getTime()
@@ -341,7 +293,6 @@ export class PlanCronService {
     today: Date,
     minutes: number,
     morning: number,
-    evening: number,
     now: Date,
   ): Promise<number> {
     const { user, userId } = profile;
@@ -373,8 +324,8 @@ export class PlanCronService {
           ? complex.exercises.length
           : complex._count.exercises
         : null;
-      // Первый запуск закончен сегодня уже после утреннего времени: вопрос и его повтор
-      // не шлём — экран «настройка закончена» сам предлагает тренировку. Вечерний остаётся.
+      // Первый запуск закончен сегодня уже после утреннего времени: вопрос не шлём — экран
+      // «настройка закончена» сам предлагает тренировку.
       const { onboardedAt, timeZone } = profile;
       const setupAfterMorning =
         !!onboardedAt &&
@@ -384,20 +335,19 @@ export class PlanCronService {
         where: { id: day.id, status: 'PENDING', morningAskedAt: null },
         data: {
           morningAskedAt: now,
-          ...(setupAfterMorning && { morningRemindedAt: now }),
           suggestedComplexId: day.suggestedComplexId ?? complex?.id ?? null,
         },
       });
       if (!count) return 0;
       // Сервер простоял до вечера или тренировка уже идёт — утренний вопрос неуместен
       const started = await this.workouts.current(userId);
-      if (minutes >= evening || started || setupAfterMorning) return 0;
+      if (minutes >= MORNING_UNTIL_MINUTES || started || setupAfterMorning)
+        return 0;
       await this.sender.send(
         user,
         this.polls.morningMessage(
           day.id,
           complex?.name ?? null,
-          false,
           exerciseCount,
         ),
       );
@@ -405,39 +355,12 @@ export class PlanCronService {
       return 1;
     }
 
-    // Одно повторное напоминание через 2 часа, в тот же день
-    if (
-      profile.remindersEnabled &&
-      !day.morningAnswer &&
-      !day.morningRemindedAt &&
-      minutes < evening &&
-      now.getTime() - day.morningAskedAt.getTime() >= REMIND_AFTER_MS
-    ) {
-      const { count } = await this.prisma.planDay.updateMany({
-        where: {
-          id: day.id,
-          status: 'PENDING',
-          morningAnswer: null,
-          morningRemindedAt: null,
-        },
-        data: { morningRemindedAt: now },
-      });
-      if (!count || (await this.workouts.current(userId))) return 0;
-      await this.sender.send(
-        user,
-        this.polls.morningMessage(day.id, null, true),
-      );
-      this.logger.log(
-        `Повтор утреннего вопроса: planDayId=${day.id}, userId=${userId}`,
-      );
-      return 1;
-    }
     return 0;
   }
 
   /**
-   * Тренировочный день заводится с начала суток, молча. Тренировка (из приложения или ответом
-   * «да» на вечерний вопрос) закроет его, без неё он станет пропуском.
+   * Тренировочный день заводится с начала суток, молча. Тренировка закроет его,
+   * без неё он станет пропуском.
    */
   private async trainingDayStep(
     profile: ProfileWithUser,
@@ -452,37 +375,6 @@ export class PlanCronService {
     });
     if (!count) return 0;
     this.logger.log(`Тренировочный день заведён: userId=${userId}`);
-    return 1;
-  }
-
-  private async eveningStep(
-    profile: ProfileWithUser,
-    today: Date,
-    minutes: number,
-    evening: number,
-  ): Promise<number> {
-    const { user, userId } = profile;
-    if (minutes < evening) return 0;
-    const { count } = await this.prisma.planDay.updateMany({
-      where: { userId, date: today, status: 'PENDING', eveningAskedAt: null },
-      data: { eveningAskedAt: new Date() },
-    });
-    if (!count) return 0;
-    const day = await this.planDays.find(userId, today);
-    if (!day) return 0;
-    const workout = await this.workouts.current(userId);
-    // Детальная тренировка начата — спрашиваем, закончена ли; иначе — была ли вообще
-    const message =
-      workout?.mode === 'DETAILED'
-        ? this.polls.unfinishedMessage({
-            id: workout.id,
-            complexName: workout.complexName,
-            done: workout.exercises.filter(isDone).length,
-            total: workout.exercises.length,
-          })
-        : this.polls.eveningMessage(day.id);
-    await this.sender.send(user, message);
-    this.logger.log(`Вечерний вопрос: planDayId=${day.id}, userId=${userId}`);
     return 1;
   }
 }

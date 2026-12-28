@@ -20,7 +20,10 @@ export interface OnboardingStateResponseDto {
   trainingDays: number[];
   morningTime: string;
   eveningTime: string;
-  /** Повторять вопрос без ответа: утренний через 2 часа, вечерний наутро */
+  /**
+     * Не используется: повтора нет
+     * @deprecated
+     */
   remindersEnabled: boolean;
   /** false — бот не пишет утренний и вечерний вопросы */
   questionsEnabled: boolean;

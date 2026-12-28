@@ -75,6 +75,7 @@ export class SyncPullService {
       stretchExclusions,
       stretchSessions,
       bodyWeights,
+      fasts,
       deleted,
     ] = await Promise.all([
       // Профиль — одна строка, отдаём всегда: аватар и пояс живут не только в ней,
@@ -143,6 +144,7 @@ export class SyncPullService {
       this.prisma.stretchExclusion.findMany({ where: { userId, ...changed } }),
       this.prisma.stretchSession.findMany({ where: { userId, ...changed } }),
       this.prisma.bodyWeight.findMany({ where: { userId, ...changed } }),
+      this.prisma.fast.findMany({ where: { userId, ...changed } }),
       full
         ? Promise.resolve([])
         : this.prisma.syncTombstone.findMany({
@@ -165,7 +167,16 @@ export class SyncPullService {
         eveningTime: profile.eveningTime,
         remindersEnabled: profile.remindersEnabled,
         questionsEnabled: profile.questionsEnabled,
+        weeklySummaryEnabled: profile.weeklySummaryEnabled,
         weightAskFrequency: profile.weightAskFrequency,
+        fastingEnabled: profile.fastingEnabled,
+        fastStart: profile.fastStart,
+        fastMinutes: profile.fastMinutes,
+        fastRemindBefore: profile.fastRemindBefore,
+        fastRemindGoal: profile.fastRemindGoal,
+        fastStreakMode: profile.fastStreakMode,
+        fastWeeklyGoal: profile.fastWeeklyGoal,
+        fastDisclaimerAcceptedAt: timeOrNull(profile.fastDisclaimerAcceptedAt),
         activeProgramId: profile.activeProgramId,
         activeProgramClientId: profile.activeProgram?.clientId ?? null,
         nextComplexId: profile.nextComplexId,
@@ -352,6 +363,14 @@ export class SyncPullService {
         date: dayOf(b.date),
         value: Number(b.value),
         updatedAt: timeOf(b.updatedAt),
+      })),
+      fasts: fasts.map((f) => ({
+        id: f.id,
+        clientId: f.clientId,
+        startedAt: timeOf(f.startedAt),
+        endedAt: timeOrNull(f.endedAt),
+        targetMinutes: f.targetMinutes,
+        updatedAt: timeOf(f.updatedAt),
       })),
       deleted,
     };

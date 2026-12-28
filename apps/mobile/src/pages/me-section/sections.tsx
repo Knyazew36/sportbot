@@ -8,6 +8,7 @@ import { HealthSection } from '@/features/health-connect/HealthSection';
 import type { MeSectionSlug } from '@/shared/config/me-sections';
 import { SoftSection } from '@/shared/ui/kit/SoftSection';
 
+import { FastingEntry } from '@/widgets/fasting/FastingEntry';
 import { LegalLinks } from '@/widgets/legal-links/LegalLinks';
 
 import { AboutSection } from './components/AboutSection';
@@ -45,6 +46,7 @@ export const SECTION_ITEMS: Record<MeSectionSlug, MeItem[]> = {
   ],
   body: [
     { title: 'Вес тела', render: (p, title) => <BodyWeightSection profile={p} title={title} /> },
+    { title: 'Интервальное голодание', render: (_, title) => <FastingEntry title={title} /> },
     ...(HEALTH_SUPPORTED
       ? [{ title: 'Часы и пульс', render: (_: Profile, title?: string) => <HealthSection title={title} /> }]
       : []),

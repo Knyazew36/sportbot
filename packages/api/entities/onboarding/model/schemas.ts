@@ -20,20 +20,8 @@ export const onboardingRemindSchema = z.object({
 })
 export type OnboardingRemindValues = z.infer<typeof onboardingRemindSchema>
 
-// Шаг 2, если напоминать: время вопросов бота и повторять ли их без ответа
+// Шаг 2, если напоминать: время вопроса бота
 export const onboardingTimesSchema = z.object({
   morningTime: z.string().trim().regex(TIME, 'Время в формате ЧЧ:ММ'),
-  eveningTime: z.string().trim().regex(TIME, 'Время в формате ЧЧ:ММ'),
-  askMode: z.enum(['remind', 'once'], { message: 'Выбери, повторять ли' }),
 })
 export type OnboardingTimesValues = z.infer<typeof onboardingTimesSchema>
-
-// «Не писать» выбирают на экране «Напоминать?», а не среди режимов времени
-export type AskMode = OnboardingTimesValues['askMode'] | 'off'
-
-// Один выбор на экране — два флага в API. При «не писать» напоминания не трогаем
-export const ASK_MODE_FIELDS: Record<AskMode, { questionsEnabled: boolean; remindersEnabled?: boolean }> = {
-  remind: { questionsEnabled: true, remindersEnabled: true },
-  once: { questionsEnabled: true, remindersEnabled: false },
-  off: { questionsEnabled: false },
-}

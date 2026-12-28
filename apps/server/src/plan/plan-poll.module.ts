@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { BodyWeightModule } from '@/body-weight/body-weight.module';
+import { FastingModule } from '@/fasting/fasting.module';
 import { PauseModule } from '@/pause/pause.module';
 import { ProgramModule } from '@/program/program.module';
 import { StatsModule } from '@/stats/stats.module';
@@ -22,6 +23,7 @@ import { PollService } from './poll.service';
     ProgramModule,
     PauseModule,
     BodyWeightModule,
+    FastingModule,
     StatsModule,
   ],
   providers: [PollService, PlanBot, PlanCronService],
