@@ -98,6 +98,8 @@ export const haptic = {
   error: () => quiet(feedback()?.notificationOccurred?.('error')),
   /** Нажатие кнопки, смена раздела меню */
   tap: () => quiet(feedback()?.impactOccurred?.('light')),
+  /** Шаг под пальцем: деление круга. Заметнее select — тот в Telegram под рукой почти не слышен */
+  step: () => quiet(feedback()?.impactOccurred?.('medium')),
   /** Смена выбора: сегмент, тумблер */
   select: () => quiet(feedback()?.selectionChanged?.()),
   /** Вне мессенджера — через браузер, если он умеет */

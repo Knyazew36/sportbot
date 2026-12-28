@@ -1,6 +1,6 @@
 import { FlagIcon, TimerIcon, UtensilsIcon } from 'lucide-react'
 
-import { type KeyboardEvent, type PointerEvent, useRef } from 'react'
+import { type KeyboardEvent, type PointerEvent, useEffect, useRef } from 'react'
 
 import { eatingStart, formatFastDuration, MINUTES_IN_DAY, toDayMinutes } from '@sportbot/api/entities/fasting'
 import { cn } from '@/shared/lib/utils'
@@ -93,7 +93,7 @@ type WindowDialProps = {
 }
 
 // Круг суток, как «Сон» в будильнике: дуга — голод. Дугу тянут целиком, край — чтобы изменить длину.
-// Страница под кругом прокручивается как обычно: жесты перехватывают только дуга и края
+// Страница прокручивается за центр круга и вокруг него: жесты перехватывает только само кольцо
 export const WindowDial = ({ value, onChange, className }: WindowDialProps) => {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useRef<{ grip: Grip; grabbedAt: number; origin: FastWindow } | null>(null)
@@ -112,7 +112,7 @@ export const WindowDial = ({ value, onChange, className }: WindowDialProps) => {
 
   const apply = (next: FastWindow) => {
     if (sameWindow(next, value)) return
-    haptic.select()
+    haptic.step()
     onChange(next)
   }
 
@@ -136,6 +136,18 @@ export const WindowDial = ({ value, onChange, className }: WindowDialProps) => {
     drag.current = null
   }
 
+  // touch-action на частях SVG слушают не все движки (WebView мессенджеров, старый Safari): палец на дуге
+  // прокручивал страницу, и жест обрывался. Пока круг тянут, прокрутку отменяем сами — слушатель не пассивный
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const block = (event: TouchEvent) => {
+      if (drag.current && event.cancelable) event.preventDefault()
+    }
+    node.addEventListener('touchmove', block, { passive: false })
+    return () => node.removeEventListener('touchmove', block)
+  }, [])
+
   return (
     <div
       ref={ref}
@@ -154,6 +166,8 @@ export const WindowDial = ({ value, onChange, className }: WindowDialProps) => {
           stroke='currentColor'
           strokeOpacity={0.07}
           strokeWidth={DIAL.band}
+          // Всё кольцо, а не только дуга: палец рядом с краем дуги не должен утащить страницу
+          className='touch-none'
         />
         {HOURS.map(hour => {
           const major = hour % 6 === 0
