@@ -34,8 +34,8 @@ export const TransferGate = ({ userId }: { userId: number }) => {
           Повторить
         </KeyButton>
         {/* Пока неизвестно, легла ли копия, отменить нечем — можно только выйти: отметка останется */}
-        <SoftButton variant="ghost" onPress={problem === 'reset' ? cancel : logout}>
-          {problem === 'reset' ? 'Отменить' : 'Выйти'}
+        <SoftButton variant="ghost" onPress={problem === 'move' ? logout : cancel}>
+          {problem === 'move' ? 'Выйти' : 'Отменить'}
         </SoftButton>
       </View>
     </Screen>

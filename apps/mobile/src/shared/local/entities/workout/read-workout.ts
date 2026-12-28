@@ -135,7 +135,8 @@ const timingOf = ({ row, items }: LoadedWorkout) =>
 
 /**
  * Прошлый результат: последняя засчитанная тренировка с этим упражнением и подходами —
- * как lastResult на сервере (последняя по дате)
+ * последняя по дате того же вида (суперсет / отдельно), чтобы цель по весу не считалась от чужого.
+ * Того же вида не было — берём любую: хоть какой-то ориентир
  */
 const lastResultOf = (db: Reader, exerciseIds: number[]) => {
   if (!exerciseIds.length) return () => null;
@@ -159,10 +160,11 @@ const lastResultOf = (db: Reader, exerciseIds: number[]) => {
         .all()
     : [];
   const setsOf = (clientId: string) => sets.filter((s) => s.workoutExerciseClientId === clientId);
-  return (exerciseId: number) => {
-    const found = rows
+  return (exerciseId: number, superset: boolean) => {
+    const done = rows
       .filter((r) => r.item.exerciseId === exerciseId && setsOf(r.item.clientId).length)
-      .sort((a, b) => b.date.localeCompare(a.date) || b.startedAt.localeCompare(a.startedAt))[0];
+      .sort((a, b) => b.date.localeCompare(a.date) || b.startedAt.localeCompare(a.startedAt));
+    const found = done.find((r) => (r.item.superset !== null) === superset) ?? done[0];
     if (!found) return null;
     const foundSets = setsOf(found.item.clientId);
     const rests = exerciseRests(foundSets);
@@ -248,7 +250,7 @@ export const workoutView = (db: Reader, loaded: LoadedWorkout): Workout | null =
             reserve: s.reserve,
             restBeforeSeconds: restBefore.get(s.clientId) ?? null,
           })),
-          last: last(item.exerciseId),
+          last: last(item.exerciseId, item.superset !== null),
         };
       }),
       settings: {
@@ -319,7 +321,11 @@ export const readSummary = (db: LocalDb, id: number): WorkoutSummary | null =>
     const exerciseIds = [...new Set(loaded.items.filter((i) => i.sets.length).map((i) => i.exerciseId))];
     const history = exerciseIds.length
       ? db
-          .select({ exerciseId: workoutExercises.exerciseId, clientId: workoutExercises.clientId })
+          .select({
+            exerciseId: workoutExercises.exerciseId,
+            clientId: workoutExercises.clientId,
+            superset: workoutExercises.superset,
+          })
           .from(workoutExercises)
           .innerJoin(workouts, eq(workouts.clientId, workoutExercises.workoutClientId))
           .where(
@@ -369,10 +375,17 @@ export const readSummary = (db: LocalDb, id: number): WorkoutSummary | null =>
       records: workoutRecords(
         loaded.items.map((item) => {
           const exercise = lookup.get(item.exerciseId);
-          return { exerciseId: item.exerciseId, name: exercise.name, measure: exercise.measure, sets: item.sets };
+          return {
+            exerciseId: item.exerciseId,
+            name: exercise.name,
+            measure: exercise.measure,
+            sets: item.sets,
+            superset: item.superset !== null,
+          };
         }),
         history.map((h) => ({
           exerciseId: h.exerciseId,
+          superset: h.superset !== null,
           sets: historySets.filter((s) => s.workoutExerciseClientId === h.clientId),
         })),
       ),

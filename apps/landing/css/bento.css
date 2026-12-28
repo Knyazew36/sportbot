@@ -1,0 +1,647 @@
+/* Секция «Что внутри». Разметка по умолчанию — финальное состояние демо;
+   стартовые состояния включаются только под .bento-anim (ставит js/bento.js, если движение разрешено). */
+
+.bento-head {
+  display: grid;
+  gap: 16px;
+  max-width: 920px;
+  margin-bottom: clamp(32px, 5vw, 64px);
+}
+.bento-head .lead {
+  max-width: 620px;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 1.3vw, 16px);
+}
+.bento-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 320px;
+  overflow: clip;
+}
+.bento-desc {
+  margin-top: 10px;
+  max-width: 46ch;
+  font-size: 15px;
+  opacity: 0.7;
+  text-wrap: pretty;
+}
+.bento-demo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding-top: 24px;
+}
+
+@media (min-width: 640px) {
+  .bento-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .bento-tile {
+    grid-column: span 3;
+  }
+  .bento-tile--bot,
+  .bento-tile--library,
+  .bento-tile--friends,
+  .bento-tile--offline {
+    grid-column: span 6;
+  }
+}
+@media (min-width: 1024px) {
+  .bento-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .bento-tile--bot,
+  .bento-tile--library {
+    grid-column: span 7;
+  }
+  .bento-tile--streak,
+  .bento-tile--records {
+    grid-column: span 5;
+  }
+  .bento-tile--programs,
+  .bento-tile--skip,
+  .bento-tile--friends {
+    grid-column: span 4;
+  }
+  .bento-tile--offline {
+    grid-column: span 12;
+  }
+}
+
+/* ── Бот пишет первым ───────────────────────────────────────────────────── */
+
+.bento-chat {
+  gap: 12px;
+}
+.bento-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: min(100%, 360px);
+  transform-origin: left bottom;
+  transition:
+    opacity 300ms var(--ease-enter),
+    transform 500ms var(--ease-soft);
+}
+.bento-msg__time {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.bento-bubble {
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+.bento-replies {
+  display: flex;
+  gap: 6px;
+}
+.bento-reply {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-width: 76px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+.bento-reply--yes::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--mint-deep);
+  transition: opacity 300ms;
+}
+.bento-msg--3 {
+  align-self: flex-end;
+  transform-origin: right bottom;
+}
+.bento-anim .bento-msg {
+  opacity: 0;
+  transform: scale(0.9);
+}
+.bento-anim .bento-reply--yes::before {
+  opacity: 0;
+}
+.bento-anim .bento-chat[data-step='1'] .bento-msg--1,
+.bento-anim .bento-chat[data-step='2'] .bento-msg:not(.bento-msg--3),
+.bento-anim .bento-chat[data-step='3'] .bento-msg:not(.bento-msg--3),
+.bento-anim .bento-chat[data-step='4'] .bento-msg {
+  opacity: 1;
+  transform: none;
+}
+.bento-anim .bento-chat:is([data-step='3'], [data-step='4']) .bento-reply--yes::before {
+  opacity: 1;
+}
+
+/* ── Серия ──────────────────────────────────────────────────────────────── */
+
+.bento-streak {
+  gap: 18px;
+}
+.bento-streak__count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 14px;
+}
+.bento-streak__num {
+  min-width: 1.1em;
+  font-size: clamp(96px, 11vw, 160px);
+  line-height: 0.85;
+}
+.bento-streak__cap {
+  max-width: 10ch;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.bento-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 320px;
+}
+.bento-cal i {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background: color-mix(in oklab, currentColor 10%, transparent);
+}
+.bento-cal i.is-done::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #0a0a0a;
+  transition:
+    opacity 200ms calc(var(--i) * 40ms),
+    transform 400ms var(--ease-punch) calc(var(--i) * 40ms);
+}
+.bento-anim [data-bento='streak']:not(.is-live) .bento-cal i.is-done::after {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+/* ── Рекорды ────────────────────────────────────────────────────────────── */
+
+.bento-records__chip {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+.bento-records__chip .chip {
+  transition:
+    opacity 300ms 1500ms,
+    transform 400ms var(--ease-soft) 1500ms;
+}
+.bento-chart {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.bento-chart__line {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1400ms var(--ease-soft);
+}
+.bento-chart__dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 500ms var(--ease-punch) 1200ms;
+}
+.bento-records__nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 20px 0 0;
+}
+.bento-records__nums div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+.bento-records__nums dt {
+  font-size: 13px;
+  opacity: 0.6;
+}
+.bento-records__nums dd {
+  margin: 0;
+  font-size: clamp(36px, 4vw, 52px);
+}
+.bento-anim [data-bento='records']:not(.is-live) .bento-chart__line {
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.bento-anim [data-bento='records']:not(.is-live) .bento-chart__dot {
+  transform: scale(0);
+}
+.bento-anim [data-bento='records']:not(.is-live) .bento-records__chip .chip {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* ── Справочник ─────────────────────────────────────────────────────────── */
+
+.bento-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 560px;
+}
+.bento-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bento-stats__num {
+  font-size: clamp(50px, 6.4vw, 96px);
+}
+.bento-stats__cap {
+  font-size: 13px;
+  opacity: 0.6;
+}
+.bento-tape {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+.bento-tape__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* бегущая лента: выходит к краям плитки, обрезает её скругление */
+.bento-anim .bento-tape {
+  margin-inline: calc(clamp(20px, 2.4vw, 32px) * -1);
+}
+.bento-anim .bento-tape__row {
+  display: flex;
+  width: max-content;
+  animation: bento-marquee 50s linear infinite;
+  animation-play-state: paused;
+}
+.bento-anim .bento-tape__row--back {
+  animation-direction: reverse;
+}
+.bento-anim .bento-tape__list {
+  flex-wrap: nowrap;
+  padding-right: 8px;
+}
+.bento-anim .is-visible .bento-tape__row {
+  animation-play-state: running;
+}
+.bento-anim .bento-tape:hover .bento-tape__row {
+  animation-play-state: paused;
+}
+@keyframes bento-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── Готовые программы ──────────────────────────────────────────────────── */
+
+.bento-stack {
+  position: relative;
+  height: 156px;
+}
+.bento-prog {
+  position: absolute;
+  inset: auto 0 0;
+  height: 124px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  border-radius: var(--r-tile);
+  background: var(--sheet);
+  /* кольцо цвета подложки вместо тени: иначе карточки стопки сливаются */
+  outline: 3px solid color-mix(in oklab, var(--blue) 9%, var(--paper));
+  transform-origin: center top;
+  transition: transform 600ms var(--ease-soft);
+}
+.bento-prog[data-pos='0'] {
+  z-index: 3;
+}
+.bento-prog[data-pos='1'] {
+  z-index: 2;
+  transform: translateY(-16px) scale(0.94) rotate(2.5deg);
+}
+.bento-prog[data-pos='2'] {
+  z-index: 1;
+  transform: translateY(-30px) scale(0.88) rotate(-2.5deg);
+}
+.bento-prog.is-leaving {
+  animation: bento-leave 700ms var(--ease-soft);
+}
+@keyframes bento-leave {
+  0% {
+    z-index: 4;
+    transform: none;
+  }
+  45% {
+    z-index: 4;
+    transform: translate(46%, -10px) rotate(9deg) scale(0.94);
+  }
+  46% {
+    z-index: 0;
+  }
+  100% {
+    transform: translateY(-30px) scale(0.88) rotate(-2.5deg);
+  }
+}
+.bento-prog__name {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.bento-prog__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.bento-prog__tags,
+.bento-prog__queue {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bento-prog__tags span {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ink-6);
+  font-size: 12px;
+  font-weight: 500;
+}
+.bento-prog__queue small {
+  margin-right: 2px;
+  font-size: 11px;
+  opacity: 0.55;
+}
+.bento-prog__queue b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink-6);
+  font-size: 12px;
+}
+.bento-prog__queue b:first-of-type {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ── Пропуск без вины ───────────────────────────────────────────────────── */
+
+.bento-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 0;
+}
+.bento-week__capsule {
+  grid-area: 1 / 5 / 2 / 8;
+  border-radius: 999px;
+  background: var(--sheet);
+  transform-origin: left center;
+  transition: transform 800ms var(--ease-soft) 500ms;
+}
+.bento-day {
+  grid-row: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-block: 6px;
+}
+.bento-day:nth-of-type(2) {
+  grid-column: 1;
+}
+.bento-day:nth-of-type(3) {
+  grid-column: 2;
+}
+.bento-day:nth-of-type(4) {
+  grid-column: 3;
+}
+.bento-day:nth-of-type(5) {
+  grid-column: 4;
+}
+.bento-day:nth-of-type(6) {
+  grid-column: 5;
+}
+.bento-day:nth-of-type(7) {
+  grid-column: 6;
+}
+.bento-day:nth-of-type(8) {
+  grid-column: 7;
+}
+.bento-day__dot {
+  display: grid;
+  place-items: center;
+  width: min(36px, 100% - 4px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.bento-day__dot svg {
+  width: 60%;
+  height: 60%;
+}
+.bento-day--done .bento-day__dot {
+  background: #0a0a0a;
+  color: var(--rest);
+}
+.bento-day--miss .bento-day__dot {
+  background: color-mix(in oklab, #000 9%, transparent);
+  color: color-mix(in oklab, #000 55%, transparent);
+}
+.bento-day__name {
+  font-size: 11px;
+  font-weight: 500;
+}
+.bento-skip__cap {
+  margin-top: 8px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 700;
+  transition: opacity 400ms 900ms;
+}
+.bento-anim [data-bento='skip']:not(.is-live) .bento-week__capsule {
+  transform: scaleX(0);
+}
+.bento-anim [data-bento='skip']:not(.is-live) .bento-skip__cap {
+  opacity: 0;
+}
+
+/* ── Друзья ─────────────────────────────────────────────────────────────── */
+
+.bento-friends {
+  width: 100%;
+  max-width: 340px;
+  margin-inline: auto;
+}
+.bento-link {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.bento-link__dot {
+  offset-path: path('M50 44Q100 -8 150 44Q200 -8 250 44');
+}
+.bento-anim .bento-link__dot {
+  animation: bento-fly 3.6s var(--ease-soft) infinite alternate;
+  animation-play-state: paused;
+}
+.bento-anim .is-visible .bento-link__dot {
+  animation-play-state: running;
+}
+@keyframes bento-fly {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+.bento-friends__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bento-friend {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.bento-friend__ava {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 700;
+}
+.bento-friend__ava--mint {
+  background: var(--mint);
+  color: #000;
+}
+.bento-friend__ava--rest {
+  background: var(--rest);
+  color: #000;
+}
+.bento-friend__ava--ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+.bento-friend__pill {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: -8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--sheet);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.bento-friend__pill b {
+  font-size: 17px;
+}
+
+/* ── Офлайн ─────────────────────────────────────────────────────────────── */
+
+.bento-tile--offline {
+  min-height: 180px;
+  justify-content: space-between;
+  gap: 24px;
+}
+.bento-offline__text .bento-desc {
+  max-width: 58ch;
+}
+.bento-offline__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.bento-sync {
+  display: grid;
+  justify-items: start;
+  max-width: 100%;
+}
+.bento-sync__pill {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: #000;
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 300ms,
+    transform 500ms var(--ease-soft);
+}
+.bento-sync__pill svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.bento-sync__pill--wait {
+  background: var(--rest);
+}
+.bento-sync__pill--send {
+  background: color-mix(in oklab, var(--ink) 8%, var(--sheet));
+}
+.bento-sync__pill--done {
+  background: var(--mint);
+}
+.bento-sync[data-state='0'] .bento-sync__pill--wait,
+.bento-sync[data-state='1'] .bento-sync__pill--send,
+.bento-sync[data-state='2'] .bento-sync__pill--done {
+  opacity: 1;
+  transform: none;
+}
+@media (min-width: 1024px) {
+  .bento-tile--offline {
+    flex-direction: row;
+    align-items: center;
+  }
+  .bento-offline__side {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+  .bento-sync {
+    justify-items: end;
+  }
+}

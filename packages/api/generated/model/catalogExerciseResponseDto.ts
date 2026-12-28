@@ -8,6 +8,7 @@ import type { CatalogExerciseResponseDtoEquipment } from './catalogExerciseRespo
 import type { CatalogExerciseResponseDtoMeasure } from './catalogExerciseResponseDtoMeasure';
 import type { CatalogExerciseResponseDtoWeightMode } from './catalogExerciseResponseDtoWeightMode';
 import type { CatalogRefResponseDto } from './catalogRefResponseDto';
+import type { CatalogVariantResponseDto } from './catalogVariantResponseDto';
 import type { ImageCreditResponseDto } from './imageCreditResponseDto';
 
 export interface CatalogExerciseResponseDto {
@@ -43,6 +44,8 @@ export interface CatalogExerciseResponseDto {
   secondaryMuscles: CatalogRefResponseDto[];
   /** Нагружаемые суставы */
   joints: CatalogRefResponseDto[];
+  /** Другие упражнения той же группы вариантов, по алфавиту */
+  variants: CatalogVariantResponseDto[];
   /** Личный черновик — «не проверено» */
   draft: boolean;
   /** Своя запись автора (не копия чужой) */

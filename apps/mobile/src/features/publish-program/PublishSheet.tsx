@@ -32,6 +32,7 @@ type PublishFormProps = {
 const PublishForm = ({ program, groups, onDone }: PublishFormProps) => {
   const publish = usePublishProgram();
   const net = useOnlineAction();
+  const submitLabel = program.publication === 'PUBLISHED' ? 'Сохранить' : 'Отправить на проверку';
   // Свои теги автора, ещё не одобренные, встают в поле своей группы рядом с тегами справочника
   const pending = program.tags.filter((t) => !t.isApproved);
   const rows = groups.map((g) => ({ ...g, tags: [...g.tags, ...pending.filter((t) => t.groupId === g.id)] }));
@@ -118,12 +119,13 @@ const PublishForm = ({ program, groups, onDone }: PublishFormProps) => {
       <SoftButton
         variant="primary"
         size="lg"
-        icon={Share2}
+        icon={net.icon(Share2)}
+        accessibilityLabel={net.label(submitLabel)}
         loading={publish.isPending}
         disabled={net.disabled}
         onPress={() => void submit()}
       >
-        {net.label(program.publication === 'PUBLISHED' ? 'Сохранить' : 'Отправить на проверку')}
+        {submitLabel}
       </SoftButton>
     </View>
   );

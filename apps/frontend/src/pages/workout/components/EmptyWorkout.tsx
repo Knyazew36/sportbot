@@ -1,3 +1,5 @@
+import { WifiOffIcon } from 'lucide-react'
+
 import { ROUTES } from '@/shared/config/paths'
 import { Screen } from '@/shared/ui/kit/Screen'
 import { ScreenState } from '@/shared/ui/kit/ScreenState'
@@ -33,7 +35,8 @@ export const EmptyWorkout = ({ title, online, onDiscard }: EmptyWorkoutProps) =>
           disabled={!online}
           onClick={onDiscard}
         >
-          {online ? 'Отменить тренировку' : 'Отменить, нужна сеть'}
+          {!online && <WifiOffIcon aria-label='Нет сети' />}
+          Отменить тренировку
         </SoftButton>
       }
     />

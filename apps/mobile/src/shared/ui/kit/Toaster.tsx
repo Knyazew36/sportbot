@@ -4,7 +4,9 @@ import { Toaster as SonnerToaster } from 'sonner-native';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { fonts } from '@/shared/theme/fonts';
 
-const ICON_SIZE = 16;
+// Крупнее веба (там 16 и 15/14): на телефоне тост читался мельче остального приложения.
+// Размеры как у иконки по умолчанию и названия строки списка
+const ICON_SIZE = 20;
 
 // Порт shared/ui/shadcn/toast.tsx фронта: чернильная плитка без рамки и тени, ошибка — красная, успех — мятный.
 // Сверху: снизу тост закрыли бы липкая кнопка и меню
@@ -37,16 +39,16 @@ export const Toaster = () => {
         titleStyle: {
           fontFamily: fonts.sansMedium,
           fontWeight: undefined,
-          fontSize: 15,
-          lineHeight: 21,
-          letterSpacing: -0.3,
+          fontSize: 16,
+          lineHeight: 22,
+          letterSpacing: -0.32,
           color: colors.paper,
         },
         descriptionStyle: {
           fontFamily: fonts.sans,
-          fontSize: 14,
-          lineHeight: 19,
-          letterSpacing: -0.28,
+          fontSize: 15,
+          lineHeight: 20,
+          letterSpacing: -0.3,
           color: colors.paper,
           opacity: 0.75,
         },

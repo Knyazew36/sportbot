@@ -71,12 +71,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
             },
           ]
         : [],
-      // Чтение пульса и калорий с часов (features/health-connect)
-      permissions: [
-        'android.permission.health.READ_HEART_RATE',
-        'android.permission.health.READ_ACTIVE_CALORIES_BURNED',
-        'android.permission.health.READ_TOTAL_CALORIES_BURNED',
-      ],
+      // Чтение пульса с часов (features/health-connect)
+      permissions: ['android.permission.health.READ_HEART_RATE'],
       // Токен в SecureStore, но кэш профиля и тренировок в MMKV/SQLite не должен уезжать в облачный бэкап
       allowBackup: false,
       // Приезжают из библиотек, приложению не нужны — в сторе каждое пришлось бы обосновывать

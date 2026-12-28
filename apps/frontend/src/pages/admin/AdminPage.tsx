@@ -10,6 +10,7 @@ import { ImportTab } from './components/ImportTab'
 import { ModerationTab } from './components/ModerationTab'
 import { OverviewTab } from './components/OverviewTab'
 import { ProgramReviewsTab } from './components/ProgramReviewsTab'
+import { SettingsTab } from './components/SettingsTab'
 import { TemplatesTab } from './components/TemplatesTab'
 import { UsersTab } from './components/UsersTab'
 import { adminTabs, TAB_VALUES } from './lib/tabs'
@@ -43,6 +44,7 @@ const AdminPage = () => {
       {tab === 'templates' && <TemplatesTab />}
       {tab === 'users' && <UsersTab />}
       {tab === 'import' && <ImportTab />}
+      {tab === 'settings' && <SettingsTab />}
     </Screen>
   )
 }

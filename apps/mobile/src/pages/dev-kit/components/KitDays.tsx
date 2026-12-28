@@ -21,7 +21,7 @@ export const KitDays = () => {
   return (
     <>
       <SoftSection title="Меню-остров">
-        <View className="h-24">
+        <View className="-mx-gutter h-24">
           <TabBar
             items={TAB_DEMO}
             activeIndex={tab}

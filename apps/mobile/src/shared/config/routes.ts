@@ -52,6 +52,16 @@ export const ROUTES = {
   FRIEND: '/friend/[friendId]',
   FRIEND_INVITE: '/friend-invite/[code]',
 
+  // Админка: только администратору и только онлайн (shared/layouts/layout-admin)
+  ADMIN: '/admin',
+  ADMIN_REQUEST: '/admin/moderation/[requestId]',
+  ADMIN_USER: '/admin/users/[userId]',
+  ADMIN_PROGRAM_REVIEW: '/admin/program-reviews/[programId]',
+  ADMIN_CATALOG_ITEM: '/admin/catalog/[kind]/[itemId]',
+  ADMIN_TEMPLATE: '/admin/templates/[templateId]',
+  ADMIN_TEMPLATE_COMPLEX: '/admin/templates/[templateId]/complex/[complexId]',
+  ADMIN_TEMPLATE_ADD_EXERCISE: '/admin/templates/[templateId]/add/[complexId]',
+
   WORKOUT: '/workout',
   WORKOUT_REPLACE: '/workout/replace/[itemId]',
   WORKOUT_ADD: '/workout/add',

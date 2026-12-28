@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { AppSettingsService } from '@/app-settings/app-settings.service';
 import { ENTITY_EMOJI } from '@/common/utils/log-emoji';
 
-import { MOBILE_MIN_VERSION } from './app-version.constants';
 import { AppVersionResponseDto } from './dto/app-version.response.dto';
 
 @Injectable()
@@ -11,10 +11,15 @@ export class AppVersionService {
     `${ENTITY_EMOJI.appVersion} ${AppVersionService.name}`,
   );
 
+  constructor(private readonly appSettings: AppSettingsService) {}
+
   // ── Версии ─────────────────────────────────────────────────────────────────
 
-  public get(): AppVersionResponseDto {
-    this.logger.debug(`Запрошена минимальная версия: ${MOBILE_MIN_VERSION}`);
-    return { min: MOBILE_MIN_VERSION };
+  // Для сборок, которые ещё не читают /app-settings: порог тот же, из админки
+  public async get(): Promise<AppVersionResponseDto> {
+    const { minVersion } = await this.appSettings.get();
+    const min = minVersion || '0.0.0';
+    this.logger.debug(`Запрошена минимальная версия: ${min}`);
+    return { min };
   }
 }

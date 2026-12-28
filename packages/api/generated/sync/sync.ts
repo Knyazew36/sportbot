@@ -7,9 +7,11 @@
 import type {
   SyncControllerCatalog200,
   SyncControllerCatalogParams,
+  SyncControllerMerge200,
   SyncControllerPull200,
   SyncControllerPullParams,
   SyncControllerPush200,
+  SyncMergeDto,
   SyncPushDto
 } from '../model';
 
@@ -27,6 +29,19 @@ export const syncControllerPush = (
       {url: `/sync/push`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: syncPushDto
+    },
+      );
+    }
+  /**
+ * @summary Добавить в аккаунт записи, сделанные на телефоне без него
+ */
+export const syncControllerMerge = (
+    syncMergeDto: SyncMergeDto,
+ ) => {
+      return customInstance<SyncControllerMerge200>(
+      {url: `/sync/merge`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: syncMergeDto
     },
       );
     }
@@ -55,5 +70,6 @@ export const syncControllerCatalog = (
       );
     }
   export type SyncControllerPushResult = NonNullable<Awaited<ReturnType<typeof syncControllerPush>>>
+export type SyncControllerMergeResult = NonNullable<Awaited<ReturnType<typeof syncControllerMerge>>>
 export type SyncControllerPullResult = NonNullable<Awaited<ReturnType<typeof syncControllerPull>>>
 export type SyncControllerCatalogResult = NonNullable<Awaited<ReturnType<typeof syncControllerCatalog>>>

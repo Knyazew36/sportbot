@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
-import type { ProgressListParams } from '@sportbot/api/entities/stats';
+import type { ProgressListParams, StatsProgress, StatsSession } from '@sportbot/api/entities/stats';
 import {
   statsControllerAttendance,
   statsControllerBodyWeight,
@@ -14,6 +14,7 @@ import {
   statsControllerSummary,
   statsControllerTonnage,
 } from '@sportbot/api/generated/stats/stats';
+import type { PaginationMeta } from '@sportbot/api/generated/model';
 
 import { useIsGuest } from '@/shared/api';
 import { useLocalDb } from '@/shared/db';
@@ -79,7 +80,7 @@ export const useProgressList = (params: ProgressListParams, userId?: number) =>
 
 /** Прогресс упражнения за период: шапка, точки и расчётный 1ПМ (у упражнений с весом) */
 export const useProgress = (exerciseId: number, days: number, userId?: number) =>
-  useLocalQuery({
+  useLocalQuery<StatsProgress>({
     key: ['stats', 'progress', exerciseId, days, userId ?? null],
     read: (db) => own(userId, () => readProgress(db, exerciseId, days)),
     fallback: () => statsControllerProgress(exerciseId, { days, add_e1rm: true, ...withUser(userId) }),
@@ -94,7 +95,10 @@ export const useProgressSessions = (exerciseId: number, userId?: number) => {
     queryKey: [LOCAL_ROOT, db ? 'db' : 'rest', 'stats', 'sessions', exerciseId, userId ?? null],
     queryFn: async ({ pageParam }) => {
       const local = db && !userId ? readSessionsPage(db, exerciseId, pageParam, SESSIONS_PAGE) : null;
-      return local ?? statsControllerSessions(exerciseId, { page: pageParam, limit: SESSIONS_PAGE, ...withUser(userId) });
+      // Ответ сервера — тот же, но без пометки суперсета
+      const page: { items?: StatsSession[]; meta?: PaginationMeta } =
+        local ?? (await statsControllerSessions(exerciseId, { page: pageParam, limit: SESSIONS_PAGE, ...withUser(userId) }));
+      return page;
     },
     initialPageParam: 1,
     getNextPageParam: (last) => (last.meta?.hasNextPage ? last.meta.page + 1 : undefined),

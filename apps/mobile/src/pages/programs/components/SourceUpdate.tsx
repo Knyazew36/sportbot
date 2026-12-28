@@ -27,15 +27,22 @@ export const SourceUpdate = ({ program }: { program: ProgramListItem }) => {
       }
     >
       <ConfirmAction
-        trigger={<SoftButton variant="primary" size="sm" disabled={net.disabled} />}
+        trigger={
+          <SoftButton
+            variant="primary"
+            size="sm"
+            accessibilityLabel={net.label('Обновить у себя')}
+            disabled={net.disabled}
+          />
+        }
         title="Обновить у себя?"
         description="Твои правки в этой программе заменятся новой версией. История тренировок и весов сохранится."
         confirmLabel="Обновить"
         confirmVariant="default"
         onConfirm={() => resync.mutateAsync(program.id)}
       >
-        <Icon as={RefreshCw} className="size-4 text-sb-paper" />
-        {net.label('Обновить у себя')}
+        <Icon as={net.icon(RefreshCw) ?? RefreshCw} className="size-4 text-sb-paper" />
+        Обновить у себя
       </ConfirmAction>
       <SoftButton size="sm" disabled={dismiss.isPending || net.disabled} onPress={() => dismiss.mutate(program.id)}>
         Не сейчас

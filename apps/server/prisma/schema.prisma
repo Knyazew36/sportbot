@@ -713,6 +713,9 @@ model Exercise {
   equipment           Equipment?
   weightMode          WeightMode      @default(TOTAL)
   measure             ExerciseMeasure @default(REPS)
+  /// Группа вариантов одного движения (хваты, углы): карточки ссылаются друг на друга,
+  /// а статистика у каждого упражнения своя.
+  variantGroup        String?
 
   status CatalogStatus @default(CATALOG)
 
@@ -741,6 +744,7 @@ model Exercise {
   @@index([nameNormalized])
   @@index([status, authorId])
   @@index([originDraftId])
+  @@index([variantGroup])
 }
 
 model ExerciseMuscle {
@@ -1491,4 +1495,11 @@ model UserBlock {
 
   @@unique([blockerId, blockedId])
   @@index([blockedId])
+}
+
+/// Настройки приложения из админки: одна строка, всё в JSON — новый флаг не требует миграции.
+model AppSettings {
+  id        Int      @id @default(1)
+  data      Json     @default("{}")
+  updatedAt DateTime @updatedAt
 }

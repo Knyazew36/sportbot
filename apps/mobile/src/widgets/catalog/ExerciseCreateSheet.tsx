@@ -11,6 +11,7 @@ import {
   type ExerciseCreateValues,
   useCreateDraft,
 } from '@sportbot/api/entities/catalog';
+import { useSaveExercise, useUploadCatalogImage } from '@sportbot/api/entities/admin';
 import { ROUTES } from '@/shared/config/routes';
 import { applyFieldErrors } from '@/shared/lib/form';
 import { KeyButton } from '@/shared/ui/kit/KeyButton';
@@ -40,29 +41,38 @@ const DEFAULTS: ExerciseCreateInput = {
 };
 
 type CreateFormProps = {
+  direct: boolean;
   onCreated: (exercise: CreatedExercise, pickedSimilar?: boolean) => void;
 };
 
-// Своё упражнение — всегда личной записью: публикация в справочник отдельно, с карточки.
-// Прямое добавление в справочник у админа живёт в вебе — админку в мобилку не переносим
-const CreateForm = ({ onCreated }: CreateFormProps) => {
+// Своё упражнение — личной записью (и у админа тоже): публикация в справочник отдельно, с карточки.
+// Из админки (direct) запись сразу попадает в общий справочник
+const CreateForm = ({ direct, onCreated }: CreateFormProps) => {
   const createDraft = useCreateDraft();
+  const saveExercise = useSaveExercise();
+  const upload = useUploadCatalogImage();
   const form = useForm<ExerciseCreateInput, unknown, ExerciseCreateValues>({
     resolver: zodResolver(exerciseCreateSchema),
     defaultValues: DEFAULTS,
   });
 
+  const save = (values: ExerciseCreateValues): Promise<CreatedExercise> =>
+    direct
+      ? saveExercise.mutateAsync({ id: null, ...values }).then((e) => ({ id: e.id, name: e.name }))
+      : createDraft
+          .mutateAsync({
+            kind: 'exercise',
+            ...values,
+            technique: values.technique ?? undefined,
+            videoUrl: values.videoUrl ?? undefined,
+            equipment: values.equipment ?? undefined,
+            imagePath: values.imagePath ?? undefined,
+          })
+          .then((entry) => ({ id: entry.id, name: entry.name, draft: true }));
+
   const submit = form.handleSubmit((values) =>
-    createDraft
-      .mutateAsync({
-        kind: 'exercise',
-        ...values,
-        technique: values.technique ?? undefined,
-        videoUrl: values.videoUrl ?? undefined,
-        equipment: values.equipment ?? undefined,
-        imagePath: values.imagePath ?? undefined,
-      })
-      .then((entry) => onCreated({ id: entry.id, name: entry.name, draft: true }))
+    save(values)
+      .then((created) => onCreated(created))
       .catch((error) => applyFieldErrors(error, form.setError)),
   );
 
@@ -71,6 +81,7 @@ const CreateForm = ({ onCreated }: CreateFormProps) => {
       <View className="gap-4 pt-1">
         <ExerciseFields
           isNew
+          images={direct ? { upload, initialUrl: null } : undefined}
           afterName={(name) => (
             <SimilarEntries
               kind="exercise"
@@ -80,8 +91,8 @@ const CreateForm = ({ onCreated }: CreateFormProps) => {
             />
           )}
         />
-        <KeyButton icon={Plus} loading={createDraft.isPending} onPress={() => void submit()}>
-          Сохранить
+        <KeyButton icon={Plus} loading={createDraft.isPending || saveExercise.isPending} onPress={() => void submit()}>
+          {direct ? 'Добавить в справочник' : 'Сохранить'}
         </KeyButton>
       </View>
     </FormProvider>
@@ -91,6 +102,8 @@ const CreateForm = ({ onCreated }: CreateFormProps) => {
 type ExerciseCreateSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Из админки: запись сразу попадает в общий справочник */
+  direct?: boolean;
   /**
    * Созданное (или выбранное похожее из справочника) сразу уходит наружу вместо экрана «Готово» —
    * так замена на тренировке ставит его без лишних шагов
@@ -102,7 +115,7 @@ const exerciseHref = (id: number) => ({ pathname: ROUTES.EXERCISE, params: { exe
 
 // Новое упражнение (business-tz, 5.5) — порт widgets/catalog/ExerciseCreateSheet.tsx:
 // одна шторка для всех входов — справочник, подбор, замена на тренировке
-export const ExerciseCreateSheet = ({ open, onOpenChange, onCreated }: ExerciseCreateSheetProps) => {
+export const ExerciseCreateSheet = ({ open, onOpenChange, onCreated, direct = false }: ExerciseCreateSheetProps) => {
   const [created, setCreated] = useState<CreatedExercise | null>(null);
 
   const close = (next: boolean) => {
@@ -125,11 +138,15 @@ export const ExerciseCreateSheet = ({ open, onOpenChange, onCreated }: ExerciseC
     <Sheet
       open={open}
       onOpenChange={close}
-      title={created ? 'Сохранено' : 'Новое упражнение'}
+      title={created ? (direct ? 'Добавлено' : 'Сохранено') : 'Новое упражнение'}
       description={
         created
-          ? `«${created.name}» уже можно ставить в тренировки. Чтобы оно появилось в общем справочнике, нажми «Опубликовать» на карточке.`
-          : 'Будет видно только тебе. В общий справочник — по кнопке «Опубликовать», после проверки.'
+          ? direct
+            ? `«${created.name}» уже в справочнике.`
+            : `«${created.name}» уже можно ставить в тренировки. Чтобы оно появилось в общем справочнике, нажми «Опубликовать» на карточке.`
+          : direct
+            ? 'Запись сразу попадёт в справочник.'
+            : 'Будет видно только тебе. В общий справочник — по кнопке «Опубликовать», после проверки.'
       }
     >
       {created ? (
@@ -151,7 +168,7 @@ export const ExerciseCreateSheet = ({ open, onOpenChange, onCreated }: ExerciseC
       ) : (
         open && (
           <AccountOnly reason="Свои упражнения хранятся в аккаунте.">
-            <CreateForm onCreated={done} />
+            <CreateForm direct={direct} onCreated={done} />
           </AccountOnly>
         )
       )}

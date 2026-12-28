@@ -2,14 +2,22 @@
 export const SUMMARY_TIMEOUT_MS = 10_000;
 
 export const MOVED = 'Перенёс записи в аккаунт';
+export const MERGED = 'Объединил записи с аккаунтом';
+export const MERGED_PARTLY = 'Объединил, но не всё. Копию записей телефона сохранил';
 export const MOVE_FAILED = 'Не получилось перенести записи. Они остались на телефоне, попробуй ещё раз из «Я»';
 export const CHECK_FAILED = 'Не получилось проверить аккаунт. Записи с телефона целы, перенести можно из «Я»';
 export const REJECTED = 'Сервер принял не все записи с телефона. Копию сохранил';
 
+/** Символов JSON в одной пачке слияния: сервер и nginx не берут большие тела */
+export const MERGE_CHUNK_SIZE = 40_000;
+/** Строк одного вида в пачке — как SYNC_MERGE_LIMIT сервера */
+export const MERGE_CHUNK_ROWS = 200;
+
 /** Где перенос остановился с неизвестным исходом */
-export type Problem = 'reset' | 'move';
+export type Problem = 'reset' | 'move' | 'merge';
 
 export const PROBLEM_TEXT: Record<Problem, string> = {
   reset: 'Сервер не ответил, стёрлись ли данные аккаунта. Записи с телефона целы. Повтори, когда будет сеть.',
+  merge: 'Не получилось объединить записи с аккаунтом. На телефоне они целы, повтор дублей не создаст.',
   move: 'Не получилось проверить, легли ли записи в аккаунт. Они целы. Повтори.',
 };

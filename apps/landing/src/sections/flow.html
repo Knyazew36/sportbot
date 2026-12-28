@@ -1,0 +1,147 @@
+<section id="flow" class="flow section" data-state="morning" aria-labelledby="flow-title">
+  <div class="wrap">
+    <header class="flow-head">
+      <p class="label">Как это работает</p>
+      <h2 id="flow-title" class="title title--lg">Одна тренировка — от утреннего сообщения до рекорда</h2>
+    </header>
+
+    <div class="flow-grid">
+      <!-- телефон декоративный: всё, что на нём происходит, пересказано в шагах -->
+      <div class="flow-stage" aria-hidden="true">
+        <div class="phone">
+          <div class="phone__screen">
+            <div class="flow-screen flow-chat is-active is-s1 is-s2 is-s3 is-s4" data-screen="morning">
+              <span class="flow-status">9:41</span>
+              <div class="flow-chat__head">
+                <img class="flow-chat__ava" src="assets/avatar.svg" alt="" width="36" height="36" />
+                <span class="flow-chat__name"><b>Спортбот</b><small>бот</small></span>
+              </div>
+              <div class="flow-msg flow-msg--ask">
+                <p class="flow-bubble">Сегодня тренировочный день. По очереди — День&nbsp;А: квадрицепс, грудь, ягодичные. Будешь тренироваться?</p>
+                <div class="flow-replies">
+                  <span class="flow-reply flow-reply--yes">Да</span>
+                  <span class="flow-reply flow-reply--no">Нет</span>
+                </div>
+              </div>
+              <p class="flow-bubble flow-bubble--me">Да</p>
+              <p class="flow-bubble flow-bubble--done">Отлично. План готов, жду в зале.</p>
+            </div>
+
+            <div class="flow-screen flow-timer flow-warmup lanes" data-screen="warmup">
+              <span class="flow-status">9:41</span>
+              <p class="flow-timer__title">Разминка</p>
+              <div class="flow-ring">
+                <svg viewBox="0 0 100 100">
+                  <circle class="flow-ring__track" cx="50" cy="50" r="46" />
+                  <circle class="flow-ring__bar" data-ring="warmup" cx="50" cy="50" r="46" pathLength="100" style="stroke-dashoffset: 0.67" />
+                </svg>
+                <div class="flow-ring__value">
+                  <span class="digits" data-time="warmup">09:56</span>
+                  <small>из 10:00</small>
+                </div>
+              </div>
+              <span class="key key--flat flow-key flow-key--warmup">
+                <span class="key__cap"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+                К упражнениям
+              </span>
+            </div>
+
+            <div class="flow-screen flow-work" data-screen="work">
+              <span class="flow-status">9:41</span>
+              <span class="chip flow-work__chip">Подход 3 из 5</span>
+              <p class="flow-work__name">Жим штанги лёжа</p>
+              <p class="flow-work__weight"><span class="digits">80</span><small>кг</small></p>
+              <p class="flow-work__reps digits">× 8</p>
+              <div class="flow-dots">
+                <i class="is-done"></i><i class="is-done"></i><i class="is-now"></i><i></i><i></i>
+              </div>
+              <p class="flow-work__clock digits" data-time="work">00:38</p>
+              <span class="key key--flat flow-key flow-key--ink">
+                <span class="key__cap"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+                Закончил подход
+              </span>
+            </div>
+
+            <div class="flow-screen flow-timer flow-rest lanes" data-screen="rest">
+              <span class="flow-status">9:41</span>
+              <p class="flow-timer__title">Отдых</p>
+              <div class="flow-ring">
+                <svg viewBox="0 0 100 100">
+                  <circle class="flow-ring__track" cx="50" cy="50" r="46" />
+                  <circle class="flow-ring__bar" data-ring="rest" cx="50" cy="50" r="46" pathLength="100" style="stroke-dashoffset: 0" />
+                </svg>
+                <div class="flow-ring__value">
+                  <span class="digits" data-time="rest">01:30</span>
+                </div>
+              </div>
+              <p class="flow-rest__next">дальше: подход 4 из 5 · 80&nbsp;кг × 8</p>
+              <div class="flow-rest__actions">
+                <span class="key key--flat key--blue flow-key">
+                  <span class="key__cap"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+                  К подходу
+                </span>
+                <span class="soft soft--tonal flow-plus">+30 с</span>
+              </div>
+            </div>
+
+            <div class="flow-screen flow-done" data-screen="done">
+              <span class="flow-status">9:41</span>
+              <span class="flow-stamp"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+              <p class="flow-done__title">Тренировка засчитана</p>
+              <div class="flow-stats">
+                <p><span class="digits">53</span><small>мин</small></p>
+                <p><span class="digits">22</span><small>подхода</small></p>
+                <p><small>серия</small><span class="digits">20</span></p>
+              </div>
+              <div class="flow-record">
+                <span class="chip"><i></i>Рекорд</span>
+                <p class="flow-record__name">Жим лёжа · 85&nbsp;кг × 5</p>
+                <p class="flow-record__was">было 82,5&nbsp;кг × 5</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="flow-steps">
+        <li class="flow-step is-active" data-step="morning">
+          <div class="flow-card card">
+            <p class="flow-time digits">08:00</p>
+            <h3 class="title title--md">Утром бот пишет первым</h3>
+            <p class="lead">Скажет, что сегодня по плану и какой комплекс в очереди. Отвечаешь одной кнопкой.</p>
+          </div>
+        </li>
+        <li class="flow-step" data-step="warmup">
+          <div class="flow-card card">
+            <p class="flow-time digits">18:30</p>
+            <h3 class="title title--md">Разминка</h3>
+            <p class="lead">Таймер разминки — 5, 10 или 15 минут, как настроишь. Можно пропустить.</p>
+          </div>
+        </li>
+        <li class="flow-step" data-step="work">
+          <div class="flow-card card">
+            <p class="flow-time digits">18:42</p>
+            <h3 class="title title--md">Подход</h3>
+            <p class="lead">Отмечаешь повторы и вес. Цель на подход уже стоит — по прошлой тренировке.</p>
+          </div>
+        </li>
+        <li class="flow-step" data-step="rest">
+          <div class="flow-card card">
+            <p class="flow-time digits">18:44</p>
+            <h3 class="title title--md">Отдых</h3>
+            <p class="lead">Таймер стартует сам. Подскажет, когда пора. Нужно больше — добавь 30 секунд.</p>
+          </div>
+        </li>
+        <li class="flow-step" data-step="done">
+          <div class="flow-card card">
+            <p class="flow-time digits">19:35</p>
+            <h3 class="title title--md">Итог и рекорд</h3>
+            <p class="lead">Тренировка засчитана, серия посчитана. Новый рекорд бот заметит сам.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <p class="flow-outro title title--md">Бот помнит план, подходы и серию за тебя.</p>
+  </div>
+</section>

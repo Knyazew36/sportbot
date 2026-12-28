@@ -8,6 +8,7 @@ import { Screen } from '@/shared/ui/kit/Screen';
 import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 
 import { SessionExpiredBanner } from '@/widgets/session-expired/SessionExpiredBanner';
+import { UpdateBanner } from '@/widgets/update-gate/UpdateBanner';
 
 import { ContextTiles } from './components/ContextTiles';
 import { DayCard } from './components/day-card/DayCard';
@@ -39,6 +40,7 @@ const TodayPage = () => {
   return (
     <Screen onRefresh={() => void today.refetch()} refreshing={today.isRefetching} className="gap-6 pt-4">
       <SessionExpiredBanner />
+      <UpdateBanner />
       <SoftQueryState query={today}>
         {(day) => {
           const complex = day.state === 'TRAINING' ? day.complex : null;

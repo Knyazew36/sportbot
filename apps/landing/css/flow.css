@@ -1,0 +1,552 @@
+/* «Одна тренировка»: фон секции и экран телефона следуют за data-state.
+   overflow у секции и предков телефона не трогаем — сломается sticky. */
+
+.flow {
+  --flow-bg: color-mix(in oklab, var(--ink) 6%, var(--paper));
+  margin-inline: clamp(8px, 1.5vw, 24px);
+  border-radius: var(--r-xl);
+  background-color: var(--flow-bg);
+  color: var(--ink);
+  transition:
+    background-color 700ms var(--ease-soft),
+    color 700ms var(--ease-soft);
+}
+.flow[data-state='warmup'] {
+  --flow-bg: var(--warmup);
+}
+.flow[data-state='work'] {
+  --flow-bg: var(--mint);
+}
+.flow[data-state='rest'] {
+  --flow-bg: var(--rest);
+}
+.flow[data-state='done'] {
+  --flow-bg: #0a0a0a;
+  color: var(--paper);
+}
+
+.flow-head {
+  display: grid;
+  gap: 14px;
+  max-width: 900px;
+}
+
+/* ── Мобильная раскладка: телефон прилипает сверху, карточки — под ним ──── */
+
+.flow-grid {
+  --phone-w: clamp(150px, 26svh, min(52vw, 230px));
+  --flow-stage-h: calc(var(--phone-w) * 16 / 9 + 76px);
+}
+.flow-stage {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  height: var(--flow-stage-h);
+  padding-top: 64px;
+  /* непрозрачный фон в цвет секции: карточки уходят под него */
+  background-color: var(--flow-bg);
+  transition: background-color 700ms var(--ease-soft);
+}
+.flow-step {
+  min-height: 70svh;
+  padding-top: 8px;
+  opacity: 0.35;
+  transition: opacity 400ms var(--ease-soft);
+}
+.flow-step.is-active {
+  opacity: 1;
+}
+.flow-card {
+  position: sticky;
+  top: calc(var(--flow-stage-h) + 8px);
+  display: grid;
+  gap: 10px;
+  max-width: 520px;
+  margin-inline: auto;
+}
+.flow-time {
+  font-size: clamp(56px, 8vw, 110px);
+}
+.flow-card .lead {
+  font-size: clamp(16px, 1.5vw, 21px);
+  opacity: 0.75;
+}
+.flow-outro {
+  margin-top: clamp(40px, 8vw, 96px);
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .flow-grid {
+    --phone-w: min(clamp(260px, 24vw, 400px), calc((100svh - 130px) * 9 / 16));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 5vw, 80px);
+  }
+  .flow-stage {
+    grid-area: 1 / 2;
+    align-self: start;
+    align-items: center;
+    height: 100svh;
+    padding-top: 0;
+    background: none;
+  }
+  .flow-steps {
+    grid-area: 1 / 1;
+  }
+  .flow-step {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 85svh;
+    padding-top: 0;
+    opacity: 0.3;
+  }
+  .flow .flow-card {
+    position: static;
+    gap: 16px;
+    margin-inline: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+  }
+}
+
+/* ── Телефон ────────────────────────────────────────────────────────────── */
+
+.flow .phone {
+  transition: background-color 700ms var(--ease-soft);
+}
+.flow[data-state='done'] .phone {
+  background: color-mix(in oklab, var(--paper) 18%, #0a0a0a);
+}
+.flow .phone__screen {
+  container-type: inline-size;
+}
+
+/* --u — один «пиксель» макета экрана шириной 280: экран масштабируется вместе с телефоном */
+.flow-screen {
+  --u: calc(100cqw / 280);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--u) * 16);
+  background-color: var(--paper);
+  color: var(--ink);
+  font-size: calc(var(--u) * 14);
+  line-height: 1.35;
+  opacity: 0;
+  translate: 0 12px;
+  pointer-events: none;
+  transition:
+    opacity 450ms var(--ease-soft),
+    translate 450ms var(--ease-soft);
+}
+.flow-screen.is-active {
+  opacity: 1;
+  translate: none;
+}
+.flow-screen small {
+  font-size: calc(var(--u) * 12);
+}
+.flow-status {
+  flex: none;
+  margin-bottom: calc(var(--u) * 10);
+  color: var(--ink);
+  font-size: calc(var(--u) * 12);
+  font-weight: 500;
+  opacity: 0.6;
+}
+
+/* ── Чат ────────────────────────────────────────────────────────────────── */
+
+.flow-chat__head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 10);
+  margin-bottom: calc(var(--u) * 18);
+}
+.flow-chat__ava {
+  width: calc(var(--u) * 36);
+  height: calc(var(--u) * 36);
+  border-radius: 50%;
+}
+.flow-chat__name {
+  display: grid;
+  line-height: 1.2;
+}
+.flow-chat__name small {
+  opacity: 0.55;
+}
+.flow-msg,
+.flow-chat > .flow-bubble {
+  opacity: 0;
+  scale: 0.9;
+  transform-origin: left bottom;
+  transition:
+    opacity 300ms var(--ease-enter),
+    scale 350ms var(--ease-punch);
+}
+.flow-msg {
+  max-width: 92%;
+}
+.flow-bubble {
+  padding: calc(var(--u) * 11) calc(var(--u) * 14);
+  border-radius: calc(var(--u) * 20);
+  background: var(--sheet);
+}
+.flow-replies {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 6);
+  margin-top: calc(var(--u) * 6);
+}
+.flow-reply {
+  display: grid;
+  place-items: center;
+  height: calc(var(--u) * 38);
+  border-radius: 999px;
+  font-weight: 700;
+  transition:
+    background-color 200ms,
+    color 200ms;
+}
+.flow-reply--yes {
+  background: var(--ink);
+  color: var(--paper);
+}
+.flow-reply--no {
+  background: var(--ink-6);
+}
+.flow-chat > .flow-bubble {
+  align-self: flex-start;
+  max-width: 85%;
+  margin-top: calc(var(--u) * 10);
+}
+.flow-chat > .flow-bubble--me {
+  align-self: flex-end;
+  padding-inline: calc(var(--u) * 20);
+  background: var(--blue);
+  color: var(--paper);
+  transform-origin: right bottom;
+}
+.flow-chat.is-s1 .flow-msg,
+.flow-chat.is-s3 > .flow-bubble--me,
+.flow-chat.is-s4 > .flow-bubble--done {
+  opacity: 1;
+  scale: 1;
+}
+.flow-chat.is-s2 .flow-reply--yes {
+  background: var(--mint-deep);
+  color: #000;
+  animation: flow-press 250ms var(--ease-soft);
+}
+@keyframes flow-press {
+  50% {
+    scale: 0.94;
+  }
+}
+
+/* ── Клавиша в масштабе экрана ──────────────────────────────────────────── */
+
+.flow .flow-key {
+  justify-content: flex-start;
+  flex: none;
+  gap: calc(var(--u) * 10);
+  height: calc(var(--u) * 52);
+  margin: auto 0 0;
+  padding: 0 calc(var(--u) * 14) 0 calc(var(--u) * 6);
+  border-radius: calc(var(--u) * 18);
+  font-size: calc(var(--u) * 15);
+}
+.flow .flow-key .key__cap {
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 40);
+  border-radius: calc(var(--u) * 13);
+}
+.flow .flow-key .key__cap svg,
+.flow-stamp svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.flow .flow-key .key__cap svg {
+  width: calc(var(--u) * 18);
+  height: calc(var(--u) * 18);
+}
+.flow-key--warmup {
+  background: var(--warmup);
+  color: #000;
+}
+.flow-key--warmup .key__cap {
+  color: var(--warmup);
+}
+.flow-key--ink {
+  background: #0a0a0a;
+  color: var(--paper);
+}
+.flow .flow-key--ink .key__cap {
+  background: var(--mint);
+  color: #0a0a0a;
+}
+
+/* ── Таймеры: разминка и отдых ──────────────────────────────────────────── */
+
+/* color экрана красит дорожки (.lanes берёт currentColor) */
+.flow-warmup {
+  color: var(--warmup-ink);
+}
+.flow-rest {
+  color: var(--rest-ink);
+  background-color: var(--rest);
+}
+.flow-timer__title {
+  font-size: calc(var(--u) * 28);
+  font-weight: 700;
+  text-align: center;
+}
+.flow-ring {
+  position: relative;
+  width: 66%;
+  aspect-ratio: 1;
+  margin: calc(var(--u) * 40) auto 0;
+  color: var(--ink);
+}
+.flow-ring svg {
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+.flow-ring circle {
+  fill: none;
+  stroke-width: 4.4;
+}
+.flow-ring__track {
+  stroke: var(--ink-10);
+}
+.flow-ring__bar {
+  stroke-dasharray: 100;
+  stroke-linecap: round;
+}
+.flow-warmup .flow-ring__bar {
+  stroke: var(--warmup-ink);
+}
+.flow-rest .flow-ring__bar {
+  stroke: var(--rest-ink);
+}
+.flow-ring__value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 4);
+}
+.flow-ring__value .digits {
+  font-size: calc(var(--u) * 52);
+}
+.flow-rest__next {
+  margin-top: calc(var(--u) * 24);
+  color: var(--ink);
+  font-weight: 500;
+  text-align: center;
+}
+.flow-rest__actions {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  margin-top: auto;
+}
+.flow .flow-rest__actions .flow-key {
+  flex: 1;
+  margin: 0;
+}
+.flow .flow-plus {
+  height: calc(var(--u) * 52);
+  padding: 0 calc(var(--u) * 16);
+  color: var(--ink);
+  font-size: calc(var(--u) * 15);
+}
+
+/* ── Подход ─────────────────────────────────────────────────────────────── */
+
+.flow-work {
+  align-items: center;
+  background-color: var(--mint);
+  color: #000;
+  text-align: center;
+}
+.flow-work .flow-status {
+  align-self: flex-start;
+}
+.flow .flow-work__chip {
+  height: calc(var(--u) * 30);
+  padding: 0 calc(var(--u) * 12);
+  font-size: calc(var(--u) * 13);
+}
+.flow-work__name {
+  margin-top: calc(var(--u) * 12);
+  font-size: calc(var(--u) * 22);
+  font-weight: 700;
+}
+.flow-work__weight {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 6);
+  margin-top: calc(var(--u) * 22);
+}
+.flow-work__weight .digits {
+  font-size: calc(var(--u) * 118);
+}
+.flow-screen .flow-work__weight small {
+  font-size: calc(var(--u) * 20);
+  font-weight: 700;
+}
+.flow-work__reps {
+  margin-top: calc(var(--u) * 8);
+  font-size: calc(var(--u) * 46);
+}
+.flow-dots {
+  display: flex;
+  gap: calc(var(--u) * 10);
+  margin-top: calc(var(--u) * 24);
+}
+.flow-dots i {
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+  border-radius: 50%;
+  background: var(--ink-15);
+}
+.flow-dots i.is-done,
+.flow-dots i.is-now {
+  background: #0a0a0a;
+}
+.flow-work.is-active .flow-dots i.is-now {
+  animation: flow-pulse 1.4s ease-in-out infinite;
+}
+@keyframes flow-pulse {
+  50% {
+    scale: 1.35;
+    opacity: 0.45;
+  }
+}
+.flow-work__clock {
+  margin-top: calc(var(--u) * 22);
+  font-size: calc(var(--u) * 36);
+  opacity: 0.6;
+}
+.flow .flow-work .flow-key {
+  align-self: stretch;
+}
+
+/* ── Итог ───────────────────────────────────────────────────────────────── */
+
+.flow-done {
+  align-items: center;
+  background-color: #0a0a0a;
+  color: var(--paper);
+  text-align: center;
+}
+.flow-done .flow-status {
+  align-self: flex-start;
+  color: var(--paper);
+}
+.flow-stamp {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--u) * 96);
+  height: calc(var(--u) * 96);
+  margin-top: calc(var(--u) * 14);
+  border-radius: 50%;
+  background: var(--mint);
+  color: #0a0a0a;
+  rotate: -6deg;
+}
+.flow-stamp svg {
+  width: 56%;
+  height: 56%;
+}
+.flow-done.is-active .flow-stamp {
+  animation: flow-stamp 500ms var(--ease-punch) both;
+}
+@keyframes flow-stamp {
+  from {
+    opacity: 0;
+    scale: 1.6;
+    rotate: -12deg;
+  }
+}
+.flow-done__title {
+  margin-top: calc(var(--u) * 18);
+  font-size: calc(var(--u) * 22);
+  font-weight: 700;
+}
+.flow-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-self: stretch;
+  gap: calc(var(--u) * 6);
+  margin-top: calc(var(--u) * 20);
+}
+.flow-stats p {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: calc(var(--u) * 4);
+  height: calc(var(--u) * 76);
+  border-radius: calc(var(--u) * 18);
+  background: color-mix(in oklab, currentColor 10%, transparent);
+}
+.flow-stats .digits {
+  font-size: calc(var(--u) * 30);
+}
+.flow-record {
+  align-self: stretch;
+  margin-top: calc(var(--u) * 10);
+  padding: calc(var(--u) * 16);
+  border-radius: calc(var(--u) * 22);
+  background: color-mix(in oklab, currentColor 10%, transparent);
+  text-align: left;
+}
+.flow .flow-record .chip {
+  gap: calc(var(--u) * 6);
+  height: calc(var(--u) * 28);
+  padding: 0 calc(var(--u) * 10);
+  font-size: calc(var(--u) * 12);
+}
+.flow-record .chip i {
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+  border-radius: 50%;
+  background: var(--voltage);
+}
+.flow-record__name {
+  margin-top: calc(var(--u) * 10);
+  font-size: calc(var(--u) * 18);
+  font-weight: 700;
+}
+.flow-record__was {
+  font-size: calc(var(--u) * 12);
+  opacity: 0.55;
+}
+
+/* вне экрана бесконечную пульсацию не крутим */
+.flow.is-offscreen .flow-work .flow-dots i.is-now {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow .flow-screen .flow-stamp,
+  .flow .flow-screen .flow-dots i,
+  .flow .flow-reply {
+    animation: none;
+  }
+}

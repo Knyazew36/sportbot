@@ -43,8 +43,9 @@ export type StatsSummary = StatsSummaryResponseDto
 export type StatsPoint = StatsPointResponseDto
 export type StatsMuscleLoad = StatsMuscleLoadResponseDto
 export type StatsProgressItem = StatsProgressItemResponseDto
-export type StatsProgress = StatsProgressResponseDto
-export type StatsSession = StatsSessionResponseDto
+/** supersetPoints — отдельная серия графика; есть только в расчёте на телефоне, сервер её не отдаёт */
+export type StatsProgress = StatsProgressResponseDto & { supersetPoints?: StatsProgressResponseDto['points'] }
+export type StatsSession = StatsSessionResponseDto & { superset?: boolean }
 export type StatsRecord = StatsRecordResponseDto
 export type StatsDay = StatsDayResponseDto
 export type StatsMark = CalendarMark

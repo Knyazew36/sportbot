@@ -129,6 +129,7 @@ export const historyRows = (db: LocalDb, filter: { exerciseIds?: number[] } = {}
         measure: exercise.measure,
         weightMode: exercise.weightMode,
         date: r.date,
+        superset: r.item.superset !== null,
         sets: withRests(setsOf.get(r.item.clientId)!),
       };
     });

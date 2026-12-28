@@ -10,18 +10,19 @@ import { hasGuestData } from './guest';
  * Отметка незаконченного переноса переживает закрытие приложения и привязана к аккаунту:
  * reset — запрос на стирание аккаунта отправлен, а ответа нет;
  * move — гостевая база копируется в базу аккаунта: легла ли копия, ещё не доказано;
+ * merge — записи телефона добавляются к аккаунту на сервере: повторять безопасно;
  * cleanup — копия легла, осталось убрать гостевое. Назад к копированию отсюда нельзя.
  * Пока стоит reset или move, базу этого аккаунта не открываем и не синкаем
  */
 export type TransferMark = {
   userId: number;
-  step: 'reset' | 'move' | 'cleanup';
+  step: 'reset' | 'move' | 'merge' | 'cleanup';
   /** Имя аккаунта вместо гостевого — повтор копирования идёт и без сети */
   name: string;
 };
 
-/** Решение этого запуска: показать выбор, не трогать (сбой) или заменить данные аккаунта */
-export type TransferRequest = { type: 'choose' } | { type: 'skip' } | { type: 'replace'; name: string };
+/** Решение этого запуска: показать выбор, не трогать (сбой), объединить или заменить данные аккаунта */
+export type TransferRequest = { type: 'choose' } | { type: 'skip' } | { type: 'replace'; name: string } | { type: 'merge'; name: string };
 
 /** gate — приложение ждёт, пока перенос не кончится; choose — нужен выбор человека */
 export type TransferPhase = 'none' | 'gate' | 'choose';
@@ -68,7 +69,7 @@ export const getTransferRequest = (userId: number): TransferRequest | undefined 
 
 export const setTransferRequest = (userId: number, request: TransferRequest): void => {
   // Выбрал заново с карточки — прежнее «позже» больше не в силе
-  if (request.type === 'replace') storageJson.set(LATER_KEY, postponed().filter((id) => id !== userId));
+  if (request.type === 'replace' || request.type === 'merge') storageJson.set(LATER_KEY, postponed().filter((id) => id !== userId));
   requests.set(userId, request);
   emit();
 };
@@ -99,7 +100,7 @@ const phaseOf = (userId: number, authenticated: boolean): TransferPhase => {
   if (mark && (mark.step === 'cleanup' || mark.userId === userId)) return 'gate';
   if (!authenticated || !hasGuestData() || takenByOther(userId)) return 'none';
   const request = requests.get(userId);
-  if (request?.type === 'replace') return 'gate';
+  if (request?.type === 'replace' || request?.type === 'merge') return 'gate';
   if (request?.type === 'skip' || postponed().includes(userId)) return 'none';
   return request?.type === 'choose' ? 'choose' : 'gate';
 };

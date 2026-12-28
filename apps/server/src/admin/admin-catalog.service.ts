@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from 'prisma/prisma.service';
 
+import { normalizeVariantGroup } from '@/catalog/variant-group';
 import { weightModeFor } from '@/catalog/weight-mode';
 import { APP_SCREEN, appBtn, BotSender, msg } from '@/bot';
 import { CatalogKind, normalizeName } from '@/catalog/catalog.service';
@@ -18,6 +19,7 @@ import { AdminCatalogItemResponseDto } from './dto/admin-catalog-item.response.d
 import { AdminCatalogQueryDto } from './dto/admin-catalog-query.dto';
 import { AdminExerciseResponseDto } from './dto/admin-exercise.response.dto';
 import { AdminStretchResponseDto } from './dto/admin-stretch.response.dto';
+import { AdminVariantGroupResponseDto } from './dto/admin-variant-group.response.dto';
 import { CatalogImageResponseDto } from '@/catalog/dto/catalog-image.response.dto';
 import { NO_CREDIT } from '@/catalog/dto/image-credit.response.dto';
 import { SaveExerciseDto } from './dto/save-exercise.dto';
@@ -131,6 +133,7 @@ export class AdminCatalogService {
       equipment: exercise.equipment,
       weightMode: exercise.weightMode,
       measure: exercise.measure,
+      variantGroup: exercise.variantGroup,
       imagePath: exercise.imagePath,
       imageUrl: this.uploads.toPublicUrl(exercise.imagePath),
       imageEndPath: exercise.imageEndPath,
@@ -145,6 +148,20 @@ export class AdminCatalogService {
       status: exercise.status,
       author: exercise.author?.sportProfile?.displayName ?? null,
     };
+  }
+
+  /** Уже заведённые группы вариантов — чтобы выбрать, а не набирать название заново. */
+  public async variantGroups(): Promise<AdminVariantGroupResponseDto[]> {
+    const rows = await this.prisma.exercise.groupBy({
+      by: ['variantGroup'],
+      where: { variantGroup: { not: null } },
+      _count: { _all: true },
+      orderBy: { variantGroup: 'asc' },
+    });
+    return rows.map((row) => ({
+      name: row.variantGroup!,
+      count: row._count._all,
+    }));
   }
 
   public async createExercise(dto: SaveExerciseDto) {
@@ -358,6 +375,9 @@ export class AdminCatalogService {
       videoUrl: dto.videoUrl || null,
       equipment: dto.equipment ?? null,
       // Поля нет — остаётся как было
+      ...(dto.variantGroup !== undefined && {
+        variantGroup: normalizeVariantGroup(dto.variantGroup),
+      }),
       ...(dto.weightMode && { weightMode: dto.weightMode }),
       // Поля нет — мера не меняется (при создании берётся REPS по умолчанию)
       ...(dto.measure && { measure: dto.measure }),

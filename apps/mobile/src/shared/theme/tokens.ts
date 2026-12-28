@@ -14,3 +14,6 @@ export const themeName = (palette: Palette, scheme: Scheme): ThemeName =>
 
 /** Поле от края экрана, px — тот же --spacing-gutter, что в global.css. Для расчётов в JS (прокрутка лент) */
 export const GUTTER = 12;
+
+/** Ширина колонки приложения вместе с полями, как max-w-[440px] веба: контент, шапка, низ и нижнее меню */
+export const CONTENT_MAX_WIDTH = 440;

@@ -31,6 +31,8 @@ type ExercisePickerProps = {
   /** Добавлять по нажатию «+», без набора и кнопки внизу: при открытой клавиатуре её не видно */
   instant?: boolean;
   onAdd: (exerciseIds: number[]) => void;
+  /** Шаблон админа: новое упражнение сразу в справочник — в опубликованном шаблоне личных быть не должно */
+  directCreate?: boolean;
 };
 
 // Подбор упражнений в комплекс программы или в тренировку (frontend-tz, 10.3) — порт
@@ -38,7 +40,7 @@ type ExercisePickerProps = {
 // Отдельный экран, а не шторка: список длинный, клавиатура съедает половину экрана.
 // Во фронте поиск и выбор живут в адресе, чтобы «назад» из создания их не сбрасывал;
 // здесь создание — шторка поверх, экран не уходит, поэтому хватает состояния
-export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, instant, onAdd }: ExercisePickerProps) => {
+export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, instant, onAdd, directCreate }: ExercisePickerProps) => {
   const [filter, setFilter] = useState<CatalogFilterState>(EMPTY_CATALOG_FILTER);
   const [picked, setPicked] = useState<number[]>([]);
   const [createOpen, setCreateOpen] = useState(false);
@@ -159,7 +161,7 @@ export const ExercisePicker = ({ presentIds, subtitle, back, target, adding, ins
         }
       />
 
-      <ExerciseCreateSheet open={createOpen} onOpenChange={setCreateOpen} onCreated={addCreated} />
+      <ExerciseCreateSheet open={createOpen} onOpenChange={setCreateOpen} onCreated={addCreated} direct={directCreate} />
     </Screen>
   );
 };

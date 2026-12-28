@@ -15,6 +15,8 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { Undo2 } from 'lucide-react-native';
 
+import { CONTENT_MAX_WIDTH } from '@/shared/theme/tokens';
+
 import { SoftButton } from './SoftButton';
 import { Text } from './Typography';
 import { SLIDE } from './motion';
@@ -37,10 +39,12 @@ export const UndoBar = ({ bottom }: UndoBarProps) => {
   const swiped = useRef(false);
 
   return (
-    <View pointerEvents="box-none" className="px-gutter absolute inset-x-0 z-50" style={{ bottom }}>
+    <View pointerEvents="box-none" className="absolute inset-x-0 z-50 items-center" style={{ bottom }}>
       {item ? (
         <Animated.View
           key={item.id}
+          className="px-gutter w-full"
+          style={{ maxWidth: CONTENT_MAX_WIDTH }}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
           entering={still ? FadeIn.duration(150) : FadeInDown.duration(SLIDE.duration).easing(SLIDE.easing)}

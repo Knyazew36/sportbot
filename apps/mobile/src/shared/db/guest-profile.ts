@@ -27,7 +27,8 @@ export const seedGuestProfile = (db: LocalDb): void => {
       trainingDays: [],
       morningTime: '08:00',
       eveningTime: '20:00',
-      remindersEnabled: true,
+      // Повтор у гостя выключен: шага про напоминания в его онбординге нет, три уведомления в день — много
+      remindersEnabled: false,
       questionsEnabled: true,
       weightAskFrequency: 'OFF',
       onboardingStep: 1,

@@ -22,10 +22,12 @@ const topOf = (points: Point[]) =>
 type ProgressHeadlineProps = {
   summary: StatsProgressItem;
   points: Point[];
+  /** За период упражнение было только в суперсете */
+  supersetOnly: boolean;
   periodText: string;
 };
 
-export const ProgressHeadline = ({ summary, points, periodText }: ProgressHeadlineProps) => {
+export const ProgressHeadline = ({ summary, points, supersetOnly, periodText }: ProgressHeadlineProps) => {
   const best = points.length ? topOf(points) : summary.best;
   const delta = deltaText(summary.delta, summary.deltaUnit);
   const status = STATUS[summary.status];
@@ -45,7 +47,9 @@ export const ProgressHeadline = ({ summary, points, periodText }: ProgressHeadli
           </Text>
         ) : (
           <Text size="sm" className="text-sb-ink/55">
-            {points.length ? `${periodText} ${status ?? 'без изменений'}` : `${periodText} не делали`}
+            {points.length
+              ? `${periodText} ${status ?? 'без изменений'}`
+              : `${periodText} ${supersetOnly ? 'только в суперсете' : 'не делали'}`}
           </Text>
         )}
         {delta && status && (

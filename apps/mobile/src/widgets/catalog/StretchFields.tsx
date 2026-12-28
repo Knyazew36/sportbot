@@ -10,23 +10,34 @@ import { MultiChoice } from '@/shared/ui/kit/MultiChoice';
 import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
 import { SoftFieldBox, SoftInput, SoftTextarea } from '@/shared/ui/kit/SoftField';
 import { SoftSwitch } from '@/shared/ui/kit/SoftSwitch';
+import { SoftTabs } from '@/shared/ui/kit/SoftTabs';
 
 import { FieldSection } from './FieldSection';
+import { ImageField, type ImageUpload } from './ImageField';
 import { TextListField } from './TextListField';
+
+const KINDS = [
+  { value: 'COOLDOWN', label: 'Заминка' },
+  { value: 'WARMUP', label: 'Разминка' },
+] as const;
 
 type StretchFieldsProps = {
   /** Под названием: при создании — «Возможно, ты искал…». Получает введённое название */
   afterName?: (name: string) => ReactNode;
+  /** Тип «заминка / разминка» — только у админа: пользователю он ничего не меняет */
+  showKind?: boolean;
+  /** Картинки записи — только у админа. end — фото финишного положения, его нет у новой записи */
+  images?: { upload: ImageUpload; initialUrl: string | null; end?: { initialUrl: string | null } };
 };
 
 // Поля растяжки (business-tz, 5.3) — порт widgets/catalog/StretchFields.tsx: общие для создания и правки.
 // Форма и её схема — снаружи, поля берут её из FormProvider.
-// Картинки нет, как в ExerciseFields: выбор фото с устройства — отдельная задача (expo-image-picker).
-// Тип «заминка / разминка» и фото финиша — поля админа, админку в мобилку не переносим
-export const StretchFields = ({ afterName }: StretchFieldsProps) => {
+// Картинки и тип «заминка / разминка» — поля админа (images, showKind)
+export const StretchFields = ({ afterName, showKind, images }: StretchFieldsProps) => {
   const muscles = useMuscles();
   const {
     control,
+    setValue,
     formState: { errors },
   } = useFormContext<StretchFormInput>();
   const name = useWatch({ control, name: 'name' });
@@ -43,6 +54,27 @@ export const StretchFields = ({ afterName }: StretchFieldsProps) => {
         )}
       />
       {afterName?.(name)}
+
+      {images ? (
+        <FieldSection title="Картинка">
+          <ImageField
+            initialUrl={images.initialUrl}
+            alt={name}
+            upload={images.upload}
+            onUploaded={(path) => setValue('imagePath', path, { shouldDirty: true })}
+          />
+        </FieldSection>
+      ) : null}
+      {images?.end ? (
+        <FieldSection title="Фото финиша" hint="можно пропустить">
+          <ImageField
+            initialUrl={images.end.initialUrl}
+            alt={`${name}: финиш`}
+            upload={images.upload}
+            onUploaded={(path) => setValue('imageEndPath', path, { shouldDirty: true })}
+          />
+        </FieldSection>
+      ) : null}
 
       <FieldSection
         title="Какие мышцы тянет"
@@ -90,6 +122,21 @@ export const StretchFields = ({ afterName }: StretchFieldsProps) => {
             )}
           />
         </RowGroup>
+        {showKind ? (
+          <Controller
+            control={control}
+            name="kind"
+            render={({ field }) => (
+              <SoftTabs
+                ariaLabel="Тип движения"
+                options={KINDS}
+                value={field.value}
+                onValueChange={field.onChange}
+                stretch
+              />
+            )}
+          />
+        ) : null}
       </FieldSection>
 
       <FieldSection title="Как делать">

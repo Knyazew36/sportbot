@@ -1,5 +1,9 @@
 import type { MaterialTopTabBarProps } from 'expo-router/js-top-tabs';
 
+import { useAdminCounters } from '@sportbot/api/entities/admin';
+import { useSportUser } from '@sportbot/api/entities/sport-user';
+
+import { useIsGuest } from '@/shared/api';
 import { haptic } from '@/shared/lib/haptics';
 import { useKeyboardShown } from '@/shared/lib/hooks/use-keyboard-shown';
 import { useScreenChrome } from '@/shared/ui/kit/screen-chrome';
@@ -11,6 +15,12 @@ import { NAV_ITEMS } from './nav';
 export const BottomNav = ({ state, position, emitter, navigateToTab, insets }: MaterialTopTabBarProps) => {
   const keyboardShown = useKeyboardShown();
   const { navTarget } = useScreenChrome();
+  // Администратору на «Профиле» — сколько дел ждёт в админке
+  const isAdmin = !!useSportUser({ enabled: !useIsGuest() }).data?.isAdmin;
+  const counters = useAdminCounters({ enabled: isAdmin }).data;
+  const adminPending = isAdmin
+    ? (counters?.requests ?? 0) + (counters?.complaints ?? 0) + (counters?.programReviews ?? 0)
+    : 0;
 
   // Пока открыта клавиатура (поиск в справочнике), меню не висит над ней — как во фронте
   if (keyboardShown) return null;
@@ -29,7 +39,12 @@ export const BottomNav = ({ state, position, emitter, navigateToTab, insets }: M
 
   return (
     <TabBar
-      items={NAV_ITEMS.map((item) => ({ key: item.name, label: item.label, icon: item.icon }))}
+      items={NAV_ITEMS.map((item) => ({
+        key: item.name,
+        label: item.label,
+        icon: item.icon,
+        badge: item.name === 'me' ? adminPending : undefined,
+      }))}
       activeIndex={NAV_ITEMS.findIndex((item) => item.name === focusedName)}
       onSelect={press}
       bottomInset={insets.bottom}

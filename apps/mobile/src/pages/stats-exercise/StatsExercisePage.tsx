@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { PROGRESS_UNIT } from '@sportbot/api/entities/stats';
+import { PROGRESS_UNIT, setText } from '@sportbot/api/entities/stats';
 import { useProgress } from '@/shared/local/entities/stats';
 import { durationText } from '@sportbot/api/lib/measure';
 
@@ -25,7 +25,7 @@ import { E1rmSheet } from './components/E1rmSheet';
 import { ProgressHeadline } from './components/ProgressHeadline';
 import { RelativeStrength } from './components/RelativeStrength';
 import { SessionsSection } from './components/SessionsSection';
-import { bestPerDay } from './model/progress';
+import { chartDays } from './model/progress';
 
 const StatsExercisePage = () => {
   const params = useLocalSearchParams<{ exerciseId: string; userId?: string }>();
@@ -60,12 +60,25 @@ const StatsExercisePage = () => {
           const unit = PROGRESS_UNIT[data.unit].short;
           const e1rm = data.e1rm?.best ?? data.e1rm?.current;
           const e1rmPoints = data.e1rm?.points ?? [];
-          const days = bestPerDay(data.points);
+          const days = chartDays(data.points, data.supersetPoints);
+          const chartValue = (point: (typeof data.points)[number]) => ({
+            value: point.value,
+            // Вес без повторов ни о чём не говорит; у остальных единиц значение и есть результат
+            ...(data.unit === 'kg' && {
+              valueText: setText(point, data.unit, data.weightMode),
+              mark: `×${point.reps}`,
+            }),
+          });
           const e1rmTrend = e1rmPoints.length > 1 ? e1rmPoints.at(-1)!.value - e1rmPoints[0]!.value : null;
 
           return (
             <>
-              <ProgressHeadline summary={data.summary!} points={data.points} periodText={PERIOD_TEXT[period]} />
+              <ProgressHeadline
+                summary={data.summary!}
+                points={data.points}
+                supersetOnly={!data.points.length && !!data.supersetPoints?.length}
+                periodText={PERIOD_TEXT[period]}
+              />
               {e1rm && (
                 <View className="px-gutter">
                   <E1rmCard
@@ -82,10 +95,11 @@ const StatsExercisePage = () => {
                 <Tile>
                 {days.length > 1 ? (
                   <SoftStepChart
-                    data={days.map((point) => ({
-                      label: formatDate(point.date, 'd MMM'),
-                      title: formatDate(point.date, 'd MMMM'),
-                      value: point.value,
+                    data={days.map((day) => ({
+                      label: formatDate(day.date, 'd MMM'),
+                      title: formatDate(day.date, 'd MMMM'),
+                      ...(day.main ? chartValue(day.main) : { value: null }),
+                      alt: day.superset && chartValue(day.superset),
                     }))}
                     unit={data.unit === 'sec' ? '' : unit}
                     format={data.unit === 'sec' ? durationText : undefined}

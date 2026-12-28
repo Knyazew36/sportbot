@@ -53,23 +53,38 @@ export const bestSetOf = (sets: SetRow[], unit: ProgressUnit): BestSet | null =>
 }
 
 /**
+ * С чем сравнивать упражнение: в суперсете вес берут меньше, и рядом с обычными такие подходы читались бы
+ * как спад. Были обычные — сравниваем только их; делали только в суперсете — сравнивать остаётся его
+ */
+export const comparableRows = <T extends { superset?: boolean }>(rows: T[]): T[] => {
+  const regular = rows.filter(r => !r.superset)
+  return regular.length ? regular : rows
+}
+
+/**
  * Рекорды тренировки: лучший подход упражнения лучше всего, что было до неё.
  * history — подходы этих упражнений в засчитанных тренировках, начатых раньше этой
  */
 export const workoutRecords = (
-  today: { exerciseId: number; name: string; measure: ExerciseMeasure; sets: SetRow[] }[],
-  history: { exerciseId: number; sets: SetRow[] }[],
+  today: { exerciseId: number; name: string; measure: ExerciseMeasure; sets: SetRow[]; superset?: boolean }[],
+  history: { exerciseId: number; sets: SetRow[]; superset?: boolean }[],
 ): PersonalRecord[] => {
-  const byExercise = new Map<number, { name: string; measure: ExerciseMeasure; sets: SetRow[] }>()
+  type Entry = { exerciseId: number; name: string; measure: ExerciseMeasure; superset: boolean; sets: SetRow[] }
+  // Одно упражнение и в суперсете, и отдельно — это два разных сравнения
+  const byExercise = new Map<string, Entry>()
   for (const item of today) {
     if (!item.sets.length) continue
-    const entry = byExercise.get(item.exerciseId) ?? { name: item.name, measure: item.measure, sets: [] }
+    const { exerciseId, name, measure, superset = false } = item
+    const key = `${exerciseId}:${superset}`
+    const entry = byExercise.get(key) ?? { exerciseId, name, measure, superset, sets: [] }
     entry.sets.push(...item.sets)
-    byExercise.set(item.exerciseId, entry)
+    byExercise.set(key, entry)
   }
   const records: PersonalRecord[] = []
-  for (const [exerciseId, { name, measure, sets }] of byExercise) {
-    const before = history.filter(h => h.exerciseId === exerciseId).flatMap(h => h.sets)
+  for (const { exerciseId, name, measure, superset, sets } of byExercise.values()) {
+    // Обычные сравниваются с обычными; суперсет — только пока обычных у упражнения не было
+    const earlier = comparableRows(history.filter(h => h.exerciseId === exerciseId))
+    const before = earlier.filter(h => !!h.superset === superset).flatMap(h => h.sets)
     if (!before.length) continue
     const unit = unitOf([...before, ...sets], measure)
     const best = bestSetOf(sets, unit)

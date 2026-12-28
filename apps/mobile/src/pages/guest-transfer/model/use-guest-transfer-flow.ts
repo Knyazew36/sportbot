@@ -17,13 +17,16 @@ import type { Side } from '../constants';
 
 const KEPT_ACCOUNT = 'Оставил данные аккаунта';
 
-/** Выбор между записями телефона и аккаунта. «Из аккаунта» стирает гостевое сразу, «С телефона» уходит в перенос */
+/**
+ * Что сделать с записями телефона и аккаунта. «Из аккаунта» стирает гостевое сразу,
+ * «Объединить» и «С телефона» уходят в перенос
+ */
 export const useGuestTransferFlow = () => {
   const router = useRouter();
   const userId = useKnownUserId();
   // Показали сами после входа — экран блокирующий, назад только через «Решу позже»
   const forced = useTransferPhase(userId, true) === 'choose';
-  const [selected, setSelected] = useState<Side | null>(null);
+  const [selected, setSelected] = useState<Side>('merge');
   const account = useAccountSummary();
   const phone = useQuery({
     queryKey: ['guest-transfer', 'phone', userId],
@@ -54,11 +57,12 @@ export const useGuestTransferFlow = () => {
       else leave();
     },
     keep: () => {
-      if (userId === undefined || !selected) return;
+      if (userId === undefined) return;
       if (selected === 'account') {
         dropGuestData(userId);
         toast.success(KEPT_ACCOUNT);
-      } else if (account.data) setTransferRequest(userId, { type: 'replace', name: account.data.name });
+      } else if (account.data)
+        setTransferRequest(userId, { type: selected === 'merge' ? 'merge' : 'replace', name: account.data.name });
       leave();
     },
     /** На телефоне одни настройки: заменять ими данные аккаунта нечего, их можно только убрать */

@@ -17,6 +17,7 @@ import {
   adminCatalogControllerUnpublishStretch,
   adminCatalogControllerUpdateExercise,
   adminCatalogControllerUpdateStretch,
+  adminCatalogControllerVariantGroups,
 } from '../../generated/admin-catalog/admin-catalog'
 import type {
   AdminCatalogItemResponseDto,
@@ -43,6 +44,7 @@ export const adminCatalogKeys = {
   list: (kind: AdminCatalogKind, filter: AdminCatalogFilter) => ['admin-catalog', kind, 'list', filter] as const,
   exercise: (id: number) => ['admin-catalog', 'exercise', id] as const,
   stretch: (id: number) => ['admin-catalog', 'stretch', id] as const,
+  variantGroups: ['admin-catalog', 'variant-groups'] as const,
 }
 
 /** Справочник админа: все записи, фильтры «без картинки», «без мышц», статус и «от пользователей» (frontend-tz, 14.1) */
@@ -71,6 +73,13 @@ export const useAdminStretch = (id: number | null) =>
     queryKey: adminCatalogKeys.stretch(id ?? 0),
     queryFn: () => adminCatalogControllerStretch(id!),
     enabled: id != null,
+  })
+
+/** Заведённые группы вариантов упражнений */
+export const useAdminVariantGroups = () =>
+  useQuery({
+    queryKey: adminCatalogKeys.variantGroups,
+    queryFn: () => adminCatalogControllerVariantGroups(),
   })
 
 // Правка справочника видна пользователям сразу: их выдачу тоже перечитываем

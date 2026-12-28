@@ -117,6 +117,7 @@ export const loadSyncCatalog = async (
       equipment: e.equipment,
       weightMode: e.weightMode,
       measure: e.measure,
+      variantGroup: e.variantGroup,
       draft: e.status === 'DRAFT',
       muscles: e.muscles.map((m) => ({ muscleId: m.muscleId, role: m.role })),
       jointIds: e.joints.map((j) => j.jointId),

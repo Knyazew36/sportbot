@@ -1,7 +1,7 @@
-import { fetchAccountSummary } from '@sportbot/api/entities/guest-transfer';
+import { fetchAccountSummary, mergeGuestRecords } from '@sportbot/api/entities/guest-transfer';
 
 import { forgetGuest, getApiErrorStatus } from '@/shared/api';
-import { addKeptCopy } from '@/shared/api/model/guest-copies';
+import { addKeptCopy, markKeptCopyRejected } from '@/shared/api/model/guest-copies';
 import {
   clearTransferMark,
   dropTransferRequest,
@@ -13,13 +13,31 @@ import {
 } from '@/shared/api/model/guest-transfer';
 import { queryClient } from '@/shared/api/query-client';
 import { markGuestDbForDeletion, purgeErasedGuestDb } from '@/shared/db/client';
-import { hasAccountPending, isGuestCopied, keepGuestCopy, moveGuestDb, readGuestData } from '@/shared/db/guest-transfer';
+import {
+  hasAccountPending,
+  isGuestCopied,
+  keepGuestCopy,
+  keepMergedGuestCopy,
+  moveGuestDb,
+  readGuestData,
+  readGuestSnapshot,
+  resyncAfterMerge,
+} from '@/shared/db/guest-transfer';
 import { copyWorkoutKeys, removeWorkoutKeys } from '@/shared/lib/workout-keys';
 import { LOCAL_ROOT } from '@/shared/local/local-query';
 import { whenSyncIdle } from '@/shared/sync/engine';
 import { toast } from '@/shared/ui/kit/toast';
 
-import { CHECK_FAILED, MOVE_FAILED, MOVED, type Problem, SUMMARY_TIMEOUT_MS } from './constants';
+import { chunkGuestData } from './chunks';
+import {
+  CHECK_FAILED,
+  MERGED,
+  MERGED_PARTLY,
+  MOVE_FAILED,
+  MOVED,
+  type Problem,
+  SUMMARY_TIMEOUT_MS,
+} from './constants';
 
 /** Убрать гостевое: порядок тот же, что у стирания, — закрой приложение в любой момент, старая база не откроется */
 export const dropGuestData = (userId: number) => {
@@ -70,6 +88,33 @@ const move = async (userId: number, name: string): Promise<Problem | null> => {
   return finishMove(userId);
 };
 
+/**
+ * Записи телефона добавляются к аккаунту на сервере: очередь базы аккаунта не трогаем.
+ * 'merge' — не получилось или ответ потерялся; повтор шлёт всё заново, сервер пропускает принятое
+ */
+const merge = async (userId: number, name: string): Promise<Problem | null> => {
+  await whenSyncIdle();
+  writeTransferMark({ userId, step: 'merge', name });
+  let skipped = 0;
+  try {
+    for (const chunk of chunkGuestData(await readGuestSnapshot()))
+      skipped += (await mergeGuestRecords(chunk)).skipped;
+    await resyncAfterMerge(userId, skipped);
+    const id = await keepMergedGuestCopy();
+    addKeptCopy(id, userId, false);
+    // Не всё перенесено — копию оставляем, пока её не уберёт человек
+    if (skipped) markKeptCopyRejected(id);
+  } catch (error) {
+    if (__DEV__) console.warn(`[transfer] слияние не удалось, userId=${userId}`, error);
+    return 'merge';
+  }
+  writeTransferMark({ userId, step: 'cleanup', name });
+  dropGuestData(userId);
+  if (skipped) toast.error(MERGED_PARTLY);
+  else toast.success(MERGED);
+  return null;
+};
+
 /** 'reset' — сервер не ответил: стёрт ли аккаунт, неизвестно. Повтор безопасен — стирать дважды нечего */
 const resetAndMove = async (userId: number, name: string, resetAccount: () => Promise<unknown>) => {
   // Экраны и синк базы аккаунта уже сняты: после стирания на сервер не уйдёт её старая очередь
@@ -89,7 +134,7 @@ const resetAndMove = async (userId: number, name: string, resetAccount: () => Pr
   return move(userId, name);
 };
 
-/** «Отменить» после оставшегося без ответа стирания: записи телефона ждут в «Я» */
+/** «Отменить» после оставшегося без ответа стирания или слияния: записи телефона ждут в «Я» */
 export const cancelTransfer = (userId: number) => {
   postponeTransfer(userId);
   clearTransferMark();
@@ -127,10 +172,12 @@ const run = async (userId: number, resetAccount: () => Promise<unknown>, retry: 
   if (mark?.step === 'cleanup') return finishMove(userId);
   if (mark && mark.userId === userId) {
     if (mark.step === 'move') return move(userId, mark.name);
+    if (mark.step === 'merge') return merge(userId, mark.name);
     // Стирать после перезапуска без нажатия не будем: с тех пор в аккаунте могло появиться новое
     return retry ? resetAndMove(userId, mark.name, resetAccount) : ('reset' as const);
   }
   const request = getTransferRequest(userId);
+  if (request?.type === 'merge') return merge(userId, request.name);
   return request?.type === 'replace' ? resetAndMove(userId, request.name, resetAccount) : decide(userId);
 };
 

@@ -5,7 +5,7 @@ import type { AccountSummary } from '@sportbot/api/entities/guest-transfer';
 import type { GuestData } from '@/shared/db/guest-transfer';
 import { formatDate } from '@/shared/lib/format';
 
-export type Side = 'phone' | 'account';
+export type Side = 'merge' | 'phone' | 'account';
 
 type Totals = Pick<GuestData, 'workouts' | 'since' | 'programs'>;
 
@@ -17,13 +17,16 @@ export const totalsText = ({ workouts, since, programs }: Totals): string => {
   return `${workoutsText(workouts)}, ${programsText(programs)}`;
 };
 
+export const MERGE_TEXT = 'Тренировки и замеры из обоих. Профиль и настройки из аккаунта';
+
 export const CHOICES: { side: Side; title: string }[] = [
+  { side: 'merge', title: 'Объединить' },
   { side: 'phone', title: 'С телефона' },
   { side: 'account', title: 'Из аккаунта' },
 ];
 
 /** Что именно пропадёт навсегда, если оставить выбранное */
-export const eraseText = (side: Side, phone: GuestData, account: AccountSummary, accountPending: boolean): string => {
+export const eraseText = (side: Exclude<Side, 'merge'>, phone: GuestData, account: AccountSummary, accountPending: boolean): string => {
   if (side === 'account')
     return `С телефона сотрутся записи без аккаунта: ${workoutsText(phone.workouts)}, ${programsText(phone.programs)}, вес тела и настройки. Вернуть их будет нельзя.`;
   const pending = accountPending ? ' Пропадут и правки аккаунта, которые ещё не ушли с этого телефона.' : '';

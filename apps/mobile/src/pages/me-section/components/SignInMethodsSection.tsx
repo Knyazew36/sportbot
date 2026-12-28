@@ -1,6 +1,7 @@
 import { Linking, View } from 'react-native';
 import { Check, ExternalLink, Link, MessageCircle, Send } from 'lucide-react-native';
 
+import { useAppSettings } from '@sportbot/api/entities/app-settings';
 import {
   type Messenger,
   MESSENGER_LABEL,
@@ -31,6 +32,7 @@ export const SignInMethodsSection = ({ title }: { title?: string }) => {
   const code = useCreateLinkCode();
   const unlink = useUnlink();
   const notify = useSetNotify();
+  const showTelegram = useAppSettings().data?.showTelegram ?? false;
 
   return (
     <SoftSection title={title}>
@@ -39,7 +41,8 @@ export const SignInMethodsSection = ({ title }: { title?: string }) => {
           <>
             <RowGroup>
               <EmailRow state={data} />
-              {MESSENGERS.map((m) => {
+              {/* Скрытый Telegram виден только уже привязанному: иначе его не отвязать */}
+              {MESSENGERS.filter((m) => m !== 'TELEGRAM' || showTelegram || data.linked.includes(m)).map((m) => {
                 const isLinked = data.linked.includes(m);
                 return (
                   <Row

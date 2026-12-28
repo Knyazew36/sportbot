@@ -1,4 +1,4 @@
-import type { HealthStatus, WorkoutHealth } from './types';
+import type { HealthStatus, HeartSamples, WorkoutHealth } from './types';
 
 // Health Connect есть только на Android (health-connect.android.ts). Здесь — заглушка для остальных платформ
 export const HEALTH_SUPPORTED: boolean = false;
@@ -11,4 +11,6 @@ export const readWorkoutHealth = async (_from: string, _to: string): Promise<Wor
   heartRateMax: null,
   calories: null,
 });
+export const openHealthSettings = async (): Promise<void> => {};
+export const readHeartSamples = async (_from: string, _to: string): Promise<HeartSamples> => ({ count: 0, sources: [] });
 export const installHealthConnect = async (): Promise<void> => {};

@@ -5,23 +5,20 @@ import {
   getGrantedPermissions,
   getSdkStatus,
   initialize,
+  openHealthConnectSettings,
   type Permission,
   requestPermission,
   SdkAvailabilityStatus,
 } from 'react-native-health-connect';
 
-import type { HealthStatus, WorkoutHealth } from './types';
+import type { HealthStatus, HeartSamples, WorkoutHealth } from './types';
 
 export const HEALTH_SUPPORTED: boolean = true;
 
 const PROVIDER = 'com.google.android.apps.healthdata';
 
 // Те же разрешения объявлены в app.config.ts — менять вместе
-const PERMISSIONS: Permission[] = [
-  { accessType: 'read', recordType: 'HeartRate' },
-  { accessType: 'read', recordType: 'ActiveCaloriesBurned' },
-  { accessType: 'read', recordType: 'TotalCaloriesBurned' },
-];
+const PERMISSIONS: Permission[] = [{ accessType: 'read', recordType: 'HeartRate' }];
 
 export const healthStatus = async (): Promise<HealthStatus> => {
   const status = await getSdkStatus();
@@ -35,13 +32,26 @@ const grantedTypes = async (): Promise<Set<string>> => {
   return new Set(granted.map((p) => p.recordType));
 };
 
-/** Без пульса смысла нет; калории — по возможности */
 export const hasHealthAccess = async (): Promise<boolean> => (await grantedTypes()).has('HeartRate');
 
 export const requestHealthAccess = async (): Promise<boolean> => {
   if (!(await initialize())) return false;
   await requestPermission(PERMISSIONS);
   return hasHealthAccess();
+};
+
+export const openHealthSettings = async (): Promise<void> => {
+  if (await initialize()) openHealthConnectSettings();
+};
+
+/** Нужен выданный доступ — без него Health Connect бросает ошибку */
+export const readHeartSamples = async (from: string, to: string): Promise<HeartSamples> => {
+  await initialize();
+  const heart = await aggregateRecord({
+    recordType: 'HeartRate',
+    timeRangeFilter: { operator: 'between', startTime: from, endTime: to },
+  });
+  return { count: heart.MEASUREMENTS_COUNT, sources: heart.dataOrigins };
 };
 
 /** Значение в допустимых сервером пределах, иначе null */
@@ -61,15 +71,6 @@ export const readWorkoutHealth = async (from: string, to: string): Promise<Worko
       health.heartRateAvg = within(heart.BPM_AVG, 20, 260);
       health.heartRateMax = within(heart.BPM_MAX, 20, 260);
     }
-  }
-  // Активные калории точнее (без обмена веществ в покое); пишут их не все часы — тогда общие
-  if (granted.has('ActiveCaloriesBurned')) {
-    const active = await aggregateRecord({ recordType: 'ActiveCaloriesBurned', timeRangeFilter });
-    health.calories = within(active.ACTIVE_CALORIES_TOTAL.inKilocalories, 1, 20_000);
-  }
-  if (health.calories === null && granted.has('TotalCaloriesBurned')) {
-    const total = await aggregateRecord({ recordType: 'TotalCaloriesBurned', timeRangeFilter });
-    health.calories = within(total.ENERGY_TOTAL.inKilocalories, 1, 20_000);
   }
   return health;
 };

@@ -1,8 +1,8 @@
 import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
-import { Controller, useFormContext, useWatch } from 'react-hook-form';
+import { Controller, useFormContext, type UseFormSetValue, useWatch } from 'react-hook-form';
 
-import { type Equipment, EQUIPMENT_LABEL, type ExerciseCreateInput } from '@sportbot/api/entities/catalog';
+import { type Equipment, EQUIPMENT_LABEL, type ExerciseCreateInput, type ExerciseFormInput } from '@sportbot/api/entities/catalog';
 import { useJoints, useMuscles } from '@/shared/local/entities/catalog';
 import { type Measure, MEASURE_LABEL } from '@sportbot/api/lib/measure';
 import { WEIGHT_MODE_ABOUT, WEIGHT_MODE_LABEL, type WeightMode, weightModeFor } from '@sportbot/api/lib/weight-mode';
@@ -14,8 +14,10 @@ import { SoftTabs } from '@/shared/ui/kit/SoftTabs';
 import { Text } from '@/shared/ui/kit/Typography';
 
 import { FieldSection } from './FieldSection';
+import { ImageField, type ImageUpload } from './ImageField';
 import { MuscleRoles } from './MuscleRoles';
 import { TextListField } from './TextListField';
+import { VariantGroupField } from './VariantGroupField';
 
 const EQUIPMENT = (Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((value) => ({ value, label: EQUIPMENT_LABEL[value] }));
 const MEASURES = (Object.keys(MEASURE_LABEL) as Measure[]).map((value) => ({ value, label: MEASURE_LABEL[value] }));
@@ -26,12 +28,16 @@ type ExerciseFieldsProps = {
   isNew?: boolean;
   /** Под названием: при создании — «Возможно, ты искал…». Получает введённое название */
   afterName?: (name: string) => ReactNode;
+  /** Картинки записи — только у админа. end — фото финишного положения, его нет у новой записи */
+  images?: { upload: ImageUpload; initialUrl: string | null; end?: { initialUrl: string | null } };
+  /** Группа вариантов — только в форме записи у админа */
+  withVariants?: boolean;
 };
 
 // Поля нового упражнения (business-tz, 5.2) — порт widgets/catalog/ExerciseFields.tsx.
 // Форма и её схема — снаружи, поля берут её из FormProvider.
-// Картинки здесь пока нет: выбор фото с устройства — отдельная задача (expo-image-picker), поле необязательное
-export const ExerciseFields = ({ isNew, afterName }: ExerciseFieldsProps) => {
+// Картинки — только из админки (images): в пользовательских формах мобилки их пока нет
+export const ExerciseFields = ({ isNew, afterName, images, withVariants }: ExerciseFieldsProps) => {
   const [modePicked, setModePicked] = useState(false);
   const muscles = useMuscles();
   const joints = useJoints();
@@ -58,6 +64,30 @@ export const ExerciseFields = ({ isNew, afterName }: ExerciseFieldsProps) => {
       />
       {afterName?.(name)}
 
+      {images ? (
+        <FieldSection title="Картинка">
+          <ImageField
+            initialUrl={images.initialUrl}
+            alt={name}
+            upload={images.upload}
+            onUploaded={(path) => setValue('imagePath', path, { shouldDirty: true })}
+          />
+        </FieldSection>
+      ) : null}
+      {images?.end ? (
+        <FieldSection title="Фото финиша" hint="можно пропустить">
+          <ImageField
+            initialUrl={images.end.initialUrl}
+            alt={`${name}: финиш`}
+            upload={images.upload}
+            // Поле есть только в форме админа, а контекст типизирован общей формой новой записи
+            onUploaded={(path) =>
+              (setValue as unknown as UseFormSetValue<ExerciseFormInput>)('imageEndPath', path, { shouldDirty: true })
+            }
+          />
+        </FieldSection>
+      ) : null}
+
       <FieldSection title="Инвентарь">
         <Controller
           control={control}
@@ -81,6 +111,8 @@ export const ExerciseFields = ({ isNew, afterName }: ExerciseFieldsProps) => {
             </View>
           )}
         />
+        {/* В форме админа инвентарь обязателен: снятый выбор должен объяснить, почему не сохраняется */}
+        <ErrorText errors={errors.equipment} />
       </FieldSection>
 
       <FieldSection
@@ -154,6 +186,8 @@ export const ExerciseFields = ({ isNew, afterName }: ExerciseFieldsProps) => {
           )}
         />
       </FieldSection>
+
+      {withVariants ? <VariantGroupField /> : null}
 
       <FieldSection title="Техника">
         <Controller

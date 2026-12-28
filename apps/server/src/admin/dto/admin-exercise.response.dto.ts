@@ -42,6 +42,13 @@ export class AdminExerciseResponseDto {
   })
   measure: 'REPS' | 'TIME' | 'MINUTES';
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Группа вариантов одного движения',
+  })
+  variantGroup: string | null;
+
   @ApiProperty({ type: String, nullable: true })
   imagePath: string | null;
 

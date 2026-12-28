@@ -1,8 +1,11 @@
-import { count, eq, min } from 'drizzle-orm';
+import { asc, count, eq, min } from 'drizzle-orm';
 import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 
+import type { GuestMergeData } from '@sportbot/api/entities/guest-transfer';
 import { newClientId } from '@sportbot/api/entities/workout';
 
+import { readIssues } from '@/shared/sync/apply-push';
+import { SYNC_ISSUES_KEEP } from '@/shared/sync/constants';
 import { pendingCount } from '@/shared/sync/outbox';
 
 import { copyGuestDbTo, copyGuestDbToKept, type DbKey, GUEST_DB_KEY, type LocalDb, openLocalDb, readKeptDb } from './client';
@@ -109,4 +112,184 @@ export const moveGuestDb = async (userId: number, accountName: string): Promise<
 export const keepGuestCopy = (id: string): void => {
   copyGuestDbToKept(id);
   if (readKeptDb(id, (db) => readMeta(db, META_KEYS.transferId)) !== id) throw new Error('Запасная копия не легла');
+};
+
+/** Всё, что гость сделал, в том виде, в каком есть сейчас. Настройки не берём: они из аккаунта */
+export const readGuestSnapshot = async (): Promise<GuestMergeData> => {
+  const db = await openMigrated(GUEST_DB_KEY);
+  const profile = db.select().from(t.profile).get();
+  const complexes = db.select().from(t.complexes).orderBy(asc(t.complexes.position)).all();
+  const complexItems = db.select().from(t.complexExercises).orderBy(asc(t.complexExercises.position)).all();
+  const items = db.select().from(t.workoutExercises).orderBy(asc(t.workoutExercises.position)).all();
+  const sets = db.select().from(t.workoutSets).orderBy(asc(t.workoutSets.number)).all();
+  const stretches = db.select().from(t.workoutStretches).orderBy(asc(t.workoutStretches.position)).all();
+  const dayTypes = new Map(
+    db
+      .select()
+      .from(t.planDays)
+      .all()
+      .map((day) => [day.date, day.type]),
+  );
+
+  return {
+    programs: db
+      .select()
+      .from(t.programs)
+      .all()
+      .map((program) => ({
+        clientId: program.clientId,
+        name: program.name,
+        sourceProgramId: program.sourceProgramId,
+        sourceSyncedAt: program.sourceSyncedAt,
+        complexes: complexes
+          .filter((c) => c.programClientId === program.clientId)
+          .map((c) => ({
+            clientId: c.clientId,
+            name: c.name,
+            position: c.position,
+            cardioName: c.cardioName,
+            cardioMinutes: c.cardioMinutes,
+            warmupMinutes: c.warmupMinutes,
+            variantOfClientId: c.variantOfClientId,
+            items: complexItems
+              .filter((i) => i.complexClientId === c.clientId)
+              .map((i) => ({
+                clientId: i.clientId,
+                exerciseId: i.exerciseId,
+                position: i.position,
+                sets: i.sets,
+                repsMin: i.repsMin,
+                repsMax: i.repsMax,
+                superset: i.superset,
+                targetWeight: i.targetWeight,
+              })),
+          })),
+      })),
+    workouts: db
+      .select()
+      .from(t.workouts)
+      .orderBy(asc(t.workouts.startedAt))
+      .all()
+      .map((w) => ({
+        clientId: w.clientId,
+        complexClientId: w.complexClientId,
+        complexName: w.complexName,
+        cardioName: w.cardioName,
+        cardioMinutes: w.cardioMinutes,
+        date: w.date,
+        dayType: dayTypes.get(w.date) ?? 'PLANNED',
+        mode: w.mode,
+        status: w.status,
+        unplanned: w.unplanned,
+        startedAt: w.startedAt,
+        finishedAt: w.finishedAt,
+        warmupMinutes: w.warmupMinutes,
+        warmupFinishedAt: w.warmupFinishedAt,
+        cooldownStartedAt: w.cooldownStartedAt,
+        cooldownFinishedAt: w.cooldownFinishedAt,
+        heartRateAvg: w.heartRateAvg,
+        heartRateMax: w.heartRateMax,
+        calories: w.calories,
+        items: items
+          .filter((i) => i.workoutClientId === w.clientId)
+          .map((i) => ({
+            clientId: i.clientId,
+            exerciseId: i.exerciseId,
+            position: i.position,
+            done: i.done,
+            plannedSets: i.plannedSets,
+            repsMin: i.repsMin,
+            repsMax: i.repsMax,
+            superset: i.superset,
+            targetWeight: i.targetWeight,
+            replacedExerciseId: i.replacedExerciseId,
+            sets: sets
+              .filter((s) => s.workoutExerciseClientId === i.clientId)
+              .map((s) => ({
+                clientId: s.clientId,
+                number: s.number,
+                weight: s.weight,
+                reps: s.reps,
+                doneAt: s.doneAt,
+                workSeconds: s.workSeconds,
+                restTargetSeconds: s.restTargetSeconds,
+                reserve: s.reserve,
+              })),
+          })),
+        stretches: stretches
+          .filter((s) => s.workoutClientId === w.clientId)
+          .map((s) => ({ clientId: s.clientId, stretchId: s.stretchId, block: s.block, position: s.position })),
+      })),
+    bodyWeights: db
+      .select()
+      .from(t.bodyWeights)
+      .all()
+      .map((b) => ({ clientId: b.clientId, date: b.date, value: b.value })),
+    pauses: db
+      .select()
+      .from(t.pauses)
+      .all()
+      .map((p) => ({
+        clientId: p.clientId,
+        startDate: p.startDate,
+        endDate: p.endDate,
+        origin: p.origin,
+        endedAt: p.endedAt,
+      })),
+    limitations: db
+      .select()
+      .from(t.limitations)
+      .all()
+      .map((l) => ({
+        clientId: l.clientId,
+        jointId: l.jointId,
+        startDate: l.startDate,
+        endDate: l.endDate,
+        cancelledAt: l.cancelledAt,
+      })),
+    stretchExclusions: db
+      .select()
+      .from(t.stretchExclusions)
+      .all()
+      .map((e) => ({ clientId: e.clientId, stretchId: e.stretchId })),
+    stretchSessions: db
+      .select()
+      .from(t.stretchSessions)
+      .all()
+      .map((s) => ({
+        clientId: s.clientId,
+        routineId: s.routineId,
+        routineName: s.routineName,
+        date: s.date,
+        startedAt: s.startedAt,
+        finishedAt: s.finishedAt,
+      })),
+    activeProgramClientId: profile?.activeProgramClientId ?? null,
+    nextComplexClientId: profile?.nextComplexClientId ?? null,
+  };
+};
+
+/** Запасная копия после слияния: метка та же, что у переноса, — база аккаунта тут не подменяется */
+export const keepMergedGuestCopy = async (): Promise<string> => {
+  const guest = await openMigrated(GUEST_DB_KEY);
+  const id = readMeta(guest, META_KEYS.transferId) ?? newClientId();
+  writeMeta(guest, META_KEYS.transferId, id);
+  keepGuestCopy(id);
+  return id;
+};
+
+/**
+ * База аккаунта после слияния: без курсора следующий pull — полный снимок, и запасная копия живёт,
+ * пока он не пройдёт. Неотправленное в ней остаётся. Не всё перенесённое видно в «Я → Офлайн»
+ */
+export const resyncAfterMerge = async (userId: number, skipped: number): Promise<void> => {
+  const db = await openMigrated(userId);
+  db.delete(t.meta).where(eq(t.meta.key, META_KEYS.cursor)).run();
+  if (!skipped) return;
+  const issue = {
+    at: new Date().toISOString(),
+    type: 'merge',
+    reason: `Не перенесено записей: ${skipped}. За эти даты в аккаунте уже есть свои или их больше нет в справочнике`,
+  };
+  writeMeta(db, META_KEYS.issues, JSON.stringify([issue, ...readIssues(db)].slice(0, SYNC_ISSUES_KEEP)));
 };

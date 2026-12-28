@@ -1,0 +1,195 @@
+<section id="features" class="section bento" aria-labelledby="bento-title">
+  <div class="wrap">
+    <header class="bento-head" data-reveal>
+      <p class="label">Что внутри</p>
+      <h2 id="bento-title" class="title title--lg">Всё, чтобы ходить регулярно, а&nbsp;не&nbsp;начинать с&nbsp;понедельника</h2>
+      <p class="lead">Бот приходит сам, приложение считает подходы, а&nbsp;пропуск — не&nbsp;повод всё бросить.</p>
+    </header>
+
+    <div class="bento-grid">
+    <article class="card card--blue bento-tile bento-tile--bot" data-bento="chat" data-reveal>
+      <h3 class="title title--md">Бот пишет первым</h3>
+      <p class="bento-desc">Утром — что по плану. Вечером — как прошло. Открывать и помнить ничего не нужно.</p>
+      <div class="bento-demo bento-chat">
+        <div class="bento-msg bento-msg--1">
+          <time class="bento-msg__time">08:00</time>
+          <p class="bento-bubble">Сегодня День А. Будешь тренироваться?</p>
+        </div>
+        <div class="bento-msg bento-msg--2">
+          <time class="bento-msg__time">21:00</time>
+          <p class="bento-bubble">Потренировался сегодня?</p>
+          <p class="bento-replies"><span class="bento-reply bento-reply--yes">Да</span><span class="bento-reply">Нет</span></p>
+        </div>
+        <div class="bento-msg bento-msg--3">
+          <p class="bento-bubble">Отметил. Серия: 20</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="card card--mint bento-tile bento-tile--streak" data-bento="streak" data-reveal style="--reveal-delay: 90ms">
+      <h3 class="title title--md">Серия</h3>
+      <p class="bento-desc">Каждая отмеченная тренировка продолжает серию.</p>
+      <div class="bento-demo bento-streak">
+        <p class="bento-streak__count">
+          <span class="bento-streak__num digits" data-bento-count="20">20</span>
+          <span class="bento-streak__cap">тренировок подряд</span>
+        </p>
+        <div class="bento-cal" aria-hidden="true">
+            <i class="is-done" style="--i: 0"></i>
+            <i class="is-done" style="--i: 1"></i>
+            <i></i>
+            <i class="is-done" style="--i: 2"></i>
+            <i class="is-done" style="--i: 3"></i>
+            <i class="is-done" style="--i: 4"></i>
+            <i></i>
+            <i class="is-done" style="--i: 5"></i>
+            <i class="is-done" style="--i: 6"></i>
+            <i></i>
+            <i class="is-done" style="--i: 7"></i>
+            <i class="is-done" style="--i: 8"></i>
+            <i class="is-done" style="--i: 9"></i>
+            <i></i>
+            <i class="is-done" style="--i: 10"></i>
+            <i class="is-done" style="--i: 11"></i>
+            <i></i>
+            <i class="is-done" style="--i: 12"></i>
+            <i class="is-done" style="--i: 13"></i>
+            <i class="is-done" style="--i: 14"></i>
+            <i></i>
+            <i class="is-done" style="--i: 15"></i>
+            <i class="is-done" style="--i: 16"></i>
+            <i></i>
+            <i class="is-done" style="--i: 17"></i>
+            <i class="is-done" style="--i: 18"></i>
+            <i class="is-done" style="--i: 19"></i>
+            <i></i>
+        </div>
+      </div>
+    </article>
+
+    <article class="card card--ink bento-tile bento-tile--records" data-bento="records" data-reveal>
+      <h3 class="title title--md">Рекорды и&nbsp;расчётный максимум</h3>
+      <p class="bento-desc">Лучший подход по каждому упражнению и оценка максимума. Видно, растёшь ли ты.</p>
+      <div class="bento-demo bento-records">
+        <p class="bento-records__chip"><span class="chip">Рекорд · 85 кг × 5</span></p>
+        <svg class="bento-chart" viewBox="0 0 300 130" fill="none" role="img" aria-label="График: рабочий вес растёт ступенями">
+          <polyline class="bento-chart__line" pathLength="1" points="4,122 46,122 46,104 88,104 88,90 130,90 130,70 172,70 172,56 214,56 214,36 256,36 256,14 288,14" stroke="var(--paper)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle class="bento-chart__dot" cx="288" cy="14" r="9" fill="var(--voltage)"/>
+        </svg>
+        <dl class="bento-records__nums">
+          <div><dt>лучший подход</dt><dd class="digits">85 кг</dd></div>
+          <div><dt>расчётный максимум</dt><dd class="digits">≈ 99 кг</dd></div>
+        </dl>
+      </div>
+    </article>
+
+    <article class="card bento-tile bento-tile--library" data-bento="library" data-reveal style="--reveal-delay: 90ms">
+      <h3 class="title title--md">Справочник</h3>
+      <p class="bento-desc">Техника, частые ошибки и какие мышцы работают — для каждого упражнения.</p>
+      <div class="bento-demo bento-library">
+        <ul class="bento-stats">
+          <li><span class="bento-stats__num digits"><span data-bento-count="250">250</span>+</span><span class="bento-stats__cap">упражнений</span></li>
+          <li><span class="bento-stats__num digits"><span data-bento-count="150">150</span>+</span><span class="bento-stats__cap">растяжек</span></li>
+          <li><span class="bento-stats__num digits"><span data-bento-count="16">16</span></span><span class="bento-stats__cap">групп мышц</span></li>
+        </ul>
+        <div class="bento-tape">
+          <div class="bento-tape__row">
+            <ul class="bento-tape__list"><li class="chip">Зал</li><li class="chip">Дом</li><li class="chip">Новичок</li><li class="chip">Сила</li><li class="chip">Масса</li><li class="chip">Мало времени</li><li class="chip">Гибкость</li><li class="chip">Грудь</li></ul>
+          </div>
+          <div class="bento-tape__row bento-tape__row--back">
+            <ul class="bento-tape__list"><li class="chip">Спина</li><li class="chip">Ноги</li><li class="chip">Ягодицы</li><li class="chip">Плечи</li><li class="chip">Бицепс</li><li class="chip">Трицепс</li><li class="chip">Пресс</li><li class="chip">Икры</li></ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card card--tint bento-tile bento-tile--programs" data-bento="programs" data-reveal>
+      <h3 class="title title--md">Готовые программы</h3>
+      <p class="bento-desc">Выбери готовую по месту, уровню и цели — или собери свою.</p>
+      <div class="bento-demo">
+        <ul class="bento-stack">
+          <li class="bento-prog" data-pos="0">
+            <p class="bento-prog__name">Тяни — толкай — ноги</p>
+            <div class="bento-prog__row">
+              <span class="bento-prog__tags"><span>Зал</span><span>Масса</span></span>
+              <span class="bento-prog__queue" aria-label="очередь А, Б, В"><small aria-hidden="true">очередь</small><b>А</b><b>Б</b><b>В</b></span>
+            </div>
+          </li>
+          <li class="bento-prog" data-pos="1">
+            <p class="bento-prog__name">Сила 5×5</p>
+            <div class="bento-prog__row">
+              <span class="bento-prog__tags"><span>Зал</span><span>Сила</span></span>
+              <span class="bento-prog__queue" aria-label="очередь А, Б, В"><small aria-hidden="true">очередь</small><b>А</b><b>Б</b><b>В</b></span>
+            </div>
+          </li>
+          <li class="bento-prog" data-pos="2">
+            <p class="bento-prog__name">Дома с гантелями</p>
+            <div class="bento-prog__row">
+              <span class="bento-prog__tags"><span>Дом</span><span>Новичок</span></span>
+              <span class="bento-prog__queue" aria-label="очередь А, Б, В"><small aria-hidden="true">очередь</small><b>А</b><b>Б</b><b>В</b></span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card card--rest bento-tile bento-tile--skip" data-bento="skip" data-reveal style="--reveal-delay: 90ms">
+      <h3 class="title title--md">Пропуск без вины</h3>
+      <p class="bento-desc">Не вышло — нажми „Нет“. Бот запишет пропуск. Три подряд — предложит паузу, чтобы не давить.</p>
+      <div class="bento-demo bento-skip">
+        <ul class="bento-week">
+          <li class="bento-week__capsule" aria-hidden="true"></li>
+          <li class="bento-day bento-day--done"><span class="bento-day__dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="bento-day__name">Пн</span><span class="sr-only">тренировка</span></li>
+          <li class="bento-day bento-day--done"><span class="bento-day__dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="bento-day__name">Вт</span><span class="sr-only">тренировка</span></li>
+          <li class="bento-day bento-day--miss"><span class="bento-day__dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12h10"/></svg></span><span class="bento-day__name">Ср</span><span class="sr-only">пропуск</span></li>
+          <li class="bento-day bento-day--done"><span class="bento-day__dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="bento-day__name">Чт</span><span class="sr-only">тренировка</span></li>
+          <li class="bento-day bento-day--pause"><span class="bento-day__dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 7.5v9M14.5 7.5v9"/></svg></span><span class="bento-day__name">Пт</span><span class="sr-only">пауза</span></li>
+          <li class="bento-day bento-day--pause"><span class="bento-day__dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 7.5v9M14.5 7.5v9"/></svg></span><span class="bento-day__name">Сб</span><span class="sr-only">пауза</span></li>
+          <li class="bento-day bento-day--pause"><span class="bento-day__dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 7.5v9M14.5 7.5v9"/></svg></span><span class="bento-day__name">Вс</span><span class="sr-only">пауза</span></li>
+        </ul>
+        <p class="bento-skip__cap">Пауза до 12 января</p>
+      </div>
+    </article>
+
+    <article class="card card--mist bento-tile bento-tile--friends" data-bento="friends" data-reveal style="--reveal-delay: 180ms">
+      <h3 class="title title--md">Друзья по ссылке</h3>
+      <p class="bento-desc">Позови друга ссылкой. Видите серии и тренировки друг друга, делитесь программами. Вес тела остаётся приватным.</p>
+      <div class="bento-demo bento-friends">
+        <svg class="bento-link" viewBox="0 0 300 48" fill="none" aria-hidden="true">
+          <path d="M50 44Q100 -8 150 44Q200 -8 250 44" stroke="currentColor" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 8"/>
+          <circle class="bento-link__dot" r="6" fill="currentColor"/>
+        </svg>
+        <ul class="bento-friends__list">
+          <li class="bento-friend">
+            <span class="bento-friend__ava bento-friend__ava--mint">АК</span>
+            <span class="bento-friend__pill">серия <b class="digits">20</b></span>
+          </li>
+          <li class="bento-friend">
+            <span class="bento-friend__ava bento-friend__ava--rest">МС</span>
+            <span class="bento-friend__pill">серия <b class="digits">7</b></span>
+          </li>
+          <li class="bento-friend">
+            <span class="bento-friend__ava bento-friend__ava--ink">ты</span>
+            <span class="bento-friend__pill">серия <b class="digits">12</b></span>
+          </li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="card lanes bento-tile bento-tile--offline" data-bento="offline" data-reveal>
+      <div class="bento-offline__text">
+        <h3 class="title title--md">В&nbsp;приложении тренировка пишется на&nbsp;телефон</h3>
+        <p class="bento-desc">Сети в зале нет — ничего не потеряется. Запись уйдёт на сервер, когда интернет вернётся. Можно начать вообще без аккаунта.</p>
+      </div>
+      <div class="bento-offline__side">
+        <div class="bento-sync" data-state="2" aria-hidden="true">
+          <span class="bento-sync__pill bento-sync__pill--wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M8.5 16.4a5 5 0 017 0M5 12.9a10 10 0 015-2.7M14.5 10.4a10 10 0 014.5 2.5M2 9a15 15 0 014.2-2.7M10.5 5.1A15 15 0 0122 9M12 20h.01"/></svg>Нет сети · 3 подхода ждут</span>
+          <span class="bento-sync__pill bento-sync__pill--send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Отправляю…</span>
+          <span class="bento-sync__pill bento-sync__pill--done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Сохранено</span>
+        </div>
+        <a class="soft soft--outline" data-link="rustore" href="#cta">Приложение для Android</a>
+      </div>
+    </article>
+    </div>
+  </div>
+</section>

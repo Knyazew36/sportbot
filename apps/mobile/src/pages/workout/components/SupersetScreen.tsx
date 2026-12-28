@@ -3,7 +3,7 @@ import { FlatList, useWindowDimensions, View } from 'react-native';
 import { Flame } from 'lucide-react-native';
 
 import { type SupersetRound, supersetLabels, type WorkoutItem } from '@sportbot/api/entities/workout';
-import { GUTTER } from '@/shared/theme/tokens';
+import { CONTENT_MAX_WIDTH, GUTTER } from '@/shared/theme/tokens';
 import { Icon } from '@/shared/ui/kit/Icon';
 import { Rise } from '@/shared/ui/kit/Reveal';
 import { Text, Title } from '@/shared/ui/kit/Typography';
@@ -37,8 +37,8 @@ export const SupersetScreen = ({ round, onEdit, onAddSet }: SupersetScreenProps)
     setShownStart(startId);
     setSelected(startIndex);
   }
-  // Карточка на 92% ширины экрана, как basis-[92%] во фронте: край следующей виден — ясно, что листается
-  const card = Math.round((width - GUTTER * 2) * 0.92);
+  // Карточка на 92% ширины колонки, как basis-[92%] во фронте: край следующей виден — ясно, что листается
+  const card = Math.round((Math.min(width, CONTENT_MAX_WIDTH) - GUTTER * 2) * 0.92);
   const step = card + GAP;
 
   const scrollTo = (index: number) => {

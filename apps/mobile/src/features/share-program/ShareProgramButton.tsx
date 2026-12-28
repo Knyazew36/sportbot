@@ -1,5 +1,5 @@
 import { Share } from 'react-native';
-import { Share2, WifiOff } from 'lucide-react-native';
+import { Share2 } from 'lucide-react-native';
 
 import { useShareProgram } from '@/shared/local/entities/program';
 
@@ -33,8 +33,7 @@ export const ShareProgramButton = ({
       variant={variant}
       size={size}
       className={className}
-      // Приписка «нужна сеть» в половину ряда не помещается — без сети меняем иконку
-      icon={net.online ? Share2 : WifiOff}
+      icon={net.icon(Share2)}
       accessibilityLabel={net.label(label)}
       loading={share.isPending}
       disabled={net.disabled}

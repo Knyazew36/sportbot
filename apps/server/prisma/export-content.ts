@@ -78,6 +78,7 @@ async function main() {
         equipment: e.equipment,
         weightMode: e.weightMode,
         measure: e.measure,
+        ...(e.variantGroup ? { variantGroup: e.variantGroup } : {}),
         muscles: e.muscles.map((m) => ({ code: m.muscle.code, role: m.role })),
         joints: e.joints.map((j) => j.joint.code),
       })),

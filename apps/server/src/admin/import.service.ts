@@ -4,6 +4,10 @@ import * as path from 'path';
 import { PrismaService } from 'prisma/prisma.service';
 
 import { resolveCatalogImage } from '@/catalog/catalog-image';
+import {
+  normalizeVariantGroup,
+  VARIANT_GROUP_MAX,
+} from '@/catalog/variant-group';
 import { WEIGHT_MODES, weightModeFor } from '@/catalog/weight-mode';
 import { MEASURE_LIMITS } from '@/catalog/measure';
 import { normalizeName, uploadRoot } from '@/catalog/catalog.service';
@@ -27,8 +31,8 @@ import {
 
 /**
  * Упражнение справочника. Без primary — частичная запись существующего упражнения:
- * меняются только переданные поля (measure, equipment, weightMode, videoUrl, technique, steps, mistakes,
- * image, imageEnd и атрибуция фото), название и мышцы не трогаются. Так меняют меру
+ * меняются только переданные поля (measure, equipment, weightMode, variantGroup, videoUrl, technique,
+ * steps, mistakes, image, imageEnd и атрибуция фото), название и мышцы не трогаются. Так меняют меру
  * или докладывают фото, не затирая правки на проде.
  */
 interface ImportExercise {
@@ -51,6 +55,8 @@ interface ImportExercise {
   weightMode?: WeightMode;
   /** Чем меряется: повторы или время. Поля нет — у новой записи REPS, у существующей не меняется. */
   measure?: ExerciseMeasure;
+  /** Группа вариантов одного движения. Поля нет — не меняется, пустая строка убирает из группы. */
+  variantGroup?: string;
   primary?: string[];
   secondary?: string[];
   joints?: string[];
@@ -199,6 +205,12 @@ const creditData = (item: {
   ...(item.imageAuthor !== undefined && { imageAuthor: item.imageAuthor }),
 });
 
+/** Группа вариантов — только если поле есть: иначе импорт не затирает заданную в админке. */
+const variantData = (item: { variantGroup?: string }) =>
+  item.variantGroup === undefined
+    ? {}
+    : { variantGroup: normalizeVariantGroup(item.variantGroup) };
+
 /** Атрибуция, видео, «где тянет» и положение растяжки — только переданные поля. */
 const stretchExtras = (item: ImportStretch) => ({
   ...creditData(item),
@@ -321,6 +333,14 @@ export class ImportService {
         errors.push(`${at}: weightMode — TOTAL, PAIR или PER_SIDE`);
       if (!isTextList(item?.steps) || !isTextList(item?.mistakes))
         errors.push(`${at}: steps/mistakes — до 20 непустых строк по 300 символов`);
+      if (
+        item?.variantGroup !== undefined &&
+        (typeof item.variantGroup !== 'string' ||
+          item.variantGroup.trim().length > VARIANT_GROUP_MAX)
+      )
+        errors.push(
+          `${at}: variantGroup — строка до ${VARIANT_GROUP_MAX} символов`,
+        );
       // Частичная запись с фото — замена фото: без лицензии подпись под ним не показать
       if (partial && isText(item?.image) && !isText(item?.imageLicense))
         errors.push(`${at}: новое фото без imageLicense`);
@@ -645,6 +665,7 @@ export class ImportService {
                   equipment: item.equipment,
                 }),
                 ...(item.weightMode && { weightMode: item.weightMode }),
+                ...variantData(item),
                 ...(item.videoUrl !== undefined && { videoUrl: item.videoUrl }),
                 ...(item.technique !== undefined && {
                   technique: item.technique,
@@ -668,6 +689,7 @@ export class ImportService {
             videoUrl: item.videoUrl ?? null,
             equipment: item.equipment ?? null,
             ...(item.measure && { measure: item.measure }),
+            ...variantData(item),
             status: 'CATALOG' as const,
             ...(imagePath
               ? { imagePath, imageTelegramFileId: null, imageMaxToken: null }

@@ -22,6 +22,7 @@ import type {
   AdminCatalogControllerUnpublishStretch200,
   AdminCatalogControllerUpdateExercise200,
   AdminCatalogControllerUpdateStretch200,
+  AdminCatalogControllerVariantGroups200,
   CatalogImageDto,
   SaveExerciseDto,
   SaveStretchDto
@@ -55,6 +56,17 @@ export const adminCatalogControllerExercises = (
       return customInstance<AdminCatalogControllerExercises200>(
       {url: `/admin/catalog/exercises`, method: 'GET',
         params
+    },
+      );
+    }
+  /**
+ * @summary Группы вариантов упражнений
+ */
+export const adminCatalogControllerVariantGroups = (
+
+ ) => {
+      return customInstance<AdminCatalogControllerVariantGroups200>(
+      {url: `/admin/catalog/variant-groups`, method: 'GET'
     },
       );
     }
@@ -214,6 +226,7 @@ export const adminCatalogControllerStretch = (
     }
   export type AdminCatalogControllerImageResult = NonNullable<Awaited<ReturnType<typeof adminCatalogControllerImage>>>
 export type AdminCatalogControllerExercisesResult = NonNullable<Awaited<ReturnType<typeof adminCatalogControllerExercises>>>
+export type AdminCatalogControllerVariantGroupsResult = NonNullable<Awaited<ReturnType<typeof adminCatalogControllerVariantGroups>>>
 export type AdminCatalogControllerCreateExerciseResult = NonNullable<Awaited<ReturnType<typeof adminCatalogControllerCreateExercise>>>
 export type AdminCatalogControllerUpdateExerciseResult = NonNullable<Awaited<ReturnType<typeof adminCatalogControllerUpdateExercise>>>
 export type AdminCatalogControllerRemoveExerciseResult = NonNullable<Awaited<ReturnType<typeof adminCatalogControllerRemoveExercise>>>

@@ -332,6 +332,8 @@ export const exercises = sqliteTable('exercises', {
   measure: text('measure').$type<ExerciseMeasure>().notNull(),
   /** Как считать вес; по умолчанию — для строк, скачанных до появления поля */
   weightMode: text('weightMode').$type<WeightMode>().notNull().default('TOTAL'),
+  /** Группа вариантов одного движения; у скачанных до появления поля — null */
+  variantGroup: text('variantGroup'),
   draft: bool('draft').notNull(),
   muscles: json<{ muscleId: number; role: MuscleRole }[]>('muscles').notNull(),
   jointIds: json<number[]>('jointIds').notNull(),

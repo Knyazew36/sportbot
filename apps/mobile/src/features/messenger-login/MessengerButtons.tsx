@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import { MessageCircle, Send } from 'lucide-react-native';
 import { View } from 'react-native';
 
+import { useAppSettings } from '@sportbot/api/entities/app-settings';
 import type { MessengerProvider } from '@sportbot/api/entities/session';
 
 import { ROUTES } from '@/shared/config/routes';
-import { IS_RUSTORE } from '@/shared/config/store';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { LegalNotice } from '@/widgets/legal-links/LegalNotice';
 
@@ -16,6 +16,7 @@ import { useOpenMessengerLogin } from './use-open-messenger-login';
 // Вход и регистрация через бота — одно действие: аккаунта нет, он заведётся сам
 export const MessengerButtons = () => {
   const messenger = useOpenMessengerLogin();
+  const showTelegram = useAppSettings().data?.showTelegram ?? false;
 
   // Один тап: ссылка → сразу мессенджер, а этот стек уже ждёт подтверждения на экране статуса
   const openMessenger = (provider: MessengerProvider) =>
@@ -28,7 +29,7 @@ export const MessengerButtons = () => {
     <>
       <AuthDivider>или через бота</AuthDivider>
       <View className="flex-row gap-2">
-        {IS_RUSTORE ? null : (
+        {showTelegram ? (
           <SoftButton
             icon={Send}
             className="flex-1"
@@ -38,7 +39,7 @@ export const MessengerButtons = () => {
           >
             Telegram
           </SoftButton>
-        )}
+        ) : null}
         <SoftButton
           icon={MessageCircle}
           className="flex-1"

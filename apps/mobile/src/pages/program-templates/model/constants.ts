@@ -14,7 +14,7 @@ export const SORT_OPTIONS: { value: CatalogSort; label: string }[] = [
 ];
 
 /** Мест в рейтинге */
-export const CHART = 5;
+export const CHART = 3;
 /** Меньше — это не рейтинг, а пара случайных добавлений: плашку не показываем */
 export const CHART_MIN = 3;
 /** Программ в ленте «От сообщества»: дальше — весь список пользователей фильтром */

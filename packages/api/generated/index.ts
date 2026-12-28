@@ -6,6 +6,7 @@ export * from './admin-program-tags/admin-program-tags';
 export * from './admin-stretch-routine/admin-stretch-routine';
 export * from './admin-templates/admin-templates';
 export * from './app/app';
+export * from './app-settings/app-settings';
 export * from './app-version/app-version';
 export * from './audit-log/audit-log';
 export * from './auth/auth';

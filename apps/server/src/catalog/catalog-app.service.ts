@@ -26,6 +26,7 @@ import { CatalogListItemResponseDto } from './dto/catalog-list-item.response.dto
 import { CatalogQueryDto } from './dto/catalog-query.dto';
 import { CatalogRefResponseDto } from './dto/catalog-ref.response.dto';
 import { CatalogStretchResponseDto } from './dto/catalog-stretch.response.dto';
+import { CatalogVariantResponseDto } from './dto/catalog-variant.response.dto';
 import { imageCredit } from './dto/image-credit.response.dto';
 import { ComplaintCreatedResponseDto } from './dto/complaint-created.response.dto';
 import { CreateComplaintDto } from './dto/create-complaint.dto';
@@ -177,6 +178,7 @@ export class CatalogAppService {
         .filter((m) => m.role === 'SECONDARY')
         .map((m) => ref(m.muscle)),
       joints: exercise.joints.map((j) => ref(j.joint)),
+      variants: await this.variants(user.id, exercise),
       draft: exercise.status === 'DRAFT',
       ...publishState(exercise, user.id),
     };
@@ -308,6 +310,24 @@ export class CatalogAppService {
   }
 
   // ── Внутреннее ──────────────────────────────────────────────────────────
+
+  private async variants(
+    userId: number,
+    exercise: { id: number; variantGroup: string | null },
+  ): Promise<CatalogVariantResponseDto[]> {
+    // variantGroup: null в фильтре собрал бы все упражнения без группы
+    if (!exercise.variantGroup) return [];
+    return this.prisma.exercise.findMany({
+      where: {
+        AND: [
+          this.catalog.visibleExercises(userId),
+          { variantGroup: exercise.variantGroup, id: { not: exercise.id } },
+        ],
+      },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true },
+    });
+  }
 
   private async propose<T extends object>(
     userId: number,

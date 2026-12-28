@@ -117,6 +117,12 @@ export class SyncExerciseDto {
   @ApiProperty({ enum: ExerciseMeasure, enumName: 'ExerciseMeasure' })
   measure: ExerciseMeasure;
 
+  @ApiProperty({
+    ...nullableStr,
+    description: 'Группа вариантов одного движения',
+  })
+  variantGroup: string | null;
+
   @ApiProperty({ description: 'Свой черновик — виден только автору' })
   draft: boolean;
 

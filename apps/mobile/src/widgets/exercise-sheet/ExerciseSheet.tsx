@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { exerciseGuide, stretchGuide, type CatalogKind } from '@sportbot/api/entities/catalog';
+import {
+  exerciseGuide,
+  stretchGuide,
+  type CatalogKind,
+  useCatalogExercise as useServerExercise,
+  useCatalogStretch as useServerStretch,
+} from '@sportbot/api/entities/catalog';
 import { useCatalogExercise, useCatalogStretch } from '@/shared/local/entities/catalog';
 
 import { toAssetUrl } from '@/shared/api';
@@ -25,6 +31,8 @@ type ExerciseSheetProps = {
   top?: ReactNode;
   /** Действие внизу шторки: «Заменить на это», «Подробнее» */
   action?: ReactNode;
+  /** Админка: карточка с сервера — чужих черновиков в базе телефона нет */
+  online?: boolean;
 };
 
 const names = (muscles: { name: string }[]) => muscles.map((m) => m.name).join(', ');
@@ -50,8 +58,9 @@ const Guide = ({ title, steps, mistakes }: { title: string; steps: string[]; mis
 );
 
 // Карточка упражнения: фото, мышцы, техника
-const ExerciseDetails = ({ id }: { id: number }) => {
-  const exercise = useCatalogExercise(id);
+type ExerciseQuery = ReturnType<typeof useServerExercise> | ReturnType<typeof useCatalogExercise>;
+
+const ExerciseView = ({ exercise }: { exercise: ExerciseQuery }) => {
   return (
     <SoftQueryState query={exercise} className="">
       {(e) => {
@@ -75,8 +84,9 @@ const ExerciseDetails = ({ id }: { id: number }) => {
 };
 
 // Карточка растяжки: фото, мышцы, удержание, как делать
-const StretchDetails = ({ id }: { id: number }) => {
-  const stretch = useCatalogStretch(id);
+type StretchQuery = ReturnType<typeof useServerStretch> | ReturnType<typeof useCatalogStretch>;
+
+const StretchView = ({ stretch }: { stretch: StretchQuery }) => {
   return (
     <SoftQueryState query={stretch} className="">
       {(s) => {
@@ -99,11 +109,22 @@ const StretchDetails = ({ id }: { id: number }) => {
   );
 };
 
+// Источник карточки — разными компонентами: хуки нельзя выбирать условием внутри одного
+const ExerciseDetails = ({ id }: { id: number }) => <ExerciseView exercise={useCatalogExercise(id)} />;
+const StretchDetails = ({ id }: { id: number }) => <StretchView stretch={useCatalogStretch(id)} />;
+const ServerExerciseDetails = ({ id }: { id: number }) => <ExerciseView exercise={useServerExercise(id)} />;
+const ServerStretchDetails = ({ id }: { id: number }) => <StretchView stretch={useServerStretch(id)} />;
+
 // Что за упражнение, не уходя с экрана — порт widgets/exercise-sheet/ExerciseSheet.tsx:
 // замена на тренировке, состав комплекса дня
-export const ExerciseSheet = ({ exercise, kind = 'exercise', onOpenChange, top, action }: ExerciseSheetProps) => (
+export const ExerciseSheet = ({ exercise, kind = 'exercise', onOpenChange, top, action, online }: ExerciseSheetProps) => {
+  const Exercise = online ? ServerExerciseDetails : ExerciseDetails;
+  const Stretch = online ? ServerStretchDetails : StretchDetails;
+
+  return (
   <Sheet fullHeight open={exercise != null} onOpenChange={onOpenChange} title={exercise?.name} footer={action}>
     {top ? <View className="pb-4">{top}</View> : null}
-    {exercise && (kind === 'exercise' ? <ExerciseDetails id={exercise.id} /> : <StretchDetails id={exercise.id} />)}
+    {exercise && (kind === 'exercise' ? <Exercise id={exercise.id} /> : <Stretch id={exercise.id} />)}
   </Sheet>
-);
+  );
+};

@@ -3,7 +3,7 @@
 #
 #   yarn mobile:apk                  # вариант preview → dist/apk/sportbot-preview-….apk
 #   yarn mobile:apk production       # «Спортбот», пакет ru.sportbot.app
-#   yarn mobile:apk rustore          # то же для RuStore: без входа через Telegram, только своим ключом
+#   yarn mobile:apk rustore          # то же для RuStore: только своим ключом, без него сборка не начнётся
 #   yarn mobile:apk preview --keep   # не возвращать android/ к dev-клиенту после сборки
 #
 # Preview и production — другие id пакета, поэтому ставятся рядом с dev-клиентом, а не поверх него.
@@ -31,8 +31,6 @@ if [[ "$VARIANT" == rustore ]]; then
     echo "⚠ В legal-docs.json не заполнены оператор, почта или дата — такую сборку в стор не отдавать" >&2
   fi
 fi
-export EXPO_PUBLIC_STORE="$STORE"
-
 case "$VARIANT" in
   preview | production) ;;
   *)

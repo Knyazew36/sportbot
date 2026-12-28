@@ -12,6 +12,7 @@ export const ENTITY_EMOJI = {
   auditLog: '📝',
   feedback: '💡',
   appVersion: '📲',
+  appSettings: '🎛️',
 } as const;
 
 const URL_SEGMENT_EMOJI: Record<string, string> = {
@@ -25,6 +26,7 @@ const URL_SEGMENT_EMOJI: Record<string, string> = {
   'audit-log': ENTITY_EMOJI.auditLog,
   feedback: ENTITY_EMOJI.feedback,
   'app-version': ENTITY_EMOJI.appVersion,
+  'app-settings': ENTITY_EMOJI.appSettings,
 };
 
 const UNKNOWN_ENTITY_EMOJI = '⚙️';

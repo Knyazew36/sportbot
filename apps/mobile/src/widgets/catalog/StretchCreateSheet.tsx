@@ -11,6 +11,7 @@ import {
   type StretchFormValues,
   useCreateDraft,
 } from '@sportbot/api/entities/catalog';
+import { useSaveStretch, useUploadCatalogImage } from '@sportbot/api/entities/admin';
 
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { applyFieldErrors } from '@/shared/lib/form';
@@ -38,18 +39,25 @@ const DEFAULTS: StretchFormInput = {
 
 const stretchHref = (id: number) => routeHref(ROUTES.STRETCH, { stretchId: id });
 
-// Своя растяжка — всегда личной записью: публикация в справочник отдельно, с карточки.
-// Прямое добавление в справочник у админа живёт в вебе — админку в мобилку не переносим
-const CreateForm = ({ onCreated }: { onCreated: (stretch: CreatedStretch, pickedSimilar?: boolean) => void }) => {
+type CreateFormProps = {
+  direct: boolean;
+  onCreated: (stretch: CreatedStretch, pickedSimilar?: boolean) => void;
+};
+
+// Своя растяжка — личной записью (и у админа тоже): публикация в справочник отдельно, с карточки.
+// Из админки (direct) запись сразу попадает в общий справочник
+const CreateForm = ({ direct, onCreated }: CreateFormProps) => {
   const createDraft = useCreateDraft();
+  const saveStretch = useSaveStretch();
+  const upload = useUploadCatalogImage();
   const form = useForm<StretchFormInput, unknown, StretchFormValues>({
     resolver: zodResolver(stretchFormSchema),
     defaultValues: DEFAULTS,
   });
 
-  const submit = form.handleSubmit((values) =>
-    createDraft
-      .mutateAsync({
+  const save = (values: StretchFormValues) => {
+    if (direct) return saveStretch.mutateAsync({ id: null, ...values });
+    return createDraft.mutateAsync({
         kind: 'stretch',
         name: values.name,
         // У растяжки мышцы одного вида — в черновике они идут списком primary
@@ -60,7 +68,11 @@ const CreateForm = ({ onCreated }: { onCreated: (stretch: CreatedStretch, picked
         holdSeconds: values.holdSeconds,
         perSide: values.perSide,
         imagePath: values.imagePath ?? undefined,
-      })
+    });
+  };
+
+  const submit = form.handleSubmit((values) =>
+    save(values)
       // У только что созданного черновика запись есть всегда — null бывает лишь у удалённых
       .then((entry) => onCreated({ id: entry.id, name: entry.name }))
       .catch((error) => applyFieldErrors(error, form.setError)),
@@ -70,6 +82,8 @@ const CreateForm = ({ onCreated }: { onCreated: (stretch: CreatedStretch, picked
     <FormProvider {...form}>
       <View className="gap-4 pt-1">
         <StretchFields
+          showKind={direct}
+          images={direct ? { upload, initialUrl: null } : undefined}
           afterName={(name) => (
             <SimilarEntries
               kind="stretch"
@@ -79,8 +93,8 @@ const CreateForm = ({ onCreated }: { onCreated: (stretch: CreatedStretch, picked
             />
           )}
         />
-        <KeyButton icon={Plus} loading={createDraft.isPending} onPress={() => void submit()}>
-          Сохранить
+        <KeyButton icon={Plus} loading={createDraft.isPending || saveStretch.isPending} onPress={() => void submit()}>
+          {direct ? 'Добавить в справочник' : 'Сохранить'}
         </KeyButton>
       </View>
     </FormProvider>
@@ -90,10 +104,12 @@ const CreateForm = ({ onCreated }: { onCreated: (stretch: CreatedStretch, picked
 type StretchCreateSheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Из админки: запись сразу попадает в общий справочник */
+  direct?: boolean;
 };
 
 // Новая растяжка (business-tz, 5.5) — порт widgets/catalog/StretchCreateSheet.tsx, как новое упражнение
-export const StretchCreateSheet = ({ open, onOpenChange }: StretchCreateSheetProps) => {
+export const StretchCreateSheet = ({ open, onOpenChange, direct = false }: StretchCreateSheetProps) => {
   const [created, setCreated] = useState<CreatedStretch | null>(null);
 
   const close = (next: boolean) => {
@@ -113,11 +129,15 @@ export const StretchCreateSheet = ({ open, onOpenChange }: StretchCreateSheetPro
     <Sheet
       open={open}
       onOpenChange={close}
-      title={created ? 'Сохранено' : 'Новая растяжка'}
+      title={created ? (direct ? 'Добавлено' : 'Сохранено') : 'Новая растяжка'}
       description={
         created
-          ? `«${created.name}» уже может попасть в твою заминку. Чтобы она появилась в общем справочнике, нажми «Опубликовать» на карточке.`
-          : 'Будет видна только тебе. В общий справочник — по кнопке «Опубликовать», после проверки.'
+          ? direct
+            ? `«${created.name}» уже в справочнике.`
+            : `«${created.name}» уже может попасть в твою заминку. Чтобы она появилась в общем справочнике, нажми «Опубликовать» на карточке.`
+          : direct
+            ? 'Запись сразу попадёт в справочник.'
+            : 'Будет видна только тебе. В общий справочник — по кнопке «Опубликовать», после проверки.'
       }
     >
       {created ? (
@@ -139,7 +159,7 @@ export const StretchCreateSheet = ({ open, onOpenChange }: StretchCreateSheetPro
       ) : (
         open && (
           <AccountOnly reason="Свои растяжки хранятся в аккаунте.">
-            <CreateForm onCreated={done} />
+            <CreateForm direct={direct} onCreated={done} />
           </AccountOnly>
         )
       )}

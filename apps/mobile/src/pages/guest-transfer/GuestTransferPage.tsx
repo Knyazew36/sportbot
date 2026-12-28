@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router';
-import { Check } from 'lucide-react-native';
+import { Check, Combine } from 'lucide-react-native';
 
 import { useHasGuestRecords, useKnownUserId } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
@@ -16,7 +16,7 @@ import { SideChoice } from './components/SideChoice';
 import { eraseText } from './constants';
 import { useGuestTransferFlow } from './model/use-guest-transfer-flow';
 
-// В аккаунте уже есть данные: оставить можно что-то одно
+// В аккаунте уже есть данные: объединить с записями телефона или оставить что-то одно
 const GuestTransferPage = () => {
   const hasRecords = useHasGuestRecords(useKnownUserId());
   const flow = useGuestTransferFlow();
@@ -31,7 +31,12 @@ const GuestTransferPage = () => {
       className="gap-6 pt-6 pb-8"
       footer={
         <SoftStickyFooter>
-          {selected && phone.data && account.data ? (
+          {selected === 'merge' ? (
+            // Ничего не стирает — подтверждать нечего
+            <KeyButton icon={Combine} disabled={!account.data} onPress={flow.keep}>
+              Объединить
+            </KeyButton>
+          ) : phone.data && account.data ? (
             <ConfirmAction
               // children подставит ConfirmAction — подпись та же, что и у самого действия
               trigger={<KeyButton icon={Check}>Оставить выбранное</KeyButton>}
@@ -53,7 +58,7 @@ const GuestTransferPage = () => {
         </SoftStickyFooter>
       }
     >
-      <ScreenTitle title="В аккаунте уже есть данные" description="Оставить можно одно." />
+      <ScreenTitle title="В аккаунте уже есть данные" description="Можно объединить или оставить что-то одно." />
       <SoftQueryState query={account}>
         {(accountData) => (
           <SoftQueryState query={phone}>

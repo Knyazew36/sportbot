@@ -1,5 +1,5 @@
 import { pluralize } from '@front-cmdt/utils/pluralize'
-import { XIcon } from 'lucide-react'
+import { WifiOffIcon, XIcon } from 'lucide-react'
 
 import type { DayToday } from '@sportbot/api/entities/day'
 import { useDiscardWorkout } from '@sportbot/api/entities/workout'
@@ -79,8 +79,8 @@ export const WorkCard = ({ workout }: { workout: NonNullable<DayToday['workout']
           confirmLabel='Отменить тренировку'
           onConfirm={() => discard.mutateAsync(workout.id)}
         >
-          <XIcon aria-hidden />
-          {online ? 'Отменить тренировку' : 'Отменить, нужна сеть'}
+          {online ? <XIcon aria-hidden /> : <WifiOffIcon aria-label='Нет сети' />}
+          Отменить тренировку
         </ConfirmAction>
       </div>
     </>

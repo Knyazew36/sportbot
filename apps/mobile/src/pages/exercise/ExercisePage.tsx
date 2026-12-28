@@ -20,6 +20,7 @@ import { CatalogGuide } from '@/widgets/catalog-guide/CatalogGuide';
 
 import { ExerciseHero } from './components/ExerciseHero';
 import { ExerciseMuscles } from './components/ExerciseMuscles';
+import { ExerciseVariants } from './components/ExerciseVariants';
 
 // Карточка упражнения (frontend-tz, 11.2) — порт pages/exercise/ExercisePage.tsx.
 // Открывается из справочника и шторки «Сегодня».
@@ -59,6 +60,8 @@ const ExercisePage = () => {
             <ExerciseHero exercise={e} />
             <ExerciseMuscles exercise={e} />
             <CatalogGuide guide={exerciseGuide(e)} title="Техника" />
+            {/* Ответ, сохранённый в кэше до появления поля, приходит без него */}
+            <ExerciseVariants variants={e.variants ?? []} />
 
             {program.data && (
               <AddToComplexSheet

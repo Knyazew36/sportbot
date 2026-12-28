@@ -1,11 +1,13 @@
+import Constants from 'expo-constants';
 import { NativeModules, Platform } from 'react-native';
-
-import { IS_RUSTORE } from '@/shared/config/store';
 
 export const RUSTORE_PAGE_URL = 'https://www.rustore.ru/catalog/app/ru.sportbot.app';
 
-/** Обновления приходят только в сборке для RuStore */
-export const HAS_STORE_UPDATES = IS_RUSTORE && Platform.OS === 'android';
+/**
+ * Обновления есть у Android-сборки с пакетом из стора (вариант production, в том числе rustore).
+ * У preview и dev другой id пакета: заблокированным им было бы нечего поставить из RuStore
+ */
+export const HAS_STORE_UPDATES = Platform.OS === 'android' && Constants.expoConfig?.extra?.variant === 'production';
 
 /**
  * SDK грузим лениво: при импорте он сразу обращается к нативному модулю, которого нет

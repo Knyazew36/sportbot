@@ -5,15 +5,16 @@ import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
 import { SoftSection } from '@/shared/ui/kit/SoftSection'
 import { Poster } from '@/shared/ui/kit/Typography'
 
-// Пульс и калории с часов. Нет данных — блока нет. Открытие итога заодно дочитывает их из Health Connect
+// Пульс с часов. Нет данных — блока нет. Открытие итога заодно дочитывает его из Health Connect
 export const SummaryHealth = ({ health }: { health: WorkoutSummary['health'] }) => {
   useHealthImport()
   if (!health) return null
   const rows = [
     { title: 'Средний пульс', value: health.heartRateAvg, unit: 'уд/мин' },
     { title: 'Максимальный пульс', value: health.heartRateMax, unit: 'уд/мин' },
-    { title: 'Калории', value: health.calories, unit: 'ккал' },
   ].filter(r => r.value !== null)
+  // В старых записях могли сохраниться только калории — пустой блок не показываем
+  if (!rows.length) return null
 
   return (
     <SoftSection title='С часов'>

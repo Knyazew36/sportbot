@@ -21,7 +21,7 @@ export const PlanChange = ({ canPick, onOpenOther, onSkip }: PlanChangeProps) =>
       <SectionHead title="Планы поменялись?" />
       <View className="px-gutter flex-row items-stretch gap-2.5">
         <SoftButton icon={Shuffle} className="min-w-0 flex-1 px-3" disabled={!canPick} onPress={onOpenOther}>
-          Другая тренировка
+          Заменить
         </SoftButton>
         <View className="min-w-0 flex-1">
           <ConfirmAction

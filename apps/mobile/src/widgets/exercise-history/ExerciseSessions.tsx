@@ -34,7 +34,11 @@ export const ExerciseSessions = ({ exerciseId, unit, weightMode, userId }: Exerc
                     trail={
                       session.isRecord ? (
                         <Text size="xs" className="font-sans-bold text-sb-gold">
-                          рекорд
+                          {session.superset ? 'суперсет, рекорд' : 'рекорд'}
+                        </Text>
+                      ) : session.superset ? (
+                        <Text size="xs" className="text-sb-ink/55">
+                          суперсет
                         </Text>
                       ) : undefined
                     }

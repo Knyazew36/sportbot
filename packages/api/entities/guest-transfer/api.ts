@@ -1,10 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 
 import { linkControllerSummary } from '../../generated/link/link'
-import type { AccountSummaryResponseDto } from '../../generated/model'
+import type { AccountSummaryResponseDto, SyncMergeDto } from '../../generated/model'
 import { profileControllerResetData } from '../../generated/profile/profile'
+import { syncControllerMerge } from '../../generated/sync/sync'
 
 export type AccountSummary = AccountSummaryResponseDto
+
+export type GuestMergeData = SyncMergeDto
 
 export const guestTransferKeys = {
   summary: ['guest-transfer', 'summary'] as const,
@@ -29,3 +32,6 @@ export const useResetAccountData = () =>
     // Шаг переноса: тост один, в конце, когда записи телефона уже в аккаунте
     meta: { skipSuccessToast: true },
   })
+
+/** Добавить в аккаунт записи гостя, пачкой. Только добавляет, повтор той же пачки дублей не плодит */
+export const mergeGuestRecords = (data: GuestMergeData) => syncControllerMerge(data)

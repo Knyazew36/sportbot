@@ -26,6 +26,11 @@ export interface AdminExerciseResponseDto {
   weightMode: AdminExerciseResponseDtoWeightMode;
   /** Чем меряется: повторы или время (кардио, удержания) */
   measure: AdminExerciseResponseDtoMeasure;
+  /**
+     * Группа вариантов одного движения
+     * @nullable
+     */
+  variantGroup: string | null;
   /** @nullable */
   imagePath: string | null;
   /** @nullable */

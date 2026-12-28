@@ -3,6 +3,7 @@ import { Share, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Copy, Send, Share2 } from 'lucide-react-native';
 
+import { useAppSettings } from '@sportbot/api/entities/app-settings';
 import { type StatsExportPeriod, useSendStatsExport, useStatsExport } from '@sportbot/api/entities/stats';
 
 import { KeyButton } from '@/shared/ui/kit/KeyButton';
@@ -21,6 +22,7 @@ export const DataExportSection = ({ title }: { title?: string }) => {
   const [period, setPeriod] = useState<StatsExportPeriod>('3m');
   const file = useStatsExport(period);
   const send = useSendStatsExport();
+  const showTelegram = useAppSettings().data?.showTelegram ?? false;
   const ready = file.data && !file.isFetching ? file.data : null;
 
   return (
@@ -50,9 +52,11 @@ export const DataExportSection = ({ title }: { title?: string }) => {
           >
             Поделиться
           </SoftButton>
-          <SoftButton variant="tonal" icon={Send} loading={send.isPending} onPress={() => send.mutate(period)}>
-            В Telegram файлом
-          </SoftButton>
+          {showTelegram ? (
+            <SoftButton variant="tonal" icon={Send} loading={send.isPending} onPress={() => send.mutate(period)}>
+              В Telegram файлом
+            </SoftButton>
+          ) : null}
         </View>
       </Tile>
     </SoftSection>

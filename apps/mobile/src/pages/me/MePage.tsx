@@ -1,5 +1,7 @@
 import { View } from 'react-native';
 
+import { useSportUser } from '@sportbot/api/entities/sport-user';
+
 import { useHasGuestRecords, useIsGuest, useKnownUserId, useRejectedCopy } from '@/shared/api';
 import { useProfile } from '@/shared/local/entities/profile';
 
@@ -11,6 +13,7 @@ import { SessionExpiredBanner } from '@/widgets/session-expired/SessionExpiredBa
 import { EraseGuestButton } from '@/features/erase-guest/EraseGuestButton';
 
 import { AccountCard } from './components/AccountCard';
+import { AdminTile } from './components/AdminTile';
 import { GuestCard } from './components/GuestCard';
 import { GuestRecordsCard } from './components/GuestRecordsCard';
 import { RejectedCopyCard } from './components/RejectedCopyCard';
@@ -27,6 +30,8 @@ const MePage = () => {
   const userId = useKnownUserId();
   const hasRecords = useHasGuestRecords(userId);
   const rejectedCopy = useRejectedCopy(userId);
+  // Гость на сервер не ходит
+  const isAdmin = !!useSportUser({ enabled: !guest }).data?.isAdmin;
 
   return (
     <Screen className="gap-3 pt-3">
@@ -37,6 +42,7 @@ const MePage = () => {
         {(p) => (
           <>
             {guest ? <GuestCard /> : <AccountCard profile={p} />}
+            {!guest && isAdmin && <AdminTile />}
             {/* Гостю слать нечем: обращение принимается только от аккаунта */}
             {!guest && <FeedbackButton />}
             <SectionList profile={p} />

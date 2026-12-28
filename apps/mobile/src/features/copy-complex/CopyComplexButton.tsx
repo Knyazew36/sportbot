@@ -41,13 +41,14 @@ export const CopyComplexButton = ({ complexId, shareToken, onDone }: CopyComplex
       <SoftButton
         variant="primary"
         size="lg"
-        icon={CopyPlus}
+        icon={net.icon(CopyPlus)}
+        accessibilityLabel={net.label('Скопировать к себе')}
         loading={copy.isPending}
         disabled={programs.isPending || net.disabled}
         // Одна программа (или ни одной — сервер подскажет) — выбирать не из чего
         onPress={() => (list.length > 1 ? setChoosing(true) : copyTo(list[0]?.id))}
       >
-        {net.label('Скопировать к себе')}
+        Скопировать к себе
       </SoftButton>
       <CopyTargetSheet open={choosing} onOpenChange={setChoosing} programs={list} pending={copy.isPending} onPick={copyTo} />
     </>

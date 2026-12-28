@@ -13,6 +13,7 @@ import {
 } from 'class-validator';
 
 import { TextList } from '@/catalog/text-list.decorator';
+import { VARIANT_GROUP_MAX } from '@/catalog/variant-group';
 import { Trim } from '@/common/decorators/trim.decorator';
 
 /** Форма упражнения справочника (business-tz, 5.2): создание и правка. */
@@ -70,6 +71,21 @@ export class SaveExerciseDto {
   @IsOptional()
   @IsIn(['REPS', 'TIME', 'MINUTES'])
   measure?: 'REPS' | 'TIME' | 'MINUTES';
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'Группа вариантов одного движения; null — убрать из группы, нет поля — не менять',
+  })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @Trim()
+  @IsString()
+  @MaxLength(VARIANT_GROUP_MAX, {
+    message: `Группа — до ${VARIANT_GROUP_MAX} символов`,
+  })
+  variantGroup?: string | null;
 
   @ApiPropertyOptional({
     type: String,

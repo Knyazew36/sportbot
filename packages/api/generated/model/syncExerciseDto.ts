@@ -30,6 +30,11 @@ export interface SyncExerciseDto {
   equipment: Equipment | null;
   weightMode: WeightMode;
   measure: ExerciseMeasure;
+  /**
+     * Группа вариантов одного движения
+     * @nullable
+     */
+  variantGroup: string | null;
   /** Свой черновик — виден только автору */
   draft: boolean;
   muscles: SyncExerciseMuscleDto[];

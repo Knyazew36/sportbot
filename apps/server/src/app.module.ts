@@ -7,6 +7,7 @@ import { WinstonModule } from 'nest-winston';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AppSettingsModule } from './app-settings/app-settings.module';
 import { AppVersionModule } from './app-version/app-version.module';
 import { AuditLogModule } from './audit-log/audit-log.module';
 import { AuthModule } from './auth/auth.module';
@@ -95,6 +96,7 @@ import { WorkoutModule } from './workout/workout.module';
     NotificationsModule,
     AuditLogModule,
     AppVersionModule,
+    AppSettingsModule,
 
     // Спортбот (business-tz.md, раздел 23.1)
     ProfileModule,

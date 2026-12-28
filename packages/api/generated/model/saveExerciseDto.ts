@@ -25,6 +25,11 @@ export interface SaveExerciseDto {
   /** Чем меряется: повторы или время (кардио, удержания) */
   measure?: SaveExerciseDtoMeasure;
   /**
+     * Группа вариантов одного движения; null — убрать из группы, нет поля — не менять
+     * @nullable
+     */
+  variantGroup?: string | null;
+  /**
      * Из POST admin/catalog/image; null — убрать
      * @nullable
      */

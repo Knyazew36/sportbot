@@ -27,13 +27,13 @@ const save = (copies: KeptCopy[]) => {
 
 /**
  * Новый перенос в тот же аккаунт заменяет его базу вместе с прежней очередью: дошла ли она,
- * уже не узнать — такие копии не удаляем сами
+ * уже не узнать — такие копии не удаляем сами. Слияние базу аккаунта не заменяет (replacesDb = false)
  */
-export const addKeptCopy = (id: string, userId: number): void =>
+export const addKeptCopy = (id: string, userId: number, replacesDb = true): void =>
   save([
     ...listKeptCopies()
       .filter((copy) => copy.id !== id)
-      .map((copy) => (copy.userId === userId ? { ...copy, rejected: true } : copy)),
+      .map((copy) => (replacesDb && copy.userId === userId ? { ...copy, rejected: true } : copy)),
     { id, userId, rejected: false },
   ]);
 

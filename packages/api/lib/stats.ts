@@ -36,6 +36,8 @@ export type HistoryRow = {
   measure: ExerciseMeasure
   weightMode: WeightMode
   date: string
+  /** Делалось в суперсете: с обычными подходами не сравнивается */
+  superset?: boolean
   /** Отдых нужен только истории упражнения: остальные расчёты его не читают */
   sets: (SetRow & { restBeforeSeconds?: number | null; reserve?: Reserve | null })[]
 }
@@ -129,13 +131,22 @@ export const progressOf = (rows: HistoryRow[], measure: ExerciseMeasure) => {
     rows.flatMap(r => r.sets),
     measure,
   )
-  return {
-    unit,
-    points: rows.flatMap((r): ProgressPoint[] => {
-      const best = bestSetOf(r.sets, unit)
-      return best ? [{ date: r.date, ...best }] : []
-    }),
-  }
+  return { unit, points: pointsOf(rows, unit) }
+}
+
+const pointsOf = (rows: HistoryRow[], unit: ProgressUnit) =>
+  rows.flatMap((r): ProgressPoint[] => {
+    const best = bestSetOf(r.sets, unit)
+    return best ? [{ date: r.date, ...best }] : []
+  })
+
+/**
+ * Строки, по которым считаются сравнения (тренд, дельта, 1ПМ, рекорды), и отдельная серия суперсета.
+ * Обычных с результатом нет — суперсет и есть основная серия, второй нет
+ */
+const splitRows = (rows: HistoryRow[], unit: ProgressUnit) => {
+  const regular = rows.filter(r => !r.superset && bestSetOf(r.sets, unit))
+  return regular.length ? { main: regular, superset: rows.filter(r => r.superset) } : { main: rows, superset: [] }
 }
 
 const topOf = (points: ProgressPoint[]) => points.reduce((top, p) => (betterSet(p, top) ? p : top))
@@ -152,9 +163,8 @@ const deltaOf = (points: ProgressPoint[], unit: ProgressUnit) => {
   return { delta: round1(last.value - first.value), deltaUnit: unit }
 }
 
-/** «Не делали» — в периоде пусто; «стоит» — за STALL_DAYS ≥2 тренировки, и ни одна не побила лучшее до них */
-const statusOf = (points: ProgressPoint[], period: ProgressPoint[], delta: number, today: string): ProgressStatus => {
-  if (!period.length) return 'idle'
+/** «Не делали» — в периоде пусто (суперсет тоже считается, см. summarize); «стоит» — за STALL_DAYS ≥2 тренировки, и ни одна не побила лучшее до них */
+const statusOf = (points: ProgressPoint[], delta: number, today: string): ProgressStatus => {
   const since = addDays(today, -(STALL_DAYS - 1))
   const recent = points.filter(p => p.date >= since)
   const before = points.filter(p => p.date < since)
@@ -192,9 +202,14 @@ export const timedMinutes = (workout: { status: string; startedAt: string; finis
 export const summarize = (rows: HistoryRow[], from: string, today: string): ExerciseProgress | null => {
   const first = rows[0]
   if (!first) return null
-  const { unit, points } = progressOf(rows, first.measure)
-  if (!points.length) return null
+  const all = progressOf(rows, first.measure)
+  if (!all.points.length) return null
+  const { unit } = all
+  const { main } = splitRows(rows, unit)
+  const points = pointsOf(main, unit)
   const period = points.filter(p => p.date >= from)
+  // Тренировки и давность — по всем: суперсет тоже «делали»
+  const done = all.points.filter(p => p.date >= from)
   const { delta, deltaUnit } = deltaOf(period, unit)
   const top = topOf(points)
   const periodTop = period.length ? topOf(period) : null
@@ -207,10 +222,10 @@ export const summarize = (rows: HistoryRow[], from: string, today: string): Exer
     periodBest: periodTop && { weight: periodTop.weight, reps: periodTop.reps, value: periodTop.value },
     delta,
     deltaUnit,
-    sessions: period.length,
-    lastDate: points.at(-1)!.date,
-    status: statusOf(points, period, delta, today),
-    raise: period.length > 0 && raiseOf(rows.at(-1)!, unit),
+    sessions: done.length,
+    lastDate: all.points.at(-1)!.date,
+    status: done.length ? statusOf(points, delta, today) : 'idle',
+    raise: period.length > 0 && raiseOf(main.at(-1)!, unit),
     spark: period.slice(-SPARK_POINTS).map(p => sparkOf(p, unit)),
   }
 }
@@ -256,17 +271,20 @@ export const exerciseProgress = (
   exercise: { id: number; name: string; measure: ExerciseMeasure; weightMode: WeightMode },
   options: { from: string; today: string; addE1rm?: boolean },
 ) => {
-  const { unit, points } = progressOf(rows, exercise.measure)
+  const { unit } = progressOf(rows, exercise.measure)
+  const { main, superset } = splitRows(rows, unit)
+  const inPeriod = (list: HistoryRow[]) => pointsOf(list, unit).filter(p => p.date >= options.from)
   const result = {
     id: exercise.id,
     name: exercise.name,
     unit,
     weightMode: exercise.weightMode,
     summary: rows.length ? summarize(rows, options.from, options.today) : null,
-    points: points.filter(p => p.date >= options.from),
+    points: inPeriod(main),
+    supersetPoints: inPeriod(superset),
   }
   if (!options.addE1rm || unit !== 'kg') return result
-  const all = rows.flatMap(r => {
+  const all = main.flatMap(r => {
     const estimate = e1rmOf(r.sets)
     return estimate ? [{ date: r.date, ...estimate }] : []
   })
@@ -299,10 +317,11 @@ const recordRows = (rows: HistoryRow[], unit: ProgressUnit) => {
 /** История тренировок с упражнением, новые сверху: подходы, лучший из них, был ли рекорд */
 export const sessionsOf = (rows: HistoryRow[]) => {
   const unit = progressOf(rows, rows[0]?.measure ?? 'REPS').unit
-  const records = recordRows(rows, unit)
+  const records = recordRows(splitRows(rows, unit).main, unit)
   return [...rows].reverse().map(r => ({
     id: r.id,
     date: r.date,
+    superset: !!r.superset,
     sets: r.sets.map(s => ({ weight: s.weight, reps: s.reps, restBeforeSeconds: s.restBeforeSeconds ?? null })),
     bestIndex: bestIndexOf(r.sets, unit),
     isRecord: records.has(r.id),
@@ -321,7 +340,8 @@ export const recordsFeed = (rows: HistoryRow[], options: { from?: string; limit?
     previous: BestSet
   }[] = []
   for (const [exerciseId, group] of groupByExercise(rows)) {
-    const { unit, points } = progressOf(group, group[0]!.measure)
+    const { unit } = progressOf(group, group[0]!.measure)
+    const points = pointsOf(splitRows(group, unit).main, unit)
     let top: ProgressPoint | null = null
     for (const point of points) {
       if (top && betterSet(point, top) && (!options.from || point.date >= options.from))

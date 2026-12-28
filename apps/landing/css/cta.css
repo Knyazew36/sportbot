@@ -1,0 +1,229 @@
+/* Финальный призыв и подвал. */
+
+/* ── Плакат ─────────────────────────────────────────────────────────────── */
+
+.cta-card {
+  --cta-pad: clamp(32px, 7vw, 110px);
+  --cta-mark-h: clamp(120px, 24vw, 280px);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(40px, 6vw, 80px);
+  min-height: 80svh;
+  margin-inline: clamp(8px, 1.5vw, 24px);
+  padding: var(--cta-pad);
+  /* место под знак сверху справа, чтобы он не ложился под текст */
+  padding-top: calc(var(--cta-mark-h) + 16px);
+}
+
+.cta-lanes {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.cta-mark {
+  position: absolute;
+  z-index: -1;
+  /* на узких экранах отсчитывается от карточки: .cta-main позиционирована только на широких */
+  top: -12px;
+  right: -20px;
+  height: var(--cta-mark-h);
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  animation: cta-breathe 5s ease-in-out infinite alternate;
+}
+
+@keyframes cta-breathe {
+  to {
+    scale: 1.03;
+  }
+}
+
+.cta-label {
+  margin-bottom: 20px;
+}
+
+.cta-title {
+  font-size: clamp(56px, 10vw, 168px);
+  line-height: 0.92;
+}
+.cta-title__line {
+  display: block;
+}
+.cta-title__line--mint {
+  color: var(--mint);
+}
+
+.cta-lead {
+  max-width: 560px;
+  margin-top: clamp(20px, 2.4vw, 32px);
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(28px, 3.4vw, 44px);
+}
+/* выравниваем мягкие кнопки по клавише без её нижней грани */
+.cta-actions .soft {
+  margin-bottom: 6px;
+}
+
+.cta-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: clamp(24px, 3vw, 36px);
+  border-top: 1px solid color-mix(in oklab, var(--paper) 15%, transparent);
+}
+.cta-fact__title {
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.cta-fact__text {
+  font-size: 15px;
+  opacity: 0.6;
+}
+
+/* На широком экране знак встаёт крупно справа от короткой строки, лида и кнопок:
+   длинная первая строка заголовка остаётся выше и левее него. */
+@media (min-width: 1280px) {
+  .cta-card {
+    padding-top: var(--cta-pad);
+  }
+  .cta-main {
+    position: relative;
+  }
+  .cta-mark {
+    /* начинается под первой строкой заголовка: подпись (≈40px) + высота строки */
+    --cta-mark-top: calc(44px + clamp(56px, 10vw, 168px) * 0.92);
+    top: var(--cta-mark-top);
+    right: calc(var(--cta-pad) * -1 - 36px);
+    height: calc(100% - var(--cta-mark-top) + 24px);
+  }
+  .cta-actions {
+    max-width: calc(100% - 260px);
+  }
+}
+
+/* здесь заголовок занимает меньше ширины карточки — знак можно поднять на всю высоту блока */
+@media (min-width: 1680px) {
+  .cta-mark {
+    --cta-mark-top: -40px;
+  }
+}
+
+@media (max-width: 719px) {
+  .cta-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cta-actions .soft {
+    margin-bottom: 0;
+  }
+  .cta-key {
+    justify-content: flex-start;
+    gap: 10px;
+    padding-right: 12px;
+    font-size: 18px;
+  }
+  .cta-key .key__cap {
+    width: 56px;
+    height: 56px;
+  }
+  .cta-facts {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-mark {
+    animation: none;
+  }
+}
+
+/* ── Подвал ─────────────────────────────────────────────────────────────── */
+
+.foot {
+  padding-block: clamp(40px, 5vw, 64px);
+}
+.foot-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px 48px;
+}
+.foot-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.foot-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--mint);
+}
+.foot-tile svg {
+  width: 30px;
+  height: 30px;
+}
+.foot-name {
+  font-weight: 700;
+}
+.foot-tagline {
+  font-size: 14px;
+  opacity: 0.55;
+}
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+.foot-link {
+  display: inline-block;
+  padding-block: 6px;
+  font-size: 15px;
+  opacity: 0.7;
+  transition: opacity 200ms;
+}
+.foot-link:hover,
+.foot-link:focus-visible {
+  opacity: 1;
+}
+.foot-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ink-10);
+  font-size: 13px;
+}
+.foot-bottom p {
+  opacity: 0.5;
+}
+.foot-bottom p:last-child {
+  flex: none;
+}
+
+@media (max-width: 719px) {
+  .foot-links {
+    flex-direction: column;
+  }
+}

@@ -53,23 +53,31 @@ export const PublishBlock = ({ program: p }: { program: Program }) => {
       <SoftButton
         // Уже отправленную только правят — это не выход наружу
         variant={listed ? 'outline' : 'primary'}
-        icon={listed ? Pencil : Globe}
+        icon={net.icon(listed ? Pencil : Globe)}
+        accessibilityLabel={net.label(publishLabel(p.publication))}
         disabled={net.disabled}
         onPress={() => setOpen(true)}
       >
-        {net.label(publishLabel(p.publication))}
+        {publishLabel(p.publication)}
       </SoftButton>
 
       {listed && (
         <ConfirmAction
-          trigger={<SoftButton variant="ghost" disabled={net.disabled} />}
+          trigger={
+            <SoftButton
+              variant="ghost"
+              icon={net.icon()}
+              accessibilityLabel={net.label('Снять с публикации')}
+              disabled={net.disabled}
+            />
+          }
           title="Снять с публикации?"
           description="Программа пропадёт из каталога. У тех, кто её уже взял, копии останутся."
           confirmLabel="Снять"
           confirmVariant="default"
           onConfirm={() => unpublish.mutateAsync(p.id)}
         >
-          {net.label('Снять с публикации')}
+          Снять с публикации
         </ConfirmAction>
       )}
 

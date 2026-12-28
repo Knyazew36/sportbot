@@ -7,6 +7,7 @@ import { withUniwind } from 'uniwind';
 
 import { useScreenFocused } from '@/shared/lib/hooks/use-screen-focused';
 import { cn } from '@/shared/lib/utils';
+import { CONTENT_MAX_WIDTH } from '@/shared/theme/tokens';
 
 import { Glass } from './Glass';
 import { type BlurTarget, useScreenChrome } from './screen-chrome';
@@ -92,11 +93,15 @@ export const Screen = ({
               ) : undefined
             }
           >
-            <View className={content}>{children}</View>
+            <View className={cn('w-full self-center', content)} style={styles.column}>
+              {children}
+            </View>
           </AwareScroll>
         ) : (
           <View className="flex-1" style={{ paddingTop: top, paddingBottom: end }}>
-            <View className={cn('flex-1', content)}>{children}</View>
+            <View className={cn('w-full flex-1 self-center', content)} style={styles.column}>
+              {children}
+            </View>
           </View>
         )}
       </BlurTargetView>
@@ -108,7 +113,9 @@ export const Screen = ({
           style={{ paddingTop: insets.top }}
           onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
         >
-          {header}
+          <View className="w-full self-center" style={styles.column}>
+            {header}
+          </View>
         </Glass>
       ) : scroll ? (
         // Без шапки контент при прокрутке уезжал бы прямо под часы и значки системы
@@ -128,14 +135,20 @@ export const Screen = ({
           className="absolute inset-x-0 bottom-0"
           style={{ paddingBottom: navHeight + (fullscreen ? insets.bottom : 0) }}
         >
-          <View onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}>{footer}</View>
+          <View
+            className="w-full self-center"
+            style={styles.column}
+            onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+          >
+            {footer}
+          </View>
         </Glass>
       ) : null}
     </View>
   );
 };
 
-const styles = StyleSheet.create({ fill: { flex: 1 } });
+const styles = StyleSheet.create({ fill: { flex: 1 }, column: { maxWidth: CONTENT_MAX_WIDTH } });
 
 type StickyFooterProps = { children?: ReactNode; className?: string };
 

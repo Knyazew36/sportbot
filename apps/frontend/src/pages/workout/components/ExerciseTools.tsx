@@ -1,4 +1,4 @@
-import { BookOpenIcon, RepeatIcon } from 'lucide-react'
+import { BookOpenIcon, RepeatIcon, WifiOffIcon } from 'lucide-react'
 
 import type { WorkoutItem } from '@sportbot/api/entities/workout'
 import { buildPath, ROUTES } from '@/shared/config/paths'
@@ -30,8 +30,8 @@ export const ExerciseTools = ({ item, online, onTechnique }: ExerciseToolsProps)
       aria-disabled={!online}
       tabIndex={online ? undefined : -1}
     >
-      <RepeatIcon aria-hidden />
-      {online ? 'Заменить' : 'Нужна сеть'}
+      {online ? <RepeatIcon aria-hidden /> : <WifiOffIcon aria-label='Нет сети' />}
+      Заменить
     </SoftLink>
   </Rise>
 )

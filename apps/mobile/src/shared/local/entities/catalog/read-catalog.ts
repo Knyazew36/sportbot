@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq, ne } from 'drizzle-orm';
 
 import type {
   CatalogExercise,
@@ -127,6 +127,17 @@ export const readStretchPage = (db: LocalDb, filter: StretchFilter, page: number
 // У опубликованной записи без них прячется лишь плашка «правка на проверке» — в зале она не нужна
 const NO_REVIEW = { mine: false, pendingReview: false, canPublish: false } as const;
 
+/** Остальные упражнения группы вариантов */
+const variantsOf = (db: LocalDb, e: { id: number; variantGroup: string | null }): CatalogExercise['variants'] =>
+  e.variantGroup
+    ? db
+        .select({ id: exercises.id, name: exercises.name })
+        .from(exercises)
+        .where(and(eq(exercises.variantGroup, e.variantGroup), ne(exercises.id, e.id)))
+        .all()
+        .sort(byName)
+    : [];
+
 export const readExercise = (db: LocalDb, id: number): CatalogExercise | null => {
   const e = db.select().from(exercises).where(eq(exercises.id, id)).get();
   if (!e || e.draft) return null;
@@ -154,6 +165,7 @@ export const readExercise = (db: LocalDb, id: number): CatalogExercise | null =>
     primaryMuscles: musclesOf('PRIMARY'),
     secondaryMuscles: musclesOf('SECONDARY'),
     joints: e.jointIds.map((jointId) => jointRefs.get(jointId)).filter((j): j is CatalogRef => !!j),
+    variants: variantsOf(db, e),
     draft: false,
     ...NO_REVIEW,
   };

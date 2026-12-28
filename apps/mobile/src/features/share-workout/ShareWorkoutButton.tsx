@@ -24,15 +24,15 @@ export const ShareWorkoutButton = ({ workoutId, className, iconOnly }: ShareWork
     <SoftButton
       variant="primary"
       size={iconOnly ? 'icon' : 'lg'}
-      accessibilityLabel="Поделиться"
+      accessibilityLabel={net.label('Поделиться')}
       className={className}
       // Картинку сервер рисует несколько секунд — без индикатора кажется, что нажатие не сработало
       loading={share.isPending}
       disabled={net.disabled}
-      icon={Share2}
+      icon={net.icon(Share2)}
       onPress={() => share.mutate(workoutId)}
     >
-      {iconOnly ? null : share.isPending ? 'Готовим карточку…' : net.label('Поделиться')}
+      {iconOnly ? null : share.isPending ? 'Готовим карточку…' : 'Поделиться'}
     </SoftButton>
   );
 };

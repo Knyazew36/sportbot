@@ -5,10 +5,20 @@ import { META_KEYS, writeMeta } from '@/shared/db/meta';
 import { useMetaValue } from '@/shared/db/use-meta';
 
 import { healthStatus, requestHealthAccess } from './health-connect';
-import { importWorkoutHealth } from './import-health';
+import { checkWorkoutHealth, importWorkoutHealth } from './import-health';
 
 export const useHealthStatus = () =>
   useQuery({ queryKey: ['health', 'status'], queryFn: healthStatus, networkMode: 'always' });
+
+export const useHealthCheck = () => {
+  const db = useLocalDb()!;
+  return useMutation({
+    networkMode: 'always',
+    mutationFn: () => checkWorkoutHealth(db),
+    // Тост не нужен: результат проверки показан прямо под кнопкой
+    meta: { local: true, skipSuccessToast: true },
+  });
+};
 
 export const useHealthConnection = () => {
   const db = useLocalDb()!;

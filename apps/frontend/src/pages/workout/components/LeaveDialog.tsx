@@ -1,3 +1,5 @@
+import { WifiOffIcon } from 'lucide-react'
+
 import { pluralize } from '@front-cmdt/utils/pluralize'
 
 import { useState } from 'react'
@@ -93,7 +95,8 @@ export const LeaveDialog = ({ open, online, onClose, onMinimize, onFinish, onDis
               disabled={pending || !online}
               onClick={discard}
             >
-              {online ? 'Отменить тренировку' : 'Отменить, нужна сеть'}
+              {!online && <WifiOffIcon aria-label='Нет сети' />}
+              Отменить тренировку
             </AlertDialogAction>
           )}
         </AlertDialogFooter>

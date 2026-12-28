@@ -25,8 +25,16 @@ export const PhotoSection = ({ profile, title }: { profile: Profile; title?: str
         <PersonAvatar name={profile.displayName} src={toAssetUrl(profile.avatarUrl)} tone="accent" size="lg" />
         <View className="min-w-0 flex-1 flex-row flex-wrap gap-2">
           {profile.avatarUrl ? (
-            <SoftButton variant="tonal" size="sm" loading={remove.isPending} disabled={net.disabled} onPress={() => remove.mutate()}>
-              {net.label('Убрать фото')}
+            <SoftButton
+              variant="tonal"
+              size="sm"
+              icon={net.icon()}
+              accessibilityLabel={net.label('Убрать фото')}
+              loading={remove.isPending}
+              disabled={net.disabled}
+              onPress={() => remove.mutate()}
+            >
+              Убрать фото
             </SoftButton>
           ) : (
             // Фото нет — сам убрал или в мессенджере его не нашлось при входе: предлагаем забрать оттуда
@@ -35,10 +43,12 @@ export const PhotoSection = ({ profile, title }: { profile: Profile; title?: str
                 key={m}
                 variant="tonal"
                 size="sm"
+                icon={net.icon()}
+                accessibilityLabel={net.label(`Взять фото из ${MESSENGER_LABEL[m]}`)}
                 disabled={fromMessenger.isPending || net.disabled}
                 onPress={() => fromMessenger.mutate(m)}
               >
-                {net.label(`Взять фото из ${MESSENGER_LABEL[m]}`)}
+                {`Взять фото из ${MESSENGER_LABEL[m]}`}
               </SoftButton>
             ))
           )}

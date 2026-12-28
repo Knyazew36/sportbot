@@ -57,13 +57,15 @@ export const exerciseFormSchema = z.object({
   primary: z.array(z.number().int()).min(1, 'Нужна хотя бы одна основная мышца'),
   secondary: z.array(z.number().int()),
   jointIds: z.array(z.number().int()),
+  // Группу вариантов задаёт только админ. Поля нет (веб) — сервер её не меняет
+  variantGroup: optionalTextSchema(60).optional(),
 })
 export type ExerciseFormInput = z.input<typeof exerciseFormSchema>
 export type ExerciseFormValues = z.output<typeof exerciseFormSchema>
 
 // Правка упражнения от пользователя: те же поля и комментарий для администратора.
 // Инвентаря у записи может не быть, картинка не трогается, пока не загружена новая
-export const exerciseProposalSchema = exerciseFormSchema.omit({ imageEndPath: true }).extend({
+export const exerciseProposalSchema = exerciseFormSchema.omit({ imageEndPath: true, variantGroup: true }).extend({
   equipment: z.enum(EQUIPMENT_VALUES).nullable(),
   imagePath: z.string().optional(),
   comment: z.string().trim().max(500, 'До 500 символов'),
@@ -73,7 +75,7 @@ export type ExerciseProposalValues = z.output<typeof exerciseProposalSchema>
 
 // Новое упражнение из справочника: у пользователя уходит черновиком на модерацию, у админа — сразу в справочник.
 // Инвентарь и картинку можно не указывать
-export const exerciseCreateSchema = exerciseFormSchema.omit({ imageEndPath: true }).extend({
+export const exerciseCreateSchema = exerciseFormSchema.omit({ imageEndPath: true, variantGroup: true }).extend({
   equipment: z.enum(EQUIPMENT_VALUES).nullable(),
 })
 export type ExerciseCreateInput = z.input<typeof exerciseCreateSchema>

@@ -13,18 +13,31 @@ import { Icon } from '@/shared/ui/kit/Icon';
 import { levelDomain, tickIndexes } from '@/shared/ui/kit/trend-ticks';
 import { Poster, Text } from '@/shared/ui/kit/Typography';
 
-type Point = {
+type Value = {
+  value: number;
+  /** Значение выбранной точки целиком, если одного числа мало: «65 кг × 8» */
+  valueText?: string;
+  /** Короткая подпись под точкой: повторы «×8» */
+  mark?: string;
+};
+
+type Point = Omit<Value, 'value'> & {
   /** Подпись на оси: «21 окт.» */
   label: string;
   /** Подпись выбранной точки, если нужна длиннее оси: «21 октября». По умолчанию — label */
   title?: string;
-  value: number;
+  /** null — в этот день есть только вторая серия */
+  value: number | null;
+  /** Вторая серия — подходы в суперсете: своя пунктирная линия, с основной не соединяется */
+  alt?: Value;
 };
 
 const defaultFormat = (v: number) => v.toString().replace('.', ',');
 
 // На длинном ряду точки сливаются в сплошную полосу и только мешают линии
 const MAX_DOTS = 40;
+// Подписи под точками на 375px не налезают друг на друга примерно до дюжины
+const MAX_MARKS = 12;
 
 const HEIGHT = 190;
 // Поля как у AreaChart фронта: сверху 12, по бокам 8 и ещё 6 отступа оси; снизу — строка дат
@@ -82,15 +95,20 @@ export const SoftStepChart = ({ data, initial, unit, format = defaultFormat, cur
   }, [reveal, still]);
   const clip = useAnimatedStyle(() => ({ width: `${reveal.value * 100}%` }));
 
-  const scale = levelDomain(data.map((p) => p.value));
+  const hasAlt = data.some((p) => p.alt);
+  const scale = levelDomain(data.flatMap((p) => [p.value, p.alt?.value].filter((v) => v != null)));
   const scaleText = (value: number) => `${format(value)}${unit ? ` ${unit}` : ''}`;
   const plotBottom = HEIGHT - PAD.axis;
   const left = PAD.side;
   const right = Math.max(left, width - PAD.side);
   const x = (i: number) => (last > 0 ? left + (i / last) * (right - left) : (left + right) / 2);
   const y = (v: number) => plotBottom - ((v - scale.low) / (scale.high - scale.low || 1)) * (plotBottom - PAD.top);
-  const pts: XY[] = data.map((p, i) => [x(i), y(p.value)]);
-  const line = pts.length ? (curve === 'step' ? stepPath(pts) : linePath(pts)) : '';
+  const pts = data.flatMap((p, i): XY[] => (p.value == null ? [] : [[x(i), y(p.value)]]));
+  const altPts = data.flatMap((p, i): XY[] => (p.alt ? [[x(i), y(p.alt.value)]] : []));
+  const toPath = curve === 'step' ? stepPath : linePath;
+  // День только со второй серией показывает её значение
+  const shown = (p: Point): Value => (p.value == null ? p.alt! : { ...p, value: p.value });
+  const textOf = (v: Value) => v.valueText ?? `${format(v.value)}${unit ? ` ${unit}` : ''}`;
 
   const pick = (e: GestureResponderEvent) => {
     if (!data.length || right <= left) return;
@@ -107,12 +125,18 @@ export const SoftStepChart = ({ data, initial, unit, format = defaultFormat, cur
         {point ? (
           <View className="min-w-0 shrink">
             <Poster size="md" numeric className="normal-case">
-              {`${format(point.value)}${unit ? ` ${unit}` : ''}`}
+              {textOf(shown(point))}
             </Poster>
             <Text size="xs" numberOfLines={1} className="mt-1.5 text-sb-ink/55">
               {picked == null && index === last ? 'последняя, ' : ''}
               {point.title ?? point.label}
+              {point.value == null ? ', в суперсете' : ''}
             </Text>
+            {point.value != null && point.alt ? (
+              <Text size="xs" numberOfLines={1} className="text-sb-gold">
+                в суперсете: {textOf(point.alt)}
+              </Text>
+            ) : null}
           </View>
         ) : null}
         {picked == null ? (
@@ -137,7 +161,7 @@ export const SoftStepChart = ({ data, initial, unit, format = defaultFormat, cur
         accessibilityRole="image"
         accessibilityLabel={
           data.length
-            ? `График: от ${format(scale.min)} до ${format(scale.max)}${unit ? ` ${unit}` : ''}, последнее значение ${format(data[last]!.value)}`
+            ? `График: от ${format(scale.min)} до ${format(scale.max)}${unit ? ` ${unit}` : ''}, последнее значение ${textOf(shown(data[last]!))}${data[last]!.value == null ? ', в суперсете' : ''}`
             : undefined
         }
       >
@@ -161,6 +185,23 @@ export const SoftStepChart = ({ data, initial, unit, format = defaultFormat, cur
                   </SvgText>
                 </G>
               ))}
+            {/* Крайние подписи прижаты внутрь, как даты */}
+            {data.length <= MAX_MARKS &&
+              data.map((p, i) =>
+                shown(p).mark ? (
+                  <SvgText
+                    key={`mark-${i}`}
+                    x={x(i)}
+                    y={y(shown(p).value) + 16}
+                    fontSize={11}
+                    fontFamily={fonts.sansMedium}
+                    textAnchor={i === 0 && last > 0 ? 'start' : i === last && last > 0 ? 'end' : 'middle'}
+                    fill={colors.ink}
+                  >
+                    {shown(p).mark}
+                  </SvgText>
+                ) : null,
+              )}
             {/* Подпись даты у первой и последней точки прижата внутрь: по центру её срезал бы край */}
             {data.map((p, i) =>
               ticks.has(i) ? (
@@ -183,7 +224,13 @@ export const SoftStepChart = ({ data, initial, unit, format = defaultFormat, cur
         {width > 0 && (
           <Animated.View pointerEvents="none" className="absolute inset-y-0 left-0 overflow-hidden" style={clip}>
             <Svg width={width} height={HEIGHT}>
-              <Path d={line} fill="none" stroke={colors.blue} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+              <Path d={toPath(altPts)} fill="none" stroke={colors.gold} strokeWidth={2} strokeDasharray="5 4" strokeLinejoin="round" />
+              {/* Одна точка линии не образует — без кружка её не было бы видно и на длинном ряду */}
+              {(data.length <= MAX_DOTS || altPts.length === 1) &&
+                altPts.map(([px, py], i) => (
+                  <Circle key={`alt-${i}`} cx={px} cy={py} r={3} fill={colors.gold} stroke={colors.sheet} strokeWidth={1.5} />
+                ))}
+              <Path d={toPath(pts)} fill="none" stroke={colors.blue} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
               {data.length <= MAX_DOTS &&
                 pts.map(([px, py], i) => (
                   <Circle key={i} cx={px} cy={py} r={3} fill={colors.blue} stroke={colors.sheet} strokeWidth={1.5} />
@@ -202,10 +249,34 @@ export const SoftStepChart = ({ data, initial, unit, format = defaultFormat, cur
               strokeWidth={1}
               strokeDasharray="3 3"
             />
-            <Circle cx={x(index)} cy={y(point.value)} r={6} fill={colors.blue} stroke={colors.sheet} strokeWidth={2} />
+            {point.alt && (
+              <Circle cx={x(index)} cy={y(point.alt.value)} r={5} fill={colors.gold} stroke={colors.sheet} strokeWidth={2} />
+            )}
+            {point.value != null && (
+              <Circle cx={x(index)} cy={y(point.value)} r={6} fill={colors.blue} stroke={colors.sheet} strokeWidth={2} />
+            )}
           </Svg>
         )}
       </View>
+      {hasAlt ? (
+        <View className="flex-row gap-4 px-2">
+          <View className="flex-row items-center gap-1.5">
+            <View className="h-0.5 w-4 bg-sb-blue" />
+            <Text size="2xs" className="text-sb-ink/55">
+              обычные
+            </Text>
+          </View>
+          <View className="flex-row items-center gap-1.5">
+            <View className="flex-row gap-1">
+              <View className="h-0.5 w-1.5 bg-sb-gold" />
+              <View className="h-0.5 w-1.5 bg-sb-gold" />
+            </View>
+            <Text size="2xs" className="text-sb-ink/55">
+              в суперсете
+            </Text>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 };

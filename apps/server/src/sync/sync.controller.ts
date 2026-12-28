@@ -8,12 +8,15 @@ import {
   SportAuthOptional,
 } from '@/miniapp/decorators/sport-auth.decorator';
 
+import { SyncMergeDto } from './dto/merge/sync-merge.dto';
+import { SyncMergeResponseDto } from './dto/merge/sync-merge.response.dto';
 import { SyncCatalogResponseDto } from './dto/sync-catalog.response.dto';
 import { SyncPullQueryDto } from './dto/sync-pull.query.dto';
 import { SyncPullResponseDto } from './dto/sync-pull.response.dto';
 import { SyncPushDto } from './dto/sync-push.dto';
 import { SyncPushResponseDto } from './dto/sync-push.response.dto';
 import { SyncCatalogService } from './sync-catalog.service';
+import { SyncMergeService } from './sync-merge.service';
 import { SyncPullService } from './sync-pull.service';
 import { SyncPushService } from './sync-push.service';
 
@@ -25,6 +28,7 @@ export class SyncController {
     private readonly pullService: SyncPullService,
     private readonly pushService: SyncPushService,
     private readonly catalogService: SyncCatalogService,
+    private readonly mergeService: SyncMergeService,
   ) {}
 
   @Post('push')
@@ -40,6 +44,21 @@ export class SyncController {
     @Body() dto: SyncPushDto,
   ): Promise<SyncPushResponseDto> {
     return { results: await this.pushService.push(userId, dto.ops) };
+  }
+
+  @Post('merge')
+  @SportAuth()
+  @Swagger({
+    title: 'Добавить в аккаунт записи, сделанные на телефоне без него',
+    body: SyncMergeDto,
+    response: SyncMergeResponseDto,
+    bearerAuth: true,
+  })
+  public async merge(
+    @CurrentUser('id') userId: number,
+    @Body() dto: SyncMergeDto,
+  ): Promise<SyncMergeResponseDto> {
+    return { skipped: await this.mergeService.merge(userId, dto) };
   }
 
   @Get('pull')

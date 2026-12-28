@@ -14,6 +14,8 @@ import { DbProvider, GUEST_DB_KEY, useLocalDb } from '@/shared/db';
 import { KeptCopyWatcher } from '@/features/guest-transfer/KeptCopyWatcher';
 import { TransferGate } from '@/features/guest-transfer/TransferGate';
 import { HealthImporter } from '@/features/health-connect/HealthImporter';
+import { PlanReminders } from '@/features/plan-reminders/PlanReminders';
+import { syncPlanReminders } from '@/features/plan-reminders/schedule';
 import { useOnboardedLocally } from '@/shared/local/entities/onboarding';
 import { SyncRunner } from '@/shared/sync';
 import OnboardingPage from '@/pages/onboarding/OnboardingPage';
@@ -107,6 +109,11 @@ const AppGuard = () => {
   // Протухший токен — не выход: аккаунт на телефоне известен, работаем на его базе
   const signedIn = isAuthenticated || expired || guest;
 
+  // Вышли или стёрли гостя — напоминания прежних данных не остаются
+  useEffect(() => {
+    if (!signedIn) syncPlanReminders([]);
+  }, [signedIn]);
+
   useEffect(() => {
     if (!signedIn) router.replace(ROUTES.WELCOME);
   }, [signedIn, router]);
@@ -137,6 +144,7 @@ const AppGuard = () => {
     <DbProvider key={dbKey} dbKey={dbKey}>
       <SyncRunner />
       <HealthImporter />
+      <PlanReminders />
       {typeof dbKey === 'number' && <KeptCopyWatcher userId={dbKey} />}
       <TransferRedirect choose={transfer === 'choose'} />
       {/* Свой хост шторок под базой: портал gorhom не переносит контекст, и в шторках корневого хоста
