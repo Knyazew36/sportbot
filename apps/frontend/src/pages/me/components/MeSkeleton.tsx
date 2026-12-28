@@ -1,4 +1,4 @@
-import { SkeletonRows, SkeletonTile } from '@/shared/ui/kit/Skeleton'
+import { SkeletonRows } from '@/shared/ui/kit/Skeleton'
 import { SkeletonLine } from '@/shared/ui/kit/SkeletonLine'
 
 // Профиль, пока читается: карточка с фото и список разделов. Поля экрана задаёт сама страница
@@ -17,7 +17,6 @@ export const MeSkeleton = () => (
         </div>
       </div>
     </div>
-    <SkeletonTile className='h-20' />
     <SkeletonRows rows={5} />
   </div>
 )
