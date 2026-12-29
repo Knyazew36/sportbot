@@ -184,8 +184,14 @@ export class AppMaxAdapter
       ...part,
       reply,
       edit: async (message) => {
-        if (!isCallback || message.image) {
+        if (!isCallback) {
           await reply(message);
+          return;
+        }
+        // Картинку правкой не подставить: шлём новое и убираем прежний экран
+        if (message.image) {
+          await reply(message);
+          await botContext.remove();
           return;
         }
         try {

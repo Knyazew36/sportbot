@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import {
+  APP_BANNER,
   appBtn,
   BACK_TO_MENU,
   BOT_CHANNEL_TITLE,
@@ -345,7 +346,7 @@ export class ProfileBot implements BotFeature {
   }
 
   private welcomeScreen(profile: SportProfile): MessengerMessage {
-    return msg(
+    const screen = msg(
       [
         `👋 Привет, ${profile.displayName}!`,
         '',
@@ -366,6 +367,7 @@ export class ProfileBot implements BotFeature {
       ].join('\n'),
       [[btn('Далее ➡️', 'ob:show')]],
     );
+    return { ...screen, image: APP_BANNER };
   }
 
   /** Заголовок шага первого запуска: «2️⃣ Шаг 2 из 4 · ». В настройках заголовка нет. */

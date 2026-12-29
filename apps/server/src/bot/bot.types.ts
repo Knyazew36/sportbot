@@ -1,3 +1,5 @@
+import { resolve } from 'node:path';
+
 import { SportProfile, User } from '@/generated/prisma/client';
 import {
   italic,
@@ -111,6 +113,14 @@ export interface BotFeature {
   onText?(ctx: BotContext, session: BotSessionState): Promise<void>;
   onDocument?(ctx: BotContext): Promise<void>;
 }
+
+/**
+ * Картинка «это целое приложение» к приветствию и главному меню.
+ * Исходник — packages/brand/banners/open-app/plain-16x9.html.
+ */
+export const APP_BANNER = {
+  path: resolve(process.cwd(), 'assets/brand/open-app.png'),
+};
 
 // ── Сборка сообщений ──────────────────────────────────────────────────────
 

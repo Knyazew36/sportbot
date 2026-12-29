@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="banner" content="1080x1350" />
+    <link rel="stylesheet" href="../banner.css" />
+    <style>
+      /* «Заливка»: фон целиком цвета карточки — экран как прорезь в фон */
+      :root {
+        --paper: #070d1a;
+        --ink: #fff8f1;
+        --accent: #4c97ff;
+        --edge: #33415f;
+      }
+      .banner {
+        height: 1350px;
+        text-align: center;
+      }
+      h1 {
+        --fit: 920px;
+        --align: center;
+        font-size: 140px;
+      }
+      .text {
+        margin-top: 22px;
+        opacity: 0.8;
+      }
+      /* Карточка дня видна целиком вместе с кнопкой */
+      .phone {
+        left: 206px;
+        top: 536px;
+        transform: scale(1.6);
+      }
+      .banner {
+        background: var(--accent);
+        color: var(--paper);
+        --edge: #070d1a;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <div class="phone"><iframe src="../screens/today.html"></iframe></div>
+      <div class="pad">
+        <h1 class="poster">Время вернуть<br />себя в форму</h1>
+        <p class="text">Новый год наступил.<br />Первая тренировка — сегодня.</p>
+      </div>
+    </div>
+    <script src="copy.js"></script>
+  </body>
+</html>

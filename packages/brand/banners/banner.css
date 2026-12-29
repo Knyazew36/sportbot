@@ -137,3 +137,59 @@
   line-height: 1.1;
   white-space: nowrap;
 }
+
+/* iPhone 13 Pro: корпус 430×884 (71,5×146,7 мм), экран 390×844, «чёлка» вместо острова. Экранная точка — left + (20 + x) × scale */
+.phone.i13 {
+  width: 430px;
+  height: 884px;
+  padding: 20px;
+  border-radius: 67px;
+}
+.phone.i13 iframe {
+  border-radius: 47px;
+}
+.phone.i13::before {
+  box-shadow:
+    0 58px 0 var(--edge, #3a3a3a),
+    0 84px 0 var(--edge, #3a3a3a),
+    0 124px 0 var(--edge, #3a3a3a),
+    0 150px 0 var(--edge, #3a3a3a),
+    444px 96px 0 var(--edge, #3a3a3a),
+    444px 122px 0 var(--edge, #3a3a3a),
+    444px 148px 0 var(--edge, #3a3a3a);
+}
+.phone.i13::after {
+  top: 20px;
+  width: 162px;
+  height: 31px;
+  margin-left: -81px;
+  border-radius: 0 0 22px 22px;
+  background: radial-gradient(circle at 122px 45%, #18223a 0 5px, #000 6px);
+}
+
+/* Крупная копия кнопки приложения поверх телефона. Центр задаёт шаблон через left/top */
+.zoom {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  height: 2.5em;
+  padding: 0 1em 0 0.85em;
+  border: 0.17em solid #fff8f1;
+  border-radius: 99px;
+  background: #2a9df0;
+  box-shadow: 0 0 0 0.17em #070d1a;
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.zoom svg {
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

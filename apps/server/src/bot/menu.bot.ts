@@ -4,6 +4,7 @@ import { BotHandler } from './bot-handler.decorator';
 import { BotSessionService } from './bot-session.service';
 import {
   AdminIdentity,
+  APP_BANNER,
   appBtn,
   BACK_TO_MENU,
   BotContext,
@@ -85,7 +86,7 @@ export class MenuBot implements BotFeature {
 
 /** Главное меню. Общее для команды /menu и экранов, которые в него возвращают. */
 export function mainMenuMessage(user: AdminIdentity) {
-  return msg('Главное меню', [
+  const menu = msg('Главное меню', [
     [btn('🏋️ Тренировка сегодня', 'wo:today')],
     [appBtn(undefined, '📱 Открыть приложение')],
     [btn('📋 Программы', 'pr:list'), btn('📚 Справочник', 'ex:menu')],
@@ -95,4 +96,5 @@ export function mainMenuMessage(user: AdminIdentity) {
     [btn('❓ Помощь', 'mn:help')],
     ...(isAdmin(user) ? [[btn('🛠 Админ', 'ad:menu')]] : []),
   ]);
+  return { ...menu, image: APP_BANNER };
 }

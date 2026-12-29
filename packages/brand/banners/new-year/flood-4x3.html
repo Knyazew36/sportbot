@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="banner" content="1440x1080@2" />
+    <link rel="stylesheet" href="../banner.css" />
+    <style>
+      /* «Заливка», 4:3: текст слева, телефон справа */
+      :root {
+        --paper: #070d1a;
+        --ink: #fff8f1;
+        --accent: #4c97ff;
+        --edge: #33415f;
+      }
+      .banner {
+        width: 1440px;
+        height: 1080px;
+        background: var(--accent);
+        color: var(--paper);
+        --edge: #070d1a;
+      }
+      .pad {
+        inset: 90px;
+        justify-content: center;
+        width: 640px;
+      }
+      h1 {
+        --fit: 640px;
+        --align: flex-start;
+        font-size: 112px;
+        white-space: nowrap;
+      }
+      .text {
+        margin-top: 28px;
+        max-width: 640px;
+        font-size: 34px;
+        opacity: 0.8;
+      }
+      .phone {
+        left: 790px;
+        top: 200px;
+        transform: scale(1.45);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <div class="phone"><iframe src="../screens/today.html"></iframe></div>
+      <div class="pad">
+        <h1 class="poster">Время вернуть<br />себя в форму</h1>
+        <p class="text">Новый год наступил.<br />Первая тренировка — сегодня.</p>
+      </div>
+    </div>
+    <script src="copy.js"></script>
+  </body>
+</html>

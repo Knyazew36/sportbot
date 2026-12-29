@@ -245,8 +245,14 @@ export class AppTelegramAdapter
       ...part,
       reply,
       edit: async (message) => {
-        if (!isCallback || message.image) {
+        if (!isCallback) {
           await reply(message);
+          return;
+        }
+        // Картинку правкой не подставить: шлём новое и убираем прежний экран
+        if (message.image) {
+          await reply(message);
+          await botContext.remove();
           return;
         }
         try {
@@ -256,6 +262,9 @@ export class AppTelegramAdapter
           if ((error as Error).message.includes('message is not modified'))
             return;
           await reply(message);
+          // Экран с картинкой в текстовый не превратить — убираем его, чтобы не копились
+          if ((error as Error).message.includes('no text in the message'))
+            await botContext.remove();
         }
       },
       remove: async () => {

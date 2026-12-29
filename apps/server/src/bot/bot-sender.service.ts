@@ -10,6 +10,7 @@ import {
 
 import {
   adminConfigured,
+  APP_BANNER,
   BotChannelKey,
   DEFAULT_NOTIFY_CHANNEL,
   isAdmin,
@@ -36,6 +37,8 @@ export class BotSender {
   private readonly tails = new Map<BotChannelKey, Promise<unknown>>();
   private readonly channelFreeAt = new Map<BotChannelKey, number>();
   private readonly chatFreeAt = new Map<string, number>();
+  /** id уже загруженного APP_BANNER: картинка уходит с каждым меню, заново не загружаем. */
+  private readonly bannerIds = new Map<BotChannelKey, string>();
 
   constructor(
     private readonly registry: MessengerRegistry,
@@ -170,8 +173,18 @@ export class BotSender {
       this.channelFreeAt.set(channel, Date.now() + CHANNEL_INTERVAL_MS);
       this.chatFreeAt.set(chatKey, Date.now() + CHAT_INTERVAL_MS);
       try {
-        return await messenger.send(user, message);
+        if (message.image?.path !== APP_BANNER.path)
+          return await messenger.send(user, message);
+        const sent = await messenger.send(user, {
+          ...message,
+          image: { ...APP_BANNER, cachedId: this.bannerIds.get(channel) },
+        });
+        if (sent.imageId) this.bannerIds.set(channel, sent.imageId);
+        return sent;
       } catch (error) {
+        // Сохранённый id мог протухнуть — следующая отправка загрузит файл заново
+        if (message.image?.path === APP_BANNER.path)
+          this.bannerIds.delete(channel);
         const text = (error as Error).message ?? '';
         const tooMany = /429|too many requests|too\.many\.requests/i.test(text);
         if (!tooMany || attempt >= MAX_ATTEMPTS) throw error;

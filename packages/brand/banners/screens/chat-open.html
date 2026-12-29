@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../telegram/base.css" />
+    <style>
+      /* Чат с ботом в мессенджере (общий вид для Telegram и MAX), 390×844, тёмная тема */
+      :root {
+        --paper: #070d1a;
+        --sheet: #131e34;
+        --ink: #fff8f1;
+        --blue: #4c97ff;
+      }
+      body { width: 390px; height: 844px; }
+      .feed { position: absolute; left: 12px; right: 12px; bottom: 112px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+      .feed p { max-width: 310px; padding: 14px 18px; border-radius: 22px 22px 22px 6px; background: var(--sheet); font-size: 17px; line-height: 1.4; }
+      .feed p.me { align-self: flex-end; border-radius: 22px 22px 6px 22px; background: #24385f; }
+      svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .top { position: absolute; left: 0; right: 0; top: 0; height: 122px; background: #0c1527; border-radius: 54px 54px 0 0; }
+      .status { position: absolute; left: 44px; right: 34px; top: 19px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; }
+      .status i { width: 25px; height: 12px; margin-top: 4px; border-radius: 4px; background: var(--ink); }
+      .bar { position: absolute; left: 14px; right: 16px; top: 62px; display: flex; align-items: center; gap: 12px; }
+      .bar svg { width: 24px; height: 24px; }
+      .bar i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: var(--paper); }
+      .bar i svg { fill: currentColor; stroke: none; }
+      .bar div { flex: 1; }
+      .bar b { display: block; font-size: 18px; }
+      .bar small { font-size: 13px; opacity: 0.55; }
+      .feed em { align-self: center; padding: 4px 12px; border-radius: 99px; background: var(--sheet); font-style: normal; font-size: 12px; }
+      .feed time { display: block; margin-top: 2px; text-align: right; font-size: 11px; opacity: 0.5; }
+      /* Поле ввода — по снимку настоящего Telegram: капсула, кнопка приложения со значком окна, GIF, скрепка, микрофон */
+      .composer { position: absolute; left: 8px; right: 8px; bottom: 24px; height: 58px; padding: 0 5px; display: flex; align-items: center; gap: 9px; border-radius: 99px; background: #1f2a3a; }
+      .composer svg { width: 26px; height: 26px; flex: none; }
+      .composer b { flex: none; height: 46px; padding: 0 17px 0 15px; gap: 8px; border-radius: 99px; display: flex; align-items: center; background: #2a9df0; color: #fff; font-size: 18px; font-weight: 600; }
+      .composer b svg { width: 21px; height: 21px; stroke-width: 2.4; }
+      .composer .gif { flex: none; padding: 2px 4px; border: 2px solid; border-radius: 7px; font-size: 11px; font-weight: 700; line-height: 1.2; opacity: 0.6; }
+      .composer span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; font-size: 17px; color: rgb(255 248 241 / 0.4); }
+      .composer > svg { opacity: 0.6; }
+      .composer .mic { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #2a9df0; color: #fff; }
+      .home { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 99px; background: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <div class="status"><span>9:41</span><i></i></div>
+      <div class="bar">
+        <svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg>
+        <i><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></svg></i>
+        <div><b>Спортбот</b><small>бот с приложением</small></div>
+        <svg viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" /></svg>
+      </div>
+    </div>
+    <div class="feed">
+      <em>Сегодня</em>
+      <p>Доброе утро. Сегодня тренировочный день.<time>08:00</time></p>
+      <p class="me">Что по плану?<time>08:02</time></p>
+      <p>Грудь и бицепс, 6 упражнений.<time>08:02</time></p>
+      <p>Всё остальное в приложении: подходы, веса, таймер отдыха. Кнопка «Открыть» внизу.<time>08:02</time></p>
+    </div>
+    <div class="composer">
+      <b><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4" /><path d="M3 9h18" /></svg>Открыть</b>
+      <i class="gif" style="font-style: normal">GIF</i>
+      <span>Сообще…</span>
+      <svg viewBox="0 0 24 24"><path d="m21 11-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6L15.500 6" /></svg>
+      <i class="mic"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0 12 0M12 17v4" /></svg></i>
+    </div>
+    <i class="home"></i>
+  </body>
+</html>

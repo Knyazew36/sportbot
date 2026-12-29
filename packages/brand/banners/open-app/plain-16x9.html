@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="banner" content="1280x720@2" />
+    <link rel="stylesheet" href="../banner.css" />
+    <style>
+      /* Два телефона: открытое приложение и чат. Оба целиком, кнопка приложения вынесена крупно */
+      :root {
+        --paper: #070d1a;
+        --ink: #fff8f1;
+        --accent: #4c97ff;
+        --edge: #33415f;
+      }
+      .banner {
+        width: 1280px;
+        height: 720px;
+
+      }
+      .pad { inset: 56px; justify-content: center; width: 440px; }
+      h1 { --fit: 440px; --align: flex-start; font-size: 80px; }
+      .text { margin-top: 24px; font-size: 27px; opacity: 0.8; }
+      .phone.app { left: 574px; top: 24px; transform: scale(0.76); }
+      .phone.chat { left: 925px; top: 24px; transform: scale(0.76); }
+      .zoom { left: 1002px; top: 640px; font-size: 34px; }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <div class="phone i13 app"><iframe src="../screens/today.html"></iframe></div>
+      <div class="phone i13 chat"><iframe src="../screens/chat-open.html"></iframe></div>
+      <div class="zoom"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="4" /><path d="M3 9h18" /></svg>Открыть</div>
+      <div class="pad">
+        <h1 class="poster">Это целое<br />приложение</h1>
+        <p class="text">Жми «Открыть» внизу чата.<br />Ставить ничего не надо.</p>
+      </div>
+    </div>
+    <script src="copy.js"></script>
+  </body>
+</html>
