@@ -105,7 +105,7 @@ export const WindowDial = ({ value, onChange, className }: WindowDialProps) => {
 
   const apply = (next: FastWindow) => {
     if (sameWindow(next, value)) return;
-    haptic.tap();
+    haptic.step();
     onChange(next);
   };
 

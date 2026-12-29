@@ -20,7 +20,7 @@ type GlassProps = ViewProps & {
 // На Android радиус = intensity / blurReductionFactor (4), отсюда 56. Заливку кладём своим слоем:
 // tint expo-blur своих цветов темы не знает.
 // Живое размытие на Android стоит кадров при скролле, а под заливкой 85–90% его не видно: там по умолчанию
-// только заливка, почти непрозрачная
+// только сплошная заливка. Класс берём без прозрачности: собранный на лету (/95) Uniwind не генерирует
 export const Glass = ({ target, tone = 'bg-background/85', blurOnAndroid, children, ...props }: GlassProps) => {
   const { scheme } = useTheme();
   const solid = Platform.OS === 'android' && !blurOnAndroid;
@@ -35,7 +35,7 @@ export const Glass = ({ target, tone = 'bg-background/85', blurOnAndroid, childr
           style={StyleSheet.absoluteFill}
         />
       )}
-      <View pointerEvents="none" className={cn('absolute inset-0', solid ? tone.replace(/\/\d+$/, '/95') : tone)} />
+      <View pointerEvents="none" className={cn('absolute inset-0', solid ? tone.replace(/\/\d+$/, '') : tone)} />
       {children}
     </View>
   );

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../telegram/base.css" />
+    <link rel="stylesheet" href="focus.css" />
+    <style>
+      /* Идёт подход: apps/frontend/src/pages/workout/components/FocusSet */
+      main { padding-top: 58px; }
+      .time { margin-top: 16px; font-size: 140px; line-height: 1; }
+      .goal { font-size: 16px; opacity: 0.55; }
+      .ring { position: relative; margin-top: 14px; width: 140px; height: 140px; }
+      .ring svg { width: 140px; height: 140px; transform: rotate(-90deg); stroke-width: 5; }
+      .ring p { position: absolute; inset: 14%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 700; }
+      .ring p svg { width: 30px; height: 30px; margin-bottom: 4px; transform: none; fill: currentColor; stroke: none; }
+      .bottom { margin-top: 14px; }
+    </style>
+  </head>
+  <body>
+    <div class="status"><span>9:41</span><i></i></div>
+    <main>
+      <h2>Жим штанги лёжа</h2>
+      <div class="board">
+        <div><small>Подход<span class="pips"><s class="on"></s><s class="on"></s><s class="now"></s><s></s></span></small><b class="poster">3<em>/4</em></b></div>
+        <div><small>Всего</small><b class="poster">18:42</b></div>
+      </div>
+      <div class="center">
+        <p class="poster time">0:34</p>
+        <p class="goal">цель, 8–10 раз</p>
+        <div class="ring">
+          <svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="67" stroke="rgb(255 248 241 / 0.14)" /><circle cx="70" cy="70" r="67" stroke="#4c97ff" stroke-dasharray="238 421" /></svg>
+          <p><svg viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="1.5" /><rect x="14" y="3" width="5" height="18" rx="1.5" /></svg>пауза</p>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="key"><i><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></i><b class="poster">Закончил подход</b></div>
+        <div class="soft"><span><svg viewBox="0 0 24 24"><path d="M10 2h4M12 14v-4M4 13a8 8 0 0 1 8-7 8 8 0 1 1-5.3 14L4 17.6M9 17H4v5" /></svg>Сначала</span><span><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>Отменить</span></div>
+      </div>
+    </main>
+    <div class="home"></div>
+  </body>
+</html>
