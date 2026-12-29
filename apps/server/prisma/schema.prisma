@@ -87,6 +87,7 @@ model User {
   starPayments       StarPayment[]
   renderJobs         RenderJob[]
   syncOps            SyncOp[]
+  newsDeliveries     NewsDelivery[]
 
   @@index([telegramId])
   @@index([maxId])
@@ -471,6 +472,8 @@ model SportProfile {
   /// Личная сводка по воскресеньям; по умолчанию выключена
   weeklySummaryEnabled   Boolean   @default(false)
   weeklySummarySentOn    DateTime? @db.Date /// понедельник недели, за которую личная сводка уже ушла
+  /// Новости приложения от бота (админка, раздел «Новости»)
+  newsEnabled            Boolean   @default(true)
 
   /// Куда бот пишет сам (опросы, напоминания), когда привязаны оба мессенджера.
   /// Пусто — пользователь не выбирал: пишем в Telegram.
@@ -1548,4 +1551,35 @@ model AppSettings {
   id        Int      @id @default(1)
   data      Json     @default("{}")
   updatedAt DateTime @updatedAt
+}
+
+/// Новость от администратора, разосланная ботом
+model News {
+  id         Int       @id @default(autoincrement())
+  text       String
+  openApp    Boolean   @default(false) /// кнопка «Открыть приложение»
+  linkText   String? /// подпись кнопки-ссылки, вместе с linkUrl
+  linkUrl    String?
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime? /// null — рассылка ещё идёт
+
+  deliveries NewsDelivery[]
+}
+
+enum NewsDeliveryStatus {
+  PENDING
+  SENDING /// взята в отправку: после рестарта повторно не шлём
+  SENT
+  FAILED
+}
+
+model NewsDelivery {
+  newsId Int
+  news   News               @relation(fields: [newsId], references: [id], onDelete: Cascade)
+  userId Int
+  user   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status NewsDeliveryStatus @default(PENDING)
+
+  @@id([newsId, userId])
+  @@index([newsId, status])
 }

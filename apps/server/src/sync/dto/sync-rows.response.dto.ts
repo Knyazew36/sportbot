@@ -66,6 +66,9 @@ export class SyncProfileRowDto {
   @ApiProperty()
   weeklySummaryEnabled: boolean;
 
+  @ApiProperty()
+  newsEnabled: boolean;
+
   @ApiProperty({ enum: WeightAskFrequency, enumName: 'WeightAskFrequency' })
   weightAskFrequency: WeightAskFrequency;
 

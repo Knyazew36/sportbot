@@ -26,6 +26,7 @@ export interface SyncProfileRowDto {
   remindersEnabled: boolean;
   questionsEnabled: boolean;
   weeklySummaryEnabled: boolean;
+  newsEnabled: boolean;
   weightAskFrequency: WeightAskFrequency;
   /** Интервальное голодание включено */
   fastingEnabled: boolean;

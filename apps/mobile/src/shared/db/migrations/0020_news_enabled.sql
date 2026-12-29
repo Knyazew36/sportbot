@@ -1,0 +1,1 @@
+ALTER TABLE `profile` ADD `newsEnabled` integer DEFAULT true NOT NULL;

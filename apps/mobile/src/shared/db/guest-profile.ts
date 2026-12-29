@@ -31,6 +31,7 @@ export const seedGuestProfile = (db: LocalDb): void => {
       remindersEnabled: false,
       questionsEnabled: true,
       weeklySummaryEnabled: false,
+      newsEnabled: true,
       weightAskFrequency: 'OFF',
       onboardingStep: 1,
       currentStreak: 0,

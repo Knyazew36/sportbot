@@ -168,6 +168,7 @@ export class SyncPullService {
         remindersEnabled: profile.remindersEnabled,
         questionsEnabled: profile.questionsEnabled,
         weeklySummaryEnabled: profile.weeklySummaryEnabled,
+        newsEnabled: profile.newsEnabled,
         weightAskFrequency: profile.weightAskFrequency,
         fastingEnabled: profile.fastingEnabled,
         fastStart: profile.fastStart,

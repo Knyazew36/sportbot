@@ -141,6 +141,13 @@
       "when": 1798541280459,
       "tag": "0019_natural_brother_voodoo",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798544108343,
+      "tag": "0020_news_enabled",
+      "breakpoints": true
     }
   ]
 }

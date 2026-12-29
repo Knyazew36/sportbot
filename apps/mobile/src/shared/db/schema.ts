@@ -49,6 +49,7 @@ export const profile = sqliteTable('profile', {
   remindersEnabled: bool('remindersEnabled').notNull(),
   questionsEnabled: bool('questionsEnabled').notNull(),
   weeklySummaryEnabled: bool('weeklySummaryEnabled').notNull().default(false),
+  newsEnabled: bool('newsEnabled').notNull().default(true),
   weightAskFrequency: text('weightAskFrequency').$type<WeightAskFrequency>().notNull(),
   // Интервальное голодание: значения по умолчанию — как в SportProfile на сервере
   fastingEnabled: bool('fastingEnabled').notNull().default(false),

@@ -32,6 +32,7 @@ import { OrganizationModule } from './organization/organization.module';
 import { UploadModule } from './upload/upload.module';
 import { UserBlockModule } from './user-block/user-block.module';
 import { UserModule } from './user/user.module';
+import { NewsModule } from '@/news/news.module';
 import { AdminModule } from './admin/admin.module';
 import { BodyWeightModule } from './body-weight/body-weight.module';
 import { FastingModule } from './fasting/fasting.module';
@@ -129,6 +130,7 @@ import { WorkoutModule } from './workout/workout.module';
     UserBlockModule,
     LinkModule,
     AdminModule,
+    NewsModule,
     // Рендер роликов: очередь и API; сам рендер — отдельный процесс src/main-render.ts
     RenderModule,
     RenderDeliveryModule,

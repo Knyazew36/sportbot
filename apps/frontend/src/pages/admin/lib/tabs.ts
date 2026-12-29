@@ -2,7 +2,7 @@ import type { useAdminCounters } from '@sportbot/api/entities/admin'
 
 type Counters = ReturnType<typeof useAdminCounters>['data']
 
-export type Tab = 'overview' | 'moderation' | 'complaints' | 'programs' | 'catalog' | 'templates' | 'users' | 'import' | 'settings'
+export type Tab = 'overview' | 'moderation' | 'complaints' | 'programs' | 'catalog' | 'templates' | 'users' | 'news' | 'import' | 'settings'
 
 export const TAB_VALUES: Tab[] = [
   'overview',
@@ -12,6 +12,7 @@ export const TAB_VALUES: Tab[] = [
   'catalog',
   'templates',
   'users',
+  'news',
   'import',
   'settings',
 ]
@@ -25,6 +26,7 @@ export const adminTabs = (counters: Counters): { value: Tab; label: string; coun
   { value: 'catalog', label: 'Справочник' },
   { value: 'templates', label: 'Шаблоны' },
   { value: 'users', label: 'Пользователи', count: counters?.users || undefined },
+  { value: 'news', label: 'Новости' },
   { value: 'import', label: 'Импорт' },
   { value: 'settings', label: 'Настройки' },
 ]

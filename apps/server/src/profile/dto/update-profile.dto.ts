@@ -76,6 +76,11 @@ export class UpdateProfileDto {
   @IsBoolean()
   weeklySummaryEnabled?: boolean;
 
+  @ApiPropertyOptional({ description: 'Присылать новости приложения' })
+  @IsOptional()
+  @IsBoolean()
+  newsEnabled?: boolean;
+
   @ApiPropertyOptional({ enum: ['OFF', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'] })
   @IsOptional()
   @IsIn(['OFF', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'])

@@ -8,6 +8,7 @@ import { CatalogTab } from './components/CatalogTab'
 import { ComplaintsTab } from './components/ComplaintsTab'
 import { ImportTab } from './components/ImportTab'
 import { ModerationTab } from './components/ModerationTab'
+import { NewsTab } from './components/NewsTab'
 import { OverviewTab } from './components/OverviewTab'
 import { ProgramReviewsTab } from './components/ProgramReviewsTab'
 import { SettingsTab } from './components/SettingsTab'
@@ -43,6 +44,7 @@ const AdminPage = () => {
       {tab === 'catalog' && <CatalogTab />}
       {tab === 'templates' && <TemplatesTab />}
       {tab === 'users' && <UsersTab />}
+      {tab === 'news' && <NewsTab />}
       {tab === 'import' && <ImportTab />}
       {tab === 'settings' && <SettingsTab />}
     </Screen>

@@ -25,6 +25,8 @@ export interface UpdateProfileDto {
   questionsEnabled?: boolean;
   /** Присылать недельную сводку */
   weeklySummaryEnabled?: boolean;
+  /** Присылать новости приложения */
+  newsEnabled?: boolean;
   weightAskFrequency?: UpdateProfileDtoWeightAskFrequency;
   /** Показывать таймер отдыха */
   showRestTimer?: boolean;

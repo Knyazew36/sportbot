@@ -110,6 +110,19 @@ const BotReminders = ({ profile }: { profile: Profile }) => {
           />
         }
       />
+      <Row
+        title='Новости приложения'
+        meta={profile.newsEnabled ? 'Бот расскажет о новых возможностях' : 'Выключены'}
+        htmlFor='news'
+        trail={
+          <SoftSwitch
+            id='news'
+            checked={profile.newsEnabled}
+            disabled={update.isPending}
+            onCheckedChange={newsEnabled => update.mutate({ newsEnabled })}
+          />
+        }
+      />
     </RowGroup>
   )
 }

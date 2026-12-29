@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { Prisma } from '@/generated/prisma/client';
 import { PlanDayService } from '@/plan/plan-day.service';
+import { stampFields } from '@/sync/field-stamps';
 
 type Tx = Prisma.TransactionClient;
 
@@ -75,12 +76,27 @@ export class LinkMergeService {
 
     const second = await tx.sportProfile.findUnique({
       where: { userId: loserId },
-      select: { activeProgramId: true, nextComplexId: true },
+      select: {
+        activeProgramId: true,
+        nextComplexId: true,
+        newsEnabled: true,
+      },
     });
+    // Отписка от новостей сильнее: в любом из аккаунтов — выключены и в объединённом
+    if (second && !second.newsEnabled) {
+      await tx.sportProfile.updateMany({
+        where: { userId: keeperId },
+        data: { newsEnabled: false },
+      });
+      await stampFields(tx, 'profile', keeperId, ['newsEnabled']);
+    }
     if (second?.activeProgramId)
       await tx.sportProfile.updateMany({
         where: { userId: keeperId, activeProgramId: null },
-        data: second,
+        data: {
+          activeProgramId: second.activeProgramId,
+          nextComplexId: second.nextComplexId,
+        },
       });
     return count;
   }

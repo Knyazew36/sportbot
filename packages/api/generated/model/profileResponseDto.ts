@@ -36,6 +36,8 @@ export interface ProfileResponseDto {
   questionsEnabled: boolean;
   /** Присылать недельную сводку */
   weeklySummaryEnabled: boolean;
+  /** Присылать новости приложения */
+  newsEnabled: boolean;
   weightAskFrequency: ProfileResponseDtoWeightAskFrequency;
   /** Показывать таймер отдыха на экране тренировки */
   showRestTimer: boolean;

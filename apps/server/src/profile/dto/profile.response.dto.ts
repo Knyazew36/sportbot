@@ -48,6 +48,9 @@ export class ProfileResponseDto {
   @ApiProperty({ description: 'Присылать недельную сводку' })
   weeklySummaryEnabled: boolean;
 
+  @ApiProperty({ description: 'Присылать новости приложения' })
+  newsEnabled: boolean;
+
   @ApiProperty({ enum: ['OFF', 'WEEKLY', 'BIWEEKLY', 'MONTHLY'] })
   weightAskFrequency: 'OFF' | 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY';
 

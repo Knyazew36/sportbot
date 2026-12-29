@@ -90,6 +90,7 @@ const Reminders = ({ profile, viaApp }: { profile: Profile; viaApp: boolean }) =
     if (viaApp && questionsEnabled) void ensureNotificationPermission();
   };
   const toggleSummary = (weeklySummaryEnabled: boolean) => update.mutate({ weeklySummaryEnabled });
+  const toggleNews = (newsEnabled: boolean) => update.mutate({ newsEnabled });
 
   return (
     <RowGroup>
@@ -126,6 +127,22 @@ const Reminders = ({ profile, viaApp }: { profile: Profile; viaApp: boolean }) =
               checked={profile.weeklySummaryEnabled}
               disabled={disabled}
               onCheckedChange={toggleSummary}
+            />
+          }
+        />
+      )}
+      {/* Новости тоже присылает только бот */}
+      {!viaApp && (
+        <Row
+          title="Новости приложения"
+          meta={profile.newsEnabled ? 'Бот расскажет о новых возможностях' : 'Выключены'}
+          onPress={disabled ? undefined : () => toggleNews(!profile.newsEnabled)}
+          trail={
+            <SoftSwitch
+              accessibilityLabel="Новости приложения"
+              checked={profile.newsEnabled}
+              disabled={disabled}
+              onCheckedChange={toggleNews}
             />
           }
         />

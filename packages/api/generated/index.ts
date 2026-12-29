@@ -22,6 +22,7 @@ export * from './limitation/limitation';
 export * from './link/link';
 export * from './max/max';
 export * from './miniapp/miniapp';
+export * from './news/news';
 export * from './notifications/notifications';
 export * from './onboarding/onboarding';
 export * from './organization/organization';

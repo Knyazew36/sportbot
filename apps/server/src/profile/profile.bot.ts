@@ -47,9 +47,7 @@ const daysTitle = (days: number[]): string =>
     : 'не выбраны';
 
 const questionsTitle = (profile: SportProfile): string =>
-  profile.questionsEnabled
-    ? `утром в ${profile.morningTime}`
-    : 'выключены';
+  profile.questionsEnabled ? `утром в ${profile.morningTime}` : 'выключены';
 
 /**
  * Первый запуск (префикс `ob`) и настройки (префикс `st`). Экраны общие: отличаются только
@@ -198,6 +196,11 @@ export class ProfileBot implements BotFeature {
       case 'ws':
         ctx.profile = await this.profiles.update(userId, {
           weeklySummaryEnabled: !ctx.profile.weeklySummaryEnabled,
+        });
+        return ctx.edit(this.settingsScreen(ctx.profile));
+      case 'nw':
+        ctx.profile = await this.profiles.update(userId, {
+          newsEnabled: !ctx.profile.newsEnabled,
         });
         return ctx.edit(this.settingsScreen(ctx.profile));
       case 'name':
@@ -478,15 +481,15 @@ export class ProfileBot implements BotFeature {
   }
 
   /** Ответ на текст на шаге 2 без нажатой кнопки: время узнали — спрашиваем, утро это или вечер. */
-  private timeGuessScreen(profile: SportProfile, text: string): MessengerMessage {
+  private timeGuessScreen(
+    profile: SportProfile,
+    text: string,
+  ): MessengerMessage {
     const time = parseUserTime(text);
     if (!time)
       return msg(
         `Чтобы поменять время, нажми «🌅 Время», потом напиши его.\n${hint('Устраивает как есть — жми «Далее».')}`,
-        [
-          [btn('🌅 Время', 'ob:mt')],
-          [btn('Далее ➡️', 'ob:next:2')],
-        ],
+        [[btn('🌅 Время', 'ob:mt')], [btn('Далее ➡️', 'ob:next:2')]],
       );
     const packed = time.replace(':', '');
     return msg(`Спрашивать в ${time}?`, [
@@ -505,6 +508,12 @@ export class ProfileBot implements BotFeature {
           'st:ws',
         ),
       ],
+      [
+        btn(
+          `${profile.newsEnabled ? '✅' : '▫️'} 📣 Новости приложения`,
+          'st:nw',
+        ),
+      ],
       [btn('🙂 Имя', 'st:name'), btn('⏸ Пауза', 'pa:menu')],
       [btn('🦴 Ограничения', 'lm:menu'), btn('🗓 История отметок', 'pd:hist')],
       [btn('👥 Друзья', 'fr:menu'), btn('🔗 Мессенджеры', 'ln:menu')],
@@ -521,6 +530,7 @@ export class ProfileBot implements BotFeature {
         `Вопросы: ${questionsTitle(profile)}`,
         `Вопрос о весе тела: ${WEIGHT_FREQUENCY_TITLE[profile.weightAskFrequency]}`,
         `Недельная сводка: ${profile.weeklySummaryEnabled ? 'по воскресеньям' : 'выключена'}`,
+        `Новости приложения: ${profile.newsEnabled ? 'присылать' : 'выключены'}`,
       ].join('\n'),
       rows,
     );

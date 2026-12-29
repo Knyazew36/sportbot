@@ -31,6 +31,7 @@ export const readProfile = (db: LocalDb): Profile | null => {
     remindersEnabled: row.remindersEnabled,
     questionsEnabled: row.questionsEnabled,
     weeklySummaryEnabled: row.weeklySummaryEnabled,
+    newsEnabled: row.newsEnabled,
     weightAskFrequency: row.weightAskFrequency,
     showRestTimer: row.showRestTimer,
     restSeconds: row.restSeconds,
