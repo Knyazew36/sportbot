@@ -38,7 +38,10 @@ export const StretchFooter = ({ stretch: s, side, onSide, onEdit }: StretchFoote
 
   return (
     <SoftStickyFooter className="flex-row items-start">
-      <SoftButton size="icon" className="size-16" icon={PencilLine} accessibilityLabel="Предложить правку" onPress={onEdit} />
+      {/* Своя растяжка гостя есть только на телефоне — править на сервере нечего */}
+      {s.id > 0 && (
+        <SoftButton size="icon" className="size-16" icon={PencilLine} accessibilityLabel="Предложить правку" onPress={onEdit} />
+      )}
       {/* Исключённую возвращают из плашки под названием — тут кнопка только «убрать» */}
       {!excluded && (
         <SoftButton

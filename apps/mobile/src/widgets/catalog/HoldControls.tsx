@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 
-import { useDeadlineTimer } from '@/shared/lib/hooks/use-deadline-timer';
+import { useDeadlineTimer, useTimerClock } from '@/shared/lib/hooks/use-deadline-timer';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
 import { SoftTimerButton } from '@/shared/ui/kit/SoftTimerButton';
@@ -30,9 +30,10 @@ const SIDE_BUTTON = 'rounded-inner h-14 flex-col gap-0.5 px-3';
 export const HoldControls = ({ holdSeconds, side, back, next, onEnd, autoStart = false }: HoldControlsProps) => {
   // Отсчёт от отметки времени: на паузе кольцо замирает ровно там, где стояло
   const timer = useDeadlineTimer({ onEnd });
+  const { left } = useTimerClock(timer);
   const started = timer.status !== 'idle';
   const paused = timer.status !== 'running';
-  const over = timer.status === 'running' && timer.left <= 0;
+  const over = timer.over;
 
   // «Попробовать» в карточке растяжки: человек уже нажал старт
   const autoStarted = useRef(false);
@@ -64,7 +65,7 @@ export const HoldControls = ({ holdSeconds, side, back, next, onEnd, autoStart =
         <SoftButton size="sm" icon={back.icon} onPress={back.onPress} disabled={back.disabled} className={SIDE_BUTTON}>
           {back.label}
         </SoftButton>
-        <SoftTimerButton left={started ? timer.left : holdSeconds} total={holdSeconds} paused={paused} onToggle={toggle} />
+        <SoftTimerButton left={started ? left : holdSeconds} total={holdSeconds} paused={paused} onToggle={toggle} />
         {/* Когда время вышло, переход дальше становится главным действием */}
         <SoftButton
           variant={over ? 'primary' : 'outline'}

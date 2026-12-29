@@ -55,6 +55,8 @@ export const createBodyScene = ({ onFrame, onPick, onSide, still, reveal }: Opti
 
   let palette: BodyPalette | null = null
   let figure: BodyPoints | null = null
+  // Один объект на точку фигуры на всё время: новые на каждом кадре забивали сборщик мусора
+  let dots: Point[] = []
   let screen = new Float32Array(0)
   let depths = new Float32Array(0)
   let visible = new Int32Array(0)
@@ -125,7 +127,10 @@ export const createBodyScene = ({ onFrame, onPick, onSide, still, reveal }: Opti
       const shade = Math.min(SHADES - 1, Math.floor(lit * SHADES))
       const size = vz < 0.35 ? 0 : vz < 0.75 ? 1 : 2
       const id = muscle[i]! < 0 ? MUSCLE_CODES.length : muscle[i]!
-      buckets[(id * SHADES + shade) * FACING.length + size]!.push({ x: sx, y: sy })
+      const dot = dots[i]!
+      dot.x = sx
+      dot.y = sy
+      buckets[(id * SHADES + shade) * FACING.length + size]!.push(dot)
       visible[visibleCount++] = i
     }
 
@@ -214,6 +219,7 @@ export const createBodyScene = ({ onFrame, onPick, onSide, still, reveal }: Opti
   return {
     setFigure(data: BodyPoints) {
       figure = data
+      dots = Array.from({ length: data.muscle.length }, () => ({ x: 0, y: 0 }))
       screen = new Float32Array(data.muscle.length * 2)
       depths = new Float32Array(data.muscle.length)
       visible = new Int32Array(data.muscle.length)

@@ -59,7 +59,7 @@ export const SoftInput = ({ lead, trail, invalid, className, editable, multiline
           onBlur?.(e);
         }}
         {...props}
-        className={cn(softControlClass, 'min-w-0 flex-1 py-0', multiline ? 'py-3' : 'h-full', Boolean(lead) && 'pl-3')}
+        className={cn(softControlClass, 'min-w-0 flex-1 py-0', multiline ? 'py-3' : 'h-full leading-5', Boolean(lead) && 'pl-3')}
       />
       {trail ? (
         <TextClassContext.Provider value="text-sb-ink/55 size-[18px]">

@@ -23,6 +23,9 @@ export const useCycle = (
   const t = useSharedValue(0);
   useEffect(() => {
     if (paused) return;
+    // Эффект может запуститься заново посреди такта (Fast Refresh, возврат экрана): без сброса цикл пошёл бы
+    // с середины и на каждом круге прыгал бы обратно в неё же
+    t.set(0);
     t.set(withDelay(delayMs, withRepeat(withTiming(1, { duration: durationMs, easing: ease }), -1, reverse)));
   }, [t, durationMs, reverse, delayMs, ease, paused]);
   return t;

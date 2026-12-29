@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { ArrowRight, Plus } from 'lucide-react-native';
 
-import { formatSeconds, type useDeadlineTimer } from '@/shared/lib/hooks/use-deadline-timer';
+import { type DeadlineTimer, formatSeconds, useTimerClock } from '@/shared/lib/hooks/use-deadline-timer';
 import { cn } from '@/shared/lib/utils';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Ring } from '@/shared/ui/kit/Ring';
@@ -16,7 +16,7 @@ import { TimeBumps, useTimeBumps } from './TimeBumps';
 import { UnderClock } from './UnderClock';
 
 type FocusWarmupProps = {
-  timer: ReturnType<typeof useDeadlineTimer>;
+  timer: DeadlineTimer;
   /** К экрану упражнения: разминка сворачивается, отсчёт идёт и виден на кнопке в футере */
   onClose: () => void;
 };
@@ -27,9 +27,10 @@ type FocusWarmupProps = {
 export const FocusWarmup = ({ timer, onClose }: FocusWarmupProps) => {
   const sizes = useFocusSizes();
   const { colors } = useTheme();
-  const over = timer.status === 'running' && timer.left <= 0;
+  const { left, fraction, sweep } = useTimerClock(timer);
+  const over = timer.status === 'running' && left <= 0;
   const bumps = useTimeBumps();
-  const time = formatSeconds(timer.left);
+  const time = formatSeconds(left);
   const addMinute = () => {
     timer.add(60);
     bumps.bump();
@@ -62,7 +63,7 @@ export const FocusWarmup = ({ timer, onClose }: FocusWarmupProps) => {
         </Title>
       </View>
       <View className="items-center justify-center">
-        <Ring value={timer.fraction} sweep={timer.sweep} size={sizes.timerRing} stroke={6} bar={colors.warmupInk} />
+        <Ring value={fraction} sweep={sweep} size={sizes.timerRing} stroke={6} bar={colors.warmupInk} />
         <View className="absolute inset-0 items-center justify-center">
           {over ? (
             <Title size="3xl">Вперёд</Title>

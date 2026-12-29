@@ -177,113 +177,118 @@ export const WindowDial = ({ value, onChange, className }: WindowDialProps) => {
   const eatPoint = dialPoint(end + eatMinutes / 2);
 
   return (
-    <GestureDetector gesture={pan}>
-      <View
-        collapsable={false}
-        className={cn('aspect-square w-full max-w-[320px] self-center', className)}
-        onLayout={(event) => setBox(event.nativeEvent.layout.width)}
-      >
-        <Svg width="100%" height="100%" viewBox={`0 0 ${DIAL.size} ${DIAL.size}`}>
-          <Circle
-            cx={DIAL.center}
-            cy={DIAL.center}
-            r={DIAL.radius}
-            fill="none"
-            stroke={colors.ink}
-            strokeOpacity={0.07}
-            strokeWidth={DIAL.band}
-          />
-          {HOURS.map((hour) => {
-            const major = hour % 6 === 0;
-            const from = dialPoint(hour * 60, TICK_RADIUS);
-            const to = dialPoint(hour * 60, TICK_RADIUS - (major ? 7 : 4));
-            return (
-              <Line
-                key={hour}
-                x1={from.x}
-                y1={from.y}
-                x2={to.x}
-                y2={to.y}
-                stroke={colors.ink}
-                strokeOpacity={major ? 0.45 : 0.2}
-                strokeWidth={major ? 1.5 : 1}
-                strokeLinecap="round"
-              />
-            );
-          })}
-          <Path
-            d={dialArc(start, value.minutes)}
-            fill="none"
-            stroke={fastColor === undefined ? colors.blue : String(fastColor)}
-            strokeWidth={DIAL.band}
-            strokeLinecap="round"
-          />
-        </Svg>
-
-        {/* Всё поверх круга ставится по его размеру на экране — до первой раскладки его нет */}
-        {box > 0 ? (
-          <>
-            {LABELS.map((hour) => {
-              const point = dialPoint(hour * 60, LABEL_RADIUS);
+    // Ограничение ширины — на обёртке: на одном View с aspect-square высота считалась по ширине до max-w,
+    // квадрат выходил вытянутым, круг вставал по центру, а края и часы — от верха
+    <View className={cn('w-full max-w-[320px] self-center', className)}>
+      <GestureDetector gesture={pan}>
+        <View
+          collapsable={false}
+          className="aspect-square w-full"
+          onLayout={(event) => setBox(event.nativeEvent.layout.width)}
+        >
+          <Svg width="100%" height="100%" viewBox={`0 0 ${DIAL.size} ${DIAL.size}`}>
+            <Circle
+              cx={DIAL.center}
+              cy={DIAL.center}
+              r={DIAL.radius}
+              fill="none"
+              stroke={colors.ink}
+              strokeOpacity={0.07}
+              strokeWidth={DIAL.band}
+            />
+            {HOURS.map((hour) => {
+              const major = hour % 6 === 0;
+              const from = dialPoint(hour * 60, TICK_RADIUS);
+              const to = dialPoint(hour * 60, TICK_RADIUS - (major ? 7 : 4));
               return (
-                <View
+                <Line
                   key={hour}
+                  x1={from.x}
+                  y1={from.y}
+                  x2={to.x}
+                  y2={to.y}
+                  stroke={colors.ink}
+                  strokeOpacity={major ? 0.45 : 0.2}
+                  strokeWidth={major ? 1.5 : 1}
+                  strokeLinecap="round"
+                />
+              );
+            })}
+            <Path
+              d={dialArc(start, value.minutes)}
+              fill="none"
+              stroke={fastColor === undefined ? colors.blue : String(fastColor)}
+              strokeWidth={DIAL.band}
+              strokeLinecap="round"
+            />
+          </Svg>
+
+          {/* Всё поверх круга ставится по его размеру на экране — до первой раскладки его нет */}
+          {box > 0 ? (
+            <>
+              {LABELS.map((hour) => {
+                const point = dialPoint(hour * 60, LABEL_RADIUS);
+                return (
+                  <View
+                    key={hour}
+                    pointerEvents="none"
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    className="absolute h-4 w-6 items-center justify-center"
+                    style={{ left: point.x * scale - 12, top: point.y * scale - 8 }}
+                  >
+                    <Text size="2xs" medium className="text-sb-ink/50">
+                      {hour}
+                    </Text>
+                  </View>
+                );
+              })}
+
+              <View pointerEvents="none" className="absolute inset-0 items-center justify-center gap-1.5">
+                {/* Плакатный межстрочный меньше кегля — iOS срезает верх цифр */}
+                <Poster size="2xl" className="leading-[53px]">
+                  {rest ? `${hours}:${String(rest).padStart(2, '0')}` : hours}
+                  {rest ? null : <Unit className="text-[14px]"> ч</Unit>}
+                </Poster>
+                <Text size="xs" className="text-sb-ink/55">
+                  без еды
+                </Text>
+              </View>
+
+              {eatMinutes >= EAT_ICON_MIN ? (
+                <View
                   pointerEvents="none"
                   accessibilityElementsHidden
                   importantForAccessibility="no-hide-descendants"
-                  className="absolute h-4 w-6 items-center justify-center"
-                  style={{ left: point.x * scale - 12, top: point.y * scale - 8 }}
+                  className="absolute size-5 items-center justify-center"
+                  style={{ left: eatPoint.x * scale - 10, top: eatPoint.y * scale - 10 }}
                 >
-                  <Text size="2xs" medium className="text-sb-ink/50">
-                    {hour}
-                  </Text>
+                  <Icon as={Utensils} strokeWidth={2.2} className="text-sb-ink/55 size-[18px]" />
                 </View>
-              );
-            })}
+              ) : null}
 
-            <View pointerEvents="none" className="absolute inset-0 items-center justify-center gap-1.5">
-              <Poster size="2xl">
-                {rest ? `${hours}:${String(rest).padStart(2, '0')}` : hours}
-                {rest ? null : <Unit className="text-[14px]"> ч</Unit>}
-              </Poster>
-              <Text size="xs" className="text-sb-ink/55">
-                без еды
-              </Text>
-            </View>
-
-            {eatMinutes >= EAT_ICON_MIN ? (
-              <View
-                pointerEvents="none"
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                className="absolute size-5 items-center justify-center"
-                style={{ left: eatPoint.x * scale - 10, top: eatPoint.y * scale - 10 }}
-              >
-                <Icon as={Utensils} strokeWidth={2.2} className="text-sb-ink/55 size-[18px]" />
-              </View>
-            ) : null}
-
-            <Handle
-              edge="start"
-              label="Начало голода: последняя еда"
-              time={value.start}
-              x={startPoint.x * scale}
-              y={startPoint.y * scale}
-              held={held === 'start'}
-              onStep={(by) => apply(nudgeWindow(value, 'start', by))}
-            />
-            <Handle
-              edge="end"
-              label={`Конец голода: первая еда, ${formatFastDuration(value.minutes)}`}
-              time={eatingStart(value.start, value.minutes)}
-              x={endPoint.x * scale}
-              y={endPoint.y * scale}
-              held={held === 'end'}
-              onStep={(by) => apply(nudgeWindow(value, 'end', by))}
-            />
-          </>
-        ) : null}
-      </View>
-    </GestureDetector>
+              <Handle
+                edge="start"
+                label="Начало голода: последняя еда"
+                time={value.start}
+                x={startPoint.x * scale}
+                y={startPoint.y * scale}
+                held={held === 'start'}
+                onStep={(by) => apply(nudgeWindow(value, 'start', by))}
+              />
+              <Handle
+                edge="end"
+                label={`Конец голода: первая еда, ${formatFastDuration(value.minutes)}`}
+                time={eatingStart(value.start, value.minutes)}
+                x={endPoint.x * scale}
+                y={endPoint.y * scale}
+                held={held === 'end'}
+                onStep={(by) => apply(nudgeWindow(value, 'end', by))}
+              />
+            </>
+          ) : null}
+        </View>
+      </GestureDetector>
+    </View>
   );
 };

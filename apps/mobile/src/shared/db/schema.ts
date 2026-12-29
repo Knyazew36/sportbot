@@ -218,7 +218,11 @@ export const workoutExercises = sqliteTable(
     replacedExerciseId: integer('replacedExerciseId'),
     updatedAt: text('updatedAt').notNull(),
   },
-  (t) => [index('workout_exercises_workout').on(t.workoutClientId)],
+  (t) => [
+    index('workout_exercises_workout').on(t.workoutClientId),
+    // «Прошлый раз» и рекорды ищут по упражнению во всей истории
+    index('workout_exercises_exercise').on(t.exerciseId),
+  ],
 );
 
 export const workoutSets = sqliteTable(

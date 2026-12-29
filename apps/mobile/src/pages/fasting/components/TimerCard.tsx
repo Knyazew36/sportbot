@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import {
   clockOf,
+  eatingProgress,
   eatingStart,
   type Fast,
   type FastingNow,
@@ -16,11 +17,11 @@ import {
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { HeroCard, HeroChip, HeroStat, HeroStats } from '@/shared/ui/kit/HeroCard';
 import { HERO_TONE } from '@/shared/ui/kit/hero-tone';
-import { Ring } from '@/shared/ui/kit/Ring';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
-import { Clock, Text } from '@/shared/ui/kit/Typography';
+import { Text } from '@/shared/ui/kit/Typography';
 
 import type { FastingFlow } from '../model/use-fasting-flow';
+import { Dial } from './Dial';
 
 type CountRowProps = {
   fast: Fast;
@@ -72,29 +73,17 @@ const Fasting = ({ state, settings, flow }: PhaseProps<'fasting'>) => {
         </Text>
       </View>
 
-      <View className="items-center justify-center self-center">
-        <Ring value={state.progress} size={208} stroke={9} bar={ink} track={ink} trackOpacity={0.3} />
-        <View
-          accessible
-          accessibilityRole="timer"
-          accessibilityLabel={`Не ешь до ${until}, осталось ${formatElapsed(state.leftMs)}`}
-          className="absolute inset-0 items-center justify-center gap-1.5"
-        >
-          <Text size="xs" className="opacity-70">
-            не ешь ещё
-          </Text>
-          {/* Часы и секунды — отдельными Clock: только у него цифры держат ширину и время не дёргается */}
-          <View className="flex-row items-baseline">
-            <Clock size="3xl">{formatElapsed(state.leftMs)}</Clock>
-            <Clock size="md" className="opacity-60">
-              {formatElapsedSeconds(state.leftMs)}
-            </Clock>
-          </View>
-          <Text size="sm" medium>
-            до {until}
-          </Text>
-        </View>
-      </View>
+      <Dial
+        progress={state.progress}
+        label="не ешь ещё"
+        time={formatElapsed(state.leftMs)}
+        seconds={formatElapsedSeconds(state.leftMs)}
+        note={`до ${until}`}
+        accessibilityLabel={`Не ешь до ${until}, осталось ${formatElapsed(state.leftMs)}`}
+        bar={ink}
+        track={ink}
+        trackOpacity={0.22}
+      />
 
       <HeroStats>
         <HeroStat label="Начало" value={clockOf(state.startedAt)} />
@@ -116,6 +105,7 @@ const Fasting = ({ state, settings, flow }: PhaseProps<'fasting'>) => {
 
 // Окно еды: сколько ещё можно есть и что дальше
 const Eating = ({ state, settings, flow }: PhaseProps<'eating'>) => {
+  const { colors } = useTheme();
   const { fast } = state;
   const until = clockOf(state.closesAt);
 
@@ -128,24 +118,22 @@ const Eating = ({ state, settings, flow }: PhaseProps<'eating'>) => {
         </Text>
       </View>
 
-      <View className="gap-2">
-        <Text size="sm" className="text-sb-ink/55">
-          Можно есть ещё
-        </Text>
-        <View
-          accessible
-          accessibilityRole="timer"
-          accessibilityLabel={`Можно есть до ${until}, осталось ${formatElapsed(state.leftMs)}`}
-        >
-          <Clock size="4xl" className="self-start">
-            {formatElapsed(state.leftMs)}
-          </Clock>
-        </View>
-        <Text size="sm" className="text-sb-ink/70">
-          Окно с {eatingStart(settings.fastStart, settings.fastMinutes)} до {until}. Потом{' '}
-          {formatFastDuration(settings.fastMinutes)} без еды
-        </Text>
-      </View>
+      <Dial
+        progress={eatingProgress(state.leftMs, settings.fastMinutes)}
+        label="можно есть ещё"
+        time={formatElapsed(state.leftMs)}
+        seconds={formatElapsedSeconds(state.leftMs)}
+        note={`до ${until}`}
+        accessibilityLabel={`Можно есть до ${until}, осталось ${formatElapsed(state.leftMs)}`}
+        bar={colors.go}
+        track={colors.ink}
+        trackOpacity={0.1}
+      />
+
+      <Text size="sm" className="text-sb-ink/70 text-center">
+        Окно с {eatingStart(settings.fastStart, settings.fastMinutes)} до {until}. Потом{' '}
+        {formatFastDuration(settings.fastMinutes)} без еды
+      </Text>
 
       {/* Запись прежней версии могли закрыть раньше цели — про зачёт у неё спрашивать нечего */}
       {fast && (fast.skipped || isFastCompleted(fast)) ? (

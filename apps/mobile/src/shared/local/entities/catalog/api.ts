@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 
-import type { ExerciseFilter, StretchFilter } from '@sportbot/api/entities/catalog';
+import type { ExerciseCreateValues, ExerciseFilter, StretchFilter, StretchFormValues } from '@sportbot/api/entities/catalog';
 import {
   catalogControllerExercise,
   catalogControllerExercises,
@@ -11,7 +11,7 @@ import {
 } from '@sportbot/api/generated/catalog/catalog';
 
 import { useIsGuest } from '@/shared/api';
-import { useLocalDb } from '@/shared/db';
+import { type LocalDb, useLocalDb } from '@/shared/db';
 
 import { LOCAL_ROOT, useLocalQuery } from '../../local-query';
 import {
@@ -22,6 +22,8 @@ import {
   readStretch,
   readStretchPage,
 } from './read-catalog';
+import { createLocalExercise, createLocalStretch } from './write-catalog';
+import { useLocalMutation } from '../../local-mutation';
 
 // Как PAGE_SIZE в пакете: страница выдачи та же, что у сервера
 const PAGE_SIZE = 30;
@@ -44,7 +46,7 @@ export const useJoints = () =>
   useLocalQuery({ key: ['catalog', 'joints'], read: readJoints, fallback: () => catalogControllerJoints() });
 
 /** Упражнения справочника и свои черновики, страницами — из базы, а до первого синка с сервера */
-export const useCatalogExercises = (filter: ExerciseFilter) => {
+export const useCatalogExercises = (filter: ExerciseFilter, enabled = true) => {
   const db = useLocalDb();
   const guest = useIsGuest();
   return useInfiniteQuery({
@@ -52,7 +54,7 @@ export const useCatalogExercises = (filter: ExerciseFilter) => {
     queryFn: async ({ pageParam }) =>
       (db && readExercisePage(db, filter, pageParam, PAGE_SIZE)) ??
       (guest ? EMPTY_PAGE : catalogControllerExercises({ ...filter, page: pageParam, limit: PAGE_SIZE })),
-    enabled: !guest || !!db,
+    enabled: enabled && (!guest || !!db),
     initialPageParam: 1,
     getNextPageParam: nextPage,
     staleTime: Infinity,
@@ -61,7 +63,7 @@ export const useCatalogExercises = (filter: ExerciseFilter) => {
   });
 };
 
-export const useCatalogStretches = (filter: StretchFilter) => {
+export const useCatalogStretches = (filter: StretchFilter, enabled = true) => {
   const db = useLocalDb();
   const guest = useIsGuest();
   return useInfiniteQuery({
@@ -69,7 +71,7 @@ export const useCatalogStretches = (filter: StretchFilter) => {
     queryFn: async ({ pageParam }) =>
       (db && readStretchPage(db, filter, pageParam, PAGE_SIZE)) ??
       (guest ? EMPTY_PAGE : catalogControllerStretches({ ...filter, page: pageParam, limit: PAGE_SIZE })),
-    enabled: !guest || !!db,
+    enabled: enabled && (!guest || !!db),
     initialPageParam: 1,
     getNextPageParam: nextPage,
     staleTime: Infinity,
@@ -90,3 +92,20 @@ export const useCatalogStretch = (id: number) =>
     read: (db) => readStretch(db, id),
     fallback: () => catalogControllerStretch(id),
   });
+
+/** Запись своего гостем — в базу телефона; экраны перечитает синк по изменению таблицы */
+const useCreateLocal = <V>(create: (db: LocalDb, values: V) => { id: number; name: string }) => {
+  const db = useLocalDb();
+  return useLocalMutation({
+    mutationFn: async (values: V) => {
+      if (!db) throw new Error('База ещё открывается');
+      return create(db, values);
+    },
+    // Итог показывает шторка создания экраном «Сохранено»
+    meta: { skipSuccessToast: true },
+  });
+};
+
+export const useCreateLocalExercise = () => useCreateLocal<ExerciseCreateValues>(createLocalExercise);
+
+export const useCreateLocalStretch = () => useCreateLocal<StretchFormValues>(createLocalStretch);

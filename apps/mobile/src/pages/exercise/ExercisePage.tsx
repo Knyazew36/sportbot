@@ -39,13 +39,16 @@ const ExercisePage = () => {
       footer={
         exercise.data ? (
           <SoftStickyFooter className="flex-row items-start">
-            <SoftButton
-              size="icon"
-              className="size-16"
-              icon={PencilLine}
-              accessibilityLabel="Предложить правку"
-              onPress={() => setEditOpen(true)}
-            />
+            {/* Своё упражнение гостя есть только на телефоне — править на сервере нечего */}
+            {exercise.data.id > 0 && (
+              <SoftButton
+                size="icon"
+                className="size-16"
+                icon={PencilLine}
+                accessibilityLabel="Предложить правку"
+                onPress={() => setEditOpen(true)}
+              />
+            )}
             <KeyButton icon={Plus} className="min-w-0 flex-1" disabled={!program.data} onPress={() => setAddOpen(true)}>
               {program.data ? 'В тренировку' : 'Нет активной программы'}
             </KeyButton>

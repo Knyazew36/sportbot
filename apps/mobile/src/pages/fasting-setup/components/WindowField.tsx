@@ -29,7 +29,8 @@ const Period = ({ sign, label, from, to }: PeriodProps) => (
         {label}
       </Text>
     </View>
-    <Poster size="lg" numeric fit>
+    {/* Без numeric: на iOS выравнивание ячеек цифр уводило всю строку в центр */}
+    <Poster size="lg" fit>
       {`${from}–${to}`}
     </Poster>
   </View>

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { programKeys } from '../program'
 import type { FriendProfileResponseDto, FriendResponseDto } from '../../generated/model'
@@ -22,14 +22,16 @@ export const socialKeys = {
   invite: (code: string) => ['social', 'invite', code] as const,
 }
 
-/** Друзья: имя, серия, тренировался ли сегодня */
-export const useFriends = () =>
-  useQuery({
+export const friendsQuery = () =>
+  queryOptions({
     queryKey: socialKeys.friends,
     queryFn: () => socialControllerFriends(),
     // Друзья на «Сегодня»: после перезапуска экран показывает сохранённых, а не ждёт сервер
     meta: { persist: true },
   })
+
+/** Друзья: имя, серия, тренировался ли сегодня */
+export const useFriends = () => useQuery(friendsQuery())
 
 /** Профиль друга: серия, пауза, программы. Статистика — отдельными запросами с его userId */
 export const useFriend = (id: number) =>

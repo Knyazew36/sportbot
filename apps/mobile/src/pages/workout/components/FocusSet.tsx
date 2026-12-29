@@ -4,7 +4,7 @@ import { Check, Pause, Play, TimerReset, X } from 'lucide-react-native';
 
 import { type Measure, rangeText } from '@sportbot/api/lib/measure';
 import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer';
-import type { useStopwatch } from '@/shared/lib/hooks/use-stopwatch';
+import { type Stopwatch, useElapsed } from '@/shared/lib/hooks/use-stopwatch';
 import { cn } from '@/shared/lib/utils';
 import { haptic } from '@/shared/lib/haptics';
 import { KeyButton } from '@/shared/ui/kit/KeyButton';
@@ -18,7 +18,7 @@ import { useFocusSizes } from '../model/use-focus-sizes';
 import { FocusShell } from './FocusShell';
 
 type FocusSetProps = {
-  stopwatch: ReturnType<typeof useStopwatch>;
+  stopwatch: Stopwatch;
   title: string;
   startedAt: string;
   setNumber: number;
@@ -39,7 +39,8 @@ export const FocusSet = ({ stopwatch, title, startedAt, setNumber, plannedSets, 
   const { width } = useWindowDimensions();
   // Сигнал один раз за подход: «Сначала» обнуляет секундомер — сигнал снова ждёт цели
   const signalled = useRef(false);
-  const reached = !!target && stopwatch.elapsed >= target.min;
+  const { elapsed, elapsedMs } = useElapsed(stopwatch);
+  const reached = !!target && elapsed >= target.min;
   useEffect(() => {
     if (!target) return;
     if (!reached) {
@@ -55,7 +56,7 @@ export const FocusSet = ({ stopwatch, title, startedAt, setNumber, plannedSets, 
   // Кнопка паузы внутри кольца с отступом 14% от стороны — inset-[14%] фронта
   const inset = Math.round(ring * 0.14);
   const paused = stopwatch.paused;
-  const time = formatSeconds(stopwatch.elapsed);
+  const time = formatSeconds(elapsed);
 
   return (
     <FocusShell
@@ -91,12 +92,12 @@ export const FocusSet = ({ stopwatch, title, startedAt, setNumber, plannedSets, 
       <View style={{ width: ring, height: ring }}>
         <Ring
           // Новая минута — новое кольцо: иначе переход с почти полного на пустое крутил бы его назад
-          key={Math.floor(stopwatch.elapsedMs / 60_000)}
-          value={(stopwatch.elapsedMs % 60_000) / 60_000}
+          key={Math.floor(elapsedMs / 60_000)}
+          value={(elapsedMs % 60_000) / 60_000}
           size={ring}
           stroke={5}
           // Идёт — дуга сама доезжает до конца минуты; на паузе стоит
-          sweep={paused ? undefined : { to: 1, ms: 60_000 - (stopwatch.elapsedMs % 60_000) }}
+          sweep={paused ? undefined : { to: 1, ms: 60_000 - (elapsedMs % 60_000) }}
         />
         <Pressable
           onPress={() => {

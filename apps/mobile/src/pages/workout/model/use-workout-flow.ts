@@ -258,7 +258,7 @@ export const useWorkoutFlow = (saved: Workout) => {
     const restBefore = readTimer(restBeforeSetKey);
     return {
       doneAt: new Date(stopwatch.pausedAt ?? Date.now()).toISOString(),
-      workSeconds: stopwatch.elapsed,
+      workSeconds: stopwatch.elapsedNow(),
       restTargetSeconds: restBefore.status === 'idle' ? undefined : restBefore.total,
     };
   };

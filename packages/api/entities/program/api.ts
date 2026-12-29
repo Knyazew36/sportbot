@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { dayKeys } from '../day'
 import type {
@@ -70,19 +70,23 @@ export const programKeys = {
   shared: (token: string) => ['program', 'shared', token] as const,
 }
 
-export const usePrograms = () =>
-  useQuery({
+export const programsQuery = () =>
+  queryOptions({
     queryKey: programKeys.list,
     queryFn: () => programControllerList(),
   })
 
-export const useProgram = (id: number | undefined) =>
-  useQuery({
+export const usePrograms = () => useQuery(programsQuery())
+
+export const programQuery = (id: number | undefined) =>
+  queryOptions({
     queryKey: programKeys.detail(id ?? 0),
     queryFn: () => programControllerView(id!),
     // Нет активной программы — нечего запрашивать
     enabled: id != null,
   })
+
+export const useProgram = (id: number | undefined) => useQuery(programQuery(id))
 
 /** Активная программа целиком: по ней идёт очередь и в неё «Добавить в комплекс» */
 export const useActiveProgram = () => {
@@ -90,12 +94,8 @@ export const useActiveProgram = () => {
   return useProgram(list.data?.find(p => p.active)?.id)
 }
 
-/**
- * Каталог шаблонов с составом. Без фильтра — весь каталог: экран шаблона берёт свой из этого списка.
- * Пока грузится новая выборка, на экране остаётся прежняя — чипы не мигают пустым списком
- */
-export const useTemplates = (filters: TemplateFilters = {}, { enabled = true }: { enabled?: boolean } = {}) =>
-  useQuery({
+export const templatesQuery = (filters: TemplateFilters = {}) =>
+  queryOptions({
     queryKey: programKeys.catalog(filters),
     queryFn: () =>
       programControllerTemplates({
@@ -105,8 +105,14 @@ export const useTemplates = (filters: TemplateFilters = {}, { enabled = true }: 
       }),
     placeholderData: keepPreviousData,
     staleTime: 5 * 60_000,
-    enabled,
   })
+
+/**
+ * Каталог шаблонов с составом. Без фильтра — весь каталог: экран шаблона берёт свой из этого списка.
+ * Пока грузится новая выборка, на экране остаётся прежняя — чипы не мигают пустым списком
+ */
+export const useTemplates = (filters: TemplateFilters = {}, { enabled = true }: { enabled?: boolean } = {}) =>
+  useQuery({ ...templatesQuery(filters), enabled })
 
 /** Чьи программы показывать в каталоге: все сразу или один источник */
 export type CatalogScope = 'all' | CatalogSource

@@ -20,9 +20,12 @@ export const PlanChange = ({ canPick, onOpenOther, onSkip }: PlanChangeProps) =>
     <View className="gap-3">
       <SectionHead title="Планы поменялись?" />
       <View className="px-gutter flex-row items-stretch gap-2.5">
-        <SoftButton icon={Shuffle} className="min-w-0 flex-1 px-3" disabled={!canPick} onPress={onOpenOther}>
-          Поменять
-        </SoftButton>
+        {/* Обе кнопки в одинаковых обёртках: flex-1 прямо на кнопке добавлял к доле её отступы, и она выходила шире */}
+        <View className="min-w-0 flex-1">
+          <SoftButton icon={Shuffle} className="grow px-3" disabled={!canPick} onPress={onOpenOther}>
+            Поменять
+          </SoftButton>
+        </View>
         <View className="min-w-0 flex-1">
           <ConfirmAction
             title="Сегодня не будешь?"

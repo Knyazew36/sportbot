@@ -1,6 +1,7 @@
 export * from './api'
 export * from './model/auto'
 export * from './model/clock'
+export * from './model/dial'
 export * from './model/progress'
 export * from './model/protocols'
 export * from './model/schemas'

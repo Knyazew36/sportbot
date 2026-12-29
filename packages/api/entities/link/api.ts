@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { getAccessToken, replaceAccessToken } from '../../client'
 import {
@@ -22,9 +22,8 @@ export const linkKeys = {
   state: ['link', 'state'] as const,
 }
 
-/** Привязанные мессенджеры и куда слать вопросы (business-tz, 22.4) */
-export const useLinkState = () =>
-  useQuery({
+export const linkStateQuery = () =>
+  queryOptions({
     queryKey: linkKeys.state,
     queryFn: () => linkControllerState(),
     // Привязку завершают во втором мессенджере — при возврате в приложение состояние уже другое
@@ -32,6 +31,9 @@ export const useLinkState = () =>
     // «Я» после перезапуска сразу с привязками: обновлённые придут следом
     meta: { persist: true },
   })
+
+/** Привязанные мессенджеры и куда слать вопросы (business-tz, 22.4) */
+export const useLinkState = () => useQuery(linkStateQuery())
 
 /** Одноразовая ссылка на бота во втором мессенджере: перейти по ней — и аккаунты объединятся */
 export const useCreateLinkCode = () =>

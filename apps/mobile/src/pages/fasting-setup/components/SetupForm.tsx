@@ -45,10 +45,7 @@ export const SetupForm = ({ settings, flow }: SetupFormProps) => {
         <ErrorText errors={errors.window?.minutes} />
       </SoftSection>
 
-      <SoftSection
-        title='Напоминания'
-        note='Приложение напомнит.'
-      >
+      <SoftSection title='Напоминания'>
         <RowGroup>
           <Row
             title='Перед концом окна еды'
@@ -92,10 +89,7 @@ export const SetupForm = ({ settings, flow }: SetupFormProps) => {
         </RowGroup>
       </SoftSection>
 
-      <SoftSection
-        title='Серия'
-        note='Что считать серией. Отрезок идёт в зачёт сам, если не попросить его не считать'
-      >
+      <SoftSection title='Период'>
         <Controller
           control={control}
           name='streakMode'
@@ -136,9 +130,7 @@ export const SetupForm = ({ settings, flow }: SetupFormProps) => {
           <Text
             size='xs'
             className='text-sb-ink/55 px-2'
-          >
-            Серия растёт каждый день подряд. Один пропущенный день — и она начинается заново
-          </Text>
+          ></Text>
         )}
       </SoftSection>
     </View>

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import type { NativeFile } from '../../client'
 import { dayKeys } from '../day'
@@ -23,12 +23,14 @@ export const profileKeys = {
   profile: ['profile'] as const,
 }
 
-/** Настройки пользователя: расписание, таймеры, пауза, последний вес */
-export const useProfile = () =>
-  useQuery({
+export const profileQuery = () =>
+  queryOptions({
     queryKey: profileKeys.profile,
     queryFn: () => profileControllerView(),
   })
+
+/** Настройки пользователя: расписание, таймеры, пауза, последний вес */
+export const useProfile = () => useQuery(profileQuery())
 
 // Расписание и пауза меняют экран «Сегодня»: тренировочный ли день, спросит ли бот
 const useApplyProfile = () => {

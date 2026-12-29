@@ -18,7 +18,7 @@ const AddExercisePage = () => {
   const complexId = Number(complexParam);
   const target = supersetTargetFromParams(new URLSearchParams(search as Record<string, string>));
   const program = useProgram(programId);
-  const add = useAddComplexExercises();
+  const add = useAddComplexExercises({ silent: true });
   const complex = program.data?.complexes.find((c) => c.id === complexId);
 
   return (

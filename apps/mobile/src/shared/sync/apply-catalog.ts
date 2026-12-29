@@ -1,4 +1,4 @@
-import { notInArray } from 'drizzle-orm';
+import { and, gt, notInArray } from 'drizzle-orm';
 
 import type { SyncCatalogResponseDto } from '@sportbot/api/generated/model';
 
@@ -39,8 +39,9 @@ export const applyCatalog = (db: LocalDb, res: SyncCatalogResponseDto, cursor: s
     upsertRows(tx, t.exercises, t.exercises.id, res.exercises);
     upsertRows(tx, t.stretches, t.stretches.id, res.stretches);
     // Снятые черновики и слитые дубли: их больше нет среди видимых. Нечего удалять — DELETE событий не шлёт
-    tx.delete(t.exercises).where(notInArray(t.exercises.id, res.exerciseIds)).run();
-    tx.delete(t.stretches).where(notInArray(t.stretches.id, res.stretchIds)).run();
+    // Отрицательные id — свои упражнения и растяжки гостя: сервер о них не знает
+    tx.delete(t.exercises).where(and(gt(t.exercises.id, 0), notInArray(t.exercises.id, res.exerciseIds))).run();
+    tx.delete(t.stretches).where(and(gt(t.stretches.id, 0), notInArray(t.stretches.id, res.stretchIds))).run();
 
     // Снимок из сборки курсора не ставит: первый синк возьмёт справочник целиком, вместе со своими черновиками
     if (cursor) writeMeta(tx, META_KEYS.catalogCursor, cursor);

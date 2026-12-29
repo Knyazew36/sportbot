@@ -1,3 +1,5 @@
+import { type PluralForms, pluralize } from '@front-cmdt/utils/pluralize'
+
 import { findProtocol, MINUTES_IN_DAY } from './protocols'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -21,6 +23,10 @@ export const fromDayMinutes = (minutes: number): string => {
 export const eatingStart = (fastStart: string, fastMinutes: number): string =>
   fromDayMinutes(toDayMinutes(fastStart) + fastMinutes)
 
+/** Доля пройденного окна еды 0..1 по остатку */
+export const eatingProgress = (leftMs: number, fastMinutes: number): number =>
+  Math.min(1, Math.max(0, 1 - leftMs / ((MINUTES_IN_DAY - fastMinutes) * 60_000)))
+
 /** «16 ч» или «15 ч 30 мин» */
 export const formatFastDuration = (minutes: number): string => {
   const total = Math.max(0, Math.round(minutes))
@@ -38,6 +44,25 @@ export const formatElapsed = (ms: number): string => {
 
 /** Секунды к идущему времени: «:07» */
 export const formatElapsedSeconds = (ms: number): string => `:${pad(Math.max(0, Math.floor(ms / 1000)) % 60)}`
+
+const HOUR_FORMS: PluralForms = ['час', 'часа', 'часов']
+const MINUTE_FORMS: PluralForms = ['минута', 'минуты', 'минут']
+
+/** Глагол под число: «остался 21 час», «осталась 1 минута», «осталось 5 часов» */
+const leftVerb = (count: number, one: string) => (count % 10 === 1 && count % 100 !== 11 ? one : 'Осталось')
+
+/** Остаток крупными шагами: «Осталось 13 часов», «Осталось полтора часа», «Осталось полчаса» */
+export const formatLeft = (ms: number): string => {
+  const minutes = Math.max(1, Math.ceil(ms / 60_000))
+  if (minutes >= 105) {
+    const hours = Math.round(minutes / 60)
+    return `${leftVerb(hours, 'Остался')} ${pluralize(hours, HOUR_FORMS)}`
+  }
+  if (minutes >= 75) return 'Осталось полтора часа'
+  if (minutes >= 55) return 'Остался 1 час'
+  if (minutes >= 28 && minutes <= 32) return 'Осталось полчаса'
+  return `${leftVerb(minutes, 'Осталась')} ${pluralize(minutes, MINUTE_FORMS)}`
+}
 
 /** «16:8» у готового режима, у своего — длина голода */
 export const protocolLabel = (fastMinutes: number): string =>

@@ -1,5 +1,6 @@
 import {
   clockOf,
+  eatingProgress,
   eatingStart,
   type Fast,
   type FastingNow,
@@ -10,13 +11,15 @@ import {
   isFastCompleted,
   protocolLabel,
 } from '@sportbot/api/entities/fasting'
+
 import { cn } from '@/shared/lib/utils'
 import { HeroCard, HeroChip, HeroStat, HeroStats } from '@/shared/ui/kit/HeroCard'
-import { Ring } from '@/shared/ui/kit/Ring'
 import { SoftButton } from '@/shared/ui/kit/SoftButton'
-import { Digits, Poster, Suffix, Text } from '@/shared/ui/kit/Typography'
+import { Text } from '@/shared/ui/kit/Typography'
 
 import type { FastingFlow } from '../model/use-fasting-flow'
+
+import { Dial } from './Dial'
 
 // Кнопка на цветной карточке: берёт цвет текста карточки, а не чернила экрана
 const ON_CARD = 'bg-[color-mix(in_oklab,currentColor_15%,transparent)] text-current'
@@ -77,45 +80,15 @@ const Fasting = ({ state, settings, flow }: PhaseProps<'fasting'>) => {
         </Text>
       </div>
 
-      <div className='relative mx-auto'>
-        <Ring
-          value={state.progress}
-          size={208}
-          stroke={9}
-          track={RING_TRACK}
-          bar='currentColor'
-        />
-        <div
-          role='timer'
-          aria-label={`Не ешь до ${until}, осталось ${formatElapsed(state.leftMs)}`}
-          className='absolute inset-0 flex flex-col items-center justify-center gap-1.5'
-        >
-          <Text
-            as='span'
-            size='xs'
-            className='opacity-70'
-          >
-            не ешь ещё
-          </Text>
-          <Poster
-            as='span'
-            size='3xl'
-            numeric
-          >
-            <Digits>{formatElapsed(state.leftMs)}</Digits>
-            <Suffix className='opacity-60'>
-              <Digits>{formatElapsedSeconds(state.leftMs)}</Digits>
-            </Suffix>
-          </Poster>
-          <Text
-            as='span'
-            size='sm'
-            className='font-medium'
-          >
-            до {until}
-          </Text>
-        </div>
-      </div>
+      <Dial
+        progress={state.progress}
+        label='не ешь ещё'
+        time={formatElapsed(state.leftMs)}
+        seconds={formatElapsedSeconds(state.leftMs)}
+        note={`до ${until}`}
+        aria-label={`Не ешь до ${until}, осталось ${formatElapsed(state.leftMs)}`}
+        track={RING_TRACK}
+      />
 
       <HeroStats>
         <HeroStat
@@ -165,30 +138,24 @@ const Eating = ({ state, settings, flow }: PhaseProps<'eating'>) => {
         </Text>
       </div>
 
-      <div className='flex flex-col gap-2'>
-        <Text
-          size='sm'
-          className='text-sb-ink/55'
-        >
-          Можно есть ещё
-        </Text>
-        <Poster
-          as='h2'
-          size='4xl'
-          numeric
-          role='timer'
-          aria-label={`Можно есть до ${until}, осталось ${formatElapsed(state.leftMs)}`}
-        >
-          <Digits>{formatElapsed(state.leftMs)}</Digits>
-        </Poster>
-        <Text
-          size='sm'
-          className='text-sb-ink/70'
-        >
-          Окно с {eatingStart(settings.fastStart, settings.fastMinutes)} до {until}. Потом{' '}
-          {formatFastDuration(settings.fastMinutes)} без еды
-        </Text>
-      </div>
+      <Dial
+        progress={eatingProgress(state.leftMs, settings.fastMinutes)}
+        label='можно есть ещё'
+        time={formatElapsed(state.leftMs)}
+        seconds={formatElapsedSeconds(state.leftMs)}
+        note={`до ${until}`}
+        aria-label={`Можно есть до ${until}, осталось ${formatElapsed(state.leftMs)}`}
+        bar='var(--sb-go)'
+        track='var(--sb-rule)'
+      />
+
+      <Text
+        size='sm'
+        className='text-sb-ink/70 text-center'
+      >
+        Окно с {eatingStart(settings.fastStart, settings.fastMinutes)} до {until}. Потом{' '}
+        {formatFastDuration(settings.fastMinutes)} без еды
+      </Text>
 
       {/* Запись прежней версии могли закрыть раньше цели — про зачёт у неё спрашивать нечего */}
       {fast && (fast.skipped || isFastCompleted(fast)) && (

@@ -1,4 +1,12 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  infiniteQueryOptions,
+  keepPreviousData,
+  queryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 
 import {
   catalogControllerExercise,
@@ -61,13 +69,15 @@ export const draftKeys = {
 const nextPage = (last: { meta?: { page: number; hasNextPage: boolean } }) =>
   last.meta?.hasNextPage ? last.meta.page + 1 : undefined
 
-/** 16 мышц справочника сверху вниз по телу — кнопки фильтра */
-export const useMuscles = () =>
-  useQuery({
+export const musclesQuery = () =>
+  queryOptions({
     queryKey: catalogKeys.muscles,
     queryFn: () => catalogControllerMuscles(),
     staleTime: Infinity,
   })
+
+/** 16 мышц справочника сверху вниз по телу — кнопки фильтра */
+export const useMuscles = () => useQuery(musclesQuery())
 
 /** 8 суставов — зоны ограничений */
 export const useJoints = () =>
@@ -77,9 +87,8 @@ export const useJoints = () =>
     staleTime: Infinity,
   })
 
-/** Упражнения справочника и свои черновики, страницами по мере прокрутки */
-export const useCatalogExercises = (filter: ExerciseFilter) =>
-  useInfiniteQuery({
+export const catalogExercisesQuery = (filter: ExerciseFilter) =>
+  infiniteQueryOptions({
     queryKey: catalogKeys.exercises(filter),
     queryFn: ({ pageParam }) => catalogControllerExercises({ ...filter, page: pageParam, limit: PAGE_SIZE }),
     initialPageParam: 1,
@@ -87,6 +96,9 @@ export const useCatalogExercises = (filter: ExerciseFilter) =>
     // Смена фильтра не мигает пустым списком
     placeholderData: keepPreviousData,
   })
+
+/** Упражнения справочника и свои черновики, страницами по мере прокрутки */
+export const useCatalogExercises = (filter: ExerciseFilter) => useInfiniteQuery(catalogExercisesQuery(filter))
 
 export const useCatalogStretches = (filter: StretchFilter) =>
   useInfiniteQuery({

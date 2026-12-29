@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { ru } from 'date-fns/locale';
+import { ru } from 'date-fns/locale/ru';
 
 // Даты и имена для интерфейса — порт shared/lib/format.ts
 export const NO_DATA = '—';

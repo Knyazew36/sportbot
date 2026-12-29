@@ -13,12 +13,13 @@ import {
 } from '@sportbot/api/entities/catalog';
 import { useSaveStretch, useUploadCatalogImage } from '@sportbot/api/entities/admin';
 
+import { useIsGuest } from '@/shared/api';
 import { routeHref, ROUTES } from '@/shared/config/routes';
+import { useCreateLocalStretch } from '@/shared/local/entities/catalog';
 import { applyFieldErrors } from '@/shared/lib/form';
 import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { Sheet } from '@/shared/ui/kit/Sheet';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
-import { AccountOnly } from '@/widgets/account-required/AccountRequired';
 
 import { SimilarEntries } from './SimilarEntries';
 import { StretchFields } from './StretchFields';
@@ -48,6 +49,8 @@ type CreateFormProps = {
 // Из админки (direct) запись сразу попадает в общий справочник
 const CreateForm = ({ direct, onCreated }: CreateFormProps) => {
   const createDraft = useCreateDraft();
+  const createLocal = useCreateLocalStretch();
+  const guest = useIsGuest();
   const saveStretch = useSaveStretch();
   const upload = useUploadCatalogImage();
   const form = useForm<StretchFormInput, unknown, StretchFormValues>({
@@ -56,6 +59,7 @@ const CreateForm = ({ direct, onCreated }: CreateFormProps) => {
   });
 
   const save = (values: StretchFormValues) => {
+    if (guest) return createLocal.mutateAsync(values);
     if (direct) return saveStretch.mutateAsync({ id: null, ...values });
     return createDraft.mutateAsync({
         kind: 'stretch',
@@ -84,16 +88,19 @@ const CreateForm = ({ direct, onCreated }: CreateFormProps) => {
         <StretchFields
           showKind={direct}
           images={direct ? { upload, initialUrl: null } : undefined}
-          afterName={(name) => (
-            <SimilarEntries
-              kind="stretch"
-              name={name}
-              hint="Не то? Заполни поля ниже — создадим новое."
-              onPick={(entry) => onCreated(entry, true)}
-            />
-          )}
+          // Похожие ищет сервер — гостю подсказки нет
+          afterName={(name) =>
+            guest ? null : (
+              <SimilarEntries
+                kind="stretch"
+                name={name}
+                hint="Не то? Заполни поля ниже — создадим новое."
+                onPick={(entry) => onCreated(entry, true)}
+              />
+            )
+          }
         />
-        <KeyButton icon={Plus} loading={createDraft.isPending || saveStretch.isPending} onPress={() => void submit()}>
+        <KeyButton icon={Plus} loading={createDraft.isPending || createLocal.isPending || saveStretch.isPending} onPress={() => void submit()}>
           {direct ? 'Добавить в справочник' : 'Сохранить'}
         </KeyButton>
       </View>
@@ -111,6 +118,7 @@ type StretchCreateSheetProps = {
 // Новая растяжка (business-tz, 5.5) — порт widgets/catalog/StretchCreateSheet.tsx, как новое упражнение
 export const StretchCreateSheet = ({ open, onOpenChange, direct = false }: StretchCreateSheetProps) => {
   const [created, setCreated] = useState<CreatedStretch | null>(null);
+  const guest = useIsGuest();
 
   const close = (next: boolean) => {
     onOpenChange(next);
@@ -131,7 +139,11 @@ export const StretchCreateSheet = ({ open, onOpenChange, direct = false }: Stret
       onOpenChange={close}
       title={created ? (direct ? 'Добавлено' : 'Сохранено') : 'Новая растяжка'}
       description={
-        created
+        guest
+          ? created
+            ? `«${created.name}» уже может попасть в твою заминку. После входа она переедет в аккаунт.`
+            : 'Пока хранится на этом телефоне, после входа переедет в аккаунт.'
+          : created
           ? direct
             ? `«${created.name}» уже в справочнике.`
             : `«${created.name}» уже может попасть в твою заминку. Чтобы она появилась в общем справочнике, нажми «Опубликовать» на карточке.`
@@ -158,9 +170,7 @@ export const StretchCreateSheet = ({ open, onOpenChange, direct = false }: Stret
         </View>
       ) : (
         open && (
-          <AccountOnly reason="Свои растяжки хранятся в аккаунте.">
-            <CreateForm direct={direct} onCreated={done} />
-          </AccountOnly>
+          <CreateForm direct={direct} onCreated={done} />
         )
       )}
     </Sheet>

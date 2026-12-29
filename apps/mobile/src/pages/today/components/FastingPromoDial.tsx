@@ -64,29 +64,31 @@ export const FastingPromoDial = () => {
 
   return (
     <View importantForAccessibility="no-hide-descendants" className="size-[76px] shrink-0 items-center justify-center">
-      {/* Поворот ставит начало дуги на 20:00 круга суток */}
-      <Svg width={SIZE} height={SIZE} className="absolute rotate-[210deg]">
-        <Circle
-          cx={SIZE / 2}
-          cy={SIZE / 2}
-          r={RADIUS}
-          fill="none"
-          stroke={colors.paper}
-          strokeOpacity={0.25}
-          strokeWidth={STROKE}
-        />
-        <AnimatedCircle
-          cx={SIZE / 2}
-          cy={SIZE / 2}
-          r={RADIUS}
-          fill="none"
-          stroke={colors.paper}
-          strokeWidth={STROKE}
-          strokeLinecap="round"
-          strokeDasharray={[ARC, CIRCUMFERENCE]}
-          animatedProps={arc}
-        />
-      </Svg>
+      {/* Поворот ставит начало дуги на 20:00 круга суток. Классы — на View: Svg className не понимает */}
+      <View className="absolute inset-0 rotate-[210deg]">
+        <Svg width={SIZE} height={SIZE}>
+          <Circle
+            cx={SIZE / 2}
+            cy={SIZE / 2}
+            r={RADIUS}
+            fill="none"
+            stroke={colors.paper}
+            strokeOpacity={0.25}
+            strokeWidth={STROKE}
+          />
+          <AnimatedCircle
+            cx={SIZE / 2}
+            cy={SIZE / 2}
+            r={RADIUS}
+            fill="none"
+            stroke={colors.paper}
+            strokeWidth={STROKE}
+            strokeLinecap="round"
+            strokeDasharray={[ARC, CIRCUMFERENCE]}
+            animatedProps={arc}
+          />
+        </Svg>
+      </View>
       <Icon as={Utensils} strokeWidth={2.2} className="size-6 text-sb-paper" />
     </View>
   );

@@ -65,8 +65,17 @@ export const readExercisePage = (db: LocalDb, filter: ExerciseFilter, page: numb
   const words = searchWords(filter.search);
   const muscleIds = muscleIdsOf(filter.filter_muscle);
   const names = muscleNames(db);
+  // Только колонки строки и фильтра: технику и шаги всего справочника разбирать на каждую страницу незачем
   const items = db
-    .select()
+    .select({
+      id: exercises.id,
+      name: exercises.name,
+      nameNormalized: exercises.nameNormalized,
+      muscles: exercises.muscles,
+      imageUrl: exercises.imageUrl,
+      equipment: exercises.equipment,
+      draft: exercises.draft,
+    })
     .from(exercises)
     .all()
     .filter(
@@ -101,7 +110,15 @@ export const readStretchPage = (db: LocalDb, filter: StretchFilter, page: number
   const muscleIds = muscleIdsOf(filter.filter_muscle);
   const names = muscleNames(db);
   const items = db
-    .select()
+    .select({
+      id: stretches.id,
+      name: stretches.name,
+      nameNormalized: stretches.nameNormalized,
+      muscleIds: stretches.muscleIds,
+      imageUrl: stretches.imageUrl,
+      holdSeconds: stretches.holdSeconds,
+      draft: stretches.draft,
+    })
     .from(stretches)
     .all()
     .filter(
@@ -144,7 +161,8 @@ const variantsOf = (db: LocalDb, e: { id: number; variantGroup: string | null })
 
 export const readExercise = (db: LocalDb, id: number): CatalogExercise | null => {
   const e = db.select().from(exercises).where(eq(exercises.id, id)).get();
-  if (!e || e.draft) return null;
+  // Отрицательный id — своё упражнение гостя, кроме телефона его нигде нет
+  if (!e || (e.draft && e.id > 0)) return null;
   const muscleRefs = new Map(db.select().from(muscles).all().map((m) => [m.id, ref(m)]));
   const jointRefs = new Map(db.select().from(joints).all().map((j) => [j.id, ref(j)]));
   const musclesOf = (role: 'PRIMARY' | 'SECONDARY') =>
@@ -170,14 +188,14 @@ export const readExercise = (db: LocalDb, id: number): CatalogExercise | null =>
     secondaryMuscles: musclesOf('SECONDARY'),
     joints: e.jointIds.map((jointId) => jointRefs.get(jointId)).filter((j): j is CatalogRef => !!j),
     variants: variantsOf(db, e),
-    draft: false,
+    draft: e.draft,
     ...NO_REVIEW,
   };
 };
 
 export const readStretch = (db: LocalDb, id: number): CatalogStretch | null => {
   const s = db.select().from(stretches).where(eq(stretches.id, id)).get();
-  if (!s || s.draft) return null;
+  if (!s || (s.draft && s.id > 0)) return null;
   const muscleRefs = new Map(db.select().from(muscles).all().map((m) => [m.id, ref(m)]));
 
   return {
@@ -194,7 +212,7 @@ export const readStretch = (db: LocalDb, id: number): CatalogStretch | null => {
     holdSeconds: s.holdSeconds,
     perSide: s.perSide,
     muscles: s.muscleIds.map((muscleId) => muscleRefs.get(muscleId)).filter((m): m is CatalogRef => !!m),
-    draft: false,
+    draft: s.draft,
     ...NO_REVIEW,
   };
 };

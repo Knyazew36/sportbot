@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Platform } from 'react-native';
 import { router, usePathname, type Href } from 'expo-router';
 
 import { useCurrentWorkout, useQueuedWorkout } from '@/shared/local/entities/workout';
@@ -15,8 +16,7 @@ import { useStopwatchPaused, useTimerRunning } from './use-timer-running';
 import { returnToWorkoutFocus, useWorkoutScreenHidden } from './workout-screen-bar';
 
 // Полоса одна на всё приложение и висит над стеком: при переходах между экранами она не монтируется заново
-// и не выезжает повторно, а просто светится на месте. Под открытым фокусом тренировки её прячем:
-// тёмный статус-бар полосы перебил бы фокус в тёмной теме
+// и не выезжает повторно, а просто светится на месте. Под открытым фокусом тренировки её прячем
 export const CurrentWorkoutBar = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
   const current = useCurrentWorkout();
@@ -39,6 +39,8 @@ export const CurrentWorkoutBar = ({ children }: { children: ReactNode }) => {
   return (
     <LiveWorkoutBar
       visible={Boolean(live) && !(onWorkout && screenHidden)}
+      // На iOS тренировка — нативная модалка поверх полосы, а статус-бар у них общий
+      covered={Platform.OS === 'ios' && onWorkout}
       phase={phase}
       label={live?.complexName}
       onReturn={() => (onWorkout ? returnToWorkoutFocus() : router.push(ROUTES.WORKOUT as Href))}

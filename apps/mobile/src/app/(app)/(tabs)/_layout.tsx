@@ -8,6 +8,7 @@ import { type BlurTarget, ScreenChromeProvider } from '@/shared/ui/kit/screen-ch
 import { BottomNav } from '@/widgets/bottom-nav/BottomNav';
 import { tabBarHeight } from '@/shared/ui/kit/tab-bar';
 import { NAV_ITEMS } from '@/widgets/bottom-nav/nav';
+import { useWarmTabs } from '@/widgets/bottom-nav/use-warm-tabs';
 
 // Нижнее меню: Сегодня, Программы, Справочник, Статистика, Профиль — остров со скользящей пилюлей, как во фронте.
 // Разделы — страницы пейджера: листаются свайпом вбок в том же порядке, что пункты меню.
@@ -17,6 +18,7 @@ import { NAV_ITEMS } from '@/widgets/bottom-nav/nav';
 export default function LayoutTabs() {
   const insets = useSafeAreaInsets();
   const keyboardShown = useKeyboardShown();
+  const warm = useWarmTabs();
   const [navTarget, setNavTarget] = useState<BlurTarget | null>(null);
 
   // Отписка снимает цель, только если её ещё не заняла следующая страница: фокус меняется раньше размонтирования
@@ -40,12 +42,13 @@ export default function LayoutTabs() {
           // Прыжок по тапу через несколько разделов — без анимации пролистывания пейджера:
           // иначе позиция проходит через промежуточные страницы и «Сегодня» на мгновение
           // проигрывает свою анимацию. Свайп жестом и движение индикатора это не трогает
-          screenOptions={{ animationEnabled: false }}
+          screenOptions={{ animationEnabled: false, lazyPlaceholder: () => <View className="bg-background flex-1" /> }}
           // «Назад» из любого раздела ведёт на «Сегодня», а не на первую страницу пейджера (Справочник)
           backBehavior="initialRoute"
         >
           {NAV_ITEMS.map((item) => (
-            <TopTabs.Screen key={item.name} name={item.name} options={{ title: item.label }} />
+            // lazy снимается по очереди: роутер тогда сам достраивает раздел в фоне
+            <TopTabs.Screen key={item.name} name={item.name} options={{ title: item.label, lazy: !warm.has(item.name) }} />
           ))}
         </TopTabs>
       </View>

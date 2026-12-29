@@ -72,7 +72,12 @@ const pullOnce = async (db: LocalDb) => {
   ]);
   // Упавший один запрос не отменяет другой: без этого сбой pull оставлял телефон и без справочника
   if (catalog.status === 'fulfilled') applyCatalog(db, catalog.value);
-  if (changes.status === 'fulfilled') applyPull(db, changes.value, startedAt);
+  if (changes.status === 'fulfilled') {
+    // Обе записи синхронны и на первом синке большие: между ними даём отрисоваться кадру и пройти тапу
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // Пока ждали, могли войти другим аккаунтом
+    if (ownsDb(db)) applyPull(db, changes.value, startedAt);
+  }
   if (__DEV__) {
     const pull = changes.status === 'fulfilled' ? changes.value : null;
     console.log(

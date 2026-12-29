@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -63,27 +64,30 @@ export const Ring = ({ value, size, stroke = 6, sweep, bar, track, trackOpacity 
   const arc = useAnimatedProps(() => ({ strokeDashoffset: circumference * (1 - progress.value) }));
 
   return (
-    <Svg width={size} height={size} className={cn('-rotate-90', className)}>
-      <Circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        strokeWidth={stroke}
-        stroke={track ?? colors.ink}
-        opacity={trackOpacity}
-        fill="none"
-      />
-      <AnimatedCircle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        strokeWidth={stroke}
-        stroke={bar ?? colors.blue}
-        fill="none"
-        strokeDasharray={circumference}
-        animatedProps={arc}
-        strokeLinecap="butt"
-      />
-    </Svg>
+    // Дуга начинается с «12 часов». Поворот — на View: Svg className не понимает
+    <View className={cn('-rotate-90', className)} style={{ width: size, height: size }}>
+      <Svg width={size} height={size}>
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          strokeWidth={stroke}
+          stroke={track ?? colors.ink}
+          opacity={trackOpacity}
+          fill="none"
+        />
+        <AnimatedCircle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          strokeWidth={stroke}
+          stroke={bar ?? colors.blue}
+          fill="none"
+          strokeDasharray={circumference}
+          animatedProps={arc}
+          strokeLinecap="butt"
+        />
+      </Svg>
+    </View>
   );
 };

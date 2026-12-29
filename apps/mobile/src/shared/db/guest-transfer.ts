@@ -1,6 +1,7 @@
-import { asc, count, eq, min } from 'drizzle-orm';
+import { asc, count, eq, lt, min } from 'drizzle-orm';
 import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 
+import type { CreateDraftDto } from '@sportbot/api/generated/model';
 import type { GuestMergeData } from '@sportbot/api/entities/guest-transfer';
 import { newClientId } from '@sportbot/api/entities/workout';
 
@@ -8,6 +9,7 @@ import { readIssues } from '@/shared/sync/apply-push';
 import { SYNC_ISSUES_KEEP } from '@/shared/sync/constants';
 import { pendingCount } from '@/shared/sync/outbox';
 
+import { replaceLocalId } from './replace-local-id';
 import { copyGuestDbTo, copyGuestDbToKept, type DbKey, GUEST_DB_KEY, type LocalDb, openLocalDb, readKeptDb } from './client';
 import { GUEST_NAME } from './guest-profile';
 import { META_KEYS, readMeta, writeMeta } from './meta';
@@ -15,6 +17,52 @@ import migrations from './migrations/migrations';
 import * as t from './schema';
 
 // Перенос гостевой базы в базу аккаунта. Экранов на этих базах может не быть, поэтому миграции — здесь
+
+/**
+ * Своя запись гостя, уже заведённая на сервере. Гостевую базу не переписываем: пока перенос не закончен,
+ * запись должна остаться «своей» (отрицательный id) — иначе её сотрёт синк справочника гостя
+ */
+export type OwnUpload = { kind: 'exercise' | 'stretch'; localId: number; serverId: number };
+
+/** Ключи очереди и пачки слияния, под которыми лежит id записи */
+const ID_KEYS = {
+  exercise: ['exerciseId', 'replacedExerciseId', 'exerciseIds'],
+  stretch: ['stretchId', 'nextStretchId', 'stretchIds'],
+};
+
+const uploadsOf = (db: LocalDb): OwnUpload[] => JSON.parse(readMeta(db, META_KEYS.ownUploads) ?? '[]') as OwnUpload[];
+
+/** Серверные id вместо телефонных везде, где на запись ссылаются, включая очередь */
+const applyOwnIds = (db: LocalDb, uploads: OwnUpload[]): void =>
+  db.transaction((tx) => {
+    for (const { kind, localId, serverId } of uploads) {
+      if (kind === 'exercise') {
+        tx.update(t.exercises).set({ id: serverId }).where(eq(t.exercises.id, localId)).run();
+        tx.update(t.complexExercises).set({ exerciseId: serverId }).where(eq(t.complexExercises.exerciseId, localId)).run();
+        tx.update(t.workoutExercises).set({ exerciseId: serverId }).where(eq(t.workoutExercises.exerciseId, localId)).run();
+        tx.update(t.workoutExercises)
+          .set({ replacedExerciseId: serverId })
+          .where(eq(t.workoutExercises.replacedExerciseId, localId))
+          .run();
+      } else {
+        tx.update(t.stretches).set({ id: serverId }).where(eq(t.stretches.id, localId)).run();
+        tx.update(t.workoutStretches).set({ stretchId: serverId }).where(eq(t.workoutStretches.stretchId, localId)).run();
+        tx.update(t.stretchExclusions).set({ stretchId: serverId }).where(eq(t.stretchExclusions.stretchId, localId)).run();
+      }
+      for (const op of tx.select().from(t.outbox).all()) {
+        const payload = replaceLocalId(op.payload, ID_KEYS[kind], localId, serverId) as Record<string, unknown>;
+        tx.update(t.outbox).set({ payload }).where(eq(t.outbox.opId, op.opId)).run();
+      }
+    }
+  });
+
+export const readOwnUploads = async (): Promise<OwnUpload[]> => uploadsOf(await openMigrated(GUEST_DB_KEY));
+
+export const saveOwnUpload = async (upload: OwnUpload): Promise<void> => {
+  const db = await openMigrated(GUEST_DB_KEY);
+  const rest = uploadsOf(db).filter((u) => u.kind !== upload.kind || u.localId !== upload.localId);
+  writeMeta(db, META_KEYS.ownUploads, JSON.stringify([...rest, upload]));
+};
 
 const openMigrated = async (key: DbKey): Promise<LocalDb> => {
   const db = openLocalDb(key);
@@ -41,11 +89,15 @@ export const readGuestData = async (): Promise<GuestData> => {
   const workouts = db.select({ n: count(), since: min(t.workouts.date) }).from(t.workouts).get();
   const programs = db.select({ n: count() }).from(t.programs).get()?.n ?? 0;
   const other = RECORD_TABLES.reduce((sum, table) => sum + (db.select({ n: count() }).from(table).get()?.n ?? 0), 0);
+  const own = [t.exercises, t.stretches].reduce(
+    (sum, table) => sum + (db.select({ n: count() }).from(table).where(lt(table.id, 0)).get()?.n ?? 0),
+    0,
+  );
   return {
     workouts: workouts?.n ?? 0,
     since: workouts?.since ?? null,
     programs,
-    records: (workouts?.n ?? 0) + programs + other,
+    records: (workouts?.n ?? 0) + programs + other + own,
     ops: pendingCount(db),
   };
 };
@@ -104,7 +156,9 @@ export const moveGuestDb = async (userId: number, accountName: string): Promise<
   const id = readMeta(guest, META_KEYS.transferId)!;
   copyGuestDbTo(userId);
   // Занятую базу SQLite молча не копирует — проверяем, что метка доехала
-  if (readMeta(openLocalDb(userId), META_KEYS.transferId) !== id) throw new Error('Копия базы не легла');
+  const account = openLocalDb(userId);
+  if (readMeta(account, META_KEYS.transferId) !== id) throw new Error('Копия базы не легла');
+  applyOwnIds(account, uploadsOf(guest));
   return id;
 };
 
@@ -115,8 +169,7 @@ export const keepGuestCopy = (id: string): void => {
 };
 
 /** Всё, что гость сделал, в том виде, в каком есть сейчас. Настройки не берём: они из аккаунта */
-export const readGuestSnapshot = async (): Promise<GuestMergeData> => {
-  const db = await openMigrated(GUEST_DB_KEY);
+const readSnapshot = (db: LocalDb): GuestMergeData => {
   const profile = db.select().from(t.profile).get();
   const complexes = db.select().from(t.complexes).orderBy(asc(t.complexes.position)).all();
   const complexItems = db.select().from(t.complexExercises).orderBy(asc(t.complexExercises.position)).all();
@@ -274,6 +327,14 @@ export const readGuestSnapshot = async (): Promise<GuestMergeData> => {
   };
 };
 
+export const readGuestSnapshot = async (): Promise<GuestMergeData> => {
+  const db = await openMigrated(GUEST_DB_KEY);
+  return uploadsOf(db).reduce(
+    (data, { kind, localId, serverId }) => replaceLocalId(data, ID_KEYS[kind], localId, serverId) as GuestMergeData,
+    readSnapshot(db),
+  );
+};
+
 /** Запасная копия после слияния: метка та же, что у переноса, — база аккаунта тут не подменяется */
 export const keepMergedGuestCopy = async (): Promise<string> => {
   const guest = await openMigrated(GUEST_DB_KEY);
@@ -297,4 +358,54 @@ export const resyncAfterMerge = async (userId: number, skipped: number): Promise
     reason: `Не перенесено записей: ${skipped}. За эти даты в аккаунте уже есть свои или их больше нет в справочнике`,
   };
   writeMeta(db, META_KEYS.issues, JSON.stringify([issue, ...readIssues(db)].slice(0, SYNC_ISSUES_KEEP)));
+};
+
+/** Свои упражнения гостя, ещё не заведённые на сервере, — телом запроса на черновик */
+export const readGuestExercises = async (): Promise<{ localId: number; body: CreateDraftDto }[]> => {
+  const db = await openMigrated(GUEST_DB_KEY);
+  return db
+    .select()
+    .from(t.exercises)
+    .where(lt(t.exercises.id, 0))
+    .all()
+    .map((e) => ({
+      localId: e.id,
+      body: {
+        kind: 'exercise' as const,
+        name: e.name,
+        technique: e.technique ?? undefined,
+        steps: e.steps,
+        mistakes: e.mistakes,
+        videoUrl: e.videoUrl ?? undefined,
+        equipment: e.equipment ?? undefined,
+        measure: e.measure,
+        weightMode: e.weightMode,
+        primary: e.muscles.filter((m) => m.role === 'PRIMARY').map((m) => m.muscleId),
+        secondary: e.muscles.filter((m) => m.role === 'SECONDARY').map((m) => m.muscleId),
+        jointIds: e.jointIds,
+      },
+    }));
+};
+
+/** Свои растяжки гостя — так же */
+export const readGuestStretches = async (): Promise<{ localId: number; body: CreateDraftDto }[]> => {
+  const db = await openMigrated(GUEST_DB_KEY);
+  return db
+    .select()
+    .from(t.stretches)
+    .where(lt(t.stretches.id, 0))
+    .all()
+    .map((s) => ({
+      localId: s.id,
+      body: {
+        kind: 'stretch' as const,
+        name: s.name,
+        primary: s.muscleIds,
+        technique: s.howTo ?? undefined,
+        steps: s.steps,
+        mistakes: s.mistakes,
+        holdSeconds: s.holdSeconds,
+        perSide: s.perSide,
+      },
+    }));
 };

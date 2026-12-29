@@ -495,6 +495,7 @@ model SportProfile {
   fastWeeklyGoal           Int               @default(5) /// дней в неделю для серии WEEKLY, 1..6
   fastDisclaimerAcceptedAt DateTime? /// «не совет врача» показываем до первого включения
   fastRemindedOn           DateTime?         @db.Date /// день, за который напоминание о конце окна еды уже ушло
+  fastGoalRemindedAt       DateTime? /// когда ушло последнее «можно есть»
   /// Начало цикла (момент fastStart), для которого автостарт уже решён: повторно за цикл не стартуем,
   /// даже если запись удалили или закончили раньше
   fastAutoStartedAt        DateTime?
@@ -586,7 +587,7 @@ model Fast {
   startedAt      DateTime
   endedAt        DateTime? /// null — идёт
   targetMinutes  Int /// цель на момент старта: смена режима старые записи не пересчитывает
-  goalNotifiedAt DateTime? /// когда бот написал «можно есть»; сбрасывается при правке начала
+  goalNotifiedAt DateTime? /// не используется: удалить после деплоя с fastGoalRemindedAt
   skipped        Boolean   @default(false) /// «не считать»: отрезок остаётся в истории, но в серию не идёт
 
   createdAt DateTime @default(now())

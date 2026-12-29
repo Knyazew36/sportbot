@@ -2,12 +2,12 @@ import { View } from 'react-native';
 import { ArrowRight, ClipboardPen, Flame, Plus, SkipForward, Timer } from 'lucide-react-native';
 
 import { ROUTES } from '@/shared/config/routes';
-import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer';
+import { type DeadlineTimer, formatSeconds } from '@/shared/lib/hooks/use-deadline-timer';
 import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { SoftButton, SoftLink } from '@/shared/ui/kit/SoftButton';
 import { SoftStickyFooter } from '@/shared/ui/kit/SoftStickyFooter';
 
-import { TimedKey } from './TimedKey';
+import { RunningKey } from './RunningKey';
 
 export type NextMode = 'skip' | 'next' | 'finish';
 
@@ -16,9 +16,11 @@ type WorkoutActionsProps = {
   next: NextMode | null;
   nextPending: boolean;
   restSeconds: number | null;
-  restLeft?: number | null;
+  /** Свёрнутый отдых; null — отдыха нет или он открыт */
+  rest?: DeadlineTimer | null;
   onRestOpen?: () => void;
-  warmupLeft?: number | null;
+  /** Свёрнутая разминка */
+  warmup?: DeadlineTimer | null;
   onWarmupOpen?: () => void;
   round?: number | null;
   onRecordRound?: () => void;
@@ -40,35 +42,36 @@ export const WorkoutActions = ({
   next,
   nextPending,
   restSeconds,
-  restLeft = null,
+  rest = null,
   round,
   onRecordRound,
   onStartSet,
   onRest,
   onRestOpen,
-  warmupLeft = null,
+  warmup = null,
   onWarmupOpen,
   onNext,
 }: WorkoutActionsProps) => {
   const superset = round !== undefined;
 
   // Свёрнутый отдых ещё идёт — вместо подхода клавиша отдыха с остатком, тап разворачивает его
-  const restBack = restLeft !== null && restLeft > 0 && onRestOpen && (
-    <TimedKey tone="rest" icon={Timer} label="Отдых" seconds={restLeft} accessibilityLabel="Вернуться к отдыху" onPress={onRestOpen} />
+  // Свёрнутый отдых ещё идёт — вместо подхода клавиша отдыха с остатком, тап разворачивает его
+  const restBack = rest && !rest.over && onRestOpen && (
+    <RunningKey tone="rest" icon={Timer} label="Отдых" timer={rest} accessibilityLabel="Вернуться к отдыху" onPress={onRestOpen} />
   );
 
-  const restButton = restLeft === null && restSeconds !== null && (
+  const restButton = rest === null && restSeconds !== null && (
     <SoftButton size="lg" icon={Timer} onPress={onRest} accessibilityLabel="Начать отдых">
       Отдых {formatSeconds(restSeconds)}
     </SoftButton>
   );
 
-  const warmupBack = warmupLeft !== null && onWarmupOpen && (
-    <TimedKey
+  const warmupBack = warmup && onWarmupOpen && (
+    <RunningKey
       tone="warmup"
       icon={Flame}
       label="Разминка"
-      seconds={warmupLeft}
+      timer={warmup}
       accessibilityLabel="Вернуться к разминке"
       onPress={onWarmupOpen}
     />

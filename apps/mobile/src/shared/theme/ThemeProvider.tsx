@@ -26,6 +26,7 @@ const COLOR_VARS = {
   tint: '--color-sb-tint',
   danger: '--color-sb-danger',
   gold: '--color-sb-gold',
+  go: '--color-sb-go',
   canvas: '--color-canvas',
   mist: '--color-mist',
   smoke: '--color-smoke',

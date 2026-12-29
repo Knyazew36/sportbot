@@ -2,7 +2,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import { useRecords } from '@/shared/local/entities/stats';
 
-import { RowGroup } from '@/shared/ui/kit/RowGroup';
 import { Screen } from '@/shared/ui/kit/Screen';
 import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
@@ -19,7 +18,12 @@ const StatsRecordsPage = () => {
   return (
     <Screen
       header={<SoftTopBar onBack={() => router.dismissTo(statsHome(userId, period))} title="Рекорды" subtitle="личные" />}
-      className="pt-4 pb-10"
+      className="pt-4"
+      list={{
+        data: records.isError ? [] : (records.data ?? []),
+        keyExtractor: (record) => `${record.exerciseId}-${record.date}`,
+        renderRow: (record) => <RecordRow record={record} to={exerciseStatsLink(record.exerciseId, { userId, period })} />,
+      }}
     >
       <SoftQueryState
         query={records}
@@ -30,17 +34,7 @@ const StatsRecordsPage = () => {
             'Рекорд — когда лучший подход побил все прежние: больше вес или больше повторов на том же весе.',
         }}
       >
-        {(data) => (
-          <RowGroup className="mx-gutter">
-            {data.map((record) => (
-              <RecordRow
-                key={`${record.exerciseId}-${record.date}`}
-                record={record}
-                to={exerciseStatsLink(record.exerciseId, { userId, period })}
-              />
-            ))}
-          </RowGroup>
-        )}
+        {() => null}
       </SoftQueryState>
     </Screen>
   );

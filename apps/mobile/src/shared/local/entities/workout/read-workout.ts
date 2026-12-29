@@ -63,6 +63,17 @@ export const findSetRow = (db: Reader, ref: { id: number; clientId?: string | nu
 export const currentWorkoutRow = (db: Reader): WorkoutRow | undefined =>
   db.select().from(workouts).where(eq(workouts.status, 'IN_PROGRESS')).orderBy(desc(workouts.startedAt)).get();
 
+/** Подходы по упражнениям одним проходом; порядок внутри сохраняется */
+const setsByItem = (sets: SetRow[]) => {
+  const map = new Map<string, SetRow[]>();
+  for (const set of sets) {
+    const list = map.get(set.workoutExerciseClientId);
+    if (list) list.push(set);
+    else map.set(set.workoutExerciseClientId, [set]);
+  }
+  return (clientId: string): SetRow[] => map.get(clientId) ?? [];
+};
+
 /** Упражнения тренировки по порядку, подходы — по номеру */
 export const loadWorkout = (db: Reader, row: WorkoutRow): LoadedWorkout => {
   const items = db
@@ -84,9 +95,10 @@ export const loadWorkout = (db: Reader, row: WorkoutRow): LoadedWorkout => {
         .orderBy(asc(workoutSets.number))
         .all()
     : [];
+  const setsOf = setsByItem(sets);
   return {
     row,
-    items: items.map((item) => ({ ...item, sets: sets.filter((s) => s.workoutExerciseClientId === item.clientId) })),
+    items: items.map((item) => ({ ...item, sets: setsOf(item.clientId) })),
   };
 };
 
@@ -159,7 +171,7 @@ const lastResultOf = (db: Reader, exerciseIds: number[]) => {
         .orderBy(asc(workoutSets.number))
         .all()
     : [];
-  const setsOf = (clientId: string) => sets.filter((s) => s.workoutExerciseClientId === clientId);
+  const setsOf = setsByItem(sets);
   return (exerciseId: number, superset: boolean) => {
     const done = rows
       .filter((r) => r.item.exerciseId === exerciseId && setsOf(r.item.clientId).length)
@@ -350,6 +362,7 @@ export const readSummary = (db: LocalDb, id: number): WorkoutSummary | null =>
           )
           .all()
       : [];
+    const historySetsOf = setsByItem(historySets);
     const timing = timingOf(loaded);
     const muscleSets = workoutMuscles(db, row.mode, loaded);
     const tonnage = Math.round(
@@ -386,7 +399,7 @@ export const readSummary = (db: LocalDb, id: number): WorkoutSummary | null =>
         history.map((h) => ({
           exerciseId: h.exerciseId,
           superset: h.superset !== null,
-          sets: historySets.filter((s) => s.workoutExerciseClientId === h.clientId),
+          sets: historySetsOf(h.clientId),
         })),
       ),
       timing: timing && {

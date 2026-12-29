@@ -1,13 +1,13 @@
-import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { type CatalogKind, type CatalogListItem, type Equipment } from '@sportbot/api/entities/catalog';
+import { type CatalogKind, type CatalogListItem } from '@sportbot/api/entities/catalog';
 import { useCatalogExercises, useCatalogStretches, useMuscles } from '@/shared/local/entities/catalog';
 import { toAssetUrl } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value';
 import { Rise } from '@/shared/ui/kit/Reveal';
 import { RowGroup } from '@/shared/ui/kit/RowGroup';
+import type { ScreenList } from '@/shared/ui/kit/screen-list';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { Text } from '@/shared/ui/kit/Typography';
@@ -34,8 +34,9 @@ type CatalogBrowserProps = {
 };
 
 // Справочник как блок — порт widgets/catalog/CatalogBrowser.tsx: поиск и фильтры мышц и инвентаря со шторками,
-// выдача страницами. Один и тот же в справочнике и в подборе упражнений — отличается только строкой
-export const CatalogBrowser = ({
+// выдача страницами. Один и тот же в справочнике и в подборе упражнений — отличается только строкой.
+// header кладётся в children экрана, list — в Screen.list: в дереве живут только видимые строки
+export const useCatalogBrowser = ({
   kind,
   filter,
   onFilterChange,
@@ -48,12 +49,22 @@ export const CatalogBrowser = ({
   const search = useDebouncedValue(filter.query.trim()) || undefined;
   const muscleIds = muscles.data?.filter((m) => filter.muscleCodes.includes(m.code)).map((m) => m.id);
   const filterMuscle = muscleIds?.length ? muscleIds.join(',') : undefined;
+  // Запрашиваем только нужный вид: растяжки на экране упражнений не грузим
+  const exercises = useCatalogExercises(
+    {
+      search,
+      filter_muscle: filterMuscle,
+      filter_equipment: filter.equipment === 'ALL' ? undefined : filter.equipment,
+    },
+    kind === 'exercise',
+  );
+  const stretches = useCatalogStretches({ search, filter_muscle: filterMuscle }, kind === 'stretch');
+  const query = kind === 'exercise' ? exercises : stretches;
 
-  const row =
+  const renderRow =
     renderItem ??
     ((item: CatalogListItem) => (
       <CatalogRow
-        key={item.id}
         name={item.name}
         imageUrl={toAssetUrl(item.imageUrl) ?? null}
         meta={catalogMeta(item)}
@@ -62,16 +73,7 @@ export const CatalogBrowser = ({
       />
     ));
 
-  const empty = (
-    <>
-      <SoftButton onPress={() => onFilterChange(EMPTY_CATALOG_FILTER)}>Сбросить фильтры</SoftButton>
-      {emptyAction}
-    </>
-  );
-
-  const results = { renderItem: row, emptyAction: empty };
-
-  return (
+  const header = (
     <>
       <Rise className="px-gutter">
         <CatalogFilterBar
@@ -89,70 +91,59 @@ export const CatalogBrowser = ({
         />
       </Rise>
       <Rise className="px-gutter" index={1}>
-        {kind === 'exercise' ? (
-          <ExerciseResults search={search} filterMuscle={filterMuscle} equipment={filter.equipment} {...results} />
-        ) : (
-          <StretchResults search={search} filterMuscle={filterMuscle} {...results} />
-        )}
+        <SoftQueryState
+          query={query}
+          className=""
+          loading={<CatalogSkeleton />}
+          isEmpty={(data) => !data.pages[0]?.items?.length}
+          empty={{
+            title: 'Ничего не нашлось',
+            description: 'Попробуй другое название или сними фильтры. Нет нужного — добавь своё.',
+            action: (
+              <>
+                <SoftButton onPress={() => onFilterChange(EMPTY_CATALOG_FILTER)}>Сбросить фильтры</SoftButton>
+                {emptyAction}
+              </>
+            ),
+          }}
+        >
+          {(data) => (
+            <Text size="sm" className="px-2 text-sb-ink/55 tabular-nums">
+              Найдено: {data.pages[0]?.meta?.total ?? 0}
+            </Text>
+          )}
+        </SoftQueryState>
       </Rise>
     </>
   );
+
+  const list: ScreenList<CatalogListItem> = {
+    data: query.isError ? [] : (query.data?.pages.flatMap((page) => page.items ?? []) ?? []),
+    keyExtractor: (item) => String(item.id),
+    renderRow,
+    footer: <SoftLoadMore query={query} />,
+  };
+
+  return { header, list };
 };
 
-type ResultsProps = {
-  search?: string;
-  filterMuscle?: string;
-  renderItem: (item: CatalogListItem) => ReactNode;
-  emptyAction: ReactNode;
+// Блоком внутри чужой прокрутки (замена упражнения): строки все сразу
+export const CatalogBrowser = (props: CatalogBrowserProps) => {
+  const { header, list } = useCatalogBrowser(props);
+
+  return (
+    <>
+      {header}
+      {list.data.length ? (
+        <View className="px-gutter gap-3">
+          <RowGroup>
+            {list.data.map((item) => (
+              <Fragment key={item.id}>{list.renderRow(item)}</Fragment>
+            ))}
+          </RowGroup>
+          {list.footer}
+        </View>
+      ) : null}
+    </>
+  );
 };
-
-// Запрашиваем только нужный вид: растяжки на экране упражнений не грузим
-const ExerciseResults = ({
-  search,
-  filterMuscle,
-  equipment,
-  ...rest
-}: ResultsProps & { equipment: Equipment | 'ALL' }) => (
-  <Results
-    query={useCatalogExercises({
-      search,
-      filter_muscle: filterMuscle,
-      filter_equipment: equipment === 'ALL' ? undefined : equipment,
-    })}
-    {...rest}
-  />
-);
-
-const StretchResults = ({ search, filterMuscle, ...rest }: ResultsProps) => (
-  <Results query={useCatalogStretches({ search, filter_muscle: filterMuscle })} {...rest} />
-);
-
-type Page = { items?: CatalogListItem[]; meta?: { total?: number } };
-
-const Results = ({
-  query,
-  renderItem,
-  emptyAction,
-}: Omit<ResultsProps, 'search' | 'filterMuscle'> & { query: UseInfiniteQueryResult<InfiniteData<Page>> }) => (
-  <SoftQueryState
-    query={query}
-    className=""
-    loading={<CatalogSkeleton />}
-    isEmpty={(data) => !data.pages[0]?.items?.length}
-    empty={{
-      title: 'Ничего не нашлось',
-      description: 'Попробуй другое название или сними фильтры. Нет нужного — добавь своё.',
-      action: emptyAction,
-    }}
-  >
-    {(data) => (
-      <View className="gap-3">
-        <Text size="sm" className="px-2 text-sb-ink/55 tabular-nums">
-          Найдено: {data.pages[0]?.meta?.total ?? 0}
-        </Text>
-        <RowGroup>{data.pages.flatMap((page) => page.items ?? []).map(renderItem)}</RowGroup>
-        <SoftLoadMore query={query} />
-      </View>
-    )}
-  </SoftQueryState>
-);

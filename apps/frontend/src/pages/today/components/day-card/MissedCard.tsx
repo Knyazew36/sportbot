@@ -12,10 +12,9 @@ import { Text, Title } from '@/shared/ui/kit/Typography'
 
 import { dayCta } from '../../model/day-summary'
 
-const streakLine = ({ current, best }: DayToday['streak']) => {
+const streakLine = ({ current }: DayToday['streak']) => {
   if (current > 0)
     return `Заморозка сохранила серию, сейчас ${pluralize(current, DAY_FORMS)}. Следующая заморозка через 2 недели.`
-  if (best > 0) return `Серия прервалась, рекорд серии ${pluralize(best, DAY_FORMS)} остаётся.`
   return null
 }
 

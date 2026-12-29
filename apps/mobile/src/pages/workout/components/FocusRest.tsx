@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { ArrowRight, Play, Plus } from 'lucide-react-native';
 
-import { formatSeconds, type useDeadlineTimer } from '@/shared/lib/hooks/use-deadline-timer';
+import { type DeadlineTimer, formatSeconds, useTimerClock } from '@/shared/lib/hooks/use-deadline-timer';
 import { cn } from '@/shared/lib/utils';
 import { useTheme } from '@/shared/theme/ThemeProvider';
 import { Ring } from '@/shared/ui/kit/Ring';
@@ -18,7 +18,7 @@ import { UnderClock } from './UnderClock';
 import { NEXT_LABEL, type NextMode } from './WorkoutActions';
 
 type FocusRestProps = {
-  timer: ReturnType<typeof useDeadlineTimer>;
+  timer: DeadlineTimer;
   title: string;
   startedAt: string;
   nextSet: number;
@@ -57,7 +57,8 @@ export const FocusRest = ({
 }: FocusRestProps) => {
   const sizes = useFocusSizes();
   const { colors } = useTheme();
-  const over = timer.left <= 0;
+  const { left, fraction, sweep } = useTimerClock(timer);
+  const over = left <= 0;
   // Что ждёт после отдыха — второй строкой в главной кнопке
   const hint = round
     ? `суперсет ${round.letter}, круг ${round.number} из ${round.rounds}`
@@ -65,9 +66,9 @@ export const FocusRest = ({
   // Впереди последний подход (или круг) плана — отдых перед ним провожаем лучами
   const lastAhead = !planDone && (round ? round.number === round.rounds : nextSet === plannedSets);
   // total растёт с каждым «+30 с», поэтому прошедшее считаем от него: видно, сколько отдыхали всего, с добавками
-  const rested = Math.max(0, timer.total - timer.left);
+  const rested = Math.max(0, timer.total - left);
   const bumps = useTimeBumps();
-  const time = formatSeconds(timer.left);
+  const time = formatSeconds(left);
   const addRest = () => {
     timer.add(30);
     bumps.bump();
@@ -142,7 +143,7 @@ export const FocusRest = ({
         </Title>
       </View>
       <View className="items-center justify-center">
-        <Ring value={timer.fraction} sweep={timer.sweep} size={sizes.timerRing} stroke={6} bar={colors.restInk} />
+        <Ring value={fraction} sweep={sweep} size={sizes.timerRing} stroke={6} bar={colors.restInk} />
         {over && lastAhead && <RestRays size={sizes.timerRing} />}
         <View className="absolute inset-0 items-center justify-center">
           {over ? (
@@ -151,9 +152,9 @@ export const FocusRest = ({
               <Title size="3xl">Вперёд</Title>
               <UnderClock className="mt-2 gap-1">
                 <Text size="sm" tone="muted" className="tabular-nums">всего {formatSeconds(rested)}</Text>
-                {-timer.left > 1 && (
+                {-left > 1 && (
                   <Text size="sm" tone="muted" className="tabular-nums">
-                    {agoLabel(-timer.left)}
+                    {agoLabel(-left)}
                   </Text>
                 )}
               </UnderClock>

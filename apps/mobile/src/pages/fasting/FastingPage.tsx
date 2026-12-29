@@ -19,7 +19,7 @@ const FastingPage = () => {
       header={
         <SoftTopBar
           backTo={ROUTES.TODAY}
-          title="Голодание"
+          title="Интервальное голодание"
           action={
             fasting.data?.settings.enabled ? (
               <SoftLink

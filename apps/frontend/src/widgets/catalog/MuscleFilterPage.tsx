@@ -78,6 +78,8 @@ export const MuscleFilterPage = ({
             title='Какие мышцы?'
             subtitle={codes.length ? `выбрано: ${codes.length}` : 'можно несколько'}
             sticky
+            // Отступ под кнопки Telegram уже у окна: прилипание отсчитывается от него, иначе отступ двойной
+            className='top-0'
           />
 
           <div className='px-gutter flex flex-1 flex-col gap-4 py-4'>

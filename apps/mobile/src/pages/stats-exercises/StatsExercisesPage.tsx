@@ -6,7 +6,6 @@ import { useMuscleLoad, useProgressList } from '@/shared/local/entities/stats';
 
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value';
 import { Chip, ChipRow } from '@/shared/ui/kit/Chip';
-import { RowGroup } from '@/shared/ui/kit/RowGroup';
 import { Screen } from '@/shared/ui/kit/Screen';
 import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { SoftSearchField } from '@/shared/ui/kit/SoftSearchField';
@@ -49,7 +48,12 @@ const StatsExercisesPage = () => {
           subtitle="прогресс за период"
         />
       }
-      className="gap-3 pt-4 pb-10"
+      className="gap-3 pt-4"
+      list={{
+        data: list.isError ? [] : (list.data ?? []),
+        keyExtractor: (item) => String(item.id),
+        renderRow: (item) => <ProgressRow item={item} to={exerciseStatsLink(item.id, { userId, period })} />,
+      }}
     >
       <PeriodBar />
       <View className="px-gutter gap-3">
@@ -81,13 +85,7 @@ const StatsExercisesPage = () => {
           description: 'Прогресс появится, когда на тренировке будут записаны подходы.',
         }}
       >
-        {(data) => (
-          <RowGroup className="mx-gutter">
-            {data.map((item) => (
-              <ProgressRow key={item.id} item={item} to={exerciseStatsLink(item.id, { userId, period })} />
-            ))}
-          </RowGroup>
-        )}
+        {() => null}
       </SoftQueryState>
     </Screen>
   );

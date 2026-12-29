@@ -133,10 +133,11 @@ export const useReorderComplexes = () =>
 
 // ── Упражнения комплекса ────────────────────────────────────────────────────
 
-export const useAddComplexExercises = () =>
+/** silent — без тоста: из редактора возвращаемся на экран тренировки, добавленное уже на нём */
+export const useAddComplexExercises = ({ silent = false }: { silent?: boolean } = {}) =>
   useProgramEdit(
     (db, { complexId, ...dto }: AddComplexExercisesDto & { complexId: number }) => addComplexExercises(db, complexId, dto),
-    { successMessage: 'Упражнения добавлены' },
+    silent ? { skipSuccessToast: true } : { successMessage: 'Упражнения добавлены' },
   );
 
 export const useUngroupComplexExercise = () =>

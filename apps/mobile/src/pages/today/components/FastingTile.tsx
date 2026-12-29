@@ -6,8 +6,7 @@ import {
   clockOf,
   type Fasting,
   fastingNow,
-  formatElapsed,
-  protocolLabel,
+  formatLeft,
 } from '@sportbot/api/entities/fasting';
 
 import { routeHref, ROUTES } from '@/shared/config/routes';
@@ -29,17 +28,15 @@ export const FastingTile = ({ data }: { data: Fasting }) => {
   const now = useNow(TICK_MS);
   // Кольцо рисуется в SVG — класс цвета туда не доходит
   const fastColor = useCSSVariable('--color-sb-fast');
+  const goColor = useCSSVariable('--color-sb-go');
   const state = fastingNow(data.settings, data.fasts, now);
-  const left = `Осталось ${formatElapsed(state.leftMs)}`;
+  const left = formatLeft(state.leftMs);
 
-  const view =
-    state.phase === 'fasting'
-      ? {
-          ring: state.progress,
-          title: `Не ешь до ${clockOf(state.goalAt)}`,
-          note: state.fast?.skipped ? `${left} · не в зачёте` : left,
-        }
-      : { ring: 1 - state.progress, title: `Можно есть до ${clockOf(state.closesAt)}`, note: left };
+  const eating = state.phase === 'eating';
+  const until = state.phase === 'fasting' ? `Не ешь до ${clockOf(state.goalAt)}` : `Можно есть до ${clockOf(state.closesAt)}`;
+  const note = state.phase === 'fasting' && state.fast?.skipped ? `${until} · не в зачёте` : until;
+  // Окно еды — зелёное: цвет отвечает на «можно ли есть» раньше текста
+  const color = eating ? goColor : fastColor;
 
   return (
     <View
@@ -52,26 +49,27 @@ export const FastingTile = ({ data }: { data: Fasting }) => {
         className={cn('rounded-inner min-w-0 flex-1 flex-row items-center gap-3', PRESS)}
       >
         <View className="shrink-0 items-center justify-center">
-          <Ring value={view.ring} size={58} stroke={5} bar={fastColor === undefined ? undefined : String(fastColor)} />
+          <Ring
+            value={eating ? 1 - state.progress : state.progress}
+            size={58}
+            stroke={5}
+            bar={color === undefined ? undefined : String(color)}
+          />
           <Icon
-            as={state.phase === 'fasting' ? Timer : Utensils}
+            as={eating ? Utensils : Timer}
             strokeWidth={2.2}
-            className="text-sb-fast absolute size-5"
+            className={cn('absolute size-5', eating ? 'text-sb-go' : 'text-sb-fast')}
           />
         </View>
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text size="xs" className="text-sb-ink/55">
-            Голодание · {protocolLabel(data.settings.fastMinutes)}
-          </Text>
           <Title size="md" className="text-sb-ink">
-            {view.title}
+            {left}
           </Title>
           <Text size="xs" className="text-sb-ink/55">
-            {view.note}
+            {note}
           </Text>
         </View>
       </Pressable>
-
     </View>
   );
 };

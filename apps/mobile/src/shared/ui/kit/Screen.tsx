@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, RefreshControl, type ScrollViewProps, StyleSheet, View } from 'react-native';
 import { BlurTargetView } from 'expo-blur';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,12 +10,14 @@ import { cn } from '@/shared/lib/utils';
 import { CONTENT_MAX_WIDTH } from '@/shared/theme/tokens';
 
 import { Glass } from './Glass';
+import { RowCell } from './RowGroup';
+import type { ScreenList } from './screen-list';
 import { type BlurTarget, useScreenChrome } from './screen-chrome';
 
 // Поле в фокусе само докручивается над клавиатурой. className доходят до стилей только через withUniwind
 const AwareScroll = withUniwind(KeyboardAwareScrollView);
 
-type ScreenProps = {
+type ScreenProps<T> = {
   header?: ReactNode;
   /** Липкий низ: обычно StickyFooter с главным действием */
   footer?: ReactNode;
@@ -27,6 +29,11 @@ type ScreenProps = {
    * (FlatList) не должны жить в общем ScrollView
    */
   scroll?: boolean;
+  /**
+   * Длинный список строк под children: рисуются только видимые. children становятся шапкой списка,
+   * шапка экрана, футер и отступы — как при обычной прокрутке
+   */
+  list?: ScreenList<T>;
   /** Экран без нижнего меню (тренировка, онбординг): низ отступает от жестовой полосы сам */
   fullscreen?: boolean;
   /** Потянуть вниз — обновить данные экрана */
@@ -40,17 +47,18 @@ type ScreenProps = {
 // Шапка, низ и нижнее меню лежат поверх прокрутки матовым стеклом, как sticky во фронте: контент уходит под них
 // и просвечивает размытым. Поэтому отступы контента — высоты этих полос, а их видно только после разметки.
 // Отступы от выреза и жестовой полосы — через safe-area-context: их размер известен только в рантайме
-export const Screen = ({
+export const Screen = <T,>({
   header,
   footer,
   footerTone,
   children,
   scroll = true,
+  list,
   fullscreen,
   onRefresh,
   refreshing = false,
   className,
-}: ScreenProps) => {
+}: ScreenProps<T>) => {
   const insets = useSafeAreaInsets();
   const { navHeight, registerNavTarget } = useScreenChrome();
   const focused = useScreenFocused();
@@ -81,30 +89,55 @@ export const Screen = ({
   const end = bottom + (footer ? footerHeight + (fullscreen ? insets.bottom : 0) : 0) + navHeight;
   const content = cn('gap-8 pt-6 pb-8', className);
 
+  const scrollProps = {
+    contentContainerStyle: { paddingTop: top, paddingBottom: end },
+    scrollIndicatorInsets: { top, bottom: end },
+    keyboardShouldPersistTaps: 'handled' as const,
+    // На разделах меню ползунок скрыт; на вложенных экранах остаётся
+    showsVerticalScrollIndicator: !registerNavTarget,
+    refreshControl: onRefresh ? (
+      <RefreshControl
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        progressViewOffset={top}
+        tintColorClassName="accent-primary"
+        colorsClassName="accent-primary"
+      />
+    ) : undefined,
+  };
+  const bottomOffset = 32 + (footer ? footerHeight : 0);
+
   return (
     <View className="bg-background flex-1">
       <BlurTargetView ref={target} style={styles.fill}>
-        {scroll ? (
-          <AwareScroll
-            className="flex-1"
-            bottomOffset={32 + (footer ? footerHeight : 0)}
-            contentContainerStyle={{ paddingTop: top, paddingBottom: end }}
-            scrollIndicatorInsets={{ top, bottom: end }}
-            keyboardShouldPersistTaps="handled"
-            // На разделах меню ползунок скрыт; на вложенных экранах остаётся
-            showsVerticalScrollIndicator={!registerNavTarget}
-            refreshControl={
-              onRefresh ? (
-                <RefreshControl
-                  refreshing={refreshing}
-                  onRefresh={onRefresh}
-                  progressViewOffset={top}
-                  tintColorClassName="accent-primary"
-                  colorsClassName="accent-primary"
-                />
-              ) : undefined
+        {list ? (
+          <FlatList
+            {...scrollProps}
+            style={styles.fill}
+            data={list.data}
+            keyExtractor={list.keyExtractor}
+            initialNumToRender={12}
+            renderScrollComponent={(props: ScrollViewProps) => <AwareScroll {...props} bottomOffset={bottomOffset} />}
+            ListHeaderComponent={
+              <View className={cn('w-full self-center', content, children ? 'pb-3' : 'pb-0')} style={styles.column}>
+                {children}
+              </View>
             }
-          >
+            renderItem={({ item, index }) => (
+              <View className="px-gutter w-full self-center" style={styles.column}>
+                <RowCell first={index === 0} last={index === list.data.length - 1}>
+                  {list.renderRow(item)}
+                </RowCell>
+              </View>
+            )}
+            ListFooterComponent={
+              <View className="px-gutter w-full self-center pt-3 pb-8" style={styles.column}>
+                {list.footer}
+              </View>
+            }
+          />
+        ) : scroll ? (
+          <AwareScroll {...scrollProps} className="flex-1" bottomOffset={bottomOffset}>
             <View className={cn('w-full self-center', content)} style={styles.column}>
               {children}
             </View>
@@ -129,7 +162,7 @@ export const Screen = ({
             {header}
           </View>
         </Glass>
-      ) : scroll ? (
+      ) : scroll || list ? (
         // Без шапки контент при прокрутке уезжал бы прямо под часы и значки системы
         <Glass
           target={target}
@@ -144,6 +177,8 @@ export const Screen = ({
         <Glass
           target={target}
           tone={footerTone}
+          // Свой тон футера задают ради заметного размытия — его оставляем и на Android
+          blurOnAndroid={!!footerTone}
           className="absolute inset-x-0 bottom-0"
           style={{ paddingBottom: navHeight + (fullscreen ? insets.bottom : 0) }}
         >

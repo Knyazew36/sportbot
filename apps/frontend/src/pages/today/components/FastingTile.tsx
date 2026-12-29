@@ -5,11 +5,11 @@ import {
   clockOf,
   type Fasting,
   fastingNow,
-  formatElapsed,
-  protocolLabel,
+  formatLeft,
 } from '@sportbot/api/entities/fasting'
 import { ROUTES } from '@/shared/config/paths'
 import { useNow } from '@/shared/lib/hooks/use-now'
+import { cn } from '@/shared/lib/utils'
 import { haptic } from '@/shared/miniapp'
 import { Ring } from '@/shared/ui/kit/Ring'
 import { Text, Title } from '@/shared/ui/kit/Typography'
@@ -22,16 +22,16 @@ const TICK_MS = 10_000
 export const FastingTile = ({ data }: { data: Fasting }) => {
   const now = useNow(TICK_MS)
   const state = fastingNow(data.settings, data.fasts, now)
-  const left = `Осталось ${formatElapsed(state.leftMs)}`
+  const left = formatLeft(state.leftMs)
 
+  const until =
+    state.phase === 'fasting' ? `Не ешь до ${clockOf(state.goalAt)}` : `Можно есть до ${clockOf(state.closesAt)}`
   const view =
     state.phase === 'fasting'
-      ? {
-          ring: state.progress,
-          title: `Не ешь до ${clockOf(state.goalAt)}`,
-          note: state.fast?.skipped ? `${left} · не в зачёте` : left,
-        }
-      : { ring: 1 - state.progress, title: `Можно есть до ${clockOf(state.closesAt)}`, note: left }
+      ? { ring: state.progress, note: state.fast?.skipped ? `${until} · не в зачёте` : until }
+      : { ring: 1 - state.progress, note: until }
+  // Окно еды — зелёное: цвет отвечает на «можно ли есть» раньше текста
+  const color = state.phase === 'fasting' ? 'var(--sb-blue)' : 'var(--sb-go)'
 
   const Icon = state.phase === 'fasting' ? TimerIcon : UtensilsIcon
 
@@ -45,9 +45,15 @@ export const FastingTile = ({ data }: { data: Fasting }) => {
         className='rounded-inner flex min-w-0 flex-1 items-center gap-3 transition-transform select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--sb-focus,var(--sb-blue)) active:scale-[0.98] motion-reduce:transition-none'
         onClick={haptic.tap}
       >
-        <span className='text-sb-blue relative flex shrink-0 items-center justify-center'>
+        <span
+          className={cn(
+            'relative flex shrink-0 items-center justify-center',
+            state.phase === 'fasting' ? 'text-sb-blue' : 'text-sb-go',
+          )}
+        >
           <Ring
             value={view.ring}
+            bar={color}
             size={58}
             stroke={5}
             inset={0}
@@ -61,18 +67,11 @@ export const FastingTile = ({ data }: { data: Fasting }) => {
           />
         </span>
         <span className='flex min-w-0 flex-col gap-0.5'>
-          <Text
-            as='span'
-            size='xs'
-            className='text-sb-ink/55'
-          >
-            Голодание · {protocolLabel(data.settings.fastMinutes)}
-          </Text>
           <Title
             as='span'
             size='md'
           >
-            {view.title}
+            {left}
           </Title>
           <Text
             as='span'
@@ -83,7 +82,6 @@ export const FastingTile = ({ data }: { data: Fasting }) => {
           </Text>
         </span>
       </Link>
-
     </section>
   )
 }

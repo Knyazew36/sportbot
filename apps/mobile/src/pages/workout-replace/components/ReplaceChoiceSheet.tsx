@@ -37,7 +37,8 @@ export const ReplaceChoiceSheet = ({
     description={`Только на эту тренировку или насовсем — в «${complexName ?? ''}» вместо «${itemName ?? ''}».`}
   >
     <View className="gap-2">
-      {choice?.draft && (
+      {/* Гостевое упражнение живёт только на телефоне — проверять его некому */}
+      {choice?.draft && choice.id > 0 && (
         <Banner>Черновик ушёл администратору на проверку — пока с пометкой «не проверено». Бот напишет исход.</Banner>
       )}
       <KeyButton tone="blue" icon={Repeat} loading={pending} onPress={() => onApply(false)}>

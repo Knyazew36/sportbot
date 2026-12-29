@@ -1,5 +1,6 @@
 import {
   keepPreviousData,
+  queryOptions,
   useInfiniteQuery,
   useMutation,
   useQueries,
@@ -96,21 +97,26 @@ export const useAttendanceWeeks = (weeks: number, userId?: number) =>
     placeholderData: keepPreviousData,
   })
 
-/** Тоннаж (вес × повторы) по неделям, кг */
-export const useTonnageWeeks = (weeks: number, userId?: number) =>
-  useQuery({
+export const tonnageWeeksQuery = (weeks: number, userId?: number) =>
+  queryOptions({
     queryKey: statsKeys.tonnage(weeks, userId),
     queryFn: () => statsControllerTonnage({ weeks, ...withUser(userId) }),
     placeholderData: keepPreviousData,
   })
 
-/** Прогресс по упражнениям за период: лучший подход, рост, «стоит» / «не делали» */
-export const useProgressList = (params: ProgressListParams, userId?: number) =>
-  useQuery({
+/** Тоннаж (вес × повторы) по неделям, кг */
+export const useTonnageWeeks = (weeks: number, userId?: number) => useQuery(tonnageWeeksQuery(weeks, userId))
+
+export const progressListQuery = (params: ProgressListParams, userId?: number) =>
+  queryOptions({
     queryKey: statsKeys.progressList(params, userId),
     queryFn: () => statsControllerProgressList({ ...params, ...withUser(userId) }),
     placeholderData: keepPreviousData,
   })
+
+/** Прогресс по упражнениям за период: лучший подход, рост, «стоит» / «не делали» */
+export const useProgressList = (params: ProgressListParams, userId?: number) =>
+  useQuery(progressListQuery(params, userId))
 
 /** Прогресс упражнения за период: шапка, точки и расчётный 1ПМ (у упражнений с весом) */
 export const useProgress = (exerciseId: number, days: number, userId?: number) =>
@@ -130,13 +136,16 @@ export const useProgressSessions = (exerciseId: number, userId?: number) =>
     getNextPageParam: last => (last.meta?.hasNextPage ? last.meta.page + 1 : undefined),
   })
 
-/** Личные рекорды, новые сверху; без limit — все, без days — за всё время */
-export const useRecords = ({ limit, days }: { limit?: number; days?: number }, userId?: number) =>
-  useQuery({
+export const recordsQuery = ({ limit, days }: { limit?: number; days?: number }, userId?: number) =>
+  queryOptions({
     queryKey: statsKeys.records(limit ?? null, days ?? null, userId),
     queryFn: () => statsControllerRecords({ ...(limit && { limit }), ...(days && { days }), ...withUser(userId) }),
     placeholderData: keepPreviousData,
   })
+
+/** Личные рекорды, новые сверху; без limit — все, без days — за всё время */
+export const useRecords = (params: { limit?: number; days?: number }, userId?: number) =>
+  useQuery(recordsQuery(params, userId))
 
 /** Вес тела — только свой: другу он не виден */
 export const useBodyWeightStats = (days: number) =>

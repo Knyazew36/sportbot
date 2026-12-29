@@ -8,7 +8,7 @@ import { KeyButton } from '@/shared/ui/kit/KeyButton'
 import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { Title } from '@/shared/ui/kit/Typography'
 
-import { WelcomeBackdrop } from './components/WelcomeBackdrop'
+import { WelcomePoster } from './components/WelcomePoster'
 import { startAsGuest } from './model/start-as-guest'
 import { useGuestDbAhead } from './model/use-guest-db-ahead'
 
@@ -20,7 +20,7 @@ const WelcomePage = () => {
     <LayoutAuth
       title='Тренировка уже расписана'
       description='Вчерашний рекорд сегодня станет разминкой...'
-      backdrop={<WelcomeBackdrop />}
+      backdrop={<WelcomePoster />}
       top={
         <View className='flex-row items-center gap-2.5'>
           <BrandMark size='sm' />

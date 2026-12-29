@@ -38,6 +38,7 @@ import {
   type Problem,
   SUMMARY_TIMEOUT_MS,
 } from './constants';
+import { uploadGuestOwn } from './upload-own';
 
 /** Убрать гостевое: порядок тот же, что у стирания, — закрой приложение в любой момент, старая база не откроется */
 export const dropGuestData = (userId: number) => {
@@ -62,6 +63,7 @@ const move = async (userId: number, name: string): Promise<Problem | null> => {
   await whenSyncIdle();
   writeTransferMark({ userId, step: 'move', name });
   try {
+    await uploadGuestOwn();
     const id = await moveGuestDb(userId, name);
     keepGuestCopy(id);
     addKeptCopy(id, userId);
@@ -97,6 +99,7 @@ const merge = async (userId: number, name: string): Promise<Problem | null> => {
   writeTransferMark({ userId, step: 'merge', name });
   let skipped = 0;
   try {
+    await uploadGuestOwn();
     for (const chunk of chunkGuestData(await readGuestSnapshot()))
       skipped += (await mergeGuestRecords(chunk)).skipped;
     await resyncAfterMerge(userId, skipped);

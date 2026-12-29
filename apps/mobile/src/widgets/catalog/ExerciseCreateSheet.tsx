@@ -12,12 +12,13 @@ import {
   useCreateDraft,
 } from '@sportbot/api/entities/catalog';
 import { useSaveExercise, useUploadCatalogImage } from '@sportbot/api/entities/admin';
+import { useIsGuest } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
+import { useCreateLocalExercise } from '@/shared/local/entities/catalog';
 import { applyFieldErrors } from '@/shared/lib/form';
 import { KeyButton } from '@/shared/ui/kit/KeyButton';
 import { Sheet } from '@/shared/ui/kit/Sheet';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
-import { AccountOnly } from '@/widgets/account-required/AccountRequired';
 
 import { ExerciseFields } from './ExerciseFields';
 import { SimilarEntries } from './SimilarEntries';
@@ -49,6 +50,8 @@ type CreateFormProps = {
 // Из админки (direct) запись сразу попадает в общий справочник
 const CreateForm = ({ direct, onCreated }: CreateFormProps) => {
   const createDraft = useCreateDraft();
+  const createLocal = useCreateLocalExercise();
+  const guest = useIsGuest();
   const saveExercise = useSaveExercise();
   const upload = useUploadCatalogImage();
   const form = useForm<ExerciseCreateInput, unknown, ExerciseCreateValues>({
@@ -57,7 +60,9 @@ const CreateForm = ({ direct, onCreated }: CreateFormProps) => {
   });
 
   const save = (values: ExerciseCreateValues): Promise<CreatedExercise> =>
-    direct
+    guest
+      ? createLocal.mutateAsync(values).then((entry) => ({ ...entry, draft: true }))
+      : direct
       ? saveExercise.mutateAsync({ id: null, ...values }).then((e) => ({ id: e.id, name: e.name }))
       : createDraft
           .mutateAsync({
@@ -82,16 +87,19 @@ const CreateForm = ({ direct, onCreated }: CreateFormProps) => {
         <ExerciseFields
           isNew
           images={direct ? { upload, initialUrl: null } : undefined}
-          afterName={(name) => (
-            <SimilarEntries
-              kind="exercise"
-              name={name}
-              hint="Не то? Заполни поля ниже — создадим новое."
-              onPick={(entry) => onCreated(entry, true)}
-            />
-          )}
+          // Похожие ищет сервер — гостю подсказки нет
+          afterName={(name) =>
+            guest ? null : (
+              <SimilarEntries
+                kind="exercise"
+                name={name}
+                hint="Не то? Заполни поля ниже — создадим новое."
+                onPick={(entry) => onCreated(entry, true)}
+              />
+            )
+          }
         />
-        <KeyButton icon={Plus} loading={createDraft.isPending || saveExercise.isPending} onPress={() => void submit()}>
+        <KeyButton icon={Plus} loading={createDraft.isPending || createLocal.isPending || saveExercise.isPending} onPress={() => void submit()}>
           {direct ? 'Добавить в справочник' : 'Сохранить'}
         </KeyButton>
       </View>
@@ -117,6 +125,7 @@ const exerciseHref = (id: number) => ({ pathname: ROUTES.EXERCISE, params: { exe
 // одна шторка для всех входов — справочник, подбор, замена на тренировке
 export const ExerciseCreateSheet = ({ open, onOpenChange, onCreated, direct = false }: ExerciseCreateSheetProps) => {
   const [created, setCreated] = useState<CreatedExercise | null>(null);
+  const guest = useIsGuest();
 
   const close = (next: boolean) => {
     onOpenChange(next);
@@ -140,7 +149,11 @@ export const ExerciseCreateSheet = ({ open, onOpenChange, onCreated, direct = fa
       onOpenChange={close}
       title={created ? (direct ? 'Добавлено' : 'Сохранено') : 'Новое упражнение'}
       description={
-        created
+        guest
+          ? created
+            ? `«${created.name}» уже можно ставить в тренировки. После входа оно переедет в аккаунт.`
+            : 'Пока хранится на этом телефоне, после входа переедет в аккаунт.'
+          : created
           ? direct
             ? `«${created.name}» уже в справочнике.`
             : `«${created.name}» уже можно ставить в тренировки. Чтобы оно появилось в общем справочнике, нажми «Опубликовать» на карточке.`
@@ -167,9 +180,7 @@ export const ExerciseCreateSheet = ({ open, onOpenChange, onCreated, direct = fa
         </View>
       ) : (
         open && (
-          <AccountOnly reason="Свои упражнения хранятся в аккаунте.">
-            <CreateForm direct={direct} onCreated={done} />
-          </AccountOnly>
+          <CreateForm direct={direct} onCreated={done} />
         )
       )}
     </Sheet>

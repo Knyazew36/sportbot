@@ -40,6 +40,17 @@ export const RowGroup = ({ title, children, className }: RowGroupProps) => (
   </View>
 );
 
+type RowCellProps = { first: boolean; last: boolean; children: ReactNode };
+
+// Та же плитка, что RowGroup, по одной строке: в FlatList общей обёртки у строк нет
+export const RowCell = ({ first, last, children }: RowCellProps) => (
+  <View className={cn('bg-sb-sheet overflow-hidden', first && 'rounded-t-tile', last && 'rounded-b-tile')}>
+    <TextClassContext.Provider value="text-sb-ink">
+      <RowDividerContext.Provider value={!first}>{children}</RowDividerContext.Provider>
+    </TextClassContext.Provider>
+  </View>
+);
+
 const ICON_TONE = {
   default: { box: 'bg-sb-ink/6', icon: 'text-sb-ink' },
   danger: { box: 'bg-sb-danger/10', icon: 'text-sb-danger' },

@@ -28,6 +28,8 @@ import { Pressable } from '@/shared/ui/kit/Pressable';
 
 type LiveWorkoutBarProps = {
   visible: boolean;
+  /** Полоса под модалкой и не видна: статус-бар остаётся по теме */
+  covered: boolean;
   /** Что идёт сейчас: от этого цвет полосы */
   phase: LivePhase;
   /** Название тренировки — для экранного диктора */
@@ -40,21 +42,21 @@ type LiveWorkoutBarProps = {
 // Порт фронтового LiveWorkoutBar: тренировка идёт, а человек ушёл с фокуса — зелёная полоса сверху возвращает к ней.
 // Во время отдыха полоса абрикосовая, во время разминки коралловая. Контент опускаем подменой safe-area:
 // Screen и прочие берут отступ оттуда, как во фронте всё липкое опускается через --sb-live-h
-export const LiveWorkoutBar = ({ visible, phase, label, onReturn, children }: LiveWorkoutBarProps) => {
+export const LiveWorkoutBar = ({ visible, covered, phase, label, onReturn, children }: LiveWorkoutBarProps) => {
   const insets = useSafeAreaInsets();
   const shifted = useMemo(() => ({ ...insets, top: insets.top + LIVE_H }), [insets]);
 
   return (
     <View className="flex-1">
       <SafeAreaInsetsContext.Provider value={visible ? shifted : insets}>{children}</SafeAreaInsetsContext.Provider>
-      {visible && <LiveStrip height={shifted.top} phase={phase} label={label} onReturn={onReturn} />}
+      {visible && <LiveStrip covered={covered} height={shifted.top} phase={phase} label={label} onReturn={onReturn} />}
     </View>
   );
 };
 
 type LiveStripProps = Omit<LiveWorkoutBarProps, 'visible' | 'children'> & { height: number };
 
-const LiveStrip = ({ height, phase, label, onReturn }: LiveStripProps) => {
+const LiveStrip = ({ covered, height, phase, label, onReturn }: LiveStripProps) => {
   const { colors } = useTheme();
   const still = useReducedMotion();
   const { width } = useWindowDimensions();
@@ -113,7 +115,7 @@ const LiveStrip = ({ height, phase, label, onReturn }: LiveStripProps) => {
       style={{ height }}
     >
       {/* Полоса одинакова в любой теме, текст под ней — чёрный */}
-      <StatusBar style="dark" />
+      {!covered && <StatusBar style="dark" />}
       <Pressable
         onPress={() => {
           haptic.tap();

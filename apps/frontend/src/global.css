@@ -72,6 +72,7 @@
   --color-sb-rule: var(--sb-rule);
   --color-sb-tint: var(--sb-tint);
   --color-sb-danger: var(--sb-danger);
+  --color-sb-go: var(--sb-go);
   --color-sb-gold: var(--sb-gold);
   --color-sb-gold-tint: var(--sb-gold-tint);
   --font-grotesk: 'Golos Text Variable', ui-sans-serif, sans-serif;
@@ -142,6 +143,8 @@
   --sb-danger: #d92d20;
   /* Фиолетовый — цвет интервального голодания. Вне палитр, как золото: один и тот же в синей и розовой */
   --sb-fast: #6a3df0;
+  /* Зелёный — «можно есть» на голодании. Вне палитр, как фиолетовый */
+  --sb-go: #15803d;
   /* Золото — «спасибо» звёздами. Вне палитр: одно и то же в синей и розовой, меняется только со светлой/тёмной */
   --sb-gold: #a8720a;
   --sb-gold-tint: color-mix(in oklab, var(--sb-gold) 12%, transparent);
@@ -234,6 +237,7 @@
   --sb-tint: color-mix(in oklab, #4c97ff 13%, transparent);
   --sb-danger: #ff6b5e;
   --sb-fast: #a78bfa;
+  --sb-go: #4ade80;
   --sb-positive: #5ee08a;
   --sb-gold: #f2c14e;
   --sb-gold-on-ink: #a8720a;

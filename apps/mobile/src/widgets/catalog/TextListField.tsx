@@ -34,9 +34,11 @@ export const TextListField = ({ name, label, placeholder, addLabel }: TextListFi
       </Text>
       {fields.map((field, i) => (
         <View key={field.id} className="flex-row items-start gap-2">
-          <Poster size="sm" numeric className="w-6 pt-4 text-sb-blue">
-            {String(i + 1)}
-          </Poster>
+          <View className="pt-4">
+            <Poster size="sm" numeric className="w-6 text-sb-blue">
+              {String(i + 1)}
+            </Poster>
+          </View>
           <View className="min-w-0 flex-1 gap-1">
             <Controller
               control={control}

@@ -15,7 +15,7 @@ import { Check, Pause, Play, TimerReset, X } from 'lucide-react-native';
 import { type SupersetRound, supersetLabels } from '@sportbot/api/entities/workout';
 import { isTimed, type Measure, rangeText } from '@sportbot/api/lib/measure';
 import { formatSeconds } from '@/shared/lib/hooks/use-deadline-timer';
-import type { useStopwatch } from '@/shared/lib/hooks/use-stopwatch';
+import { type Stopwatch, useElapsed } from '@/shared/lib/hooks/use-stopwatch';
 import { cn } from '@/shared/lib/utils';
 import { haptic } from '@/shared/lib/haptics';
 import { KeyButton } from '@/shared/ui/kit/KeyButton';
@@ -30,7 +30,7 @@ import { useFocusSizes } from '../model/use-focus-sizes';
 import { FocusShell } from './FocusShell';
 
 type FocusRoundProps = {
-  stopwatch: ReturnType<typeof useStopwatch>;
+  stopwatch: Stopwatch;
   round: SupersetRound;
   startedAt: string;
   /** Меняется в момент «Закончил круг» — список круга вспыхивает */
@@ -49,7 +49,7 @@ const repsText = (min: number, max: number, measure: Measure) =>
 export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, onRestart, onCancel }: FocusRoundProps) => {
   const sizes = useFocusSizes();
   const { width } = useWindowDimensions();
-  const time = formatSeconds(stopwatch.elapsed);
+  const time = formatSeconds(useElapsed(stopwatch).elapsed);
   const still = useReducedMotion();
   const labels = supersetLabels(round.members);
   const label = (id: number) => labels[round.members.findIndex((e) => e.id === id)]!;

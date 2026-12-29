@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { cn } from '@/shared/lib/utils';
+import { posterInset } from './poster-inset';
 
 // Типографика Спортбота — порт shared/ui/kit/Typography.tsx. Четыре голоса:
 //   Poster  — плакатный кондензированный: заголовки и цифры
@@ -110,17 +111,18 @@ export const Digits = ({ children, fontSize }: { children: string; fontSize: num
   </>
 );
 
-export const Poster = ({ size = 'md', tone = 'inherit', numeric, fit, className, children, ...props }: PosterProps) => {
+export const Poster = ({ size = 'md', tone = 'inherit', numeric, fit, className, style, children, ...props }: PosterProps) => {
   const toneClass = useToneClass(tone);
   if (fit) {
     return (
-      <FitPoster size={size} numeric={numeric} toneClass={toneClass} className={className} {...props}>
+      <FitPoster size={size} numeric={numeric} toneClass={toneClass} className={className} style={style} {...props}>
         {children}
       </FitPoster>
     );
   }
+  const classes = cn('font-display uppercase', POSTER_SIZE[size], toneClass, className);
   return (
-    <RNText {...props} className={cn('font-display uppercase', POSTER_SIZE[size], toneClass, className)}>
+    <RNText {...props} className={classes} style={[posterInset(classes, style), style]}>
       {typeof children === 'string' && numeric ? <Digits fontSize={POSTER_FONT_SIZE[size]}>{children}</Digits> : children}
     </RNText>
   );

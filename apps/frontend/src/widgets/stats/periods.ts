@@ -27,7 +27,10 @@ export const PERIOD_BEFORE_TEXT: Record<Period, string> = {
   year: 'за прошлый год',
 }
 
-const DEFAULT_PERIOD: Period = 'quarter'
+export const DEFAULT_PERIOD: Period = 'quarter'
+
+/** Сколько последних рекордов показывает блок на вкладке «Прогресс» */
+export const RECORDS_LAST = 5
 
 const isPeriod = (value: string | null): value is Period => PERIODS.some(p => p.value === value)
 

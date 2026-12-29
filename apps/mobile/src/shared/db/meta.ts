@@ -26,6 +26,8 @@ export const META_KEYS = {
   profileHash: 'profileHash',
   /** Метка копирования гостевой базы в аккаунт: по ней видно, что копия действительно легла */
   transferId: 'transferId',
+  /** Свои записи гостя, уже заведённые черновиками аккаунта, — JSON OwnUpload[] */
+  ownUploads: 'ownUploads',
   /** '1' — после переноса сервер отклонил хоть одну операцию. «Очистить» в «Офлайне» это не стирает */
   transferRejected: 'transferRejected',
   /** '1' — читать пульс и калории тренировок из Health Connect (только этот телефон) */

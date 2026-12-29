@@ -78,6 +78,12 @@ export class FastingService {
       userId,
       {
         ...this.toColumns(dto),
+        // Окно уже открылось до включения или смены расписания — писать «без еды позади» не о чем
+        ...(dto.enabled ||
+        dto.fastStart !== undefined ||
+        dto.fastMinutes !== undefined
+          ? { fastGoalRemindedAt: new Date() }
+          : {}),
         // Включили после времени старта — сегодняшний цикл задним числом не начинаем:
         // экран сам предложит «Начать сейчас» или «с 20:00»
         ...(dto.enabled
@@ -254,8 +260,6 @@ export class FastingService {
       data: {
         startedAt,
         endedAt: endedAt || null,
-        // Начало сдвинули — цель наступит в другое время, напоминание о ней нужно заново
-        ...(dto.startedAt ? { goalNotifiedAt: null } : {}),
         ...(dto.skipped === undefined ? {} : { skipped: dto.skipped }),
       },
     });
@@ -343,10 +347,7 @@ export class FastingService {
       profile.timeZone,
       now,
     );
-    if (
-      profile.fastAutoStartedAt &&
-      +profile.fastAutoStartedAt >= +cycleStart
-    )
+    if (profile.fastAutoStartedAt && +profile.fastAutoStartedAt >= +cycleStart)
       return false;
     const { count } = await this.prisma.sportProfile.updateMany({
       where: {
@@ -408,8 +409,12 @@ export class FastingService {
 
   /** Последний наступивший момент fastStart в поясе пользователя, ровно по минуте. */
   private cycleStart(fastStart: string, timeZone: string, now: Date): Date {
+    return this.lastMoment(hhmmToMinutes(fastStart), timeZone, now);
+  }
+
+  private lastMoment(dayMinutes: number, timeZone: string, now: Date): Date {
     const passed =
-      (localMinutes(timeZone, now) - hhmmToMinutes(fastStart) + MINUTES_IN_DAY) %
+      (localMinutes(timeZone, now) - dayMinutes + MINUTES_IN_DAY) %
       MINUTES_IN_DAY;
     return new Date(
       Math.floor(+now / MINUTE_MS) * MINUTE_MS - passed * MINUTE_MS,
@@ -453,30 +458,8 @@ export class FastingService {
       orderBy: { startedAt: 'desc' },
     });
 
-    if (
-      last &&
-      profile.fastRemindGoal &&
-      !last.goalNotifiedAt &&
-      !last.skipped
-    ) {
-      const goalAt = +last.startedAt + last.targetMinutes * MINUTE_MS;
-      const lateMs = +now - goalAt;
-      // Запись прежней версии могли закрыть кнопкой раньше цели — о ней не пишем
-      const held = !last.endedAt || +last.endedAt >= goalAt;
-      if (lateMs >= 0 && held) {
-        const { count } = await this.prisma.fast.updateMany({
-          where: { id: last.id, goalNotifiedAt: null },
-          data: { goalNotifiedAt: now },
-        });
-        // Сервер простаивал — отметку ставим, а писать поздно
-        if (count && lateMs < FAST_REMIND_LATE_MINUTES * MINUTE_MS) {
-          messages.push(this.goalMessage(last, profile));
-          this.logger.log(
-            `Напоминание «можно есть»: fastId=${last.id}, userId=${userId}`,
-          );
-        }
-      }
-    }
+    const goal = await this.goalReminder(profile, now);
+    if (goal) messages.push(goal);
 
     // Пока голодание идёт, окно еды закрыто — напоминать о его конце незачем
     if (!(last && !last.endedAt) && profile.fastRemindBefore > 0) {
@@ -503,15 +486,56 @@ export class FastingService {
     return messages;
   }
 
-  private windowMessage(profile: SportProfile): MessengerMessage {
+  /**
+   * «Можно есть» — по расписанию, а не по записи отрезка: экран и телефон считают так же, а записи нет,
+   * если режим включили посреди голода
+   */
+  private async goalReminder(
+    profile: SportProfile,
+    now: Date,
+  ): Promise<MessengerMessage | null> {
+    if (!profile.fastRemindGoal) return null;
+    const { userId, fastStart, fastMinutes, timeZone } = profile;
+    const eatingStart =
+      (hhmmToMinutes(fastStart) + fastMinutes) % MINUTES_IN_DAY;
+    const goalAt = this.lastMoment(eatingStart, timeZone, now);
+    // Сервер простаивал — писать поздно
+    if (+now - +goalAt >= FAST_REMIND_LATE_MINUTES * MINUTE_MS) return null;
+
+    const startedAt = +goalAt - fastMinutes * MINUTE_MS;
+    const fast = await this.prisma.fast.findFirst({
+      where: {
+        userId,
+        startedAt: {
+          gt: new Date(startedAt - MINUTE_MS),
+          lt: new Date(startedAt + MINUTE_MS),
+        },
+      },
+    });
+    // Отрезок попросили не считать или прежняя версия закрыла его кнопкой раньше цели
+    if (fast?.skipped || (fast?.endedAt && +fast.endedAt < +goalAt))
+      return null;
+
+    const { count } = await this.prisma.sportProfile.updateMany({
+      where: {
+        userId,
+        OR: [
+          { fastGoalRemindedAt: null },
+          { fastGoalRemindedAt: { lt: goalAt } },
+        ],
+      },
+      data: { fastGoalRemindedAt: now },
+    });
+    if (!count) return null;
+    this.logger.log(`Напоминание «можно есть»: userId=${userId}`);
     return msg(
-      `Окно еды закрывается в ${profile.fastStart}. Дальше ${hoursLabel(profile.fastMinutes)} без еды.`,
+      `🎉 ${hoursLabel(fastMinutes)} без еды позади!\n\n🍽 Можно есть до ${fastStart}.`,
     );
   }
 
-  private goalMessage(fast: Fast, profile: SportProfile): MessengerMessage {
+  private windowMessage(profile: SportProfile): MessengerMessage {
     return msg(
-      `${hoursLabel(fast.targetMinutes)} без еды позади. Можно есть до ${profile.fastStart}.`,
+      `⏳ Окно еды закрывается в ${profile.fastStart}.\n\n🌙 Дальше ${hoursLabel(profile.fastMinutes)} без еды.`,
     );
   }
 

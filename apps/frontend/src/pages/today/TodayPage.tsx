@@ -20,6 +20,7 @@ import { PlanChange } from './components/PlanChange'
 import { TodaySkeleton } from './components/TodaySkeleton'
 import { TodayTop } from './components/TodayTop'
 import { VariantSwitch } from './components/VariantSwitch'
+import { usePrefetchSections } from './model/use-prefetch-sections'
 import { useTrainingDay } from './model/use-training-day'
 
 // Главный экран (frontend-tz, 7): день и неделя, карточка состояния с главным действием, дальше — подсказки
@@ -27,6 +28,7 @@ const TodayPage = () => {
   const today = useToday()
   const pick = usePickComplex()
   const me = useSportUser()
+  usePrefetchSections(!!today.data)
   // Три пропуска подряд — ответ на «не буду» один раз предлагает паузу
   const [suggestPause, setSuggestPause] = useState(false)
   const training = useTrainingDay(setSuggestPause)

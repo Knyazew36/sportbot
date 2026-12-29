@@ -5,6 +5,7 @@ import { Trash2 } from 'lucide-react-native';
 
 import { useActivateProgram, useDeleteProgram, useProgram } from '@/shared/local/entities/program';
 
+import { useIsGuest } from '@/shared/api';
 import { routePath, ROUTES } from '@/shared/config/routes';
 import { WORKOUT_FORMS } from '@/shared/lib/plural-forms';
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction';
@@ -13,7 +14,6 @@ import { Screen } from '@/shared/ui/kit/Screen';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar';
-import { AccountOnly } from '@/widgets/account-required/AccountRequired';
 import { ProgramComplexList } from '@/widgets/program-editor/ProgramComplexList';
 
 import { ProgramNameForm } from './components/ProgramNameForm';
@@ -31,6 +31,7 @@ const ProgramEditorPage = () => {
   const program = useProgram(programId);
   const activate = useActivateProgram();
   const remove = useDeleteProgram();
+  const guest = useIsGuest();
   const { actions, arrange, adding } = useListActions(programId);
 
   return (
@@ -80,9 +81,8 @@ const ProgramEditorPage = () => {
               complexTo={(complexId) => routePath(ROUTES.PROGRAM_COMPLEX, { programId: p.id, complexId })}
             />
 
-            <AccountOnly reason="Каталог и ссылку другу даёт сервер.">
-              <PublishBlock program={p} />
-            </AccountOnly>
+            {/* Каталог и ссылку другу даёт сервер — гостю блок не показываем */}
+            {!guest && <PublishBlock program={p} />}
 
             <View className="px-gutter">
               <ConfirmAction

@@ -1,0 +1,1 @@
+CREATE INDEX `workout_exercises_exercise` ON `workout_exercises` (`exerciseId`);

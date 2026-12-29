@@ -9,7 +9,7 @@ import { routeHref, ROUTES } from '@/shared/config/routes';
 import { Screen } from '@/shared/ui/kit/Screen';
 import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
-import { CatalogBrowser } from '@/widgets/catalog/CatalogBrowser';
+import { useCatalogBrowser } from '@/widgets/catalog/CatalogBrowser';
 import { type CatalogFilterState, EMPTY_CATALOG_FILTER } from '@/widgets/catalog/catalog-filter';
 import { ExerciseCreateSheet } from '@/widgets/catalog/ExerciseCreateSheet';
 import { NewEntryLinks } from '@/widgets/catalog/NewEntryLinks';
@@ -26,8 +26,20 @@ const LibraryPage = () => {
   // Какую запись создаём: шторки живут здесь, а не в кнопках — кнопки из пустого состояния пропадают с первой записью
   const [creating, setCreating] = useState<CatalogKind | null>(null);
 
+  const catalog = useCatalogBrowser({
+    kind: tab === 'exercises' ? 'exercise' : 'stretch',
+    filter,
+    onFilterChange: (patch) => setFilter((prev) => ({ ...prev, ...patch })),
+    onOpen: (id) => {
+      if (tab === 'exercises') router.push(routeHref(ROUTES.EXERCISE, { exerciseId: id }));
+      else router.push(routeHref(ROUTES.STRETCH, { stretchId: id }));
+    },
+    emptyAction: <NewEntryLinks onCreate={setCreating} size="default" />,
+  });
+
   return (
     <Screen
+      list={catalog.list}
       header={
         <View className="gap-4 pt-4 pb-3">
           <ScreenTitle
@@ -56,16 +68,7 @@ const LibraryPage = () => {
       className="gap-4 pt-4"
     >
       <DownloadMediaButton />
-      <CatalogBrowser
-        kind={tab === 'exercises' ? 'exercise' : 'stretch'}
-        filter={filter}
-        onFilterChange={(patch) => setFilter((prev) => ({ ...prev, ...patch }))}
-        onOpen={(id) => {
-          if (tab === 'exercises') router.push(routeHref(ROUTES.EXERCISE, { exerciseId: id }));
-          else router.push(routeHref(ROUTES.STRETCH, { stretchId: id }));
-        }}
-        emptyAction={<NewEntryLinks onCreate={setCreating} size="default" />}
-      />
+      {catalog.header}
       <ExerciseCreateSheet open={creating === 'exercise'} onOpenChange={(open) => !open && setCreating(null)} />
       <StretchCreateSheet open={creating === 'stretch'} onOpenChange={(open) => !open && setCreating(null)} />
     </Screen>

@@ -4,6 +4,8 @@ export {
   useCatalogExercises,
   useCatalogStretch,
   useCatalogStretches,
+  useCreateLocalExercise,
+  useCreateLocalStretch,
   useJoints,
   useMuscles,
 } from './api';

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { local } from '../local';
 import { storage } from '../storage';
+import { useTick } from './use-tick';
 
 export type TimerState =
   | { status: 'idle' }
@@ -38,6 +39,8 @@ export const addToTimer = (state: TimerState, seconds: number, at: number): Time
   return { ...state, endsAt: Math.max(state.endsAt, at) + seconds * 1000, total: state.total + overdue + seconds };
 };
 
+const entryOf = (state: TimerState) => ({ state, at: Date.now() });
+
 type Options = {
   /** Ключ хранилища: таймер переживает сворачивание и перезапуск */
   storageKey?: string;
@@ -47,16 +50,19 @@ type Options = {
 
 /**
  * Таймер от момента старта, а не по тикам: свёрнутое приложение или погасший экран
- * отсчёт не сбивают. left < 0 — время вышло столько секунд назад
+ * отсчёт не сбивают. Сам не тикает, чтобы экран не перерисовывался каждые 250 мс:
+ * секунды берут через useTimerClock там, где они показаны
  */
 export const useDeadlineTimer = ({ storageKey, onEnd }: Options = {}) => {
-  const [state, setState] = useState<TimerState>(() => readTimer(storageKey));
+  // at — когда состояние сменили: от него часы считают остаток до своего первого тика
+  const [{ state, at }, setEntry] = useState(() => entryOf(readTimer(storageKey)));
   const [readKey, setReadKey] = useState(storageKey);
   if (readKey !== storageKey) {
     setReadKey(storageKey);
-    setState(readTimer(storageKey));
+    setEntry(entryOf(readTimer(storageKey)));
   }
-  const [now, setNow] = useState(() => Date.now());
+  // Отсчёт, время которого вышло уже на глазах
+  const [ended, setEnded] = useState<TimerState | null>(null);
   const endedRef = useRef(false);
   const onEndRef = useRef(onEnd);
   useEffect(() => {
@@ -69,8 +75,7 @@ export const useDeadlineTimer = ({ storageKey, onEnd }: Options = {}) => {
     const listener = storage.addOnValueChangedListener((changed) => {
       if (changed !== storageKey) return;
       endedRef.current = false;
-      setState(readTimer(storageKey));
-      setNow(Date.now());
+      setEntry(entryOf(readTimer(storageKey)));
     });
     return () => listener.remove();
   }, [storageKey]);
@@ -78,52 +83,34 @@ export const useDeadlineTimer = ({ storageKey, onEnd }: Options = {}) => {
   const update = useCallback(
     (next: TimerState) => {
       endedRef.current = false;
-      setState(next);
-      setNow(Date.now());
+      setEntry(entryOf(next));
       writeTimer(storageKey, next);
     },
     [storageKey],
   );
 
-  const left =
-    state.status === 'running'
-      ? Math.ceil((state.endsAt - now) / 1000)
-      : state.status === 'paused'
-        ? Math.ceil(state.left)
-        : 0;
-  const leftMs =
-    state.status === 'running'
-      ? Math.max(0, state.endsAt - now)
-      : state.status === 'paused'
-        ? state.left * 1000
-        : 0;
-
   useEffect(() => {
     if (state.status !== 'running') return;
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
-  }, [state.status]);
-
-  useEffect(() => {
-    if (state.status !== 'running' || left > 0 || endedRef.current) return;
-    endedRef.current = true;
-    onEndRef.current?.();
-  }, [left, state.status]);
-
-  const fraction =
-    state.status === 'running'
-      ? Math.min(1, Math.max(0, (state.endsAt - now) / (state.total * 1000)))
-      : state.status === 'paused' && state.total
-        ? state.left / state.total
-        : 0;
+    const id = setTimeout(
+      () => {
+        setEnded(state);
+        if (endedRef.current) return;
+        endedRef.current = true;
+        onEndRef.current?.();
+      },
+      Math.max(0, state.endsAt - Date.now()),
+    );
+    return () => clearTimeout(id);
+  }, [state]);
 
   return {
     status: state.status,
     /** Конец отсчёта, мс; null — отсчёт не идёт */
     endsAt: state.status === 'running' ? state.endsAt : null,
-    left,
-    fraction,
+    /** Отсчёт идёт, а время уже вышло */
+    over: state.status === 'running' && (ended === state || state.endsAt <= at),
     total: state.status === 'idle' ? 0 : state.total,
+    changedAt: at,
     /** Состояние целиком: снять перед остановкой, чтобы потом вернуть через restore */
     snapshot: state,
     // Время вышло, пока таймер был снят: сигнал конца уже не к месту, повторно onEnd не зовём
@@ -131,8 +118,6 @@ export const useDeadlineTimer = ({ storageKey, onEnd }: Options = {}) => {
       update(saved);
       endedRef.current = saved.status === 'running' && saved.endsAt <= Date.now();
     },
-    /** Ход кольца Ring, пока отсчёт идёт: к нулю ровно к концу */
-    sweep: state.status === 'running' ? { to: 0, ms: leftMs } : undefined,
     start: (seconds: number) => update({ status: 'running', endsAt: Date.now() + seconds * 1000, total: seconds }),
     add: (seconds: number) => {
       if (state.status === 'running') update(addToTimer(state, seconds, Date.now()));
@@ -148,6 +133,25 @@ export const useDeadlineTimer = ({ storageKey, onEnd }: Options = {}) => {
     },
     stop: () => update({ status: 'idle' }),
   };
+};
+
+export type DeadlineTimer = ReturnType<typeof useDeadlineTimer>;
+
+/** Ход таймера для показа: перерисовывает только того, кто его вызвал. left < 0 — время вышло столько секунд назад */
+export const useTimerClock = ({ snapshot: state, changedAt }: DeadlineTimer) => {
+  const now = useTick(state.status === 'running', changedAt);
+  if (state.status === 'running') {
+    const ms = state.endsAt - now;
+    return {
+      left: Math.ceil(ms / 1000),
+      fraction: Math.min(1, Math.max(0, ms / (state.total * 1000))),
+      /** Ход кольца Ring, пока отсчёт идёт: к нулю ровно к концу */
+      sweep: { to: 0, ms: Math.max(0, ms) },
+    };
+  }
+  if (state.status === 'paused')
+    return { left: Math.ceil(state.left), fraction: state.total ? state.left / state.total : 0, sweep: undefined };
+  return { left: 0, fraction: 0, sweep: undefined };
 };
 
 /** «02:15» */

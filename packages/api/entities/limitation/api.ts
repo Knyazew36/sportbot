@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { dayKeys } from '../day'
 import {
@@ -15,11 +15,13 @@ export const limitationKeys = {
 }
 
 /** Действующие ограничения по суставам: подсветка ⚠️ в комплексе и карточке упражнения */
-export const useLimitations = () =>
-  useQuery({
+export const limitationsQuery = () =>
+  queryOptions({
     queryKey: limitationKeys.list,
     queryFn: () => limitationControllerList(),
   })
+
+export const useLimitations = () => useQuery(limitationsQuery())
 
 // Ограничение меняет ⚠️ в комплексе дня — «Сегодня» перечитываем
 const useInvalidate = () => {
