@@ -43,11 +43,28 @@ export const newsControllerAudience = (
  */
 export const newsControllerTest = (
     createNewsDto: CreateNewsDto,
- ) => {
+ ) => {const formData = new FormData();
+formData.append(`text`, createNewsDto.text);
+if(createNewsDto.screen !== undefined) {
+ formData.append(`screen`, createNewsDto.screen);
+ }
+if(createNewsDto.screenText !== undefined) {
+ formData.append(`screenText`, createNewsDto.screenText);
+ }
+if(createNewsDto.linkText !== undefined) {
+ formData.append(`linkText`, createNewsDto.linkText);
+ }
+if(createNewsDto.linkUrl !== undefined) {
+ formData.append(`linkUrl`, createNewsDto.linkUrl);
+ }
+if(createNewsDto.image !== undefined) {
+ formData.append(`image`, createNewsDto.image);
+ }
+
       return customInstance<NewsControllerTest200>(
       {url: `/news/test`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createNewsDto
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData
     },
       );
     }
@@ -56,11 +73,28 @@ export const newsControllerTest = (
  */
 export const newsControllerSend = (
     createNewsDto: CreateNewsDto,
- ) => {
+ ) => {const formData = new FormData();
+formData.append(`text`, createNewsDto.text);
+if(createNewsDto.screen !== undefined) {
+ formData.append(`screen`, createNewsDto.screen);
+ }
+if(createNewsDto.screenText !== undefined) {
+ formData.append(`screenText`, createNewsDto.screenText);
+ }
+if(createNewsDto.linkText !== undefined) {
+ formData.append(`linkText`, createNewsDto.linkText);
+ }
+if(createNewsDto.linkUrl !== undefined) {
+ formData.append(`linkUrl`, createNewsDto.linkUrl);
+ }
+if(createNewsDto.image !== undefined) {
+ formData.append(`image`, createNewsDto.image);
+ }
+
       return customInstance<NewsControllerSend200>(
       {url: `/news/send`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createNewsDto
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData
     },
       );
     }

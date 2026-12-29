@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
-  IsBoolean,
+  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -9,6 +9,8 @@ import {
   ValidateIf,
 } from 'class-validator';
 
+import { NEWS_SCREENS } from '../news.constants';
+
 export class CreateNewsDto {
   @ApiProperty({ maxLength: 3500 })
   @IsString()
@@ -16,10 +18,22 @@ export class CreateNewsDto {
   @MaxLength(3500, { message: 'Не длиннее 3500 символов' })
   text: string;
 
-  @ApiPropertyOptional({ description: 'Кнопка «Открыть приложение»' })
+  @ApiPropertyOptional({
+    description: 'Экран приложения за кнопкой; нет — без кнопки',
+    enum: Object.keys(NEWS_SCREENS),
+  })
   @IsOptional()
-  @IsBoolean()
-  openApp?: boolean;
+  @IsIn(Object.keys(NEWS_SCREENS), { message: 'Неизвестный экран' })
+  screen?: string;
+
+  @ApiPropertyOptional({
+    maxLength: 40,
+    description: 'Подпись кнопки экрана',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40, { message: 'Не длиннее 40 символов' })
+  screenText?: string;
 
   @ApiPropertyOptional({ maxLength: 40 })
   @ValidateIf((dto: CreateNewsDto) => !!dto.linkUrl)
@@ -35,4 +49,12 @@ export class CreateNewsDto {
     { message: 'Нужна ссылка https://' },
   )
   linkUrl?: string;
+
+  @ApiPropertyOptional({
+    type: 'string',
+    format: 'binary',
+    description: 'Картинка jpeg/png/webp до 5 МБ',
+  })
+  @IsOptional()
+  image?: unknown;
 }

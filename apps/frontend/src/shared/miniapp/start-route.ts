@@ -23,6 +23,12 @@ const PLAIN: Record<string, string> = {
   stats: ROUTES.STATS,
   tpl: ROUTES.PROGRAM_TEMPLATES,
   mine: `${ROUTES.LIBRARY}?tab=mine`,
+  fasting: ROUTES.FASTING,
+  library: ROUTES.LIBRARY,
+  programs: ROUTES.PROGRAMS,
+  routines: ROUTES.STRETCH_ROUTINES,
+  me: ROUTES.ME,
+  support: ROUTES.ME_SUPPORT,
 }
 
 /** Маршрут по параметру запуска; неизвестный параметр — null, приложение откроется как обычно */

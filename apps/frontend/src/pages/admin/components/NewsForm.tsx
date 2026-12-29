@@ -1,17 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { newsSchema, type NewsValues, useSendNews, useTestNews } from '@sportbot/api/entities/news'
+import { NEWS_SCREEN_OPTIONS, newsSchema, type NewsValues, useSendNews, useTestNews } from '@sportbot/api/entities/news'
 import { SendIcon } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
 
 import { applyFieldErrors } from '@/shared/lib/form'
 import { ConfirmAction } from '@/shared/ui/kit/ConfirmAction'
 import { KeyButton } from '@/shared/ui/kit/KeyButton'
-import { Row, RowGroup } from '@/shared/ui/kit/RowGroup'
+import { SelectField } from '@/shared/ui/kit/SelectField'
 import { SoftButton } from '@/shared/ui/kit/SoftButton'
 import { SoftFieldBox, SoftInput, SoftTextarea } from '@/shared/ui/kit/SoftField'
-import { SoftSwitch } from '@/shared/ui/kit/SoftSwitch'
+import { SoftFileDrop } from '@/shared/ui/kit/SoftFileDrop'
 
-const EMPTY: NewsValues = { text: '', openApp: true, linkText: '', linkUrl: '' }
+const EMPTY: NewsValues = { text: '', screen: 'home', screenText: '', linkText: '', linkUrl: '', image: null }
 
 // Сообщение бота всем подписанным; сначала проба себе, рассылка — после подтверждения
 export const NewsForm = ({ audience }: { audience?: number }) => {
@@ -53,26 +53,46 @@ export const NewsForm = ({ audience }: { audience?: number }) => {
           <SoftTextarea {...register('text')} />
         </SoftFieldBox>
       </div>
-      <RowGroup>
-        <Row
-          title='Кнопка «Открыть приложение»'
-          htmlFor='news-open-app'
-          trail={
-            <Controller
-              control={control}
-              name='openApp'
-              render={({ field }) => (
-                <SoftSwitch
-                  id='news-open-app'
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              )}
-            />
-          }
-        />
-      </RowGroup>
       <div className='px-gutter flex flex-col gap-4'>
+        <Controller
+          control={control}
+          name='image'
+          render={({ field }) => (
+            <div className='flex flex-col gap-2'>
+              <SoftFileDrop
+                accept='image/jpeg,image/png,image/webp'
+                title={field.value?.name ?? 'Добавить картинку'}
+                hint={errors.image?.message ?? 'Необязательно, до 5 МБ'}
+                onFile={field.onChange}
+              />
+              {field.value && <SoftButton onClick={() => field.onChange(null)}>Убрать картинку</SoftButton>}
+            </div>
+          )}
+        />
+        <Controller
+          control={control}
+          name='screen'
+          render={({ field }) => (
+            <SoftFieldBox
+              label='Кнопка открывает'
+              error={errors.screen?.message}
+            >
+              <SelectField
+                ariaLabel='Кнопка открывает'
+                options={NEWS_SCREEN_OPTIONS}
+                value={field.value}
+                onValueChange={field.onChange}
+              />
+            </SoftFieldBox>
+          )}
+        />
+        <SoftFieldBox
+          label='Подпись этой кнопки'
+          hint='Пусто — «🚀 Открыть приложение»'
+          error={errors.screenText?.message}
+        >
+          <SoftInput {...register('screenText')} />
+        </SoftFieldBox>
         <SoftFieldBox
           label='Своя кнопка'
           hint='Необязательно: например, «Подписаться на канал»'

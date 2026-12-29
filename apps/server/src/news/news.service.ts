@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, Logger } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 import { PrismaService } from 'prisma/prisma.service';
+import * as path from 'path';
 
 import { appBtn, BotSender, btn, linkBtn, msg } from '@/bot';
 import { News } from '@/generated/prisma/client';
@@ -10,13 +11,17 @@ import {
   MessengerRegistry,
 } from '@/messengers';
 import { stampFields } from '@/sync/field-stamps';
+import { UploadService } from '@/upload/upload.service';
 
 import { CreateNewsDto } from './dto/create-news.dto';
-import { NEWS_BATCH, NEWS_OFF_PAYLOAD } from './news.constants';
+import { NEWS_BATCH, NEWS_OFF_PAYLOAD, NEWS_SCREENS } from './news.constants';
 
 const HISTORY_LIMIT = 20;
 
-type NewsContent = Pick<News, 'text' | 'openApp' | 'linkText' | 'linkUrl'>;
+type NewsContent = Pick<
+  News,
+  'text' | 'screen' | 'screenText' | 'linkText' | 'linkUrl'
+>;
 
 /**
  * Новости приложения: получателей фиксируем строками NewsDelivery при отправке, дальше тик
@@ -34,6 +39,7 @@ export class NewsService {
     private readonly prisma: PrismaService,
     private readonly sender: BotSender,
     private readonly registry: MessengerRegistry,
+    private readonly uploads: UploadService,
   ) {}
 
   public async audience() {
@@ -71,31 +77,39 @@ export class NewsService {
   }
 
   /** Проба: только самому администратору, в историю не попадает. */
-  public async test(userId: number, dto: CreateNewsDto) {
+  public async test(
+    userId: number,
+    dto: CreateNewsDto,
+    image?: Express.Multer.File,
+  ) {
+    if (image) this.uploads.verifyImageSignatureOrThrow(image);
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
     });
     const delivered = await this.sender.send(
       user,
-      this.message(this.content(dto)),
+      this.message(this.content(dto), image?.path),
     );
+    // Проба никуда не записывается — файл больше не нужен
+    if (image) this.uploads.discardTmpFile(image.path);
     if (!delivered)
       throw new ConflictException(
         'Боту некуда тебе написать: открой чат с ботом и нажми /start',
       );
   }
 
-  public async create(dto: CreateNewsDto) {
+  public async create(dto: CreateNewsDto, image?: Express.Multer.File) {
+    if (image) this.uploads.verifyImageSignatureOrThrow(image);
     if (this.creating) throw new ConflictException('Рассылка уже создаётся');
     this.creating = true;
     try {
-      await this.start(dto);
+      await this.start(dto, image);
     } finally {
       this.creating = false;
     }
   }
 
-  private async start(dto: CreateNewsDto) {
+  private async start(dto: CreateNewsDto, image?: Express.Multer.File) {
     // Вторая рассылка поверх идущей — почти всегда двойное нажатие
     if (await this.prisma.news.findFirst({ where: { finishedAt: null } }))
       throw new ConflictException('Предыдущая рассылка ещё идёт');
@@ -104,9 +118,12 @@ export class NewsService {
     const news = await this.prisma.news.create({
       data: {
         ...this.content(dto),
+        // Имя файла сервер уже выбрал в стейджинге, перенос — после записи в БД
+        imagePath: image ? `news/${image.filename}` : null,
         deliveries: { createMany: { data: ids.map((userId) => ({ userId })) } },
       },
     });
+    if (image) this.uploads.commitToCategory(image.path, 'news');
     this.logger.log(`Новость id=${news.id}: получателей ${ids.length}`);
   }
 
@@ -147,7 +164,12 @@ export class NewsService {
     });
     if (!batch.length) return this.finish(news.id);
 
-    const message = this.message(news);
+    const message = this.message(
+      news,
+      news.imagePath
+        ? path.join(this.uploads.uploadRoot, news.imagePath)
+        : undefined,
+    );
     for (const { userId, user } of batch) {
       const key = { newsId_userId: { newsId: news.id, userId } };
       // Пока шла рассылка, мог отписаться — это не «не дошло»
@@ -211,18 +233,26 @@ export class NewsService {
   private content(dto: CreateNewsDto): NewsContent {
     return {
       text: dto.text.trim(),
-      openApp: !!dto.openApp,
+      screen: dto.screen || null,
+      screenText: dto.screen ? dto.screenText?.trim() || null : null,
       linkText: dto.linkUrl ? (dto.linkText?.trim() ?? null) : null,
       linkUrl: dto.linkUrl || null,
     };
   }
 
-  private message(news: NewsContent): MessengerMessage {
+  private message(news: NewsContent, imagePath?: string): MessengerMessage {
     const rows: MessengerButton[][] = [];
-    if (news.openApp) rows.push([appBtn(undefined, '🚀 Открыть приложение')]);
+    if (news.screen)
+      rows.push([
+        appBtn(
+          NEWS_SCREENS[news.screen],
+          news.screenText ?? '🚀 Открыть приложение',
+        ),
+      ]);
     if (news.linkUrl && news.linkText)
       rows.push([linkBtn(news.linkText, news.linkUrl)]);
     rows.push([btn('🔕 Не присылать новости', NEWS_OFF_PAYLOAD)]);
-    return msg(news.text, rows);
+    const message = msg(news.text, rows);
+    return imagePath ? { ...message, image: { path: imagePath } } : message;
   }
 }

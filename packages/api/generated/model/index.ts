@@ -237,6 +237,7 @@ export * from './createLimitationDto';
 export * from './createLimitationResponseDto';
 export * from './createManualWorkoutDto';
 export * from './createNewsDto';
+export * from './createNewsDtoScreen';
 export * from './createOrganizationDto';
 export * from './createOrganizationDtoSettings';
 export * from './createProgramDto';

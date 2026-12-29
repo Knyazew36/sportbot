@@ -4,13 +4,21 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { CreateNewsDtoScreen } from './createNewsDtoScreen';
 
 export interface CreateNewsDto {
   /** @maxLength 3500 */
   text: string;
-  /** Кнопка «Открыть приложение» */
-  openApp?: boolean;
+  /** Экран приложения за кнопкой; нет — без кнопки */
+  screen?: CreateNewsDtoScreen;
+  /**
+     * Подпись кнопки экрана
+     * @maxLength 40
+     */
+  screenText?: string;
   /** @maxLength 40 */
   linkText?: string;
   linkUrl?: string;
+  /** Картинка jpeg/png/webp до 5 МБ */
+  image?: Blob | File;
 }

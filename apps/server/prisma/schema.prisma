@@ -1557,9 +1557,11 @@ model AppSettings {
 model News {
   id         Int       @id @default(autoincrement())
   text       String
-  openApp    Boolean   @default(false) /// кнопка «Открыть приложение»
+  screen     String? /// кнопка на экран приложения (news.constants.ts); null — без кнопки
+  screenText String?
   linkText   String? /// подпись кнопки-ссылки, вместе с linkUrl
   linkUrl    String?
+  imagePath  String? /// картинка относительно upload root (news/uuid.ext)
   createdAt  DateTime  @default(now())
   finishedAt DateTime? /// null — рассылка ещё идёт
 

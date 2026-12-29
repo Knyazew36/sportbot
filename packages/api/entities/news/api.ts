@@ -15,11 +15,12 @@ export const newsKeys = {
   audience: ['news', 'audience'] as const,
 }
 
-// Пустые поля кнопки-ссылки не отправляем
-const toDto = ({ text, openApp, linkText, linkUrl }: NewsValues): CreateNewsDto => ({
+// Пустые поля не отправляем
+const toDto = ({ text, screen, screenText, linkText, linkUrl, image }: NewsValues): CreateNewsDto => ({
   text,
-  openApp,
+  ...(screen ? { screen: screen as CreateNewsDto['screen'], screenText } : {}),
   ...(linkUrl ? { linkText, linkUrl } : {}),
+  ...(image ? { image } : {}),
 })
 
 /** Пока рассылка идёт, счётчики обновляются сами */
