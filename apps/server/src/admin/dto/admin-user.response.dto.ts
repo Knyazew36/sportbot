@@ -20,6 +20,13 @@ export class AdminUserResponseDto {
   })
   username: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Ссылка на профиль; только Telegram — в MAX по нику её нет',
+  })
+  telegramUrl: string | null;
+
   @ApiProperty()
   blocked: boolean;
 

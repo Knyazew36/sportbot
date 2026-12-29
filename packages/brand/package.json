@@ -9,7 +9,8 @@
     "./logo/*": "./logo/*"
   },
   "scripts": {
-    "export": "node scripts/export.mjs"
+    "export": "node scripts/export.mjs",
+    "banners": "node scripts/banners.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2"

@@ -1,0 +1,139 @@
+/* Общее для баннеров. Шрифты, цвета и голоса типографики — из ../telegram/base.css, здесь только раскладка */
+@import url('../telegram/base.css');
+
+/* Макет рисуем на 1080 по ширине; высоту задаёт шаблон */
+.banner {
+  position: relative;
+  width: 1080px;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+}
+.pad {
+  position: absolute;
+  inset: 80px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Подпись бренда: плитка и название */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.brand .tile {
+  width: 60px;
+  height: 60px;
+  border-width: 3px;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.brand .eyebrow {
+  font-size: 24px;
+  letter-spacing: 0.14em;
+}
+
+/* .poster из base.css сжимает строки до 0.88 — в две строки кириллица (Й, Ё, Д) наезжает. Для Ё нужно ещё больше: --lh */
+.banner h1 {
+  line-height: var(--lh, 1.04);
+}
+
+.text {
+  text-wrap: balance;
+  font-size: 38px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+/* Циферблат: деления и подпись внутри */
+.dial {
+  position: relative;
+}
+.dial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dial line.on,
+.dial line.head {
+  stroke: var(--blue);
+}
+.dial line.off {
+  stroke: color-mix(in oklab, var(--ink) 16%, transparent);
+}
+.dial .inside {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Телефон: чёрная рамка экрана, тонкий обод корпуса, кнопки, вырез с камерой. Экран — шаблон из screens/
+   или скриншот 390×844. Размер задаёт шаблон через transform, цвет обода — --edge.
+   Центр экрана в кадре: left + 209 × scale; экранная точка (x, y) — left + (14 + x) × scale, top + (14 + y) × scale */
+.phone {
+  position: absolute;
+  width: 418px;
+  height: 872px;
+  padding: 14px;
+  border: 0;
+  border-radius: 68px;
+  background: #000;
+  box-shadow:
+    0 0 0 2px #000,
+    0 0 0 5px var(--edge, #3a3a3a);
+  overflow: visible;
+  transform-origin: top left;
+}
+.phone iframe,
+.phone img {
+  position: relative;
+  display: block;
+  width: 390px;
+  height: 844px;
+  border: 0;
+  border-radius: 54px;
+}
+/* Кнопки: действие и громкость слева, питание справа. Один брусок и его копии тенью */
+.phone::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  top: 150px;
+  width: 4px;
+  height: 26px;
+  border-radius: 2px;
+  background: var(--edge, #3a3a3a);
+  box-shadow:
+    0 58px 0 var(--edge, #3a3a3a),
+    0 84px 0 var(--edge, #3a3a3a),
+    0 124px 0 var(--edge, #3a3a3a),
+    0 150px 0 var(--edge, #3a3a3a),
+    432px 96px 0 var(--edge, #3a3a3a),
+    432px 122px 0 var(--edge, #3a3a3a),
+    432px 148px 0 var(--edge, #3a3a3a);
+}
+.phone::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 25px;
+  width: 100px;
+  height: 29px;
+  margin-left: -50px;
+  border-radius: 99px;
+  background: radial-gradient(circle at 76px 50%, #18223a 0 4px, #000 5px);
+}
+
+/* Пилюля: подпись или цифра рядом с телефоном */
+.pill {
+  position: absolute;
+  padding: 18px 40px 22px;
+  border-radius: 99px;
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}

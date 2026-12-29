@@ -1,4 +1,4 @@
-import { formatFastDuration } from '@sportbot/api/entities/fasting';
+import { eatingStart, formatFastDuration } from '@sportbot/api/entities/fasting';
 import { activePauseOf } from '@sportbot/api/lib/day';
 import { addDays, localToday } from '@sportbot/api/lib/time';
 
@@ -27,7 +27,7 @@ export const readFastingReminders = (db: LocalDb, now = new Date()): FastingRemi
   const today = localToday(timeZone, now);
   if (activePauseOf(db.select().from(pauses).all(), today)) return [];
 
-  const { fastStart, fastMinutes, remindBefore, remindGoal } = fasting.settings;
+  const { fastStart, fastMinutes, remindBefore, remindStart, remindGoal } = fasting.settings;
   const planned: FastingReminder[] = [];
   const add = (key: string, at: Date, body: string) => {
     if (at > now) planned.push({ id: `${FAST_PREFIX}${key}`, at, title: FAST_TITLE, body });
@@ -44,8 +44,14 @@ export const readFastingReminders = (db: LocalDb, now = new Date()): FastingRemi
         new Date(startAt - remindBefore * MINUTE_MS),
         `Окно еды закрывается в ${fastStart}. Дальше ${formatFastDuration(fastMinutes)} без еды.`,
       );
-    // Отрезок попросили не считать — поздравлять не с чем
+    // Отрезок попросили не считать — ни о начале, ни о конце не пишем
     const skipped = fasting.fasts.some((f) => f.skipped && Math.abs(Date.parse(f.startedAt) - startAt) < MINUTE_MS);
+    if (remindStart && !skipped)
+      add(
+        `start:${date}`,
+        new Date(startAt),
+        `Период без еды начался: ${formatFastDuration(fastMinutes)}. Есть снова можно с ${eatingStart(fastStart, fastMinutes)}.`,
+      );
     if (remindGoal && !skipped)
       add(
         `goal:${date}`,

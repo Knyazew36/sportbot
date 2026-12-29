@@ -15,6 +15,7 @@ export interface FastingSettingsResponseDto {
   fastMinutes: number;
   /** За сколько минут до конца окна еды напомнить; 0 — не надо */
   remindBefore: number;
+  remindStart: boolean;
   /** Написать, когда цель взята */
   remindGoal: boolean;
   streakMode: FastingStreakMode;

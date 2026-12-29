@@ -19,6 +19,10 @@ description: Фирменный стиль Спортбота — цвета, ш
 - В видео подключай `@sportbot/brand/tokens.json`, а не копируй значения.
 - Форматы видео — `video` в `tokens.json`.
 
+## Баннеры
+
+Картинки для групп, постов и акций — скилл `banner` (`packages/brand/banners`, HTML → PNG).
+
 ## Видео
 
 Шаблоны — `apps/video` (Remotion). Ролики — вставки в чужой монтаж, без звука.

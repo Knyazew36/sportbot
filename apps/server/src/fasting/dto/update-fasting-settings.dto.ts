@@ -51,6 +51,13 @@ export class UpdateFastingSettingsDto {
   @IsIn(FAST_REMIND_BEFORE, { message: 'Выбери время напоминания из списка' })
   remindBefore?: number;
 
+  @ApiPropertyOptional({
+    description: 'Написать, когда начался период без еды',
+  })
+  @IsOptional()
+  @IsBoolean()
+  remindStart?: boolean;
+
   @ApiPropertyOptional({ description: 'Написать, когда цель взята' })
   @IsOptional()
   @IsBoolean()

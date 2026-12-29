@@ -37,6 +37,7 @@ export interface SyncProfileRowDto {
   /** Напомнить до конца окна еды, мин; 0 — нет */
   fastRemindBefore: number;
   fastRemindGoal: boolean;
+  fastRemindStart: boolean;
   fastStreakMode: FastingStreakMode;
   /** Дней в неделю для серии WEEKLY */
   fastWeeklyGoal: number;

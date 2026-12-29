@@ -1,8 +1,12 @@
 import type { AdminUserDetail } from '@sportbot/api/entities/admin'
+import type { ReactNode } from 'react'
+
 import { formatDate, formatDateTime, NO_DATA } from '@/shared/lib/format'
 import { WEEKDAYS } from '@/shared/lib/weekdays'
 import { FactList, FactRow } from '@/shared/ui/kit/FactRow'
 import { Tile } from '@/shared/ui/kit/Tile'
+
+import { ProfileLink } from './ProfileLink'
 
 const GENDER = { MALE: 'мужской', FEMALE: 'женский' } as const
 
@@ -14,11 +18,25 @@ const days = (values: number[]) =>
 
 // Профиль строками «поле — значение»: всё, о чём спрашивают в поддержке
 export const UserProfile = ({ user }: { user: AdminUserDetail }) => {
-  const rows: [string, string | number][] = [
+  const rows: [string, ReactNode][] = [
     ['id', user.id],
     ['Telegram id', user.telegramId ?? NO_DATA],
     ['MAX id', user.maxId ?? NO_DATA],
-    ['Ник', user.username ? `@${user.username}` : NO_DATA],
+    [
+      'Ник',
+      user.telegramUrl ? (
+        <ProfileLink
+          key='nick'
+          href={user.telegramUrl}
+        >
+          @{user.username}
+        </ProfileLink>
+      ) : user.username ? (
+        `@${user.username}`
+      ) : (
+        NO_DATA
+      ),
+    ],
     ['Пришёл', formatDateTime(user.createdAt)],
     ['Прошёл настройку', user.onboardedAt ? formatDate(user.onboardedAt) : 'нет'],
     ['Часовой пояс', user.timeZone],

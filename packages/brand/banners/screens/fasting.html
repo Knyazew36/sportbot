@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../telegram/base.css" />
+    <style>
+      /* Экран голодания для мокапа, 390×844. Повторяет apps/frontend/src/pages/fasting: значения радиусов и цветов
+         сняты с global.css. Параметры: ?theme=dark, ?phase=eating. Для чистовых баннеров заменить настоящим скриншотом */
+      :root {
+        --fast: #6a3df0;
+        --go: #15803d;
+      }
+      :root.dark {
+        --paper: #070d1a;
+        --sheet: #0c1527;
+        --ink: #fff8f1;
+        --rule: #1b2740;
+        --fast: #a78bfa;
+        --go: #4ade80;
+      }
+      body {
+        width: 390px;
+        height: 844px;
+      }
+      .status {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 19px;
+        display: flex;
+        justify-content: space-between;
+        padding: 0 34px 0 44px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .status i {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .status i::before {
+        content: '';
+        width: 17px;
+        height: 11px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--ink) 3px, transparent 3px 5px, var(--ink) 5px 8px, transparent 8px 10px, var(--ink) 10px 13px, transparent 13px 15px, var(--ink) 15px);
+        clip-path: polygon(0 60%, 18% 60%, 18% 40%, 47% 40%, 47% 20%, 76% 20%, 76% 0, 100% 0, 100% 100%, 0 100%);
+      }
+      .status i::after {
+        content: '';
+        width: 25px;
+        height: 12px;
+        border-radius: 4px;
+        background: var(--ink);
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 58px 12px 8px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .round {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: color-mix(in oklab, var(--ink) 7%, transparent);
+        display: grid;
+        place-items: center;
+      }
+      .round svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .home {
+        position: absolute;
+        left: 50%;
+        bottom: 8px;
+        width: 134px;
+        height: 5px;
+        margin-left: -67px;
+        border-radius: 99px;
+        background: var(--ink);
+      }
+      .hero {
+        margin: 12px 12px 0;
+        padding: 20px;
+        border-radius: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        background: var(--fast);
+        color: var(--paper);
+      }
+      .eating .hero {
+        background: var(--sheet);
+        color: var(--ink);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .chip {
+        padding: 6px 12px;
+        border-radius: 99px;
+        font-size: 12px;
+        background: color-mix(in oklab, currentColor 15%, transparent);
+      }
+      .dial {
+        position: relative;
+        width: 300px;
+        height: 300px;
+        margin: 0 auto;
+      }
+      .dial svg {
+        width: 100%;
+        height: 100%;
+      }
+      .dial line.on,
+      .dial line.head {
+        stroke: currentColor;
+      }
+      .dial line.off {
+        stroke: color-mix(in oklab, currentColor 30%, transparent);
+      }
+      .eating .dial line.on,
+      .eating .dial line.head {
+        stroke: var(--go);
+      }
+      .eating .dial line.off {
+        stroke: var(--rule);
+      }
+      .inside {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .inside p {
+        font-size: 14px;
+        opacity: 0.7;
+      }
+      .inside b {
+        font-family: 'Oswald', sans-serif;
+        font-size: 72px;
+        line-height: 1;
+      }
+      .inside b small {
+        font-size: 30px;
+        opacity: 0.6;
+        margin-left: 4px;
+      }
+      .inside span {
+        font-size: 16px;
+        font-weight: 500;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .stats div {
+        padding: 12px;
+        border-radius: 18px;
+        background: color-mix(in oklab, currentColor 10%, transparent);
+      }
+      .stats b {
+        display: block;
+        font-family: 'Oswald', sans-serif;
+        font-size: 26px;
+        line-height: 1;
+      }
+      .stats span {
+        display: block;
+        margin-top: 8px;
+        font-size: 11px;
+        opacity: 0.6;
+      }
+      .note {
+        font-size: 14px;
+        text-align: center;
+        opacity: 0.7;
+      }
+      .soft {
+        padding: 8px 14px;
+        border-radius: 99px;
+        font-size: 13px;
+        font-weight: 600;
+        background: color-mix(in oklab, currentColor 15%, transparent);
+        white-space: nowrap;
+      }
+      .tile {
+        margin: 24px 12px 0;
+        padding: 16px;
+        border: 0;
+        box-shadow: none;
+        border-radius: 22px;
+        background: var(--sheet);
+      }
+      .tile h2 {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      .tile .row span {
+        font-size: 12px;
+        opacity: 0.55;
+      }
+      .week {
+        margin-top: 16px;
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        justify-items: center;
+        gap: 6px 0;
+        font-size: 11px;
+      }
+      .week em {
+        font-style: normal;
+        opacity: 0.55;
+      }
+      .week i {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-style: normal;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .week i.done {
+        background: var(--fast);
+        color: var(--paper);
+      }
+      .week i.today {
+        border: 2px solid var(--fast);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="status"><span data-fasting>23:30</span><span data-eating>16:18</span><i></i></div>
+    <div class="bar">
+      <span class="round"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg></span>
+      <span>Интервальное голодание</span>
+      <span class="round"
+        ><svg viewBox="0 0 24 24"><path d="M21 5H14M10 5H3M21 12H12M8 12H3M21 19H16M12 19H3M14 3v4M8 10v4M16 17v4" /></svg
+      ></span>
+    </div>
+    <section class="hero">
+      <div class="row"><span class="chip">Режим 16:8</span><span data-fasting>Есть нельзя</span><span data-eating>Окно еды</span></div>
+      <div class="dial">
+        <svg data-dial data-from="0" data-to="0.22" data-head="0.22"></svg>
+        <div class="inside">
+          <p data-fasting>не ешь ещё</p>
+          <p data-eating>можно есть ещё</p>
+          <b data-fasting>12:29<small>46</small></b>
+          <b data-eating>3:42<small>08</small></b>
+          <span data-fasting>до 12:00</span>
+          <span data-eating>до 20:00</span>
+        </div>
+      </div>
+      <div class="stats" data-fasting>
+        <div><b>20:00</b><span>Начало</span></div>
+        <div><b>12:00</b><span>Можно есть</span></div>
+        <div><b>3:30</b><span>Прошло</span></div>
+      </div>
+      <p class="note" data-eating>Окно с 12:00 до 20:00. Потом 16 ч без еды</p>
+      <div class="row">
+        <span data-fasting>Засчитается сам в 12:00</span><span data-eating>Прошлый отрезок засчитан</span
+        ><span class="soft">Не считать</span>
+      </div>
+    </section>
+    <section class="tile">
+      <div class="row">
+        <h2>Эта неделя</h2>
+        <span>засчитано: 5</span>
+      </div>
+      <div class="week">
+        <em>Пн</em><em>Вт</em><em>Ср</em><em>Чт</em><em>Пт</em><em>Сб</em><em>Вс</em>
+        <i class="done">✓</i><i class="done">✓</i><i class="done">✓</i><i class="done">✓</i><i class="done">✓</i
+        ><i class="today">27</i><i>28</i>
+      </div>
+    </section>
+    <div class="home"></div>
+    <script>
+      const query = new URLSearchParams(location.search)
+      const eating = query.get('phase') === 'eating'
+      if (query.get('theme') === 'dark') document.documentElement.classList.add('dark')
+      if (eating) {
+        document.body.classList.add('eating')
+        const dial = document.querySelector('svg[data-dial]')
+        dial.dataset.to = dial.dataset.head = '0.54'
+      }
+      for (const el of document.querySelectorAll(eating ? '[data-fasting]' : '[data-eating]')) el.remove()
+    </script>
+    <script src="../dial.js"></script>
+  </body>
+</html>

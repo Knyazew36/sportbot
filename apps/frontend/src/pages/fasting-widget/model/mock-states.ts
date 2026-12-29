@@ -13,6 +13,7 @@ const SETTINGS: FastingSettings = {
   fastStart: '20:00',
   fastMinutes: 16 * 60,
   remindBefore: 30,
+  remindStart: true,
   remindGoal: true,
   streakMode: 'DAILY',
   weeklyGoal: 5,

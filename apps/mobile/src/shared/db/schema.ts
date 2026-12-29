@@ -57,6 +57,7 @@ export const profile = sqliteTable('profile', {
   fastMinutes: integer('fastMinutes').notNull().default(960),
   fastRemindBefore: integer('fastRemindBefore').notNull().default(30),
   fastRemindGoal: bool('fastRemindGoal').notNull().default(true),
+  fastRemindStart: bool('fastRemindStart').notNull().default(true),
   fastStreakMode: text('fastStreakMode').$type<FastingStreakMode>().notNull().default('WEEKLY'),
   fastWeeklyGoal: integer('fastWeeklyGoal').notNull().default(5),
   fastDisclaimerAcceptedAt: text('fastDisclaimerAcceptedAt'),

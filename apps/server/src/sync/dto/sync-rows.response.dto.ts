@@ -87,6 +87,9 @@ export class SyncProfileRowDto {
   @ApiProperty()
   fastRemindGoal: boolean;
 
+  @ApiProperty()
+  fastRemindStart: boolean;
+
   @ApiProperty({ enum: FastingStreakMode, enumName: 'FastingStreakMode' })
   fastStreakMode: FastingStreakMode;
 

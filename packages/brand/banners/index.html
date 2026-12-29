@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>Баннеры — подбор стиля</title>
+    <style>
+      /* Витрина для выбора стиля: живые шаблоны в уменьшенных рамках. Открывать файлом в Chrome */
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #2a2a2e;
+        color: #f2f2f2;
+        font: 15px/1.4 system-ui, sans-serif;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 22px;
+      }
+      p {
+        margin: 0 0 28px;
+        opacity: 0.7;
+      }
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 32px;
+      }
+      figure {
+        margin: 0;
+      }
+      .frame {
+        display: block;
+        overflow: hidden;
+        background: #000;
+      }
+      iframe {
+        border: 0;
+        transform: scale(0.4);
+        transform-origin: top left;
+        pointer-events: none;
+      }
+      figcaption {
+        margin-top: 10px;
+      }
+      figcaption b {
+        font-size: 17px;
+      }
+      figcaption span {
+        display: block;
+        opacity: 0.7;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Баннеры: интервальное голодание</h1>
+    <p>Клик по кадру открывает его в полном размере. Называй стиль по имени.</p>
+    <div class="grid" id="grid"></div>
+    <script>
+      const path = file => (file.includes('.html') ? file : `${file}.html`)
+      // [файл, имя, подпись, ширина, высота]
+      const items = [
+        ['flood', 'Заливка', '1080×1350', 1080, 1350],
+        ['plain', 'Без фона', '1080×1350', 1080, 1350],
+        ['flood-4x3', 'Заливка 4:3', '2880×2160', 1440, 1080],
+        ['plain-4x3', 'Без фона 4:3', '2880×2160', 1440, 1080],
+      ]
+      document.getElementById('grid').innerHTML = items
+        .map(
+          ([file, name, note, w, h]) => `
+        <figure>
+          <a class="frame" style="width:${w * 0.4}px;height:${h * 0.4}px" href="fasting/${path(file)}" target="_blank">
+            <iframe style="width:${w}px;height:${h}px" src="fasting/${path(file)}"></iframe>
+          </a>
+          <figcaption><b>${name}</b><span>${note}</span></figcaption>
+        </figure>`,
+        )
+        .join('')
+    </script>
+  </body>
+</html>

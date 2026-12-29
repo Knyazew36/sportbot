@@ -7,7 +7,7 @@ import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle'
 
 const POINTS = [
   { icon: TimerIcon, title: 'Расписание', meta: 'Видно, можно ли сейчас есть и сколько осталось' },
-  { icon: BellRingIcon, title: 'Напоминания', meta: 'Перед концом окна еды и когда снова можно есть' },
+  { icon: BellRingIcon, title: 'Напоминания', meta: 'Перед концом окна еды, в начале без еды и когда снова можно есть' },
   { icon: FlameIcon, title: 'Серия', meta: 'Каждый день или столько дней в неделю, сколько выберешь' },
 ]
 

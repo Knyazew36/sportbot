@@ -15,6 +15,7 @@ export const readFasting = (db: Pick<LocalDb, 'select'>): Fasting | null => {
       fastStart: row.fastStart,
       fastMinutes: row.fastMinutes,
       remindBefore: row.fastRemindBefore,
+      remindStart: row.fastRemindStart,
       remindGoal: row.fastRemindGoal,
       streakMode: row.fastStreakMode,
       weeklyGoal: row.fastWeeklyGoal,

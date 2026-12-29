@@ -175,6 +175,7 @@ export class SyncPullService {
         fastMinutes: profile.fastMinutes,
         fastRemindBefore: profile.fastRemindBefore,
         fastRemindGoal: profile.fastRemindGoal,
+        fastRemindStart: profile.fastRemindStart,
         fastStreakMode: profile.fastStreakMode,
         fastWeeklyGoal: profile.fastWeeklyGoal,
         fastDisclaimerAcceptedAt: timeOrNull(profile.fastDisclaimerAcceptedAt),

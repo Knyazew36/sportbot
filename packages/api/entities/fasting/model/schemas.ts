@@ -16,6 +16,7 @@ export const fastingSetupSchema = z
         .max(FAST_MAX_MINUTES, 'Голод — до 23 часов'),
     }),
     remindBefore: z.number().int().min(0).max(120),
+    remindStart: z.boolean(),
     remindGoal: z.boolean(),
     streakMode: z.enum(['DAILY', 'WEEKLY']),
     weeklyGoal: z.number().int().min(1).max(6),

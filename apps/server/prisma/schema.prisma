@@ -494,11 +494,13 @@ model SportProfile {
   fastMinutes              Int               @default(960) /// цель без еды, мин: 720..1380
   fastRemindBefore         Int               @default(30) /// за сколько минут до конца окна еды напомнить; 0 — не надо
   fastRemindGoal           Boolean           @default(true) /// написать, когда цель взята
+  fastRemindStart          Boolean           @default(true) /// написать, когда начался период без еды
   fastStreakMode           FastingStreakMode @default(WEEKLY)
   fastWeeklyGoal           Int               @default(5) /// дней в неделю для серии WEEKLY, 1..6
   fastDisclaimerAcceptedAt DateTime? /// «не совет врача» показываем до первого включения
   fastRemindedOn           DateTime?         @db.Date /// день, за который напоминание о конце окна еды уже ушло
   fastGoalRemindedAt       DateTime? /// когда ушло последнее «можно есть»
+  fastStartRemindedAt      DateTime? /// когда ушло последнее «период без еды начался»
   /// Начало цикла (момент fastStart), для которого автостарт уже решён: повторно за цикл не стартуем,
   /// даже если запись удалили или закончили раньше
   fastAutoStartedAt        DateTime?

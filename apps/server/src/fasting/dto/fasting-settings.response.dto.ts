@@ -21,6 +21,9 @@ export class FastingSettingsResponseDto {
   })
   remindBefore: number;
 
+  @ApiProperty()
+  remindStart: boolean;
+
   @ApiProperty({ description: 'Написать, когда цель взята' })
   remindGoal: boolean;
 

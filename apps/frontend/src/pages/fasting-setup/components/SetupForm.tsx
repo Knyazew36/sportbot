@@ -41,6 +41,7 @@ export const SetupForm = ({ settings }: { settings: FastingSettings }) => {
     defaultValues: {
       window: { start: settings.fastStart, minutes: settings.fastMinutes },
       remindBefore: settings.remindBefore,
+      remindStart: settings.remindStart,
       remindGoal: settings.remindGoal,
       streakMode: settings.streakMode,
       weeklyGoal: settings.weeklyGoal,
@@ -101,6 +102,24 @@ export const SetupForm = ({ settings }: { settings: FastingSettings }) => {
               )}
             />
           </Row>
+          <Controller
+            control={control}
+            name='remindStart'
+            render={({ field }) => (
+              <Row
+                title='Начало без еды'
+                meta='Когда пора перестать есть'
+                htmlFor='remind-start'
+                trail={
+                  <SoftSwitch
+                    id='remind-start'
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                }
+              />
+            )}
+          />
           <Controller
             control={control}
             name='remindGoal'

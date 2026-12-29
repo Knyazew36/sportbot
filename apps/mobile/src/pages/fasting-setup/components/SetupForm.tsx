@@ -68,6 +68,25 @@ export const SetupForm = ({ settings, flow }: SetupFormProps) => {
           </Row>
           <Controller
             control={control}
+            name='remindStart'
+            render={({ field }) => (
+              <Row
+                title='Начало без еды'
+                meta='Когда пора перестать есть'
+                onPress={() => field.onChange(!field.value)}
+                trail={
+                  <SoftSwitch
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    accessibilityLabel='Напомнить о начале периода без еды'
+                    className={field.value ? 'bg-sb-fast' : undefined}
+                  />
+                }
+              />
+            )}
+          />
+          <Controller
+            control={control}
             name='remindGoal'
             render={({ field }) => (
               <Row

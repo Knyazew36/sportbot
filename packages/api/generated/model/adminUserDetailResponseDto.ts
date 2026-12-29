@@ -20,6 +20,11 @@ export interface AdminUserDetailResponseDto {
      * @nullable
      */
   username: string | null;
+  /**
+     * Ссылка на профиль; только Telegram — в MAX по нику её нет
+     * @nullable
+     */
+  telegramUrl: string | null;
   blocked: boolean;
   /** Первый запуск пройден */
   onboarded: boolean;

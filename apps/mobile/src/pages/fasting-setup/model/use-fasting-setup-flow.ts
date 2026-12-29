@@ -27,6 +27,7 @@ export const useFastingSetupFlow = (settings: FastingSettings) => {
     defaultValues: {
       window: { start: settings.fastStart, minutes: settings.fastMinutes },
       remindBefore: settings.remindBefore,
+      remindStart: settings.remindStart,
       remindGoal: settings.remindGoal,
       streakMode: settings.streakMode,
       weeklyGoal: settings.weeklyGoal,

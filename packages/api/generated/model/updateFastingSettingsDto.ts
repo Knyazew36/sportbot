@@ -15,6 +15,8 @@ export interface UpdateFastingSettingsDto {
   fastMinutes?: number;
   /** За сколько минут до конца окна еды напомнить: 0, 15, 30, 60; 0 — не надо */
   remindBefore?: number;
+  /** Написать, когда начался период без еды */
+  remindStart?: boolean;
   /** Написать, когда цель взята */
   remindGoal?: boolean;
   streakMode?: FastingStreakMode;

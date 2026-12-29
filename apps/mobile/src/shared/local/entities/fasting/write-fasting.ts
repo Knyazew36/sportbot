@@ -18,6 +18,7 @@ const COLUMNS = {
   fastStart: 'fastStart',
   fastMinutes: 'fastMinutes',
   remindBefore: 'fastRemindBefore',
+  remindStart: 'fastRemindStart',
   remindGoal: 'fastRemindGoal',
   streakMode: 'fastStreakMode',
   weeklyGoal: 'fastWeeklyGoal',

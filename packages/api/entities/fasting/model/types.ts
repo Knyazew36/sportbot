@@ -11,6 +11,8 @@ export type FastingSettings = {
   fastMinutes: number
   /** За сколько минут до конца окна еды напомнить; 0 — не напоминать */
   remindBefore: number
+  /** Написать, когда начался период без еды */
+  remindStart: boolean
   /** Сообщить, когда цель достигнута */
   remindGoal: boolean
   streakMode: FastingStreakMode

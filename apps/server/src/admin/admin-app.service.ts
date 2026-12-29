@@ -96,6 +96,12 @@ const username = (data: unknown): string | null => {
   return typeof value === 'string' ? value : null;
 };
 
+/** MAX личный профиль по нику не открывает, поэтому ссылка только на Telegram. */
+const telegramUrl = (data: unknown): string | null => {
+  const nick = username(data);
+  return nick ? `https://t.me/${nick}` : null;
+};
+
 /** Админ спортбота в Mini App (frontend-tz, 14): модерация, жалобы, пользователи, импорт. */
 @Injectable()
 export class AdminAppService {
@@ -390,6 +396,7 @@ export class AdminAppService {
       telegramId: u.telegramId,
       maxId: u.maxId,
       username: username(u.telegramData) ?? username(u.maxData),
+      telegramUrl: telegramUrl(u.telegramData),
       blocked,
       onboarded: !!u.sportProfile?.onboardedAt,
       isAdmin: isAdmin(u),
