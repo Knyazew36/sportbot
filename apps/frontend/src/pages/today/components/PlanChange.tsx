@@ -26,7 +26,7 @@ export const PlanChange = ({ canPick, onOpenOther, onSkip }: PlanChangeProps) =>
       </SoftButton>
       <ConfirmAction
         title='Сегодня не будешь?'
-        description='Запишу пропуск. Бот про сегодняшний день больше не спросит.'
+        description='Запишу пропуск'
         confirmLabel='Записать пропуск'
         confirmVariant='default'
         onConfirm={onSkip}
