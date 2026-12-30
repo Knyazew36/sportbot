@@ -40,7 +40,7 @@ const TodayPage = () => {
   const finishQueued = useFinishQueued(today.data?.workout?.id);
 
   return (
-    <Screen onRefresh={() => void today.refetch()} refreshing={today.isRefetching} className="gap-6 pt-4">
+    <Screen refreshable className="gap-6 pt-4">
       <SessionExpiredBanner />
       <UpdateBanner />
       <SoftQueryState query={today} loading={<TodaySkeleton />}>

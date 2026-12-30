@@ -7,6 +7,7 @@ import { withUniwind } from 'uniwind';
 
 import { useScreenFocused } from '@/shared/lib/hooks/use-screen-focused';
 import { cn } from '@/shared/lib/utils';
+import { useRefresh } from '@/shared/sync/use-refresh';
 import { CONTENT_MAX_WIDTH } from '@/shared/theme/tokens';
 
 import { Glass } from './Glass';
@@ -37,8 +38,7 @@ type ScreenProps<T> = {
   /** Экран без нижнего меню (тренировка, онбординг): низ отступает от жестовой полосы сам */
   fullscreen?: boolean;
   /** Потянуть вниз — обновить данные экрана */
-  onRefresh?: () => void;
-  refreshing?: boolean;
+  refreshable?: boolean;
   /** Раскладка контента: отступы, gap */
   className?: string;
 };
@@ -55,12 +55,12 @@ export const Screen = <T,>({
   scroll = true,
   list,
   fullscreen,
-  onRefresh,
-  refreshing = false,
+  refreshable,
   className,
 }: ScreenProps<T>) => {
   const insets = useSafeAreaInsets();
   const { navHeight, registerNavTarget } = useScreenChrome();
+  const { refreshing, refresh } = useRefresh();
   const focused = useScreenFocused();
   const target: BlurTarget = useRef(null);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -95,10 +95,10 @@ export const Screen = <T,>({
     keyboardShouldPersistTaps: 'handled' as const,
     // На разделах меню ползунок скрыт; на вложенных экранах остаётся
     showsVerticalScrollIndicator: !registerNavTarget,
-    refreshControl: onRefresh ? (
+    refreshControl: refreshable ? (
       <RefreshControl
         refreshing={refreshing}
-        onRefresh={onRefresh}
+        onRefresh={refresh}
         progressViewOffset={top}
         tintColorClassName="accent-primary"
         colorsClassName="accent-primary"

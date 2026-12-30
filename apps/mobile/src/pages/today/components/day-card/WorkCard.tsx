@@ -51,6 +51,7 @@ export const WorkCard = ({ workout }: { workout: NonNullable<DayToday['workout']
               : 'Тренировка удалится, очередь тренировок не сдвинется.'
           }
           confirmLabel="Отменить тренировку"
+          quiet
           onConfirm={() => discard.mutateAsync(workout.id)}
         >
           Отменить тренировку

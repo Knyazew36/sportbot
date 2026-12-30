@@ -21,7 +21,7 @@ const ProgramsPage = () => {
   const guest = useIsGuest();
 
   return (
-    <Screen className="gap-6 pt-4">
+    <Screen refreshable className="gap-6 pt-4">
       <ScreenTitle title="Программы" />
       <SoftQueryState query={programs} loading={<ProgramsSkeleton />}>
         {(list) => {

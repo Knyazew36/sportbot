@@ -38,6 +38,7 @@ const StatsExercisePage = () => {
 
   return (
     <Screen
+      refreshable
       header={
         <SoftTopBar
           onBack={() => router.dismissTo(statsHome(userId, period))}

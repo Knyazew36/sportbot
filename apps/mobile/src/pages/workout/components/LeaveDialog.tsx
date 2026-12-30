@@ -75,7 +75,7 @@ export const LeaveDialog = ({ open, onClose, onMinimize, onFinish, onDiscard, ..
               Завершить
             </SoftButton>
           ) : (
-            <SoftButton variant="danger" size="lg" loading={pending} onPress={discard}>
+            <SoftButton variant="danger" size="lg" disabled={pending} onPress={discard}>
               Отменить тренировку
             </SoftButton>
           )}

@@ -20,7 +20,7 @@ const StretchRoutinesPage = () => {
   return (
     <SoftQueryScreen query={routines} fullscreen header={header}>
       {(data) => (
-        <Screen fullscreen header={header} className="gap-4 pt-2">
+        <Screen refreshable fullscreen header={header} className="gap-4 pt-2">
           <ScreenTitle title="Комплексы растяжек" />
           <View className="px-gutter">
             <RowGroup>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { Send } from 'lucide-react-native';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
 import { TabView } from 'react-native-tab-view';
 
 import {
@@ -15,6 +15,7 @@ import {
 } from '@sportbot/api/entities/catalog';
 import { routeHref, ROUTES } from '@/shared/config/routes';
 import { formatDate } from '@/shared/lib/format';
+import { useRefresh } from '@/shared/sync/use-refresh';
 import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
@@ -46,9 +47,21 @@ const entryPath = (e: MyEntry) => {
 const EntriesList = ({ kind }: { kind: CatalogKind }) => {
   const entries = useMyEntries(kind);
   const publish = usePublishEntry();
+  const { refreshing, refresh } = useRefresh();
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="px-gutter gap-4 pt-4 pb-8">
+    <ScrollView
+      className="flex-1"
+      contentContainerClassName="px-gutter gap-4 pt-4 pb-8"
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={refresh}
+          tintColorClassName="accent-primary"
+          colorsClassName="accent-primary"
+        />
+      }
+    >
       <SoftQueryState
         query={entries}
         className=""

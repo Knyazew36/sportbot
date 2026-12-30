@@ -19,6 +19,7 @@ const GuestTemplatesPage = () => {
 
   return (
     <Screen
+      refreshable
       fullscreen
       header={
         <SoftTopBar

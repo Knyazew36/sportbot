@@ -6,7 +6,7 @@
   android:layout_width="match_parent"
   android:layout_height="match_parent"
   android:orientation="vertical"
-  android:padding="14dp">
+  android:padding="12dp">
 
   <ImageView
     android:id="@+id/fasting_widget_ring"
@@ -31,7 +31,7 @@
     android:maxLines="1"
     android:text="Голодание"
     android:textColor="?attr/fastingWidgetText"
-    android:textSize="11sp" />
+    android:textSize="13sp" />
   <TextView
     android:id="@+id/fasting_widget_value"
     android:layout_width="match_parent"
@@ -41,7 +41,7 @@
     android:maxLines="1"
     android:text="16:8"
     android:textColor="?attr/fastingWidgetText"
-    android:textSize="30sp"
+    android:textSize="32sp"
     android:textStyle="bold" />
   <TextView
     android:id="@+id/fasting_widget_note"
@@ -52,5 +52,5 @@
     android:maxLines="1"
     android:text="Настроить окно еды"
     android:textColor="?attr/fastingWidgetText"
-    android:textSize="11sp" />
+    android:textSize="13sp" />
 </LinearLayout>

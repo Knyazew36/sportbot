@@ -39,6 +39,7 @@ const LibraryPage = () => {
 
   return (
     <Screen
+      refreshable
       list={catalog.list}
       header={
         <View className="gap-4 pt-4 pb-3">

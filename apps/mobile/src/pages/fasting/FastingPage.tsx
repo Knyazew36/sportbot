@@ -15,6 +15,7 @@ const FastingPage = () => {
 
   return (
     <Screen
+      refreshable
       fullscreen
       header={
         <SoftTopBar

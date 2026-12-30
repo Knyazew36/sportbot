@@ -16,19 +16,13 @@ import { track } from './timeline';
 import { Pressable } from '@/shared/ui/kit/Pressable';
 
 const WORD = 'СПОРТБОТ';
-const BEATS = ['СИЛА', 'ТЕМП', 'ПРОГРЕСС'];
 const TAPE = 'СИЛА · ТЕМП · ПРОГРЕСС · ';
-const STRIPES = 6;
 
-// Таймлайн в секундах. Ритм как у монтажа спортивного ролика: шторка → три склейки → логотип
+// Таймлайн в секундах: одна сцена — логотип с лентой
 const T = {
-  shutterIn: 0,
-  beats: 0.55,
-  beat: 0.36,
-  shutterOut: 1.7,
-  logo: 1.85,
-  out: 3.25,
-  done: 3.85,
+  logo: 0.1,
+  out: 1.5,
+  done: 2.1,
 };
 
 const EASE = Easing.bezierFn(0.76, 0, 0.24, 1);
@@ -41,8 +35,6 @@ const LINEAR = (x: number) => {
 
 type Roles = {
   bg: string;
-  shutter: string;
-  beat: string;
   logo: string;
   shadow: string;
   tape: string;
@@ -57,61 +49,6 @@ const useIntro = () => {
   const ctx = useContext(IntroContext);
   if (!ctx) throw new Error('useIntro вне IntroPoster');
   return ctx;
-};
-
-// Шторка из вертикальных полос: падают сверху лесенкой и уходят вниз так же лесенкой
-const Stripe = ({ index }: { index: number }) => {
-  const { roles, t, height } = useIntro();
-  const lag = index * 0.05;
-  const style = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateY:
-          height *
-          track(
-            t.value,
-            [T.shutterIn + lag, T.shutterIn + lag + 0.45, T.shutterOut + lag, T.shutterOut + lag + 0.45],
-            [-1.01, 0, 0, 1.01],
-            [EASE, LINEAR, EASE],
-          ),
-      },
-    ],
-  }));
-  return <Animated.View className="-ml-px h-full flex-1" style={[{ backgroundColor: roles.shutter }, style]} />;
-};
-
-// Слово-склейка: выезжает снизу из-под маски, держится долю секунды и уходит вверх
-const Beat = ({ word, index }: { word: string; index: number }) => {
-  const { roles, t, width } = useIntro();
-  const start = T.beats + index * T.beat;
-  const size = Math.min(width / 4.4, 220);
-  const style = useAnimatedStyle(() => ({
-    transform: [
-      {
-        translateY:
-          size *
-          track(
-            t.value,
-            [start, start + 0.14, start + T.beat - 0.08, start + T.beat + 0.06],
-            [1.1, 0, 0, -1.1],
-            [EASE, LINEAR, EASE],
-          ),
-      },
-    ],
-  }));
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill} className="items-center justify-center">
-      {/* Маска ровно по слову: иначе сдвинутое вниз слово остаётся видно на экране */}
-      <View className="overflow-hidden" style={{ height: size * 1.06 }}>
-        <Animated.Text
-          numberOfLines={1}
-          style={[{ color: roles.beat, fontSize: size, lineHeight: size * 1.06, fontFamily: fonts.display }, style]}
-        >
-          {word}
-        </Animated.Text>
-      </View>
-    </View>
-  );
 };
 
 // Наклонная лента с бегущим текстом под логотипом — плакатный акцент. Открывается слева и уходит вправо — clip-path фронта
@@ -244,20 +181,19 @@ type Props = {
   onDone: () => void;
 };
 
-// Заставка «кинетический плакат» — порт widgets/intro-splash/IntroPoster.tsx: шторка, три быстрых слова-склейки,
-// логотип с жёсткой тенью. Весь ролик — один прогресс t (секунды), каждый слой считает своё положение от него.
+// Заставка «кинетический плакат»: одна сцена — логотип с жёсткой тенью и бегущей лентой. Весь ролик — один прогресс t (секунды), каждый слой считает своё положение от него.
 // Кладётся последним в корень экрана — absolute поверх всего. Тап пропускает
 export const IntroPoster = ({ onDone }: Props) => {
   const { colors, scheme } = useTheme();
   const { width, height } = useWindowDimensions();
   const t = useSharedValue(0);
 
-  // Тёмная: ночной фон темы, акцентная шторка, светлые буквы с акцентной тенью.
-  // Светлая: без белого фона — плакат на акцентном цвете, чернильная шторка и тень
+  // Тёмная: ночной фон темы, светлые буквы с акцентной тенью.
+  // Светлая: без белого фона — плакат на акцентном цвете, чернильная тень
   const roles: Roles =
     scheme === 'dark'
-      ? { bg: colors.paper, shutter: colors.blue, beat: colors.paper, logo: colors.ink, shadow: colors.blue, tape: colors.blue, tapeText: colors.paper }
-      : { bg: colors.blue, shutter: colors.ink, beat: colors.paper, logo: colors.paper, shadow: colors.ink, tape: colors.ink, tapeText: colors.paper };
+      ? { bg: colors.paper, logo: colors.ink, shadow: colors.blue, tape: colors.blue, tapeText: colors.paper }
+      : { bg: colors.blue, logo: colors.paper, shadow: colors.ink, tape: colors.ink, tapeText: colors.paper };
 
   useEffect(() => {
     t.set(withTiming(T.done, { duration: T.done * 1000, easing: Easing.linear }));
@@ -278,14 +214,6 @@ export const IntroPoster = ({ onDone }: Props) => {
           <View style={StyleSheet.absoluteFill} className="items-center justify-center">
             <Logo />
           </View>
-          <View pointerEvents="none" style={StyleSheet.absoluteFill} className="flex-row">
-            {Array.from({ length: STRIPES }, (_, i) => (
-              <Stripe key={i} index={i} />
-            ))}
-          </View>
-          {BEATS.map((word, i) => (
-            <Beat key={word} word={word} index={i} />
-          ))}
         </Pressable>
       </Animated.View>
     </IntroContext.Provider>

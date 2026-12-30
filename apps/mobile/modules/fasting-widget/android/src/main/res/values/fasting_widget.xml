@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="fasting_widget_small_label">Голодание · 2×2</string>
-  <string name="fasting_widget_medium_label">Голодание · 4×2</string>
-  <string name="fasting_widget_strip_label">Голодание · 4×1</string>
+  <string name="fasting_widget_small_label">Голодание</string>
   <string name="fasting_widget_description">Когда можно есть и сколько прошло. Тап открывает экран голодания</string>
 
-  <!-- Цвета приложения (global.css): sb-fast, sb-paper, sb-sheet, sb-ink, mint. Тёмные — в values-night -->
+  <!-- Цвета приложения (global.css): sb-fast, sb-paper, sb-ink, mint. Тёмные — в values-night -->
   <color name="fasting_widget_fast">#6a3df0</color>
   <color name="fasting_widget_paper">#fff8f1</color>
-  <color name="fasting_widget_sheet">#fffdf9</color>
   <color name="fasting_widget_ink">#0a0a0a</color>
   <color name="fasting_widget_mint">#d1ffca</color>
 
@@ -16,28 +13,15 @@
        Кольцо красится android:tint, а не app:tint: виджет раздувает лаунчер платформенным ImageView, без appcompat -->
   <attr name="fastingWidgetText" format="color" />
   <attr name="fastingWidgetAccent" format="color" />
-  <attr name="fastingWidgetButton" format="reference" />
-  <attr name="fastingWidgetButtonText" format="color" />
 
   <!-- fill: идёт голодание и «не настроено» -->
   <style name="FastingWidgetFill" parent="">
     <item name="fastingWidgetText">@color/fasting_widget_paper</item>
     <item name="fastingWidgetAccent">@color/fasting_widget_paper</item>
-    <item name="fastingWidgetButton">@drawable/fasting_widget_button_fill</item>
-    <item name="fastingWidgetButtonText">@color/fasting_widget_ink</item>
   </style>
-  <!-- done: цель взята. Мятный и чёрный — одни и те же в обеих темах -->
+  <!-- done: окно еды, можно есть. Мятный и чёрный — одни и те же в обеих темах -->
   <style name="FastingWidgetDone" parent="">
     <item name="fastingWidgetText">#000000</item>
     <item name="fastingWidgetAccent">#000000</item>
-    <item name="fastingWidgetButton">@drawable/fasting_widget_button_done</item>
-    <item name="fastingWidgetButtonText">#ffffff</item>
-  </style>
-  <!-- calm: окно еды и «пора начинать» -->
-  <style name="FastingWidgetCalm" parent="">
-    <item name="fastingWidgetText">@color/fasting_widget_ink</item>
-    <item name="fastingWidgetAccent">@color/fasting_widget_fast</item>
-    <item name="fastingWidgetButton">@drawable/fasting_widget_button_calm</item>
-    <item name="fastingWidgetButtonText">@color/fasting_widget_paper</item>
   </style>
 </resources>

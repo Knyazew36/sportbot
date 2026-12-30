@@ -17,6 +17,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { registerWorkoutQueue } from '@sportbot/api/entities/workout';
+import { useScreenTracking } from '@/shared/analytics/use-screen-tracking';
 import { getPersistOptions, queryClient, resumePersistedMutations } from '@/shared/api/query-client';
 import { ThemeProvider } from '@/shared/theme/ThemeProvider';
 import { fontSources } from '@/shared/theme/fonts';
@@ -56,6 +57,7 @@ function LayoutRoot() {
   const reduced = useReducedMotion();
   const [intro, setIntro] = useState(!reduced);
   const hideIntro = useCallback(() => setIntro(false), []);
+  useScreenTracking();
 
   useEffect(() => {
     if (fontsLoaded || fontError) void SplashScreen.hideAsync();

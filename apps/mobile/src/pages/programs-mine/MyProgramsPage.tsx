@@ -16,6 +16,7 @@ const MyProgramsPage = () => {
 
   return (
     <Screen
+      refreshable
       fullscreen
       header={
         <SoftTopBar

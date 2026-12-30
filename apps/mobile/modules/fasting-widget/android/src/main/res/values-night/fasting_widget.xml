@@ -2,6 +2,5 @@
 <resources>
   <color name="fasting_widget_fast">#a78bfa</color>
   <color name="fasting_widget_paper">#070d1a</color>
-  <color name="fasting_widget_sheet">#0c1527</color>
   <color name="fasting_widget_ink">#fff8f1</color>
 </resources>

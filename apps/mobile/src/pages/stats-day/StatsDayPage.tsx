@@ -19,6 +19,7 @@ const StatsDayPage = () => {
 
   return (
     <Screen
+      refreshable
       header={
         <SoftTopBar
           onBack={() => router.dismissTo(routeHref(ROUTES.STATS, { tab: 'attendance', month }))}

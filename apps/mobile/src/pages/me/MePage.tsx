@@ -35,7 +35,7 @@ const MePage = () => {
   const isAdmin = !!useSportUser({ enabled: !guest }).data?.isAdmin;
 
   return (
-    <Screen className="gap-3 pt-3">
+    <Screen refreshable className="gap-3 pt-3">
       <SessionExpiredBanner />
       {!guest && hasRecords && <GuestRecordsCard />}
       {!guest && rejectedCopy && <RejectedCopyCard copyId={rejectedCopy} />}
