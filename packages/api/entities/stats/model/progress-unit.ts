@@ -38,8 +38,6 @@ export const sessionSetText = (set: { weight: number; reps: number }, unit: Prog
     mode,
   )
 
-/** Отдых между подходами строкой: «отдых 1:30 · 1:45»; null — отдых не засекался */
-export const sessionRestsText = (sets: { restBeforeSeconds?: number | null }[]) => {
-  const rests = sets.flatMap(s => (s.restBeforeSeconds == null ? [] : [clockText(s.restBeforeSeconds)]))
-  return rests.length ? `отдых ${rests.join(' · ')}` : null
-}
+/** Отдых перед подходом: «отдых 1:30»; null — не засекался */
+export const sessionRestText = (set: { restBeforeSeconds?: number | null }) =>
+  set.restBeforeSeconds == null ? null : `отдых ${clockText(set.restBeforeSeconds)}`
