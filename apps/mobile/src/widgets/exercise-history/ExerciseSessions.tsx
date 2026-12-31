@@ -1,20 +1,19 @@
 import { View } from 'react-native';
 
-import { type ProgressUnit, sessionRestsText, sessionSetText } from '@sportbot/api/entities/stats';
+import { type ProgressUnit, sessionRestText, sessionSetText } from '@sportbot/api/entities/stats';
 import type { WeightMode } from '@sportbot/api/lib/weight-mode';
 import { useProgressSessions } from '@/shared/local/entities/stats';
 
 import { formatDate } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/utils';
-import { Row, RowGroup } from '@/shared/ui/kit/RowGroup';
 import { SoftButton } from '@/shared/ui/kit/SoftButton';
 import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
-import { Text } from '@/shared/ui/kit/Typography';
+import { Text, Title } from '@/shared/ui/kit/Typography';
 
 type ExerciseSessionsProps = { exerciseId: number; unit: ProgressUnit; weightMode: WeightMode; userId?: number };
 
-// История тренировок с упражнением — порт widgets/exercise-history/ExerciseSessions.tsx: подходы, лучший,
-// рекорд и отдых под подходами. Общая для статистики упражнения и шторки «Прошлый раз» на тренировке
+// История тренировок с упражнением — порт widgets/exercise-history/ExerciseSessions.tsx: карточка на тренировку,
+// подход — строкой с отдыхом перед ним. Общая для статистики упражнения и шторки «Прошлый раз» на тренировке
 export const ExerciseSessions = ({ exerciseId, unit, weightMode, userId }: ExerciseSessionsProps) => {
   const sessions = useProgressSessions(exerciseId, userId);
 
@@ -22,51 +21,45 @@ export const ExerciseSessions = ({ exerciseId, unit, weightMode, userId }: Exerc
     <View className="gap-2">
       <SoftQueryState query={sessions} className="">
         {(data) => (
-          <RowGroup>
+          <View className="gap-2">
             {data.pages
               .flatMap((page) => page.items ?? [])
-              .map((session) => {
-                const rests = sessionRestsText(session.sets);
-                return (
-                  <Row
-                    key={session.id}
-                    title={formatDate(session.date, 'd MMMM')}
-                    trail={
-                      session.isRecord ? (
-                        <Text size="xs" className="font-sans-bold text-sb-gold">
-                          {session.superset ? 'суперсет, рекорд' : 'рекорд'}
+              .map((session) => (
+                <View key={session.id} className="bg-sb-sheet rounded-tile gap-2 px-2 py-3">
+                  <View className="flex-row items-baseline justify-between gap-3 px-2">
+                    <Title size="sm" accessibilityRole="header" className="text-sb-ink">
+                      {formatDate(session.date, 'd MMMM')}
+                    </Title>
+                    {session.isRecord || session.superset ? (
+                      <Text size="xs" className={session.isRecord ? 'font-sans-bold text-sb-gold' : 'text-sb-ink/55'}>
+                        {[session.superset && 'суперсет', session.isRecord && 'рекорд'].filter(Boolean).join(', ')}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <View>
+                    {session.sets.map((set, index) => (
+                      <View
+                        key={index}
+                        className={cn(
+                          'rounded-inner flex-row items-baseline gap-2 px-2 py-1',
+                          index === session.bestIndex && 'bg-sb-ink/6',
+                        )}
+                      >
+                        <Text size="xs" className="w-5 text-sb-ink/40 tabular-nums">
+                          {index + 1}
                         </Text>
-                      ) : session.superset ? (
-                        <Text size="xs" className="text-sb-ink/55">
-                          суперсет
+                        <Text size="md" medium={index === session.bestIndex} className="flex-1 text-sb-ink tabular-nums">
+                          {sessionSetText(set, unit, weightMode)}
                         </Text>
-                      ) : undefined
-                    }
-                    meta={
-                      <View className="gap-1">
-                        <View className="flex-row flex-wrap gap-x-3">
-                          {session.sets.map((set, index) => (
-                            <Text
-                              key={index}
-                              size="sm"
-                              medium={index === session.bestIndex}
-                              className={cn('tabular-nums', index === session.bestIndex ? 'text-sb-ink' : 'text-sb-ink/55')}
-                            >
-                              {sessionSetText(set, unit, weightMode)}
-                            </Text>
-                          ))}
-                        </View>
-                        {rests ? (
-                          <Text size="xs" className="text-sb-ink/55 tabular-nums">
-                            {rests}
-                          </Text>
-                        ) : null}
+                        <Text size="xs" className="text-sb-ink/55 tabular-nums">
+                          {sessionRestText(set)}
+                        </Text>
                       </View>
-                    }
-                  />
-                );
-              })}
-          </RowGroup>
+                    ))}
+                  </View>
+                </View>
+              ))}
+          </View>
         )}
       </SoftQueryState>
       {sessions.hasNextPage ? (
