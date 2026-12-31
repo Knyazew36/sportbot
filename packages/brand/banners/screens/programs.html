@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../telegram/base.css" />
+    <link rel="stylesheet" href="focus.css" />
+    <style>
+      /* Каталог готовых программ, 390×844, тёмная тема. Повторяет apps/mobile/src/pages/program-templates */
+      main { padding: 60px 12px 0; }
+      .top { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+      .top i { width: 40px; height: 40px; border-radius: 15px; display: grid; place-items: center; background: rgb(255 248 241 / 0.08); }
+      .top svg { width: 18px; height: 18px; }
+      .top b { display: block; font-size: 18px; }
+      .top small { font-size: 12px; opacity: 0.55; }
+      .chips { display: flex; gap: 8px; margin: 14px -12px 0 0; padding-left: 8px; white-space: nowrap; }
+      .chips span { padding: 9px 14px; border-radius: 99px; background: rgb(255 248 241 / 0.08); font-size: 13px; font-weight: 500; }
+      .chips span.on { background: var(--ink); color: var(--paper); }
+      article { margin-top: 10px; padding: 14px 16px; border-radius: 22px; background: var(--sheet); }
+      article h3 { font-size: 20px; line-height: 1.2; }
+      article p { margin-top: 6px; font-size: 14px; line-height: 1.4; color: rgb(255 248 241 / 0.7); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+      .tags { display: flex; gap: 6px; margin-top: 8px; }
+      .tags span { padding: 4px 10px; border-radius: 99px; background: rgb(255 248 241 / 0.08); font-size: 11px; font-weight: 500; }
+      footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+      footer small { font-size: 12px; color: rgb(255 248 241 / 0.55); }
+      footer b { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 13px; background: var(--blue); color: var(--paper); font-size: 14px; }
+      footer svg { width: 16px; height: 16px; stroke-width: 2.5; }
+    </style>
+  </head>
+  <body>
+    <div class="status"><span>9:41</span><i></i></div>
+    <main>
+      <div class="top">
+        <i><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" /></svg></i>
+        <div><b>Каталог</b><small>20 программ</small></div>
+      </div>
+      <div class="chips"><span class="on">Все</span><span>Сила</span><span>Масса</span><span>Похудение</span><span>Мало времени</span></div>
+      <article>
+        <h3>Старт с нуля</h3>
+        <p>Для тех, кто первый раз в зале. Два-три раза в неделю, всё тело за тренировку, в основном тренажёры: в них проще держать технику, чем со штангой.</p>
+        <div class="tags"><span>Зал</span><span>Новичок</span></div>
+        <footer><small>2 тренировки, 14 упражнений</small><b><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>Взять</b></footer>
+      </article>
+      <article>
+        <h3>Дома без железа</h3>
+        <p>Без зала и гантелей, только свой вес, турник и пара стульев или скамья. Три тренировки в неделю, всё тело за раз.</p>
+        <div class="tags"><span>Дом</span><span>Новичок</span></div>
+        <footer><small>3 тренировки, 18 упражнений</small><b><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>Взять</b></footer>
+      </article>
+      <article>
+        <h3>Сила 5×5</h3>
+        <p>По схеме StrongLifts 5×5 — одной из самых популярных программ для новичков.</p>
+      </article>
+    </main>
+    <div class="home"></div>
+  </body>
+</html>
