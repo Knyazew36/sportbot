@@ -23,6 +23,7 @@ const TemplatesPage = () => {
 
   return (
     <Screen
+      refreshable
       fullscreen
       header={
         <SoftTopBar

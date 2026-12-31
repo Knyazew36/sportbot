@@ -27,6 +27,7 @@ const StatsPage = () => {
 
   return (
     <Screen
+      refreshable
       header={
         <View className="gap-4 pt-4 pb-3">
           <ScreenTitle title="Статистика" />

@@ -17,6 +17,7 @@ const StatsRecordsPage = () => {
 
   return (
     <Screen
+      refreshable
       header={<SoftTopBar onBack={() => router.dismissTo(statsHome(userId, period))} title="Рекорды" subtitle="личные" />}
       className="pt-4"
       list={{

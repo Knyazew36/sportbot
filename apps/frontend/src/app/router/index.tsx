@@ -1,6 +1,7 @@
 import { createBrowserRouter, redirect, type RouteObject } from 'react-router'
 
 import RootLayout from '@/app/layouts/RootLayout'
+import { trackScreen } from '@/shared/analytics/metrika'
 import { ROUTES } from '@/shared/config/paths'
 import { PageLoader } from '@/shared/ui/kit/PageLoader'
 
@@ -24,3 +25,11 @@ export const router = createBrowserRouter([
     ],
   },
 ])
+
+// Просмотры экранов для метрики: после перехода, по шаблону маршрута, а не по адресу
+const track = ({ matches, navigation }: typeof router.state) => {
+  const pattern = matches.at(-1)?.route.path
+  if (navigation.state === 'idle' && pattern) trackScreen(pattern)
+}
+router.subscribe(track)
+track(router.state)

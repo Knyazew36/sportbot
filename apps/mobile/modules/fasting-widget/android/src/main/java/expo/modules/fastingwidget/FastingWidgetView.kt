@@ -4,7 +4,7 @@ import java.util.Calendar
 import java.util.Locale
 import kotlin.math.roundToLong
 
-internal enum class FastingWidgetTone { FILL, DONE, CALM }
+internal enum class FastingWidgetTone { FILL, DONE }
 
 internal enum class FastingWidgetIcon { PLUS, TIMER, UTENSILS }
 
@@ -18,10 +18,6 @@ internal data class FastingWidgetView(
   /** Крупное значение: абсолютное время, оно не устаревает между обновлениями виджета */
   val value: String,
   val note: String,
-  /** Вторая подпись, только там, где есть место */
-  val detail: String,
-  /** Кнопка в виджете — только «Настроить»; null — её нет */
-  val action: String?,
   /** Экран, который открывает тап */
   val url: String,
   /** Когда виджет покажет другое (смена состояния или счётчика часов), мс; null — само не изменится */
@@ -59,8 +55,6 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
       label = "Голодание",
       value = protocol,
       note = "Настроить окно еды",
-      detail = "Расписание, напоминания, серия",
-      action = "Настроить",
       url = URL_SETUP,
       nextAt = null
     )
@@ -87,8 +81,6 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
       label = "Не ешь до",
       value = clockOf(now + leftMs),
       note = note,
-      detail = "Начало в ${clockOf(now - (sinceStart * MINUTE_MS).roundToLong())} · $protocol",
-      action = null,
       url = URL_FASTING,
       nextAt = nextAt
     )
@@ -96,14 +88,12 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
 
   val eatMinutes = MINUTES_IN_DAY - snapshot.fastMinutes
   return FastingWidgetView(
-    tone = FastingWidgetTone.CALM,
+    tone = FastingWidgetTone.DONE,
     icon = FastingWidgetIcon.UTENSILS,
     ring = ((MINUTES_IN_DAY - sinceStart) / eatMinutes).toFloat(),
     label = "Можно есть до",
     value = clockOf(now + leftMs),
     note = note,
-    detail = "Дальше ${protocol.substringBefore(':')} ч без еды",
-    action = null,
     url = URL_FASTING,
     nextAt = nextAt
   )

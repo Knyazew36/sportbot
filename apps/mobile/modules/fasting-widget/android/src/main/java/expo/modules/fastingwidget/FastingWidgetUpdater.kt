@@ -7,50 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.view.View
 import android.widget.RemoteViews
-
-/** Размер виджета: своя раскладка на каждый тон и свой размер кольца */
-internal enum class FastingWidgetKind(
-  val provider: Class<out FastingWidgetProvider>,
-  val fill: Int,
-  val done: Int,
-  val calm: Int,
-  val ringDp: Float,
-  val strokeDp: Float
-) {
-  SMALL(
-    FastingWidgetSmallProvider::class.java,
-    R.layout.fasting_widget_small_fill,
-    R.layout.fasting_widget_small_done,
-    R.layout.fasting_widget_small_calm,
-    ringDp = 42f,
-    strokeDp = 5f
-  ),
-  MEDIUM(
-    FastingWidgetMediumProvider::class.java,
-    R.layout.fasting_widget_medium_fill,
-    R.layout.fasting_widget_medium_done,
-    R.layout.fasting_widget_medium_calm,
-    // Меньше, чем 112 в макете: картинка едет в лаунчер через binder, а кольцо на низкой ячейке всё равно сжимается
-    ringDp = 96f,
-    strokeDp = 9.5f
-  ),
-  STRIP(
-    FastingWidgetStripProvider::class.java,
-    R.layout.fasting_widget_strip_fill,
-    R.layout.fasting_widget_strip_done,
-    R.layout.fasting_widget_strip_calm,
-    ringDp = 46f,
-    strokeDp = 5f
-  );
-
-  fun layout(tone: FastingWidgetTone): Int = when (tone) {
-    FastingWidgetTone.FILL -> fill
-    FastingWidgetTone.DONE -> done
-    FastingWidgetTone.CALM -> calm
-  }
-}
 
 internal object FastingWidgetUpdater {
   /** Запас к моменту смены состояния: будильник чуть раньше срока показал бы прежнее */
@@ -59,42 +16,34 @@ internal object FastingWidgetUpdater {
   /** Точность будильника: минуты хватает, а системе есть с чем его объединить */
   private const val TICK_WINDOW_MS = 60_000L
 
+  private const val RING_DP = 42f
+  private const val STROKE_DP = 5f
+
   /** Перерисовать все поставленные виджеты по текущему времени и завести будильник на следующую смену */
   fun updateAll(context: Context) {
     val manager = AppWidgetManager.getInstance(context)
     val view = fastingWidgetView(FastingWidgetStore.read(context), System.currentTimeMillis())
-    var placed = false
+    val ids = manager.getAppWidgetIds(ComponentName(context, FastingWidgetSmallProvider::class.java))
+    if (ids.isNotEmpty()) manager.updateAppWidget(ids, render(context, view))
 
-    for (kind in FastingWidgetKind.values()) {
-      val ids = manager.getAppWidgetIds(ComponentName(context, kind.provider))
-      if (ids.isEmpty()) continue
-      placed = true
-      manager.updateAppWidget(ids, render(context, kind, view))
-    }
-
-    schedule(context, if (placed) view.nextAt else null)
+    schedule(context, if (ids.isNotEmpty()) view.nextAt else null)
   }
 
-  private fun render(context: Context, kind: FastingWidgetKind, view: FastingWidgetView): RemoteViews {
+  private fun render(context: Context, view: FastingWidgetView): RemoteViews {
     val density = context.resources.displayMetrics.density
-    val views = RemoteViews(context.packageName, kind.layout(view.tone))
+    val layout = when (view.tone) {
+      FastingWidgetTone.FILL -> R.layout.fasting_widget_small_fill
+      FastingWidgetTone.DONE -> R.layout.fasting_widget_small_done
+    }
+    val views = RemoteViews(context.packageName, layout)
 
     views.setImageViewBitmap(
       R.id.fasting_widget_ring,
-      FastingWidgetRing.draw((kind.ringDp * density).toInt(), kind.strokeDp * density, view.ring, view.icon)
+      FastingWidgetRing.draw((RING_DP * density).toInt(), STROKE_DP * density, view.ring, view.icon)
     )
     views.setTextViewText(R.id.fasting_widget_label, view.label)
     views.setTextViewText(R.id.fasting_widget_value, view.value)
-
-    if (kind != FastingWidgetKind.STRIP) views.setTextViewText(R.id.fasting_widget_note, view.note)
-    if (kind != FastingWidgetKind.SMALL) {
-      views.setTextViewText(R.id.fasting_widget_action, view.action.orEmpty())
-      views.setViewVisibility(R.id.fasting_widget_action, if (view.action != null) View.VISIBLE else View.GONE)
-    }
-    if (kind == FastingWidgetKind.MEDIUM) {
-      views.setTextViewText(R.id.fasting_widget_detail, view.detail)
-      views.setViewVisibility(R.id.fasting_widget_detail, if (view.action == null) View.VISIBLE else View.GONE)
-    }
+    views.setTextViewText(R.id.fasting_widget_note, view.note)
 
     // Сам виджет ничего не записывает: любой тап открывает приложение
     views.setOnClickPendingIntent(android.R.id.background, openApp(context, view.url))
@@ -106,7 +55,7 @@ internal object FastingWidgetUpdater {
       // Схема одна на все варианты сборки — без пакета ссылку мог бы забрать соседний (dev рядом с боевым)
       .setPackage(context.packageName)
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    // Адрес входит в идентичность PendingIntent: у «настроить» и экрана голодания они разные
+    // Адрес входит в идентичность PendingIntent: у настройки и экрана голодания они разные
     return PendingIntent.getActivity(
       context,
       0,

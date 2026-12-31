@@ -22,6 +22,8 @@ type ConfirmActionProps = {
   confirmWord?: string;
   /** Необратимое удаление — красная кнопка; подтверждение обычного действия — синяя */
   confirmVariant?: 'destructive' | 'default';
+  /** Пока идёт действие, кнопка только выключена: локальная запись быстрая, спиннер лишь мигал бы */
+  quiet?: boolean;
   /** Окно закрывается, когда промис выполнится; при ошибке остаётся открытым */
   onConfirm: () => Promise<unknown> | void;
 };
@@ -35,6 +37,7 @@ export const ConfirmAction = ({
   confirmLabel = 'Подтвердить',
   confirmWord,
   confirmVariant = 'destructive',
+  quiet,
   onConfirm,
 }: ConfirmActionProps) => {
   const [open, setOpen] = useState(false);
@@ -87,8 +90,8 @@ export const ConfirmAction = ({
             <SoftButton
               variant={confirmVariant === 'destructive' ? 'danger' : 'primary'}
               size="lg"
-              loading={pending}
-              disabled={!wordMatches}
+              loading={pending && !quiet}
+              disabled={!wordMatches || pending}
               onPress={() => void confirm()}
             >
               {confirmLabel}

@@ -89,7 +89,10 @@ export const FastingPromoDial = () => {
           />
         </Svg>
       </View>
-      <Icon as={Utensils} strokeWidth={2.2} className="size-6 text-sb-paper" />
+      {/* Иконка своим слоем по центру круга: не зависит от того, как разложилась картинка дуги */}
+      <View className="absolute inset-0 items-center justify-center">
+        <Icon as={Utensils} strokeWidth={2.2} className="size-6 text-sb-paper" />
+      </View>
     </View>
   );
 };

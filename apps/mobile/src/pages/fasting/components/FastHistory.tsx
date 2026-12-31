@@ -58,6 +58,7 @@ export const FastHistory = ({ fasts, flow }: FastHistoryProps) => {
                     className={fast.skipped ? undefined : 'bg-sb-fast'}
                     disabled={flow.pending}
                     onCheckedChange={toggle}
+                    className={fast.skipped ? undefined : 'bg-sb-fast'}
                   />
                 }
               />

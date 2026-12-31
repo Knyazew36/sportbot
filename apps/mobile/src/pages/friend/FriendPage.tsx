@@ -33,6 +33,7 @@ const FriendPage = () => {
 
   return (
     <Screen
+      refreshable
       header={<SoftTopBar onBack={() => router.dismissTo(BACK)} title="Друг" />}
       className="gap-8 pt-3"
     >

@@ -1,0 +1,14 @@
+diff --git a/node_modules/@appmetrica/react-native-analytics/android/src/main/java/io/appmetrica/analytics/reactnative/Utils.java b/node_modules/@appmetrica/react-native-analytics/android/src/main/java/io/appmetrica/analytics/reactnative/Utils.java
+--- a/node_modules/@appmetrica/react-native-analytics/android/src/main/java/io/appmetrica/analytics/reactnative/Utils.java
++++ b/node_modules/@appmetrica/react-native-analytics/android/src/main/java/io/appmetrica/analytics/reactnative/Utils.java
+@@ -36,6 +36,10 @@
+     static AppMetricaConfig toAppMetricaConfig(@NonNull ReadableMap configMap) {
+         AppMetricaConfig.Builder builder = AppMetricaConfig.newConfigBuilder(configMap.getString("apiKey"));
+ 
++        // Мост эту опцию не передавал, а без неё нативный SDK сам отправляет адрес открытия (в ссылках бывают токены)
++        if (configMap.hasKey("appOpenTrackingEnabled")) {
++            builder.withAppOpenTrackingEnabled(configMap.getBoolean("appOpenTrackingEnabled"));
++        }
+         if (configMap.hasKey("appVersion")) {
+             builder.withAppVersion(configMap.getString("appVersion"));
+         }
