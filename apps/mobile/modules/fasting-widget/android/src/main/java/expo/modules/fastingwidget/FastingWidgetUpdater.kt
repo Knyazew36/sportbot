@@ -16,8 +16,8 @@ internal object FastingWidgetUpdater {
   /** Точность будильника: минуты хватает, а системе есть с чем его объединить */
   private const val TICK_WINDOW_MS = 60_000L
 
-  private const val RING_DP = 42f
-  private const val STROKE_DP = 5f
+  private const val RING_DP = 48f
+  private const val STROKE_DP = 5.5f
 
   /** Перерисовать все поставленные виджеты по текущему времени и завести будильник на следующую смену */
   fun updateAll(context: Context) {
