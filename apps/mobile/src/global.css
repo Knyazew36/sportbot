@@ -115,7 +115,7 @@
       --color-sb-blue: #4c97ff;
       /* Цвет интервального голодания: один во всех палитрах, как --sb-fast во фронте */
       --color-sb-fast: #a78bfa;
-      --color-sb-go: #4ade80;
+      --color-sb-go: #d1ffca;
       --color-sb-fast-tint: rgba(167, 139, 250, 0.13);
       --color-sb-rule: #1b2740;
       --color-sb-tint: rgba(76, 151, 255, 0.13);
@@ -225,7 +225,7 @@
       --color-sb-blue: #ff6fa8;
       /* Цвет интервального голодания: один во всех палитрах, как --sb-fast во фронте */
       --color-sb-fast: #a78bfa;
-      --color-sb-go: #4ade80;
+      --color-sb-go: #d1ffca;
       --color-sb-fast-tint: rgba(167, 139, 250, 0.13);
       --color-sb-rule: #3a1e2f;
       --color-sb-tint: rgba(255, 111, 168, 0.13);

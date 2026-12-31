@@ -1,0 +1,33 @@
+/* Обложка события RuStore 2880×2160. На мобильных режут края: важное — только в окне
+   x 405–1035, y 0–515 макета (отступы модератора: 810 px по бокам и 1130 px снизу в итоговой картинке).
+   Пояснения нет — оно дублирует описание события */
+:root {
+  --paper: #070d1a;
+  --ink: #fff8f1;
+}
+.banner {
+  width: 1440px;
+  height: 1080px;
+  background: var(--accent);
+  color: var(--paper);
+  --edge: #070d1a;
+}
+.banner.dark {
+  background: var(--paper);
+  color: var(--ink);
+  --edge: #33415f;
+}
+h1 {
+  position: absolute;
+  left: 420px;
+  width: 600px;
+  top: 70px;
+  text-align: center;
+  white-space: nowrap;
+}
+/* Центр телефона — центр кадра; всё ниже окна можно обрезать */
+.phone {
+  left: 417px;
+  top: 330px;
+  transform: scale(1.45);
+}

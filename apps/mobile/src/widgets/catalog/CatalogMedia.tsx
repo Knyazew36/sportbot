@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { MediaTile } from '@/shared/ui/kit/MediaTile';
+import { PhotoGallery } from '@/shared/ui/kit/PhotoGallery';
 import { Text } from '@/shared/ui/kit/Typography';
 
 type CatalogMediaProps = {
@@ -12,22 +14,47 @@ type CatalogMediaProps = {
 
 const EMPTY_LABEL = 'картинку добавит админ';
 
-// Картинка записи справочника: старт и финиш рядом, чтобы движение читалось без видео
+// Картинка записи справочника: старт и финиш рядом, чтобы движение читалось без видео.
+// Тап открывает галерею на весь экран
 export const CatalogMedia = ({ start, end, alt }: CatalogMediaProps) => {
-  if (!end) return <MediaTile src={start} alt={alt} size="cover" emptyLabel={EMPTY_LABEL} />;
-  return (
-    <View className="flex-row gap-2">
-      {[
+  const [open, setOpen] = useState<number | null>(null);
+  const slots = end
+    ? [
         { src: start, label: 'Старт' },
         { src: end, label: 'Финиш' },
-      ].map((slot) => (
-        <View key={slot.label} className="min-w-0 flex-1 gap-1.5">
-          <MediaTile src={slot.src} alt={`${alt}: ${slot.label.toLowerCase()}`} size="cover" emptyLabel={EMPTY_LABEL} />
-          <Text size="xs" className="px-1 text-sb-ink/55">
-            {slot.label}
-          </Text>
+      ]
+    : [{ src: start, label: undefined }];
+  // Заглушку без картинки в галерею не берём
+  const photos = slots.flatMap((s) => (s.src ? [{ src: s.src, label: s.label }] : []));
+
+  const image = (slot: { src: string | null; label?: string }) => (
+    <MediaTile
+      src={slot.src}
+      alt={slot.label ? `${alt}: ${slot.label.toLowerCase()}` : alt}
+      size="cover"
+      emptyLabel={EMPTY_LABEL}
+      accessibilityLabel="Открыть фото"
+      onPress={() => setOpen(photos.findIndex((p) => p.src === slot.src))}
+    />
+  );
+
+  return (
+    <>
+      {end ? (
+        <View className="flex-row gap-2">
+          {slots.map((slot) => (
+            <View key={slot.label} className="min-w-0 flex-1 gap-1.5">
+              {image(slot)}
+              <Text size="xs" className="text-sb-ink/55 px-1">
+                {slot.label}
+              </Text>
+            </View>
+          ))}
         </View>
-      ))}
-    </View>
+      ) : (
+        image({ src: start })
+      )}
+      <PhotoGallery photos={photos} index={open} onClose={() => setOpen(null)} alt={alt} />
+    </>
   );
 };

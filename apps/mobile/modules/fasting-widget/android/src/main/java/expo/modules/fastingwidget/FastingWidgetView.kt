@@ -9,7 +9,7 @@ internal enum class FastingWidgetTone { FILL, DONE, CALM }
 internal enum class FastingWidgetIcon { PLUS, TIMER, UTENSILS }
 
 internal data class FastingWidgetView(
-  /** FILL — фиолетовая заливка (есть нельзя), CALM — спокойная карточка (окно еды); DONE пока не используется */
+  /** FILL — фиолетовая заливка (есть нельзя), CALM — мятная заливка (окно еды); DONE пока не используется */
   val tone: FastingWidgetTone,
   val icon: FastingWidgetIcon,
   /** 0..1 */

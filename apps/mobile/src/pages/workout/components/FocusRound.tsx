@@ -115,11 +115,11 @@ export const FocusRound = ({ stopwatch, round, startedAt, burstKey, onFinish, on
             >
               {paused ? 'Дальше' : 'Пауза'}
             </SoftButton>
-            <SoftButton variant="paper" size="lg" className="flex-1 px-2" icon={TimerReset} onPress={onRestart}>
+            <SoftButton variant="quiet" size="lg" className="flex-1 px-2" icon={TimerReset} onPress={onRestart}>
               Сначала
             </SoftButton>
             {/* Отмена сбрасывает весь круг: ввода ещё не было, записывать нечего */}
-            <SoftButton variant="paper" size="lg" className="flex-1 px-2" icon={X} onPress={onCancel}>
+            <SoftButton variant="quiet" size="lg" className="flex-1 px-2" icon={X} onPress={onCancel}>
               Отмена
             </SoftButton>
           </View>

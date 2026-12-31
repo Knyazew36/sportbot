@@ -360,6 +360,8 @@ export const useFinishSucceeded = (workoutId: number | undefined): boolean => {
       const row = db && workoutId ? db.select({ status: workouts.status }).from(workouts).where(byUiId(workouts, workoutId)).get() : null;
       return DONE_STATUSES.some((s) => s === row?.status);
     },
+    // Только база телефона, сеть не нужна
+    networkMode: 'always',
     enabled: !!db && workoutId != null,
     staleTime: Infinity,
   });
@@ -381,6 +383,8 @@ export const useWorkoutSync = () => {
   const pending = useQuery({
     queryKey: [LOCAL_ROOT, 'outbox', 'count'],
     queryFn: () => (db ? pendingCount(db) : 0),
+    // Только база телефона, сеть не нужна
+    networkMode: 'always',
     enabled: !!db,
     staleTime: Infinity,
   });

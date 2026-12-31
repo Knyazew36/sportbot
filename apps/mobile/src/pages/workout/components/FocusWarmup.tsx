@@ -44,7 +44,7 @@ export const FocusWarmup = ({ timer, onClose }: FocusWarmupProps) => {
           <KeyButton tone={over ? 'mint' : 'warmup'} size="xxl" icon={ArrowRight} onPress={onClose}>
             К упражнениям
           </KeyButton>
-          <SoftButton variant="paper" size="lg" icon={Plus} disabled={over} onPress={addMinute}>
+          <SoftButton variant="quiet" size="lg" icon={Plus} disabled={over} onPress={addMinute}>
             1 мин
           </SoftButton>
         </>

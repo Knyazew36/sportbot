@@ -227,6 +227,8 @@ export const Clock = ({ size = 'hero', tone = 'inherit', fontSize, style, classN
         .map((part, i) => (
           <RNText
             key={i}
+            // Кегль уже посчитан под экран, а ширина ячейки цифры за системным масштабом не растёт: цифры прыгали бы
+            allowFontScaling={false}
             className={text}
             style={[...glyph, /\d/.test(part) && { width: 0.56 * font, textAlign: 'center' }]}
           >

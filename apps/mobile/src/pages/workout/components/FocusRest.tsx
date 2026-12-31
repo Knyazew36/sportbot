@@ -107,21 +107,21 @@ export const FocusRest = ({
             {/* Дальше только завершение: продлевать отдых незачем, а вернуться может понадобиться —
                 добить подход в другом упражнении */}
             {planDone && next === 'finish' ? (
-              <SoftButton variant="paper" size="lg" className="flex-1" onPress={onClose}>
+              <SoftButton variant="quiet" size="lg" className="flex-1" onPress={onClose}>
                 К упражнению
               </SoftButton>
             ) : (
               // Отдых окончен — добавить всё равно можно: таймер снова пойдёт от текущего момента
-              <SoftButton variant="paper" size="lg" icon={Plus} onPress={addRest}>
+              <SoftButton variant="quiet" size="lg" icon={Plus} onPress={addRest}>
                 30 с
               </SoftButton>
             )}
             {planDone ? (
-              <SoftButton variant="paper" size="lg" className="flex-1" icon={Plus} onPress={onToSet}>
+              <SoftButton variant="quiet" size="lg" className="flex-1" icon={Plus} onPress={onToSet}>
                 Ещё подход
               </SoftButton>
             ) : (
-              <SoftButton variant="paper" size="lg" className="flex-1" onPress={onClose}>
+              <SoftButton variant="quiet" size="lg" className="flex-1" onPress={onClose}>
                 К упражнению
               </SoftButton>
             )}
@@ -164,7 +164,7 @@ export const FocusRest = ({
             <View>
               <TimeBumps {...bumps} label="+30 с" className="text-rest-ink" />
               <Clock fontSize={timerFontSize(time, sizes.countdown, sizes.timerRing * 0.8)}>{time}</Clock>
-              <UnderClock>
+              <UnderClock className="mt-1">
                 <Text size="sm" tone="muted" className="tabular-nums">
                   {formatSeconds(rested)} из {formatSeconds(timer.total)}
                 </Text>

@@ -54,6 +54,8 @@ export const useCatalogExercises = (filter: ExerciseFilter, enabled = true) => {
     queryFn: async ({ pageParam }) =>
       (db && readExercisePage(db, filter, pageParam, PAGE_SIZE)) ??
       (guest ? EMPTY_PAGE : catalogControllerExercises({ ...filter, page: pageParam, limit: PAGE_SIZE })),
+    // Читает базу телефона: без этого react-query без сети ставит запрос на паузу — вечный скелетон
+    networkMode: 'offlineFirst',
     enabled: enabled && (!guest || !!db),
     initialPageParam: 1,
     getNextPageParam: nextPage,
@@ -71,6 +73,8 @@ export const useCatalogStretches = (filter: StretchFilter, enabled = true) => {
     queryFn: async ({ pageParam }) =>
       (db && readStretchPage(db, filter, pageParam, PAGE_SIZE)) ??
       (guest ? EMPTY_PAGE : catalogControllerStretches({ ...filter, page: pageParam, limit: PAGE_SIZE })),
+    // Читает базу телефона: без этого react-query без сети ставит запрос на паузу — вечный скелетон
+    networkMode: 'offlineFirst',
     enabled: enabled && (!guest || !!db),
     initialPageParam: 1,
     getNextPageParam: nextPage,

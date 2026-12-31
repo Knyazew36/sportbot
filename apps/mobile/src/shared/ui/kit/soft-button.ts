@@ -2,6 +2,7 @@ export type SoftVariant =
   | 'outline'
   | 'tonal'
   | 'paper'
+  | 'quiet'
   | 'primary'
   | 'danger'
   | 'success'
@@ -18,6 +19,8 @@ export const SOFT_VARIANT: Record<SoftVariant, { box: string; text: string; spin
   tonal: { box: 'bg-sb-ink/6', text: 'text-sb-ink' },
   /** Для чернильной карточки */
   paper: { box: 'bg-sb-paper', text: 'text-sb-ink' },
+  /** Второстепенная на фоне экрана: paper там сливается с ним, особенно в тёмной теме */
+  quiet: { box: 'bg-sb-ink/12 border-sb-ink/25 border-[1.5px]', text: 'text-sb-ink' },
   primary: { box: 'bg-sb-blue', text: 'text-sb-paper', spinner: 'accent-sb-paper' },
   danger: { box: 'border-sb-danger/40 border-[1.5px]', text: 'text-sb-danger', spinner: 'accent-sb-danger' },
   /** «Делай», «отдых», «разминка» — цвета состояний тренировки, только по смыслу; текст всегда чёрный */

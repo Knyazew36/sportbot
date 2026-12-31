@@ -102,6 +102,8 @@ export const useProgressSessions = (exerciseId: number, userId?: number) => {
     },
     initialPageParam: 1,
     getNextPageParam: (last) => (last.meta?.hasNextPage ? last.meta.page + 1 : undefined),
+    // Читает базу телефона: без этого react-query без сети ставит запрос на паузу — вечный скелетон
+    networkMode: 'offlineFirst',
     enabled: !guest || !!db,
     staleTime: Infinity,
   });

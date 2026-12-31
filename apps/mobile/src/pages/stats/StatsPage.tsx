@@ -28,7 +28,7 @@ const StatsPage = () => {
   return (
     <Screen
       header={
-        <View className="gap-3 pb-2">
+        <View className="gap-4 pt-4 pb-3">
           <ScreenTitle title="Статистика" />
           <View className="px-gutter">
             <SoftTabs stretch ariaLabel="Разделы статистики" options={tabs} value={tab} onValueChange={setTab} />

@@ -35,7 +35,7 @@ export const WarmupStart = ({ minutes }: WarmupStartProps) => {
           <KeyButton tone="warmup" size="xxl" icon={ArrowRight}>
             К упражнениям
           </KeyButton>
-          <SoftButton variant="paper" size="lg" icon={Plus}>
+          <SoftButton variant="quiet" size="lg" icon={Plus}>
             1 мин
           </SoftButton>
         </View>

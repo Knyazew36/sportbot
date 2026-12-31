@@ -12,6 +12,8 @@ const IconImpl = ({ as: IconComponent, ...props }: IconProps) => <IconComponent 
 
 // Размер и цвет иконки берутся из классов: size-5 → size, text-primary → color
 const StyledIcon = withUniwind(IconImpl, {
+  // Без этого absolute, opacity, отступы из className молча теряются
+  style: { fromClassName: 'className' },
   size: { fromClassName: 'className', styleProperty: 'width' },
   color: { fromClassName: 'className', styleProperty: 'color' },
 });

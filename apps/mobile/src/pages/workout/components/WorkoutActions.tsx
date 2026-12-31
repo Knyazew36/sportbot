@@ -61,7 +61,7 @@ export const WorkoutActions = ({
   );
 
   const restButton = rest === null && restSeconds !== null && (
-    <SoftButton size="lg" icon={Timer} onPress={onRest} accessibilityLabel="Начать отдых">
+    <SoftButton variant="rest" size="lg" icon={Timer} onPress={onRest} accessibilityLabel="Начать отдых">
       Отдых {formatSeconds(restSeconds)}
     </SoftButton>
   );
@@ -90,7 +90,7 @@ export const WorkoutActions = ({
           </View>
           {/* Круг без секундомера — запасной путь: квадратная кнопка рядом с клавишей */}
           <SoftButton
-            variant="tonal"
+            variant="quiet"
             size="icon"
             className="rounded-key size-16"
             icon={ClipboardPen}
@@ -105,7 +105,7 @@ export const WorkoutActions = ({
     <View className="gap-2">
       {restBack ||
         (planDone ? (
-          <SoftButton size="lg" icon={Plus} onPress={onStartSet}>
+          <SoftButton variant="quiet" size="lg" icon={Plus} onPress={onStartSet}>
             Ещё подход
           </SoftButton>
         ) : (
@@ -129,13 +129,13 @@ export const WorkoutActions = ({
         {NEXT_LABEL[next]}
       </KeyButton>
     ) : (
-      <SoftButton size="lg" iconRight={next === 'skip' ? SkipForward : ArrowRight} onPress={onNext} disabled={nextPending}>
+      <SoftButton variant="quiet" size="lg" iconRight={next === 'skip' ? SkipForward : ArrowRight} onPress={onNext} disabled={nextPending}>
         {NEXT_LABEL[next]}
       </SoftButton>
     ));
 
   const more = next === 'finish' && (
-    <SoftLink to={ROUTES.WORKOUT_ADD} variant="tonal" size="lg" icon={Plus}>
+    <SoftLink to={ROUTES.WORKOUT_ADD} variant="quiet" size="lg" icon={Plus}>
       Ещё упражнение
     </SoftLink>
   );

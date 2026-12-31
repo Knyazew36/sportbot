@@ -54,6 +54,8 @@ export const FastHistory = ({ fasts, flow }: FastHistoryProps) => {
                   <SoftSwitch
                     accessibilityLabel="В зачёте"
                     checked={!fast.skipped}
+                    // Цвет голодания вместо общего синего
+                    className={fast.skipped ? undefined : 'bg-sb-fast'}
                     disabled={flow.pending}
                     onCheckedChange={toggle}
                   />

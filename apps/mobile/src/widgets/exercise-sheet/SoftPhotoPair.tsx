@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { MediaTile } from '@/shared/ui/kit/MediaTile';
+import { PhotoGallery } from '@/shared/ui/kit/PhotoGallery';
 import { Text } from '@/shared/ui/kit/Typography';
 
 type SoftPhotoPairProps = {
@@ -11,22 +13,45 @@ type SoftPhotoPairProps = {
 };
 
 // Старт и финиш рядом, чтобы движение читалось без видео — PhotoPair фронта.
-// Галереи на весь экран в мобилке пока нет, поэтому картинки не нажимаются
+// Тап открывает галерею на весь экран
 export const SoftPhotoPair = ({ start, end, alt }: SoftPhotoPairProps) => {
-  if (!end) return <MediaTile size="cover" src={start} alt={alt} />;
-  return (
-    <View className="flex-row gap-2">
-      {[
+  const [open, setOpen] = useState<number | null>(null);
+  const slots = end
+    ? [
         { src: start, label: 'Старт' },
         { src: end, label: 'Финиш' },
-      ].map((slot) => (
-        <View key={slot.label} className="flex-1 gap-1.5">
-          <MediaTile size="cover" src={slot.src} alt={`${alt}: ${slot.label.toLowerCase()}`} />
-          <Text size="xs" className="text-sb-ink/55 px-1">
-            {slot.label}
-          </Text>
+      ]
+    : [{ src: start, label: undefined }];
+  // Заглушку без картинки в галерею не берём
+  const photos = slots.flatMap((s) => (s.src ? [{ src: s.src, label: s.label }] : []));
+
+  const image = (slot: { src: string | null; label?: string }) => (
+    <MediaTile
+      src={slot.src}
+      alt={slot.label ? `${alt}: ${slot.label.toLowerCase()}` : alt}
+      size="cover"
+      accessibilityLabel="Открыть фото"
+      onPress={() => setOpen(photos.findIndex((p) => p.src === slot.src))}
+    />
+  );
+
+  return (
+    <>
+      {end ? (
+        <View className="flex-row gap-2">
+          {slots.map((slot) => (
+            <View key={slot.label} className="min-w-0 flex-1 gap-1.5">
+              {image(slot)}
+              <Text size="xs" className="text-sb-ink/55 px-1">
+                {slot.label}
+              </Text>
+            </View>
+          ))}
         </View>
-      ))}
-    </View>
+      ) : (
+        image({ src: start })
+      )}
+      <PhotoGallery photos={photos} index={open} onClose={() => setOpen(null)} alt={alt} />
+    </>
   );
 };

@@ -70,10 +70,10 @@ export const FocusSet = ({ stopwatch, title, startedAt, setNumber, plannedSets, 
             Закончил подход
           </KeyButton>
           <View className="flex-row gap-2">
-            <SoftButton variant="paper" size="lg" className="flex-1" icon={TimerReset} onPress={stopwatch.start}>
+            <SoftButton variant="quiet" size="lg" className="flex-1" icon={TimerReset} onPress={stopwatch.start}>
               Сначала
             </SoftButton>
-            <SoftButton variant="paper" size="lg" className="flex-1" icon={X} onPress={onCancel}>
+            <SoftButton variant="quiet" size="lg" className="flex-1" icon={X} onPress={onCancel}>
               Отменить
             </SoftButton>
           </View>

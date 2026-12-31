@@ -33,10 +33,10 @@
     <item name="fastingWidgetButton">@drawable/fasting_widget_button_done</item>
     <item name="fastingWidgetButtonText">#ffffff</item>
   </style>
-  <!-- calm: окно еды и «пора начинать» -->
+  <!-- calm: окно еды, карточка залита мятным, как логотип; в обеих темах одинаково -->
   <style name="FastingWidgetCalm" parent="">
-    <item name="fastingWidgetText">@color/fasting_widget_ink</item>
-    <item name="fastingWidgetAccent">@color/fasting_widget_fast</item>
+    <item name="fastingWidgetText">#000000</item>
+    <item name="fastingWidgetAccent">#000000</item>
     <item name="fastingWidgetButton">@drawable/fasting_widget_button_calm</item>
     <item name="fastingWidgetButtonText">@color/fasting_widget_paper</item>
   </style>
