@@ -1,56 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2×2: кольцо хода, одно крупное время и короткая строка. Кнопки нет: на таком квадрате её жмут случайно.
-     Тексты по умолчанию — состояние «не настроено»: его видно, пока приложение ни разу не передало данные -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 2×2: карточка наполняется по ходу фазы, крупное время и короткая строка. Кнопки нет: на таком квадрате её жмут
+     случайно. Тексты по умолчанию — состояние «не настроено»: его видно, пока приложение ни разу не передало данные -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:tools="http://schemas.android.com/tools"
   android:layout_width="match_parent"
-  android:layout_height="match_parent"
-  android:orientation="vertical"
-  android:padding="12dp">
+  android:layout_height="match_parent">
 
   <ImageView
-    android:id="@+id/fasting_widget_ring"
-    android:layout_width="48dp"
-    android:layout_height="48dp"
+    android:id="@+id/fasting_widget_background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:importantForAccessibility="no"
+    android:scaleType="fitXY"
     android:tint="?attr/fastingWidgetAccent"
     tools:ignore="UseAppTint" />
 
-  <!-- Распорка: Space в RemoteViews не разрешён -->
-  <FrameLayout
+  <LinearLayout
     android:layout_width="match_parent"
-    android:layout_height="0dp"
-    android:layout_weight="1" />
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp">
 
-  <TextView
-    android:id="@+id/fasting_widget_label"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:alpha="0.7"
-    android:ellipsize="end"
-    android:maxLines="1"
-    android:text="Голодание"
-    android:textColor="?attr/fastingWidgetText"
-    android:textSize="14sp" />
-  <TextView
-    android:id="@+id/fasting_widget_value"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:fontFamily="sans-serif-condensed"
-    android:includeFontPadding="false"
-    android:maxLines="1"
-    android:text="16:8"
-    android:textColor="?attr/fastingWidgetText"
-    android:textSize="36sp"
-    android:textStyle="bold" />
-  <TextView
-    android:id="@+id/fasting_widget_note"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:ellipsize="end"
-    android:fontFamily="sans-serif-medium"
-    android:maxLines="1"
-    android:text="Настроить окно еды"
-    android:textColor="?attr/fastingWidgetText"
-    android:textSize="14sp" />
-</LinearLayout>
+    <ImageView
+      android:id="@+id/fasting_widget_icon"
+      android:layout_width="28dp"
+      android:layout_height="28dp"
+      android:importantForAccessibility="no"
+      android:src="@drawable/fasting_widget_icon_plus"
+      android:tint="?attr/fastingWidgetAccent"
+      tools:ignore="UseAppTint" />
+
+    <!-- Распорка: Space в RemoteViews не разрешён -->
+    <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+
+    <TextView
+      android:id="@+id/fasting_widget_label"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:alpha="0.8"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:text="Голодание"
+      android:textColor="?attr/fastingWidgetText"
+      android:textSize="14sp" />
+    <TextView
+      android:id="@+id/fasting_widget_value"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:fontFamily="sans-serif-condensed"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:text="16:8"
+      android:textColor="?attr/fastingWidgetText"
+      android:textSize="46sp"
+      android:textStyle="bold" />
+    <TextView
+      android:id="@+id/fasting_widget_note"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:fontFamily="sans-serif-medium"
+      android:maxLines="1"
+      android:text="Настроить окно еды"
+      android:textColor="?attr/fastingWidgetText"
+      android:textSize="13sp" />
+  </LinearLayout>
+</FrameLayout>

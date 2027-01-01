@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Белый: цвет даёт tint раскладки -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24">
+  <path
+    android:fillColor="#FFFFFF"
+    android:fillType="evenOdd"
+    android:pathData="M12,2A10,10 0 1,1 12,22A10,10 0 1,1 12,2ZM10.8,7V10.8H7V13.2H10.8V17H13.2V13.2H17V10.8H13.2V7Z" />
+</vector>

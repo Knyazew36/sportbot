@@ -1,0 +1,1674 @@
+{
+  "version": "2.25",
+  "variables": {},
+  "children": [
+    {
+      "id": "gx3u1",
+      "type": "frame",
+      "name": "Desktop",
+      "x": 477,
+      "y": 358,
+      "width": 1440,
+      "height": 900,
+      "fill": "#FFFFFF",
+      "layout": "none",
+      "children": []
+    },
+    {
+      "type": "frame",
+      "name": "Виджет Android · состояния",
+      "x": 1540,
+      "y": 0,
+      "layout": "vertical",
+      "gap": 24,
+      "padding": 32,
+      "fill": "#FFFFFF",
+      "width": "fit_content",
+      "height": "fit_content",
+      "children": [
+        {
+          "type": "text",
+          "content": "Виджет голодания · Android 2×2",
+          "fontFamily": "Roboto",
+          "fontSize": 24,
+          "fill": "#0a0a0a",
+          "fontWeight": "bold",
+          "id": "Hmlai"
+        },
+        {
+          "type": "frame",
+          "name": "Светлая тема",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 24,
+          "cornerRadius": 24,
+          "fill": "#e9e4df",
+          "children": [
+            {
+              "type": "text",
+              "content": "Светлая тема",
+              "fontFamily": "Roboto",
+              "fontSize": 18,
+              "fill": "#0a0a0a",
+              "fontWeight": "600",
+              "id": "RRhGq"
+            },
+            {
+              "type": "frame",
+              "name": "Состояния",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Не настроено",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · не настроено",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#6a3df0",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Дорожка",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#fff8f173",
+                              "geometry": "M24 0A24 24 0 1 1 24 48A24 24 0 1 1 24 0ZM24 5.5A18.5 18.5 0 1 0 24 42.5A18.5 18.5 0 1 0 24 5.5Z",
+                              "fillRule": "evenodd",
+                              "id": "cC0Wr"
+                            },
+                            {
+                              "type": "path",
+                              "name": "Дуга",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#fff8f1",
+                              "geometry": "M24.00 0.00A24 24 0 1 1 3.22 36.00A2.75 2.75 0 0 1 7.98 33.25A18.5 18.5 0 1 0 24.00 5.50A2.75 2.75 0 0 1 24.00 0.00Z",
+                              "id": "3lhkM"
+                            },
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "plus",
+                              "x": 15.4,
+                              "y": 15.4,
+                              "width": 17.3,
+                              "height": 17.3,
+                              "fill": "#fff8f1",
+                              "id": "mAtf8"
+                            }
+                          ],
+                          "id": "0TfiE"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "qXGJk"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Голодание",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#fff8f1",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "wsVS5"
+                        },
+                        {
+                          "type": "text",
+                          "content": "16:8",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#fff8f1",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "stJtC"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Настроить окно еды",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#fff8f1",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "eFGeY"
+                        }
+                      ],
+                      "id": "xfAwe"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Не настроено",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "600",
+                      "id": "yX7lo"
+                    },
+                    {
+                      "type": "text",
+                      "content": "режим не задан или выход из аккаунта",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#0a0a0a",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "sVt68"
+                    }
+                  ],
+                  "id": "qzV4i"
+                },
+                {
+                  "type": "frame",
+                  "name": "Голод",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · голод",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#6a3df0",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Дорожка",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#fff8f173",
+                              "geometry": "M24 0A24 24 0 1 1 24 48A24 24 0 1 1 24 0ZM24 5.5A18.5 18.5 0 1 0 24 42.5A18.5 18.5 0 1 0 24 5.5Z",
+                              "fillRule": "evenodd",
+                              "id": "BU2jV"
+                            },
+                            {
+                              "type": "path",
+                              "name": "Дуга",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#fff8f1",
+                              "geometry": "M24.00 0.00A24 24 0 1 1 7.03 40.97A2.75 2.75 0 0 1 10.92 37.08A18.5 18.5 0 1 0 24.00 5.50A2.75 2.75 0 0 1 24.00 0.00Z",
+                              "id": "4IzJW"
+                            },
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "timer",
+                              "x": 15.4,
+                              "y": 15.4,
+                              "width": 17.3,
+                              "height": 17.3,
+                              "fill": "#fff8f1",
+                              "id": "ngbGs"
+                            }
+                          ],
+                          "id": "4AvMm"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "qZyRd"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Не ешь до",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#fff8f1",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "GgDf4"
+                        },
+                        {
+                          "type": "text",
+                          "content": "12:00",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#fff8f1",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "pnf7Q"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Ещё больше 6 ч",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#fff8f1",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "eu42B"
+                        }
+                      ],
+                      "id": "XipDn"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Голод",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "600",
+                      "id": "YYqSH"
+                    },
+                    {
+                      "type": "text",
+                      "content": "16:8, сейчас 06:00",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#0a0a0a",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "OWLfZ"
+                    }
+                  ],
+                  "id": "qeAT2"
+                },
+                {
+                  "type": "frame",
+                  "name": "Голод, конец",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · голод, меньше часа",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#6a3df0",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Дорожка",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#fff8f173",
+                              "geometry": "M24 0A24 24 0 1 1 24 48A24 24 0 1 1 24 0ZM24 5.5A18.5 18.5 0 1 0 24 42.5A18.5 18.5 0 1 0 24 5.5Z",
+                              "fillRule": "evenodd",
+                              "id": "WvyFt"
+                            },
+                            {
+                              "type": "path",
+                              "name": "Дуга",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#fff8f1",
+                              "geometry": "M24.00 0.00A24 24 0 1 1 19.50 0.43A2.75 2.75 0 0 1 20.53 5.83A18.5 18.5 0 1 0 24.00 5.50A2.75 2.75 0 0 1 24.00 0.00Z",
+                              "id": "NS9FN"
+                            },
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "timer",
+                              "x": 15.4,
+                              "y": 15.4,
+                              "width": 17.3,
+                              "height": 17.3,
+                              "fill": "#fff8f1",
+                              "id": "axnQT"
+                            }
+                          ],
+                          "id": "e4N3J"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "nAvWp"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Не ешь до",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#fff8f1",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "VkX3T"
+                        },
+                        {
+                          "type": "text",
+                          "content": "12:00",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#fff8f1",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "V48d0"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Меньше часа",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#fff8f1",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "joxk9"
+                        }
+                      ],
+                      "id": "zuU73"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Голод, конец",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "600",
+                      "id": "dtlcE"
+                    },
+                    {
+                      "type": "text",
+                      "content": "сейчас 11:30",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#0a0a0a",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "PQG8Y"
+                    }
+                  ],
+                  "id": "3Tmvy"
+                },
+                {
+                  "type": "frame",
+                  "name": "Окно еды",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · окно еды",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#d1ffca",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Дорожка",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#00000073",
+                              "geometry": "M24 0A24 24 0 1 1 24 48A24 24 0 1 1 24 0ZM24 5.5A18.5 18.5 0 1 0 24 42.5A18.5 18.5 0 1 0 24 5.5Z",
+                              "fillRule": "evenodd",
+                              "id": "9CwcH"
+                            },
+                            {
+                              "type": "path",
+                              "name": "Дуга",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#000000",
+                              "geometry": "M24.00 0.00A24 24 0 1 1 0.00 24.00A2.75 2.75 0 0 1 5.50 24.00A18.5 18.5 0 1 0 24.00 5.50A2.75 2.75 0 0 1 24.00 0.00Z",
+                              "id": "A292K"
+                            },
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "utensils",
+                              "x": 15.4,
+                              "y": 15.4,
+                              "width": 17.3,
+                              "height": 17.3,
+                              "fill": "#000000",
+                              "id": "XowHi"
+                            }
+                          ],
+                          "id": "BvMGC"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "2uk3G"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Можно есть до",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#000000",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "jopXb"
+                        },
+                        {
+                          "type": "text",
+                          "content": "20:00",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#000000",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "DqSpt"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Ещё больше 6 ч",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#000000",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "6VWpG"
+                        }
+                      ],
+                      "id": "KijXu"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Окно еды",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "600",
+                      "id": "0iWtA"
+                    },
+                    {
+                      "type": "text",
+                      "content": "сейчас 14:00",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#0a0a0a",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "d2MuH"
+                    }
+                  ],
+                  "id": "E3Ct6"
+                },
+                {
+                  "type": "frame",
+                  "name": "Окно еды, конец",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · окно еды, меньше часа",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#d1ffca",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Дорожка",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#00000073",
+                              "geometry": "M24 0A24 24 0 1 1 24 48A24 24 0 1 1 24 0ZM24 5.5A18.5 18.5 0 1 0 24 42.5A18.5 18.5 0 1 0 24 5.5Z",
+                              "fillRule": "evenodd",
+                              "id": "cFnSL"
+                            },
+                            {
+                              "type": "path",
+                              "name": "Дуга",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#000000",
+                              "geometry": "M24.00 0.00A24 24 0 0 1 33.18 1.83A2.75 2.75 0 0 1 31.08 6.91A18.5 18.5 0 0 0 24.00 5.50A2.75 2.75 0 0 1 24.00 0.00Z",
+                              "id": "4luvz"
+                            },
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "utensils",
+                              "x": 15.4,
+                              "y": 15.4,
+                              "width": 17.3,
+                              "height": 17.3,
+                              "fill": "#000000",
+                              "id": "c6KKU"
+                            }
+                          ],
+                          "id": "MnUE4"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "4NPoy"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Можно есть до",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#000000",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "MuBJ6"
+                        },
+                        {
+                          "type": "text",
+                          "content": "20:00",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#000000",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "T8Bjc"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Меньше часа",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#000000",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "V6wTm"
+                        }
+                      ],
+                      "id": "EqRTk"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Окно еды, конец",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "600",
+                      "id": "FCxrz"
+                    },
+                    {
+                      "type": "text",
+                      "content": "сейчас 19:30",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#0a0a0a",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "Qj5Cb"
+                    }
+                  ],
+                  "id": "knhJy"
+                },
+                {
+                  "type": "frame",
+                  "name": "До первых данных",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · превью в списке",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#6a3df0",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [],
+                          "id": "ZVvmk"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "2eS3M"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Голодание",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#fff8f1",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "px8qi"
+                        },
+                        {
+                          "type": "text",
+                          "content": "16:8",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#fff8f1",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "wtDzi"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Настроить окно еды",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#fff8f1",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "7AxF8"
+                        }
+                      ],
+                      "id": "SMaVj"
+                    },
+                    {
+                      "type": "text",
+                      "content": "До первых данных",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "600",
+                      "id": "KGT8p"
+                    },
+                    {
+                      "type": "text",
+                      "content": "превью в списке виджетов: кольца нет",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#0a0a0a",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "uXcNn"
+                    }
+                  ],
+                  "id": "w1Rg1"
+                }
+              ],
+              "id": "DaMUg"
+            }
+          ],
+          "id": "4Ykqt"
+        },
+        {
+          "type": "frame",
+          "name": "Тёмная тема",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 24,
+          "cornerRadius": 24,
+          "fill": "#070d1a",
+          "children": [
+            {
+              "type": "text",
+              "content": "Тёмная тема",
+              "fontFamily": "Roboto",
+              "fontSize": 18,
+              "fill": "#fff8f1",
+              "fontWeight": "600",
+              "id": "OMYuc"
+            },
+            {
+              "type": "frame",
+              "name": "Состояния",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Не настроено",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · не настроено",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#a78bfa",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Дорожка",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#070d1a73",
+                              "geometry": "M24 0A24 24 0 1 1 24 48A24 24 0 1 1 24 0ZM24 5.5A18.5 18.5 0 1 0 24 42.5A18.5 18.5 0 1 0 24 5.5Z",
+                              "fillRule": "evenodd",
+                              "id": "GW1dJ"
+                            },
+                            {
+                              "type": "path",
+                              "name": "Дуга",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#070d1a",
+                              "geometry": "M24.00 0.00A24 24 0 1 1 3.22 36.00A2.75 2.75 0 0 1 7.98 33.25A18.5 18.5 0 1 0 24.00 5.50A2.75 2.75 0 0 1 24.00 0.00Z",
+                              "id": "k968L"
+                            },
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "plus",
+                              "x": 15.4,
+                              "y": 15.4,
+                              "width": 17.3,
+                              "height": 17.3,
+                              "fill": "#070d1a",
+                              "id": "85Zpm"
+                            }
+                          ],
+                          "id": "FSUxv"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "cPdhX"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Голодание",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#070d1a",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "oKi3X"
+                        },
+                        {
+                          "type": "text",
+                          "content": "16:8",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#070d1a",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "y4KT8"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Настроить окно еды",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#070d1a",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "Ufqm3"
+                        }
+                      ],
+                      "id": "rH4zi"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Не настроено",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#fff8f1",
+                      "fontWeight": "600",
+                      "id": "fldGa"
+                    },
+                    {
+                      "type": "text",
+                      "content": "режим не задан или выход из аккаунта",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#fff8f1",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "8YWVE"
+                    }
+                  ],
+                  "id": "vxDDa"
+                },
+                {
+                  "type": "frame",
+                  "name": "Голод",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · голод",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#a78bfa",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Дорожка",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#070d1a73",
+                              "geometry": "M24 0A24 24 0 1 1 24 48A24 24 0 1 1 24 0ZM24 5.5A18.5 18.5 0 1 0 24 42.5A18.5 18.5 0 1 0 24 5.5Z",
+                              "fillRule": "evenodd",
+                              "id": "elzEs"
+                            },
+                            {
+                              "type": "path",
+                              "name": "Дуга",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#070d1a",
+                              "geometry": "M24.00 0.00A24 24 0 1 1 7.03 40.97A2.75 2.75 0 0 1 10.92 37.08A18.5 18.5 0 1 0 24.00 5.50A2.75 2.75 0 0 1 24.00 0.00Z",
+                              "id": "Iv3o3"
+                            },
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "timer",
+                              "x": 15.4,
+                              "y": 15.4,
+                              "width": 17.3,
+                              "height": 17.3,
+                              "fill": "#070d1a",
+                              "id": "LS4G7"
+                            }
+                          ],
+                          "id": "Y9D1t"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "BSgfS"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Не ешь до",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#070d1a",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "4yicf"
+                        },
+                        {
+                          "type": "text",
+                          "content": "12:00",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#070d1a",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "0qFyn"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Ещё больше 6 ч",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#070d1a",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "zg6nL"
+                        }
+                      ],
+                      "id": "6v1je"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Голод",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#fff8f1",
+                      "fontWeight": "600",
+                      "id": "4ru6O"
+                    },
+                    {
+                      "type": "text",
+                      "content": "16:8, сейчас 06:00",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#fff8f1",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "gapO8"
+                    }
+                  ],
+                  "id": "sHxlO"
+                },
+                {
+                  "type": "frame",
+                  "name": "Голод, конец",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · голод, меньше часа",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#a78bfa",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Дорожка",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#070d1a73",
+                              "geometry": "M24 0A24 24 0 1 1 24 48A24 24 0 1 1 24 0ZM24 5.5A18.5 18.5 0 1 0 24 42.5A18.5 18.5 0 1 0 24 5.5Z",
+                              "fillRule": "evenodd",
+                              "id": "utuRI"
+                            },
+                            {
+                              "type": "path",
+                              "name": "Дуга",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#070d1a",
+                              "geometry": "M24.00 0.00A24 24 0 1 1 19.50 0.43A2.75 2.75 0 0 1 20.53 5.83A18.5 18.5 0 1 0 24.00 5.50A2.75 2.75 0 0 1 24.00 0.00Z",
+                              "id": "svIYd"
+                            },
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "timer",
+                              "x": 15.4,
+                              "y": 15.4,
+                              "width": 17.3,
+                              "height": 17.3,
+                              "fill": "#070d1a",
+                              "id": "Oz8sb"
+                            }
+                          ],
+                          "id": "gU5Xg"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "LJUtv"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Не ешь до",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#070d1a",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "zoAQ0"
+                        },
+                        {
+                          "type": "text",
+                          "content": "12:00",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#070d1a",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "oammH"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Меньше часа",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#070d1a",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "GonH1"
+                        }
+                      ],
+                      "id": "Q4OO8"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Голод, конец",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#fff8f1",
+                      "fontWeight": "600",
+                      "id": "y0PwE"
+                    },
+                    {
+                      "type": "text",
+                      "content": "сейчас 11:30",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#fff8f1",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "1xuVm"
+                    }
+                  ],
+                  "id": "2g4BH"
+                },
+                {
+                  "type": "frame",
+                  "name": "Окно еды",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · окно еды",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#d1ffca",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Дорожка",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#00000073",
+                              "geometry": "M24 0A24 24 0 1 1 24 48A24 24 0 1 1 24 0ZM24 5.5A18.5 18.5 0 1 0 24 42.5A18.5 18.5 0 1 0 24 5.5Z",
+                              "fillRule": "evenodd",
+                              "id": "nkBC7"
+                            },
+                            {
+                              "type": "path",
+                              "name": "Дуга",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#000000",
+                              "geometry": "M24.00 0.00A24 24 0 1 1 0.00 24.00A2.75 2.75 0 0 1 5.50 24.00A18.5 18.5 0 1 0 24.00 5.50A2.75 2.75 0 0 1 24.00 0.00Z",
+                              "id": "RhGeF"
+                            },
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "utensils",
+                              "x": 15.4,
+                              "y": 15.4,
+                              "width": 17.3,
+                              "height": 17.3,
+                              "fill": "#000000",
+                              "id": "UQlCS"
+                            }
+                          ],
+                          "id": "QMz4l"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "yzvBb"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Можно есть до",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#000000",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "xXKIw"
+                        },
+                        {
+                          "type": "text",
+                          "content": "20:00",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#000000",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "wcoYv"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Ещё больше 6 ч",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#000000",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "0E6Om"
+                        }
+                      ],
+                      "id": "Ob4YZ"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Окно еды",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#fff8f1",
+                      "fontWeight": "600",
+                      "id": "Yszss"
+                    },
+                    {
+                      "type": "text",
+                      "content": "сейчас 14:00",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#fff8f1",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "JCXxV"
+                    }
+                  ],
+                  "id": "kpIdz"
+                },
+                {
+                  "type": "frame",
+                  "name": "Окно еды, конец",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · окно еды, меньше часа",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#d1ffca",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Дорожка",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#00000073",
+                              "geometry": "M24 0A24 24 0 1 1 24 48A24 24 0 1 1 24 0ZM24 5.5A18.5 18.5 0 1 0 24 42.5A18.5 18.5 0 1 0 24 5.5Z",
+                              "fillRule": "evenodd",
+                              "id": "d6qMX"
+                            },
+                            {
+                              "type": "path",
+                              "name": "Дуга",
+                              "x": 0,
+                              "y": 0,
+                              "width": 48,
+                              "height": 48,
+                              "viewBox": [
+                                0,
+                                0,
+                                48,
+                                48
+                              ],
+                              "fill": "#000000",
+                              "geometry": "M24.00 0.00A24 24 0 0 1 33.18 1.83A2.75 2.75 0 0 1 31.08 6.91A18.5 18.5 0 0 0 24.00 5.50A2.75 2.75 0 0 1 24.00 0.00Z",
+                              "id": "B2Msk"
+                            },
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "utensils",
+                              "x": 15.4,
+                              "y": 15.4,
+                              "width": 17.3,
+                              "height": 17.3,
+                              "fill": "#000000",
+                              "id": "FT3lb"
+                            }
+                          ],
+                          "id": "9HsEU"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "63tqM"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Можно есть до",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#000000",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "85Wta"
+                        },
+                        {
+                          "type": "text",
+                          "content": "20:00",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#000000",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "Q28wk"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Меньше часа",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#000000",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "114Wl"
+                        }
+                      ],
+                      "id": "7BjhD"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Окно еды, конец",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#fff8f1",
+                      "fontWeight": "600",
+                      "id": "hquPW"
+                    },
+                    {
+                      "type": "text",
+                      "content": "сейчас 19:30",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#fff8f1",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "SmPO5"
+                    }
+                  ],
+                  "id": "lnbWp"
+                },
+                {
+                  "type": "frame",
+                  "name": "До первых данных",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "width": 170,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Виджет · превью в списке",
+                      "width": 170,
+                      "height": 170,
+                      "layout": "vertical",
+                      "padding": 12,
+                      "cornerRadius": 24,
+                      "fill": "#a78bfa",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Кольцо",
+                          "width": 48,
+                          "height": 48,
+                          "layout": "none",
+                          "children": [],
+                          "id": "FPKRD"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Распорка",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "id": "Pk6Do"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Голодание",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#070d1a",
+                          "name": "Подпись",
+                          "opacity": 0.7,
+                          "id": "qptX7"
+                        },
+                        {
+                          "type": "text",
+                          "content": "16:8",
+                          "fontFamily": "Roboto Condensed",
+                          "fontSize": 36,
+                          "fill": "#070d1a",
+                          "name": "Значение",
+                          "fontWeight": "bold",
+                          "lineHeight": 1.17,
+                          "id": "YrC1f"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Настроить окно еды",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#070d1a",
+                          "name": "Строка",
+                          "fontWeight": "500",
+                          "id": "OPZBN"
+                        }
+                      ],
+                      "id": "iK0Hw"
+                    },
+                    {
+                      "type": "text",
+                      "content": "До первых данных",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#fff8f1",
+                      "fontWeight": "600",
+                      "id": "dREXD"
+                    },
+                    {
+                      "type": "text",
+                      "content": "превью в списке виджетов: кольца нет",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#fff8f1",
+                      "opacity": 0.7,
+                      "textGrowth": "fixed-width",
+                      "width": 170,
+                      "lineHeight": 1.4,
+                      "id": "Nje5J"
+                    }
+                  ],
+                  "id": "n9SJQ"
+                }
+              ],
+              "id": "q41FU"
+            }
+          ],
+          "id": "F61Ec"
+        }
+      ],
+      "id": "XzU1M"
+    }
+  ]
+}

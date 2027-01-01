@@ -1,0 +1,1704 @@
+{
+  "version": "2.25",
+  "variables": {
+    "paper": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFF8F1",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#070D1A",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "sheet": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFFDF9",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#0C1527",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "ink": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#0A0A0A",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#FFF8F1",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "blue": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#557A00",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#C6EF4E",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "tint": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#557A001C",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#C6EF4E1C",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "font-sans": {
+      "type": "string",
+      "value": "Golos Text"
+    },
+    "font-display": {
+      "type": "string",
+      "value": "Oswald"
+    },
+    "radius-tile": {
+      "type": "number",
+      "value": 22
+    },
+    "radius-hero": {
+      "type": "number",
+      "value": 32
+    },
+    "radius-pill": {
+      "type": "number",
+      "value": 60
+    },
+    "ink-55": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#0A0A0A8C",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#FFF8F18C",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "ink-35": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#0A0A0A59",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#FFF8F159",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "ink-6": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#0A0A0A0F",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#FFF8F10F",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "ink-8": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#0A0A0A14",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#FFF8F114",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "black": {
+      "type": "color",
+      "value": "#0A0A0A"
+    },
+    "radius-key": {
+      "type": "number",
+      "value": 22
+    },
+    "radius-key-cap": {
+      "type": "number",
+      "value": 16
+    },
+    "radius-inner": {
+      "type": "number",
+      "value": 18
+    },
+    "on-blue": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFF8F1",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#0A0A0A",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "on-blue-70": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFF8F1B3",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#0A0A0AB3",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "on-blue-12": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFF8F11F",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#0A0A0A1F",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "radius-bar": {
+      "type": "number",
+      "value": 4
+    },
+    "weight-medium": {
+      "type": "string",
+      "value": "500"
+    },
+    "weight-semibold": {
+      "type": "string",
+      "value": "600"
+    },
+    "weight-bold": {
+      "type": "string",
+      "value": "bold"
+    }
+  },
+  "children": [
+    {
+      "type": "frame",
+      "name": "Компоненты",
+      "x": 1718,
+      "y": 66,
+      "width": 390,
+      "layout": "vertical",
+      "gap": 16,
+      "padding": 16,
+      "fill": "$paper",
+      "theme": {
+        "mode": "light"
+      },
+      "id": "jPkqA",
+      "children": [
+        {
+          "type": "frame",
+          "name": "SoftButton · icon",
+          "width": 44,
+          "height": 44,
+          "cornerRadius": "$radius-pill",
+          "fill": "$ink-6",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "icon",
+              "name": "Icon",
+              "library": "lucide",
+              "icon": "plus",
+              "width": 18,
+              "height": 18,
+              "fill": "$ink",
+              "id": "7CMae"
+            }
+          ],
+          "reusable": true,
+          "id": "ORjhK"
+        },
+        {
+          "type": "frame",
+          "name": "KeyButton",
+          "width": 358,
+          "height": 64,
+          "cornerRadius": "$radius-key",
+          "fill": "$blue",
+          "padding": [
+            0,
+            20,
+            0,
+            8
+          ],
+          "gap": 12,
+          "alignItems": "center",
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "$black",
+            "offset": {
+              "x": 0,
+              "y": 6
+            },
+            "blur": 0,
+            "spread": 0
+          },
+          "children": [
+            {
+              "type": "frame",
+              "name": "Key cap",
+              "width": 48,
+              "height": 48,
+              "cornerRadius": "$radius-key-cap",
+              "fill": "$black",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "name": "Icon",
+                  "library": "lucide",
+                  "icon": "plus",
+                  "width": 20,
+                  "height": 20,
+                  "fill": "$blue",
+                  "id": "VopzH"
+                }
+              ],
+              "id": "2WQjs"
+            },
+            {
+              "type": "text",
+              "name": "Label",
+              "content": "Добавить еду",
+              "fontFamily": "$font-sans",
+              "fontSize": 18,
+              "fill": "$on-blue",
+              "lineHeight": 1.35,
+              "letterSpacing": -0.36,
+              "fontWeight": "$weight-bold",
+              "id": "b2hiI"
+            }
+          ],
+          "reusable": true,
+          "id": "mmaka"
+        },
+        {
+          "type": "frame",
+          "name": "ScreenTitle",
+          "width": 358,
+          "padding": [
+            0,
+            4
+          ],
+          "gap": 12,
+          "alignItems": "start",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Texts",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 6,
+              "children": [
+                {
+                  "type": "text",
+                  "name": "Lead",
+                  "content": "Пятница, 1 января",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 14,
+                  "fill": "$ink-55",
+                  "lineHeight": 1.35,
+                  "letterSpacing": -0.28,
+                  "id": "XFSre"
+                },
+                {
+                  "type": "text",
+                  "name": "Title",
+                  "content": "Калории",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 32,
+                  "fill": "$ink",
+                  "lineHeight": 1.15,
+                  "letterSpacing": -0.64,
+                  "fontWeight": "$weight-bold",
+                  "id": "b9XTG"
+                }
+              ],
+              "id": "4q4Fl"
+            },
+            {
+              "type": "ref",
+              "ref": "ORjhK",
+              "descendants": {},
+              "id": "6akkz"
+            }
+          ],
+          "reusable": true,
+          "id": "0AyUK"
+        },
+        {
+          "type": "frame",
+          "name": "WeekDot",
+          "width": 44,
+          "layout": "vertical",
+          "gap": 6,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "name": "Label",
+              "content": "Пн",
+              "fontFamily": "$font-sans",
+              "fontSize": 12,
+              "fill": "$ink-55",
+              "lineHeight": 1.35,
+              "letterSpacing": -0.24,
+              "id": "3fX5Z"
+            },
+            {
+              "type": "frame",
+              "name": "Circle",
+              "width": 40,
+              "height": 40,
+              "cornerRadius": "$radius-pill",
+              "fill": "$blue",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "name": "Icon",
+                  "library": "lucide",
+                  "icon": "check",
+                  "width": 18,
+                  "height": 18,
+                  "fill": "$on-blue",
+                  "id": "LhpOw"
+                }
+              ],
+              "id": "mk5ok"
+            }
+          ],
+          "reusable": true,
+          "id": "FInqA"
+        },
+        {
+          "type": "frame",
+          "name": "HeroStat",
+          "width": 100,
+          "layout": "vertical",
+          "gap": 8,
+          "padding": 12,
+          "cornerRadius": "$radius-inner",
+          "fill": "$on-blue-12",
+          "children": [
+            {
+              "type": "text",
+              "name": "Value",
+              "content": "1 290",
+              "fontFamily": "$font-display",
+              "fontSize": 24,
+              "fill": "$on-blue",
+              "lineHeight": 1.15,
+              "letterSpacing": -0.48,
+              "fontWeight": "$weight-bold",
+              "id": "IwbzW"
+            },
+            {
+              "type": "text",
+              "name": "Label",
+              "content": "Съедено, ккал",
+              "fontFamily": "$font-sans",
+              "fontSize": 12,
+              "fill": "$on-blue-70",
+              "lineHeight": 1.35,
+              "letterSpacing": -0.24,
+              "id": "eTZR3"
+            }
+          ],
+          "reusable": true,
+          "id": "tQ6fO"
+        },
+        {
+          "type": "frame",
+          "name": "HeroCard · plan",
+          "width": 358,
+          "layout": "vertical",
+          "gap": 20,
+          "padding": 20,
+          "cornerRadius": "$radius-hero",
+          "fill": "$blue",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Value block",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "name": "Lead",
+                  "content": "Осталось на сегодня",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 14,
+                  "fill": "$on-blue-70",
+                  "lineHeight": 1.35,
+                  "letterSpacing": -0.28,
+                  "id": "RHHjh"
+                },
+                {
+                  "type": "frame",
+                  "name": "Value row",
+                  "width": "fill_container",
+                  "gap": 6,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "name": "Value",
+                      "content": "610",
+                      "fontFamily": "$font-display",
+                      "fontSize": 72,
+                      "fill": "$on-blue",
+                      "lineHeight": 1.05,
+                      "letterSpacing": -1.44,
+                      "fontWeight": "$weight-bold",
+                      "id": "yWmbb"
+                    },
+                    {
+                      "type": "text",
+                      "name": "Unit",
+                      "content": "ккал",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 20,
+                      "fill": "$on-blue-70",
+                      "lineHeight": 2.2,
+                      "letterSpacing": -0.4,
+                      "id": "1cCNn"
+                    }
+                  ],
+                  "id": "5p6Qx"
+                }
+              ],
+              "id": "3D113"
+            },
+            {
+              "type": "frame",
+              "name": "SegmentBar",
+              "width": "fill_container",
+              "height": 8,
+              "cornerRadius": "$radius-bar",
+              "fill": "$on-blue-12",
+              "clip": true,
+              "children": [
+                {
+                  "type": "rectangle",
+                  "name": "Done",
+                  "width": 216,
+                  "height": 8,
+                  "cornerRadius": "$radius-bar",
+                  "fill": "$on-blue",
+                  "id": "tk2nO"
+                }
+              ],
+              "id": "2A8q5"
+            },
+            {
+              "type": "frame",
+              "name": "HeroStats",
+              "width": "fill_container",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "ref",
+                  "ref": "tQ6fO",
+                  "width": "fill_container",
+                  "descendants": {
+                    "IwbzW": {
+                      "content": "1 290"
+                    },
+                    "eTZR3": {
+                      "content": "Съедено"
+                    }
+                  },
+                  "id": "8rkaG"
+                },
+                {
+                  "type": "ref",
+                  "ref": "tQ6fO",
+                  "width": "fill_container",
+                  "descendants": {
+                    "IwbzW": {
+                      "content": "1 900"
+                    },
+                    "eTZR3": {
+                      "content": "Цель"
+                    }
+                  },
+                  "id": "9Gca9"
+                },
+                {
+                  "type": "ref",
+                  "ref": "tQ6fO",
+                  "width": "fill_container",
+                  "descendants": {
+                    "IwbzW": {
+                      "content": "0"
+                    },
+                    "eTZR3": {
+                      "content": "Сожжено"
+                    }
+                  },
+                  "id": "QJm4r"
+                }
+              ],
+              "id": "FQef6"
+            }
+          ],
+          "reusable": true,
+          "id": "pwoab"
+        },
+        {
+          "type": "frame",
+          "name": "StatTile",
+          "width": 114,
+          "layout": "vertical",
+          "gap": 8,
+          "padding": [
+            16,
+            12
+          ],
+          "cornerRadius": "$radius-tile",
+          "fill": "$sheet",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Value row",
+              "gap": 4,
+              "alignItems": "end",
+              "children": [
+                {
+                  "type": "text",
+                  "name": "Value",
+                  "content": "86",
+                  "fontFamily": "$font-display",
+                  "fontSize": 34,
+                  "fill": "$ink",
+                  "lineHeight": 1.1,
+                  "letterSpacing": -0.68,
+                  "fontWeight": "$weight-bold",
+                  "id": "v0pFs"
+                },
+                {
+                  "type": "text",
+                  "name": "Unit",
+                  "content": "г",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 14,
+                  "fill": "$ink-55",
+                  "lineHeight": 1.9,
+                  "letterSpacing": -0.28,
+                  "id": "KOCPB"
+                }
+              ],
+              "id": "zA6ww"
+            },
+            {
+              "type": "text",
+              "name": "Label",
+              "content": "Белки из 130",
+              "fontFamily": "$font-sans",
+              "fontSize": 13,
+              "fill": "$ink-55",
+              "lineHeight": 1.35,
+              "letterSpacing": -0.26,
+              "id": "CzV01"
+            },
+            {
+              "type": "frame",
+              "name": "RangeBar",
+              "width": "fill_container",
+              "height": 8,
+              "cornerRadius": "$radius-bar",
+              "fill": "$ink-6",
+              "clip": true,
+              "children": [
+                {
+                  "type": "rectangle",
+                  "name": "Value bar",
+                  "width": 60,
+                  "height": 8,
+                  "cornerRadius": "$radius-bar",
+                  "fill": "$blue",
+                  "id": "LknJ8"
+                }
+              ],
+              "id": "oYqi7"
+            }
+          ],
+          "reusable": true,
+          "id": "2SeZk"
+        },
+        {
+          "type": "frame",
+          "name": "SectionHead",
+          "width": 358,
+          "padding": [
+            0,
+            4
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "end",
+          "children": [
+            {
+              "type": "text",
+              "name": "Title",
+              "content": "Дневник",
+              "fontFamily": "$font-sans",
+              "fontSize": 20,
+              "fill": "$ink",
+              "lineHeight": 1.35,
+              "letterSpacing": -0.4,
+              "fontWeight": "$weight-bold",
+              "id": "gs3bS"
+            },
+            {
+              "type": "text",
+              "name": "Aside",
+              "content": "1 290 ккал",
+              "fontFamily": "$font-sans",
+              "fontSize": 13,
+              "fill": "$ink-55",
+              "lineHeight": 1.35,
+              "letterSpacing": -0.26,
+              "id": "6E0wk"
+            }
+          ],
+          "reusable": true,
+          "id": "ZSwWe"
+        },
+        {
+          "type": "frame",
+          "width": 358,
+          "gap": 12,
+          "padding": [
+            12,
+            16
+          ],
+          "alignItems": "center",
+          "stroke": "$ink-8",
+          "strokeWidth": {
+            "top": 1
+          },
+          "name": "Row",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Texts",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "name": "Title",
+                  "content": "Овсянка с бананом",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 16,
+                  "fill": "$ink",
+                  "lineHeight": 1.35,
+                  "letterSpacing": -0.32,
+                  "fontWeight": "$weight-medium",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "id": "WqOfl"
+                },
+                {
+                  "type": "text",
+                  "name": "Meta",
+                  "content": "250 г",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 13,
+                  "fill": "$ink-55",
+                  "lineHeight": 1.35,
+                  "letterSpacing": -0.26,
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "id": "O6UTL"
+                }
+              ],
+              "id": "CUjiE"
+            },
+            {
+              "type": "text",
+              "name": "Trail",
+              "content": "310 ккал",
+              "fontFamily": "$font-sans",
+              "fontSize": 14,
+              "fill": "$ink-55",
+              "lineHeight": 1.35,
+              "letterSpacing": -0.28,
+              "id": "lzs7z"
+            }
+          ],
+          "reusable": true,
+          "id": "ciSsB"
+        },
+        {
+          "type": "frame",
+          "width": 358,
+          "gap": 12,
+          "padding": [
+            12,
+            16
+          ],
+          "alignItems": "center",
+          "stroke": "$ink-8",
+          "strokeWidth": 0,
+          "name": "Row · с иконкой",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Row icon",
+              "width": 40,
+              "height": 40,
+              "cornerRadius": "$radius-pill",
+              "fill": "$ink-6",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "name": "Icon",
+                  "library": "lucide",
+                  "icon": "coffee",
+                  "width": 18,
+                  "height": 18,
+                  "fill": "$ink",
+                  "id": "HJhnq"
+                }
+              ],
+              "id": "RHeDW"
+            },
+            {
+              "type": "frame",
+              "name": "Texts",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "name": "Title",
+                  "content": "Завтрак",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 16,
+                  "fill": "$ink",
+                  "lineHeight": 1.35,
+                  "letterSpacing": -0.32,
+                  "fontWeight": "$weight-medium",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "id": "BA70C"
+                },
+                {
+                  "type": "text",
+                  "name": "Meta",
+                  "content": "420 ккал",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 13,
+                  "fill": "$ink-55",
+                  "lineHeight": 1.35,
+                  "letterSpacing": -0.26,
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "id": "ol4j0"
+                }
+              ],
+              "id": "CXJGH"
+            },
+            {
+              "type": "ref",
+              "ref": "ORjhK",
+              "width": 36,
+              "height": 36,
+              "descendants": {},
+              "id": "z84Rl"
+            }
+          ],
+          "reusable": true,
+          "id": "qZoyC"
+        },
+        {
+          "type": "frame",
+          "name": "WeekDot · число",
+          "reusable": true,
+          "width": 44,
+          "layout": "vertical",
+          "gap": 6,
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "name": "Label",
+              "content": "Пт",
+              "fontFamily": "$font-sans",
+              "fontSize": 12,
+              "lineHeight": 1.35,
+              "fill": "$ink-55",
+              "id": "AG7Ay"
+            },
+            {
+              "type": "frame",
+              "name": "Circle",
+              "width": 40,
+              "height": 40,
+              "cornerRadius": "$radius-pill",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "name": "Number",
+                  "content": "1",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 15,
+                  "fontWeight": "$weight-semibold",
+                  "fill": "$ink",
+                  "id": "azFoa"
+                }
+              ],
+              "id": "AnYUY"
+            }
+          ],
+          "id": "gtx2b"
+        },
+        {
+          "type": "frame",
+          "name": "RowGroup · приём пищи",
+          "width": 358,
+          "layout": "vertical",
+          "cornerRadius": "$radius-tile",
+          "fill": "$sheet",
+          "clip": true,
+          "id": "q8KD1",
+          "children": [
+            {
+              "type": "ref",
+              "ref": "qZoyC",
+              "width": "fill_container",
+              "id": "4sayk",
+              "descendants": {
+                "RHeDW/HJhnq": {
+                  "icon": "coffee"
+                },
+                "CXJGH/BA70C": {
+                  "content": "Завтрак"
+                },
+                "CXJGH/ol4j0": {
+                  "content": "420 ккал"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "ciSsB",
+              "width": "fill_container",
+              "id": "ThUX0",
+              "descendants": {
+                "CUjiE/WqOfl": {
+                  "content": "Овсянка с бананом"
+                },
+                "CUjiE/O6UTL": {
+                  "content": "250 г"
+                },
+                "lzs7z": {
+                  "content": "310 ккал"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "ciSsB",
+              "width": "fill_container",
+              "id": "xLyUt",
+              "descendants": {
+                "CUjiE/WqOfl": {
+                  "content": "Капучино"
+                },
+                "CUjiE/O6UTL": {
+                  "content": "250 мл"
+                },
+                "lzs7z": {
+                  "content": "110 ккал"
+                }
+              }
+            }
+          ],
+          "reusable": true
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "name": "Калории · светлая",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "layout": "vertical",
+      "gap": 16,
+      "padding": [
+        24,
+        16,
+        32,
+        16
+      ],
+      "fill": "$paper",
+      "theme": {
+        "mode": "light"
+      },
+      "id": "wkVFy",
+      "children": [
+        {
+          "type": "ref",
+          "ref": "0AyUK",
+          "width": "fill_container",
+          "id": "muZsU",
+          "descendants": {
+            "6akkz/7CMae": {
+              "icon": "settings-2"
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "name": "Неделя",
+          "width": "fill_container",
+          "justifyContent": "space_between",
+          "id": "JKW01",
+          "children": [
+            {
+              "type": "ref",
+              "ref": "FInqA",
+              "id": "6Kxmu",
+              "descendants": {
+                "3fX5Z": {
+                  "content": "Пн"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "FInqA",
+              "id": "uATEm",
+              "descendants": {
+                "3fX5Z": {
+                  "content": "Вт"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "FInqA",
+              "id": "ce8Zj",
+              "descendants": {
+                "3fX5Z": {
+                  "content": "Ср"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "FInqA",
+              "descendants": {
+                "3fX5Z": {
+                  "content": "Чт"
+                },
+                "mk5ok": {
+                  "fill": "$ink-8"
+                },
+                "mk5ok/LhpOw": {
+                  "icon": "x",
+                  "fill": "$ink-55"
+                }
+              },
+              "id": "1QUKG"
+            },
+            {
+              "type": "ref",
+              "ref": "gtx2b",
+              "id": "PEb8R",
+              "descendants": {
+                "AG7Ay": {
+                  "content": "Пт",
+                  "fill": "$ink",
+                  "fontWeight": "600"
+                },
+                "AnYUY/azFoa": {
+                  "content": "1"
+                },
+                "AnYUY": {
+                  "stroke": "$ink",
+                  "strokeWidth": 2,
+                  "strokeAlignment": "inner"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "gtx2b",
+              "id": "UjLzh",
+              "descendants": {
+                "AG7Ay": {
+                  "content": "Сб"
+                },
+                "AnYUY/azFoa": {
+                  "content": "2",
+                  "fill": "$ink-35"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "gtx2b",
+              "id": "fnf1V",
+              "descendants": {
+                "AG7Ay": {
+                  "content": "Вс"
+                },
+                "AnYUY/azFoa": {
+                  "content": "3",
+                  "fill": "$ink-35"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "ref",
+          "ref": "pwoab",
+          "width": "fill_container",
+          "id": "lOYCZ"
+        },
+        {
+          "type": "frame",
+          "name": "БЖУ",
+          "width": "fill_container",
+          "gap": 8,
+          "id": "fcV26",
+          "children": [
+            {
+              "type": "ref",
+              "ref": "2SeZk",
+              "width": "fill_container",
+              "id": "RciEa",
+              "descendants": {
+                "zA6ww/v0pFs": {
+                  "content": "86"
+                },
+                "CzV01": {
+                  "content": "Белки из 130"
+                },
+                "oYqi7/LknJ8": {
+                  "width": 60
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "2SeZk",
+              "width": "fill_container",
+              "id": "AsMfM",
+              "descendants": {
+                "zA6ww/v0pFs": {
+                  "content": "42"
+                },
+                "CzV01": {
+                  "content": "Жиры из 60"
+                },
+                "oYqi7/LknJ8": {
+                  "width": 63
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "2SeZk",
+              "width": "fill_container",
+              "id": "6Xrra",
+              "descendants": {
+                "zA6ww/v0pFs": {
+                  "content": "140"
+                },
+                "CzV01": {
+                  "content": "Углеводы из 205"
+                },
+                "oYqi7/LknJ8": {
+                  "width": 61
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "ref",
+          "ref": "ZSwWe",
+          "width": "fill_container",
+          "id": "qb81W"
+        },
+        {
+          "type": "frame",
+          "name": "Приёмы пищи",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 8,
+          "id": "6DQ9f",
+          "children": [
+            {
+              "type": "ref",
+              "id": "bxGPM",
+              "ref": "q8KD1",
+              "name": "RowGroup · Завтрак",
+              "width": "fill_container"
+            },
+            {
+              "type": "ref",
+              "id": "4GGSC",
+              "ref": "q8KD1",
+              "name": "RowGroup · Обед",
+              "width": "fill_container",
+              "descendants": {
+                "4sayk/RHeDW/HJhnq": {
+                  "icon": "utensils"
+                },
+                "4sayk/CXJGH/BA70C": {
+                  "content": "Обед"
+                },
+                "4sayk/CXJGH/ol4j0": {
+                  "content": "610 ккал"
+                },
+                "ThUX0/CUjiE/WqOfl": {
+                  "content": "Куриная грудка с гречкой"
+                },
+                "ThUX0/CUjiE/O6UTL": {
+                  "content": "350 г"
+                },
+                "ThUX0/lzs7z": {
+                  "content": "480 ккал"
+                },
+                "xLyUt/CUjiE/WqOfl": {
+                  "content": "Овощной салат с оливковым маслом"
+                },
+                "xLyUt/CUjiE/O6UTL": {
+                  "content": "180 г"
+                },
+                "xLyUt/lzs7z": {
+                  "content": "130 ккал"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "id": "VeKob",
+              "ref": "q8KD1",
+              "name": "RowGroup · Перекус",
+              "width": "fill_container",
+              "descendants": {
+                "4sayk/RHeDW/HJhnq": {
+                  "icon": "apple"
+                },
+                "4sayk/CXJGH/BA70C": {
+                  "content": "Перекус"
+                },
+                "4sayk/CXJGH/ol4j0": {
+                  "content": "260 ккал"
+                },
+                "ThUX0/CUjiE/WqOfl": {
+                  "content": "Творог 5%"
+                },
+                "ThUX0/CUjiE/O6UTL": {
+                  "content": "150 г"
+                },
+                "ThUX0/lzs7z": {
+                  "content": "180 ккал"
+                },
+                "xLyUt/CUjiE/WqOfl": {
+                  "content": "Яблоко"
+                },
+                "xLyUt/CUjiE/O6UTL": {
+                  "content": "1 шт"
+                },
+                "xLyUt/lzs7z": {
+                  "content": "80 ккал"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "name": "RowGroup · Ужин",
+              "width": "fill_container",
+              "layout": "vertical",
+              "cornerRadius": "$radius-tile",
+              "fill": "$sheet",
+              "clip": true,
+              "id": "OppeQ",
+              "children": [
+                {
+                  "type": "ref",
+                  "ref": "qZoyC",
+                  "width": "fill_container",
+                  "id": "ixuKZ",
+                  "descendants": {
+                    "RHeDW/HJhnq": {
+                      "icon": "moon"
+                    },
+                    "CXJGH/BA70C": {
+                      "content": "Ужин"
+                    },
+                    "CXJGH/ol4j0": {
+                      "content": "Пока пусто"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ref",
+          "ref": "mmaka",
+          "width": "fill_container",
+          "id": "6rpYW"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "name": "Калории · тёмная",
+      "x": 430,
+      "y": 0,
+      "width": 390,
+      "layout": "vertical",
+      "gap": 16,
+      "padding": [
+        24,
+        16,
+        32,
+        16
+      ],
+      "fill": "$paper",
+      "theme": {
+        "mode": "dark"
+      },
+      "id": "Q71xL",
+      "children": [
+        {
+          "type": "ref",
+          "ref": "0AyUK",
+          "width": "fill_container",
+          "id": "nTtwg",
+          "descendants": {
+            "6akkz/7CMae": {
+              "icon": "settings-2"
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "name": "Неделя",
+          "width": "fill_container",
+          "justifyContent": "space_between",
+          "id": "nNFsn",
+          "children": [
+            {
+              "type": "ref",
+              "ref": "FInqA",
+              "id": "8Ehy8",
+              "descendants": {
+                "3fX5Z": {
+                  "content": "Пн"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "FInqA",
+              "id": "tK3Dh",
+              "descendants": {
+                "3fX5Z": {
+                  "content": "Вт"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "FInqA",
+              "id": "zzZbo",
+              "descendants": {
+                "3fX5Z": {
+                  "content": "Ср"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "FInqA",
+              "descendants": {
+                "3fX5Z": {
+                  "content": "Чт"
+                },
+                "mk5ok": {
+                  "fill": "$ink-8"
+                },
+                "mk5ok/LhpOw": {
+                  "icon": "x",
+                  "fill": "$ink-55"
+                }
+              },
+              "id": "kGaq8"
+            },
+            {
+              "type": "ref",
+              "ref": "gtx2b",
+              "id": "PgD0u",
+              "descendants": {
+                "AG7Ay": {
+                  "content": "Пт",
+                  "fill": "$ink",
+                  "fontWeight": "600"
+                },
+                "AnYUY/azFoa": {
+                  "content": "1"
+                },
+                "AnYUY": {
+                  "stroke": "$ink",
+                  "strokeWidth": 2,
+                  "strokeAlignment": "inner"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "gtx2b",
+              "id": "6sNV6",
+              "descendants": {
+                "AG7Ay": {
+                  "content": "Сб"
+                },
+                "AnYUY/azFoa": {
+                  "content": "2",
+                  "fill": "$ink-35"
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "gtx2b",
+              "id": "8mmBh",
+              "descendants": {
+                "AG7Ay": {
+                  "content": "Вс"
+                },
+                "AnYUY/azFoa": {
+                  "content": "3",
+                  "fill": "$ink-35"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "ref",
+          "ref": "pwoab",
+          "width": "fill_container",
+          "id": "gFr9j"
+        },
+        {
+          "type": "frame",
+          "name": "БЖУ",
+          "width": "fill_container",
+          "gap": 8,
+          "id": "aJRxL",
+          "children": [
+            {
+              "type": "ref",
+              "ref": "2SeZk",
+              "width": "fill_container",
+              "id": "mCJaJ",
+              "descendants": {
+                "zA6ww/v0pFs": {
+                  "content": "86"
+                },
+                "CzV01": {
+                  "content": "Белки из 130"
+                },
+                "oYqi7/LknJ8": {
+                  "width": 60
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "2SeZk",
+              "width": "fill_container",
+              "id": "l9Jp2",
+              "descendants": {
+                "zA6ww/v0pFs": {
+                  "content": "42"
+                },
+                "CzV01": {
+                  "content": "Жиры из 60"
+                },
+                "oYqi7/LknJ8": {
+                  "width": 63
+                }
+              }
+            },
+            {
+              "type": "ref",
+              "ref": "2SeZk",
+              "width": "fill_container",
+              "id": "4GWO4",
+              "descendants": {
+                "zA6ww/v0pFs": {
+                  "content": "140"
+                },
+                "CzV01": {
+                  "content": "Углеводы из 205"
+                },
+                "oYqi7/LknJ8": {
+                  "width": 61
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "ref",
+          "ref": "ZSwWe",
+          "width": "fill_container",
+          "id": "w61Bw"
+        },
+        {
+          "type": "frame",
+          "name": "Приёмы пищи",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 8,
+          "id": "PtEHL",
+          "children": [
+            {
+              "type": "ref",
+              "id": "Cf435",
+              "ref": "q8KD1",
+              "name": "RowGroup · Завтрак",
+              "width": "fill_container"
+            },
+            {
+              "type": "ref",
+              "id": "px21j",
+              "ref": "q8KD1",
+              "name": "RowGroup · Обед",
+              "width": "fill_container",
+              "descendants": {
+                "4sayk/RHeDW/HJhnq": {
+                  "icon": "utensils"
+                },
+                "4sayk/CXJGH/BA70C": {
+                  "content": "Обед"
+                },
+                "4sayk/CXJGH/ol4j0": {
+                  "content": "610 ккал"
+                },
+                "ThUX0/CUjiE/WqOfl": {
+                  "content": "Куриная грудка с гречкой"
+                },
+                "ThUX0/CUjiE/O6UTL": {
+                  "content": "350 г"
+                },
+                "ThUX0/lzs7z": {
+                  "content": "480 ккал"
+                },
+                "xLyUt/CUjiE/WqOfl": {
+                  "content": "Овощной салат с оливковым маслом"
+                },
+                "xLyUt/CUjiE/O6UTL": {
+                  "content": "180 г"
+                },
+                "xLyUt/lzs7z": {
+                  "content": "130 ккал"
+                }
+              },
+              "children": []
+            },
+            {
+              "type": "ref",
+              "id": "kSpIw",
+              "ref": "q8KD1",
+              "name": "RowGroup · Перекус",
+              "width": "fill_container",
+              "descendants": {
+                "4sayk/RHeDW/HJhnq": {
+                  "icon": "apple"
+                },
+                "4sayk/CXJGH/BA70C": {
+                  "content": "Перекус"
+                },
+                "4sayk/CXJGH/ol4j0": {
+                  "content": "260 ккал"
+                },
+                "ThUX0/CUjiE/WqOfl": {
+                  "content": "Творог 5%"
+                },
+                "ThUX0/CUjiE/O6UTL": {
+                  "content": "150 г"
+                },
+                "ThUX0/lzs7z": {
+                  "content": "180 ккал"
+                },
+                "xLyUt/CUjiE/WqOfl": {
+                  "content": "Яблоко"
+                },
+                "xLyUt/CUjiE/O6UTL": {
+                  "content": "1 шт"
+                },
+                "xLyUt/lzs7z": {
+                  "content": "80 ккал"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "name": "RowGroup · Ужин",
+              "width": "fill_container",
+              "layout": "vertical",
+              "cornerRadius": "$radius-tile",
+              "fill": "$sheet",
+              "clip": true,
+              "id": "pvOBm",
+              "children": [
+                {
+                  "type": "ref",
+                  "ref": "qZoyC",
+                  "width": "fill_container",
+                  "id": "FmT93",
+                  "descendants": {
+                    "RHeDW/HJhnq": {
+                      "icon": "moon"
+                    },
+                    "CXJGH/BA70C": {
+                      "content": "Ужин"
+                    },
+                    "CXJGH/ol4j0": {
+                      "content": "Пока пусто"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "ref",
+              "ref": "q8KD1",
+              "id": "sgdIj"
+            }
+          ]
+        },
+        {
+          "type": "ref",
+          "ref": "mmaka",
+          "width": "fill_container",
+          "id": "r44Li"
+        }
+      ]
+    }
+  ],
+  "themes": {
+    "mode": [
+      "light",
+      "dark"
+    ]
+  }
+}

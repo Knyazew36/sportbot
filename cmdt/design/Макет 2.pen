@@ -1,0 +1,18 @@
+{
+  "version": "2.25",
+  "variables": {},
+  "children": [
+    {
+      "id": "iMtMc",
+      "type": "frame",
+      "name": "Desktop",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900,
+      "fill": "#FFFFFF",
+      "layout": "none",
+      "children": []
+    }
+  ]
+}

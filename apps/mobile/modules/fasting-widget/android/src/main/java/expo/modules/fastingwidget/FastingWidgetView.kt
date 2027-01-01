@@ -6,14 +6,14 @@ import kotlin.math.roundToLong
 
 internal enum class FastingWidgetTone { FILL, DONE }
 
-internal enum class FastingWidgetIcon { PLUS, TIMER, UTENSILS }
+internal enum class FastingWidgetIcon { PLUS, MOON, BOWL }
 
 internal data class FastingWidgetView(
   /** FILL — фиолетовая заливка (есть нельзя), CALM — мятная заливка (окно еды); DONE пока не используется */
   val tone: FastingWidgetTone,
   val icon: FastingWidgetIcon,
-  /** 0..1 */
-  val ring: Float,
+  /** Уровень заливки карточки 0..1: в голоде прибывает, в окне еды убывает */
+  val level: Float,
   val label: String,
   /** Крупное значение: абсолютное время, оно не устаревает между обновлениями виджета */
   val value: String,
@@ -51,7 +51,7 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
     return FastingWidgetView(
       tone = FastingWidgetTone.FILL,
       icon = FastingWidgetIcon.PLUS,
-      ring = 16f / 24f,
+      level = 0f,
       label = "Голодание",
       value = protocol,
       note = "Настроить окно еды",
@@ -76,8 +76,8 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
   if (fasting) {
     return FastingWidgetView(
       tone = FastingWidgetTone.FILL,
-      icon = FastingWidgetIcon.TIMER,
-      ring = (sinceStart / snapshot.fastMinutes).toFloat(),
+      icon = FastingWidgetIcon.MOON,
+      level = (sinceStart / snapshot.fastMinutes).toFloat(),
       label = "Не ешь до",
       value = clockOf(now + leftMs),
       note = note,
@@ -89,8 +89,8 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
   val eatMinutes = MINUTES_IN_DAY - snapshot.fastMinutes
   return FastingWidgetView(
     tone = FastingWidgetTone.DONE,
-    icon = FastingWidgetIcon.UTENSILS,
-    ring = ((MINUTES_IN_DAY - sinceStart) / eatMinutes).toFloat(),
+    icon = FastingWidgetIcon.BOWL,
+    level = ((MINUTES_IN_DAY - sinceStart) / eatMinutes).toFloat(),
     label = "Можно есть до",
     value = clockOf(now + leftMs),
     note = note,
