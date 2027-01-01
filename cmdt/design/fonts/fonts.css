@@ -1,0 +1,8 @@
+@font-face { font-family: 'Golos Text'; font-weight: 400; font-style: normal; src: url('./GolosText-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Golos Text'; font-weight: 500; font-style: normal; src: url('./GolosText-Medium.ttf') format('truetype'); }
+@font-face { font-family: 'Golos Text'; font-weight: 600; font-style: normal; src: url('./GolosText-SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'Golos Text'; font-weight: 700; font-style: normal; src: url('./GolosText-Bold.ttf') format('truetype'); }
+@font-face { font-family: 'Oswald'; font-weight: 400; font-style: normal; src: url('./Oswald-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Oswald'; font-weight: 500; font-style: normal; src: url('./Oswald-Medium.ttf') format('truetype'); }
+@font-face { font-family: 'Oswald'; font-weight: 600; font-style: normal; src: url('./Oswald-SemiBold.ttf') format('truetype'); }
+@font-face { font-family: 'Oswald'; font-weight: 700; font-style: normal; src: url('./Oswald-Bold.ttf') format('truetype'); }

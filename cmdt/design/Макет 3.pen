@@ -3,18 +3,6 @@
   "variables": {},
   "children": [
     {
-      "id": "gx3u1",
-      "type": "frame",
-      "name": "Desktop",
-      "x": 477,
-      "y": 358,
-      "width": 1440,
-      "height": 900,
-      "fill": "#FFFFFF",
-      "layout": "none",
-      "children": []
-    },
-    {
       "type": "frame",
       "name": "Виджет Android · состояния",
       "x": 1540,
@@ -1669,6 +1657,1658 @@
         }
       ],
       "id": "XzU1M"
+    },
+    {
+      "type": "frame",
+      "name": "Виджет · варианты",
+      "x": 1540,
+      "y": 884.8,
+      "layout": "vertical",
+      "gap": 24,
+      "padding": 32,
+      "fill": "#FFFFFF",
+      "width": "fit_content",
+      "height": "fit_content",
+      "children": [
+        {
+          "type": "text",
+          "content": "Виджет голодания · варианты",
+          "fontFamily": "Roboto",
+          "fontSize": 24,
+          "fill": "#0a0a0a",
+          "fontWeight": "bold",
+          "id": "lUusu"
+        },
+        {
+          "type": "frame",
+          "name": "Наборы иконок",
+          "gap": 64,
+          "children": [
+            {
+              "type": "frame",
+              "name": "Набор 1 · луна и миска",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Набор 1 · луна и миска",
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fill": "#0a0a0a",
+                  "fontWeight": "600",
+                  "id": "GAxps"
+                },
+                {
+                  "type": "frame",
+                  "name": "Значки",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Голод",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "width": 90,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Плашка",
+                          "width": 72,
+                          "height": 72,
+                          "cornerRadius": 20,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "fill": "#6a3df0",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Иконка moon",
+                              "width": 40,
+                              "height": 40,
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "fill": "#fff8f1",
+                              "fillRule": "nonzero",
+                              "geometry": "M20.5 14.8A9 9 0 1 1 9.2 3.5A7.2 7.2 0 0 0 20.5 14.8Z",
+                              "id": "MboxH"
+                            }
+                          ],
+                          "id": "545Vf"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Голод",
+                          "fontFamily": "Roboto",
+                          "fontSize": 12,
+                          "fill": "#0a0a0a",
+                          "id": "5fxma"
+                        }
+                      ],
+                      "id": "Pqe1f"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Окно еды",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "width": 90,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Плашка",
+                          "width": 72,
+                          "height": 72,
+                          "cornerRadius": 20,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "fill": "#d1ffca",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Иконка bowl",
+                              "width": 40,
+                              "height": 40,
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "fill": "#000000",
+                              "fillRule": "nonzero",
+                              "geometry": "M2 12H22A10 9 0 0 1 15.5 20.4V22H8.5V20.4A10 9 0 0 1 2 12ZM8.6 2C11 4.5 7.6 6.3 9.8 10H7.6C5.2 6.3 8.8 4.6 6.4 2ZM13.6 2C16 4.5 12.6 6.3 14.8 10H12.6C10.2 6.3 13.8 4.6 11.4 2ZM18.6 2C21 4.5 17.6 6.3 19.8 10H17.6C15.2 6.3 18.8 4.6 16.4 2Z",
+                              "id": "Q1auP"
+                            }
+                          ],
+                          "id": "EKjNf"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Окно еды",
+                          "fontFamily": "Roboto",
+                          "fontSize": 12,
+                          "fill": "#0a0a0a",
+                          "id": "xkUHt"
+                        }
+                      ],
+                      "id": "lVge7"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Настроить",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "width": 90,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Плашка",
+                          "width": 72,
+                          "height": 72,
+                          "cornerRadius": 20,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "fill": "#6a3df0",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Иконка clock",
+                              "width": 40,
+                              "height": 40,
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "fill": "#fff8f1",
+                              "fillRule": "evenodd",
+                              "geometry": "M12 2A10 10 0 1 1 12 22A10 10 0 1 1 12 2ZM10.8 7V10.8H7V13.2H10.8V17H13.2V13.2H17V10.8H13.2V7Z",
+                              "id": "kykzw"
+                            }
+                          ],
+                          "id": "Qqu36"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Настроить",
+                          "fontFamily": "Roboto",
+                          "fontSize": 12,
+                          "fill": "#0a0a0a",
+                          "id": "2ivBB"
+                        }
+                      ],
+                      "id": "mSWUQ"
+                    }
+                  ],
+                  "id": "Uh6zg"
+                }
+              ],
+              "id": "3jNB1"
+            },
+            {
+              "type": "frame",
+              "name": "Набор 2 · колпак и яблоко",
+              "layout": "vertical",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Набор 2 · колпак и яблоко",
+                  "fontFamily": "Roboto",
+                  "fontSize": 14,
+                  "fill": "#0a0a0a",
+                  "fontWeight": "600",
+                  "id": "lmoof"
+                },
+                {
+                  "type": "frame",
+                  "name": "Значки",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Голод",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "width": 90,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Плашка",
+                          "width": 72,
+                          "height": 72,
+                          "cornerRadius": 20,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "fill": "#6a3df0",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Иконка cloche",
+                              "width": 40,
+                              "height": 40,
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "fill": "#fff8f1",
+                              "fillRule": "nonzero",
+                              "geometry": "M2 17H22V19.5H2ZM3 15.5A9 8.5 0 0 1 21 15.5ZM10.4 5A1.6 1.6 0 1 1 13.6 5A1.6 1.6 0 1 1 10.4 5Z",
+                              "id": "2HOrL"
+                            }
+                          ],
+                          "id": "RCw9I"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Голод",
+                          "fontFamily": "Roboto",
+                          "fontSize": 12,
+                          "fill": "#0a0a0a",
+                          "id": "C6DMZ"
+                        }
+                      ],
+                      "id": "YOuNm"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Окно еды",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "width": 90,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Плашка",
+                          "width": 72,
+                          "height": 72,
+                          "cornerRadius": 20,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "fill": "#d1ffca",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Иконка apple",
+                              "width": 40,
+                              "height": 40,
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "fill": "#000000",
+                              "fillRule": "nonzero",
+                              "geometry": "M12 7.5C14 5.5 20 5.5 20.5 12C21 17 17 22.5 14.5 21.5C13 21 11 21 9.5 21.5C7 22.5 3 17 3.5 12C4 5.5 10 5.5 12 7.5ZM12.3 6C12.3 3.5 14.5 2 17 2C17 4.5 15 6 12.3 6Z",
+                              "id": "WxCru"
+                            }
+                          ],
+                          "id": "OTFvB"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Окно еды",
+                          "fontFamily": "Roboto",
+                          "fontSize": 12,
+                          "fill": "#0a0a0a",
+                          "id": "CINKQ"
+                        }
+                      ],
+                      "id": "LYIGG"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Настроить",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "width": 90,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Плашка",
+                          "width": 72,
+                          "height": 72,
+                          "cornerRadius": 20,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "fill": "#6a3df0",
+                          "children": [
+                            {
+                              "type": "path",
+                              "name": "Иконка tune",
+                              "width": 40,
+                              "height": 40,
+                              "viewBox": [
+                                0,
+                                0,
+                                24,
+                                24
+                              ],
+                              "fill": "#fff8f1",
+                              "fillRule": "nonzero",
+                              "geometry": "M3 6H21V8H3ZM3 16H21V18H3ZM14 7A3 3 0 1 1 20 7A3 3 0 1 1 14 7ZM4 17A3 3 0 1 1 10 17A3 3 0 1 1 4 17Z",
+                              "id": "5a2wL"
+                            }
+                          ],
+                          "id": "8Fi9r"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Настроить",
+                          "fontFamily": "Roboto",
+                          "fontSize": 12,
+                          "fill": "#0a0a0a",
+                          "id": "QctKE"
+                        }
+                      ],
+                      "id": "EpHfT"
+                    }
+                  ],
+                  "id": "r9uLM"
+                }
+              ],
+              "id": "lIoSx"
+            }
+          ],
+          "id": "uj21t"
+        },
+        {
+          "type": "frame",
+          "name": "A · Большое кольцо",
+          "layout": "vertical",
+          "gap": 12,
+          "padding": 24,
+          "cornerRadius": 24,
+          "fill": "#e9e4df",
+          "children": [
+            {
+              "type": "text",
+              "content": "A · Большое кольцо",
+              "fontFamily": "Roboto",
+              "fontSize": 18,
+              "fill": "#0a0a0a",
+              "fontWeight": "600",
+              "id": "qeXIV"
+            },
+            {
+              "type": "text",
+              "content": "Кольцо на всю карточку, время внутри: прогресс виден издалека",
+              "fontFamily": "Roboto",
+              "fontSize": 13,
+              "fill": "#0a0a0a",
+              "opacity": 0.7,
+              "id": "Kxrl5"
+            },
+            {
+              "type": "frame",
+              "name": "Состояния",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "A · Голод",
+                  "width": 170,
+                  "height": 170,
+                  "cornerRadius": 24,
+                  "fill": "#6a3df0",
+                  "clip": true,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "x": 12,
+                      "y": 12,
+                      "width": 146,
+                      "height": 146,
+                      "viewBox": [
+                        0,
+                        0,
+                        146,
+                        146
+                      ],
+                      "geometry": "M73 0A73 73 0 1 1 73 146A73 73 0 1 1 73 0ZM73 9A64 64 0 1 1 73 137A64 64 0 1 1 73 9Z",
+                      "fill": "#fff8f140",
+                      "name": "Дорожка",
+                      "fillRule": "evenodd",
+                      "id": "kyvRs"
+                    },
+                    {
+                      "type": "path",
+                      "x": 12,
+                      "y": 12,
+                      "width": 146,
+                      "height": 146,
+                      "viewBox": [
+                        0,
+                        0,
+                        146,
+                        146
+                      ],
+                      "geometry": "M73.00 0.00A73 73 0 1 1 21.38 124.62A4.5 4.5 0 0 1 27.75 118.25A64 64 0 1 0 73.00 9.00A4.5 4.5 0 0 1 73.00 0.00Z",
+                      "fill": "#fff8f1",
+                      "name": "Дуга",
+                      "id": "nLGai"
+                    },
+                    {
+                      "type": "path",
+                      "name": "Иконка moon",
+                      "width": 26,
+                      "height": 26,
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ],
+                      "fill": "#fff8f1",
+                      "fillRule": "nonzero",
+                      "geometry": "M20.5 14.8A9 9 0 1 1 9.2 3.5A7.2 7.2 0 0 0 20.5 14.8Z",
+                      "x": 72,
+                      "y": 34,
+                      "id": "b8LCJ"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Не ешь до",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#fff8f1",
+                      "opacity": 0.75,
+                      "x": 0,
+                      "y": 64,
+                      "width": 170,
+                      "textGrowth": "fixed-width",
+                      "textAlign": "center",
+                      "id": "9P0JB"
+                    },
+                    {
+                      "type": "text",
+                      "content": "12:00",
+                      "fontFamily": "Roboto Condensed",
+                      "fontSize": 36,
+                      "fill": "#fff8f1",
+                      "fontWeight": "bold",
+                      "lineHeight": 1.17,
+                      "x": 0,
+                      "y": 79,
+                      "width": 170,
+                      "textGrowth": "fixed-width",
+                      "textAlign": "center",
+                      "id": "RdM3P"
+                    },
+                    {
+                      "type": "text",
+                      "content": "ещё 6 ч+",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#fff8f1",
+                      "fontWeight": "500",
+                      "x": 0,
+                      "y": 122,
+                      "width": 170,
+                      "textGrowth": "fixed-width",
+                      "textAlign": "center",
+                      "id": "KjXIz"
+                    }
+                  ],
+                  "id": "WaQWx"
+                },
+                {
+                  "type": "frame",
+                  "name": "A · Окно еды",
+                  "width": 170,
+                  "height": 170,
+                  "cornerRadius": 24,
+                  "fill": "#d1ffca",
+                  "clip": true,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "x": 12,
+                      "y": 12,
+                      "width": 146,
+                      "height": 146,
+                      "viewBox": [
+                        0,
+                        0,
+                        146,
+                        146
+                      ],
+                      "geometry": "M73 0A73 73 0 1 1 73 146A73 73 0 1 1 73 0ZM73 9A64 64 0 1 1 73 137A64 64 0 1 1 73 9Z",
+                      "fill": "#00000040",
+                      "name": "Дорожка",
+                      "fillRule": "evenodd",
+                      "id": "OW6td"
+                    },
+                    {
+                      "type": "path",
+                      "x": 12,
+                      "y": 12,
+                      "width": 146,
+                      "height": 146,
+                      "viewBox": [
+                        0,
+                        0,
+                        146,
+                        146
+                      ],
+                      "geometry": "M73.00 0.00A73 73 0 1 1 0.00 73.00A4.5 4.5 0 0 1 9.00 73.00A64 64 0 1 0 73.00 9.00A4.5 4.5 0 0 1 73.00 0.00Z",
+                      "fill": "#000000",
+                      "name": "Дуга",
+                      "id": "Dat8T"
+                    },
+                    {
+                      "type": "path",
+                      "name": "Иконка bowl",
+                      "width": 26,
+                      "height": 26,
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ],
+                      "fill": "#000000",
+                      "fillRule": "nonzero",
+                      "geometry": "M2 12H22A10 9 0 0 1 15.5 20.4V22H8.5V20.4A10 9 0 0 1 2 12ZM8.6 2C11 4.5 7.6 6.3 9.8 10H7.6C5.2 6.3 8.8 4.6 6.4 2ZM13.6 2C16 4.5 12.6 6.3 14.8 10H12.6C10.2 6.3 13.8 4.6 11.4 2ZM18.6 2C21 4.5 17.6 6.3 19.8 10H17.6C15.2 6.3 18.8 4.6 16.4 2Z",
+                      "x": 72,
+                      "y": 34,
+                      "id": "WGepU"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Ешь до",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#000000",
+                      "opacity": 0.75,
+                      "x": 0,
+                      "y": 64,
+                      "width": 170,
+                      "textGrowth": "fixed-width",
+                      "textAlign": "center",
+                      "id": "AVS9L"
+                    },
+                    {
+                      "type": "text",
+                      "content": "20:00",
+                      "fontFamily": "Roboto Condensed",
+                      "fontSize": 36,
+                      "fill": "#000000",
+                      "fontWeight": "bold",
+                      "lineHeight": 1.17,
+                      "x": 0,
+                      "y": 79,
+                      "width": 170,
+                      "textGrowth": "fixed-width",
+                      "textAlign": "center",
+                      "id": "o6hMs"
+                    },
+                    {
+                      "type": "text",
+                      "content": "ещё 6 ч+",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#000000",
+                      "fontWeight": "500",
+                      "x": 0,
+                      "y": 122,
+                      "width": 170,
+                      "textGrowth": "fixed-width",
+                      "textAlign": "center",
+                      "id": "pcvwl"
+                    }
+                  ],
+                  "id": "VUaSv"
+                },
+                {
+                  "type": "frame",
+                  "name": "A · Не настроено",
+                  "width": 170,
+                  "height": 170,
+                  "cornerRadius": 24,
+                  "fill": "#6a3df0",
+                  "clip": true,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "x": 12,
+                      "y": 12,
+                      "width": 146,
+                      "height": 146,
+                      "viewBox": [
+                        0,
+                        0,
+                        146,
+                        146
+                      ],
+                      "geometry": "M73 0A73 73 0 1 1 73 146A73 73 0 1 1 73 0ZM73 9A64 64 0 1 1 73 137A64 64 0 1 1 73 9Z",
+                      "fill": "#fff8f140",
+                      "name": "Дорожка",
+                      "fillRule": "evenodd",
+                      "id": "2dnNA"
+                    },
+                    {
+                      "type": "path",
+                      "name": "Иконка clock",
+                      "width": 26,
+                      "height": 26,
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ],
+                      "fill": "#fff8f1",
+                      "fillRule": "evenodd",
+                      "geometry": "M12 2A10 10 0 1 1 12 22A10 10 0 1 1 12 2ZM10.8 7V10.8H7V13.2H10.8V17H13.2V13.2H17V10.8H13.2V7Z",
+                      "x": 72,
+                      "y": 34,
+                      "id": "1ym3m"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Голодание",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#fff8f1",
+                      "opacity": 0.75,
+                      "x": 0,
+                      "y": 64,
+                      "width": 170,
+                      "textGrowth": "fixed-width",
+                      "textAlign": "center",
+                      "id": "K17RP"
+                    },
+                    {
+                      "type": "text",
+                      "content": "16:8",
+                      "fontFamily": "Roboto Condensed",
+                      "fontSize": 36,
+                      "fill": "#fff8f1",
+                      "fontWeight": "bold",
+                      "lineHeight": 1.17,
+                      "x": 0,
+                      "y": 79,
+                      "width": 170,
+                      "textGrowth": "fixed-width",
+                      "textAlign": "center",
+                      "id": "Td2N9"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Настроить",
+                      "fontFamily": "Roboto",
+                      "fontSize": 12,
+                      "fill": "#fff8f1",
+                      "fontWeight": "500",
+                      "x": 0,
+                      "y": 122,
+                      "width": 170,
+                      "textGrowth": "fixed-width",
+                      "textAlign": "center",
+                      "id": "MIcfy"
+                    }
+                  ],
+                  "id": "YC6WK"
+                }
+              ],
+              "id": "aUxf0"
+            }
+          ],
+          "id": "2Ms2V"
+        },
+        {
+          "type": "frame",
+          "name": "B · Часы фазы",
+          "layout": "vertical",
+          "gap": 12,
+          "padding": 24,
+          "cornerRadius": 24,
+          "fill": "#e9e4df",
+          "children": [
+            {
+              "type": "text",
+              "content": "B · Часы фазы",
+              "fontFamily": "Roboto",
+              "fontSize": 18,
+              "fill": "#0a0a0a",
+              "fontWeight": "600",
+              "id": "F57v6"
+            },
+            {
+              "type": "text",
+              "content": "Одно деление — один час: 16 в голоде, 8 в окне еды",
+              "fontFamily": "Roboto",
+              "fontSize": 13,
+              "fill": "#0a0a0a",
+              "opacity": 0.7,
+              "id": "LXc7x"
+            },
+            {
+              "type": "frame",
+              "name": "Состояния",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "B · Голод",
+                  "width": 170,
+                  "height": 170,
+                  "cornerRadius": 24,
+                  "fill": "#6a3df0",
+                  "clip": true,
+                  "layout": "vertical",
+                  "padding": 14,
+                  "justifyContent": "space_between",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Шапка",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Не ешь до",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#fff8f1",
+                          "fontWeight": "500",
+                          "id": "kSB0d"
+                        },
+                        {
+                          "type": "path",
+                          "name": "Иконка moon",
+                          "width": 24,
+                          "height": 24,
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#fff8f1",
+                          "fillRule": "nonzero",
+                          "geometry": "M20.5 14.8A9 9 0 1 1 9.2 3.5A7.2 7.2 0 0 0 20.5 14.8Z",
+                          "id": "XqFtw"
+                        }
+                      ],
+                      "id": "ii0Gi"
+                    },
+                    {
+                      "type": "text",
+                      "content": "12:00",
+                      "fontFamily": "Roboto Condensed",
+                      "fontSize": 48,
+                      "fill": "#fff8f1",
+                      "fontWeight": "bold",
+                      "lineHeight": 1.17,
+                      "id": "NEilD"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Низ",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "width": "fill_container",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Часы фазы",
+                          "width": "fill_container",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f1",
+                              "id": "XG2OH"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f1",
+                              "id": "fXFtv"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f1",
+                              "id": "CeZ0N"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f1",
+                              "id": "7Zznf"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f1",
+                              "id": "Ph77g"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f1",
+                              "id": "mdqh8"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f1",
+                              "id": "wkXsq"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f1",
+                              "id": "tuJqX"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f1",
+                              "id": "sdrLn"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f1",
+                              "id": "wZgIX"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "gnNnI"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "KBdQb"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "XWV8k"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "zx6gO"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "Hl4G8"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "T6PNP"
+                            }
+                          ],
+                          "id": "Enadu"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Ещё больше 6 ч",
+                          "fontFamily": "Roboto",
+                          "fontSize": 13,
+                          "fill": "#fff8f1",
+                          "fontWeight": "500",
+                          "id": "mT5Ht"
+                        }
+                      ],
+                      "id": "R3kVj"
+                    }
+                  ],
+                  "id": "5WrHZ"
+                },
+                {
+                  "type": "frame",
+                  "name": "B · Окно еды",
+                  "width": 170,
+                  "height": 170,
+                  "cornerRadius": 24,
+                  "fill": "#d1ffca",
+                  "clip": true,
+                  "layout": "vertical",
+                  "padding": 14,
+                  "justifyContent": "space_between",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Шапка",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Можно есть до",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#000000",
+                          "fontWeight": "500",
+                          "id": "v3Bsn"
+                        },
+                        {
+                          "type": "path",
+                          "name": "Иконка bowl",
+                          "width": 24,
+                          "height": 24,
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#000000",
+                          "fillRule": "nonzero",
+                          "geometry": "M2 12H22A10 9 0 0 1 15.5 20.4V22H8.5V20.4A10 9 0 0 1 2 12ZM8.6 2C11 4.5 7.6 6.3 9.8 10H7.6C5.2 6.3 8.8 4.6 6.4 2ZM13.6 2C16 4.5 12.6 6.3 14.8 10H12.6C10.2 6.3 13.8 4.6 11.4 2ZM18.6 2C21 4.5 17.6 6.3 19.8 10H17.6C15.2 6.3 18.8 4.6 16.4 2Z",
+                          "id": "RVZPT"
+                        }
+                      ],
+                      "id": "pscSC"
+                    },
+                    {
+                      "type": "text",
+                      "content": "20:00",
+                      "fontFamily": "Roboto Condensed",
+                      "fontSize": 48,
+                      "fill": "#000000",
+                      "fontWeight": "bold",
+                      "lineHeight": 1.17,
+                      "id": "6Thqt"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Низ",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "width": "fill_container",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Часы фазы",
+                          "width": "fill_container",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#000000",
+                              "id": "XlDHP"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#000000",
+                              "id": "SIRFi"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#000000",
+                              "id": "XLg4Y"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#000000",
+                              "id": "qw5js"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#000000",
+                              "id": "LDRfd"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#000000",
+                              "id": "fjBXG"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#00000040",
+                              "id": "buYXT"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#00000040",
+                              "id": "uSf3N"
+                            }
+                          ],
+                          "id": "hptfJ"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Ещё больше 6 ч",
+                          "fontFamily": "Roboto",
+                          "fontSize": 13,
+                          "fill": "#000000",
+                          "fontWeight": "500",
+                          "id": "Dmz3x"
+                        }
+                      ],
+                      "id": "TotBl"
+                    }
+                  ],
+                  "id": "st3lJ"
+                },
+                {
+                  "type": "frame",
+                  "name": "B · Не настроено",
+                  "width": 170,
+                  "height": 170,
+                  "cornerRadius": 24,
+                  "fill": "#6a3df0",
+                  "clip": true,
+                  "layout": "vertical",
+                  "padding": 14,
+                  "justifyContent": "space_between",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Шапка",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Голодание",
+                          "fontFamily": "Roboto",
+                          "fontSize": 14,
+                          "fill": "#fff8f1",
+                          "fontWeight": "500",
+                          "id": "4zWjs"
+                        },
+                        {
+                          "type": "path",
+                          "name": "Иконка clock",
+                          "width": 24,
+                          "height": 24,
+                          "viewBox": [
+                            0,
+                            0,
+                            24,
+                            24
+                          ],
+                          "fill": "#fff8f1",
+                          "fillRule": "evenodd",
+                          "geometry": "M12 2A10 10 0 1 1 12 22A10 10 0 1 1 12 2ZM10.8 7V10.8H7V13.2H10.8V17H13.2V13.2H17V10.8H13.2V7Z",
+                          "id": "upzXd"
+                        }
+                      ],
+                      "id": "KSmTW"
+                    },
+                    {
+                      "type": "text",
+                      "content": "16:8",
+                      "fontFamily": "Roboto Condensed",
+                      "fontSize": 48,
+                      "fill": "#fff8f1",
+                      "fontWeight": "bold",
+                      "lineHeight": 1.17,
+                      "id": "nEHL5"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Низ",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "width": "fill_container",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Часы фазы",
+                          "width": "fill_container",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "DAFIm"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "PrCsS"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "KPKsy"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "3K4kF"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "DqRlY"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "cMWjo"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "46dXE"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "CPOjM"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "3yqay"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "cXk0b"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "IcJsF"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "pcHXQ"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "usiA1"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "PnEus"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "w09Z5"
+                            },
+                            {
+                              "type": "rectangle",
+                              "width": "fill_container",
+                              "height": 14,
+                              "cornerRadius": 3,
+                              "fill": "#fff8f140",
+                              "id": "60nZj"
+                            }
+                          ],
+                          "id": "Osq1b"
+                        },
+                        {
+                          "type": "text",
+                          "content": "Настроить окно еды",
+                          "fontFamily": "Roboto",
+                          "fontSize": 13,
+                          "fill": "#fff8f1",
+                          "fontWeight": "500",
+                          "id": "iojiS"
+                        }
+                      ],
+                      "id": "cNNdR"
+                    }
+                  ],
+                  "id": "ZKIv8"
+                }
+              ],
+              "id": "GtCpJ"
+            }
+          ],
+          "id": "QXZSr"
+        },
+        {
+          "type": "frame",
+          "name": "C · Уровень",
+          "layout": "vertical",
+          "gap": 12,
+          "padding": 24,
+          "cornerRadius": 24,
+          "fill": "#e9e4df",
+          "children": [
+            {
+              "type": "text",
+              "content": "C · Уровень",
+              "fontFamily": "Roboto",
+              "fontSize": 18,
+              "fill": "#0a0a0a",
+              "fontWeight": "600",
+              "id": "vCDU4"
+            },
+            {
+              "type": "text",
+              "content": "Карточка наполняется по ходу фазы, крупный значок фоном",
+              "fontFamily": "Roboto",
+              "fontSize": 13,
+              "fill": "#0a0a0a",
+              "opacity": 0.7,
+              "id": "Ra7Br"
+            },
+            {
+              "type": "frame",
+              "name": "Состояния",
+              "gap": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "C · Голод",
+                  "width": 170,
+                  "height": 170,
+                  "cornerRadius": 24,
+                  "fill": "#6a3df0",
+                  "clip": true,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "name": "Уровень",
+                      "x": 0,
+                      "y": 63.75,
+                      "width": 170,
+                      "height": 106.25,
+                      "fill": "#fff8f12B",
+                      "id": "A8Rnd"
+                    },
+                    {
+                      "type": "path",
+                      "name": "Иконка moon",
+                      "width": 92,
+                      "height": 92,
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ],
+                      "fill": "#fff8f1",
+                      "fillRule": "nonzero",
+                      "geometry": "M20.5 14.8A9 9 0 1 1 9.2 3.5A7.2 7.2 0 0 0 20.5 14.8Z",
+                      "x": 94,
+                      "y": -10,
+                      "opacity": 0.22,
+                      "id": "1Rcu2"
+                    },
+                    {
+                      "type": "path",
+                      "name": "Иконка moon",
+                      "width": 28,
+                      "height": 28,
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ],
+                      "fill": "#fff8f1",
+                      "fillRule": "nonzero",
+                      "geometry": "M20.5 14.8A9 9 0 1 1 9.2 3.5A7.2 7.2 0 0 0 20.5 14.8Z",
+                      "x": 14,
+                      "y": 14,
+                      "id": "l4NdY"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Не ешь до",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#fff8f1",
+                      "opacity": 0.8,
+                      "x": 14,
+                      "y": 68,
+                      "id": "PFLka"
+                    },
+                    {
+                      "type": "text",
+                      "content": "12:00",
+                      "fontFamily": "Roboto Condensed",
+                      "fontSize": 46,
+                      "fill": "#fff8f1",
+                      "fontWeight": "bold",
+                      "lineHeight": 1.17,
+                      "x": 14,
+                      "y": 84,
+                      "id": "bBOTZ"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Ещё больше 6 ч",
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fill": "#fff8f1",
+                      "fontWeight": "500",
+                      "x": 14,
+                      "y": 143,
+                      "id": "YjkGo"
+                    }
+                  ],
+                  "id": "hJ83e"
+                },
+                {
+                  "type": "frame",
+                  "name": "C · Окно еды",
+                  "width": 170,
+                  "height": 170,
+                  "cornerRadius": 24,
+                  "fill": "#d1ffca",
+                  "clip": true,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "name": "Уровень",
+                      "x": 0,
+                      "y": 42.5,
+                      "width": 170,
+                      "height": 127.5,
+                      "fill": "#0000002B",
+                      "id": "llbCP"
+                    },
+                    {
+                      "type": "path",
+                      "name": "Иконка bowl",
+                      "width": 92,
+                      "height": 92,
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ],
+                      "fill": "#000000",
+                      "fillRule": "nonzero",
+                      "geometry": "M2 12H22A10 9 0 0 1 15.5 20.4V22H8.5V20.4A10 9 0 0 1 2 12ZM8.6 2C11 4.5 7.6 6.3 9.8 10H7.6C5.2 6.3 8.8 4.6 6.4 2ZM13.6 2C16 4.5 12.6 6.3 14.8 10H12.6C10.2 6.3 13.8 4.6 11.4 2ZM18.6 2C21 4.5 17.6 6.3 19.8 10H17.6C15.2 6.3 18.8 4.6 16.4 2Z",
+                      "x": 94,
+                      "y": -10,
+                      "opacity": 0.22,
+                      "id": "ZigwU"
+                    },
+                    {
+                      "type": "path",
+                      "name": "Иконка bowl",
+                      "width": 28,
+                      "height": 28,
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ],
+                      "fill": "#000000",
+                      "fillRule": "nonzero",
+                      "geometry": "M2 12H22A10 9 0 0 1 15.5 20.4V22H8.5V20.4A10 9 0 0 1 2 12ZM8.6 2C11 4.5 7.6 6.3 9.8 10H7.6C5.2 6.3 8.8 4.6 6.4 2ZM13.6 2C16 4.5 12.6 6.3 14.8 10H12.6C10.2 6.3 13.8 4.6 11.4 2ZM18.6 2C21 4.5 17.6 6.3 19.8 10H17.6C15.2 6.3 18.8 4.6 16.4 2Z",
+                      "x": 14,
+                      "y": 14,
+                      "id": "RjKT0"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Можно есть до",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#000000",
+                      "opacity": 0.8,
+                      "x": 14,
+                      "y": 68,
+                      "id": "g0rBc"
+                    },
+                    {
+                      "type": "text",
+                      "content": "20:00",
+                      "fontFamily": "Roboto Condensed",
+                      "fontSize": 46,
+                      "fill": "#000000",
+                      "fontWeight": "bold",
+                      "lineHeight": 1.17,
+                      "x": 14,
+                      "y": 84,
+                      "id": "pwBrJ"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Ещё больше 6 ч",
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fill": "#000000",
+                      "fontWeight": "500",
+                      "x": 14,
+                      "y": 143,
+                      "id": "0Bmsn"
+                    }
+                  ],
+                  "id": "Se99t"
+                },
+                {
+                  "type": "frame",
+                  "name": "C · Не настроено",
+                  "width": 170,
+                  "height": 170,
+                  "cornerRadius": 24,
+                  "fill": "#6a3df0",
+                  "clip": true,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "path",
+                      "name": "Иконка clock",
+                      "width": 92,
+                      "height": 92,
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ],
+                      "fill": "#fff8f1",
+                      "fillRule": "evenodd",
+                      "geometry": "M12 2A10 10 0 1 1 12 22A10 10 0 1 1 12 2ZM10.8 7V10.8H7V13.2H10.8V17H13.2V13.2H17V10.8H13.2V7Z",
+                      "x": 94,
+                      "y": -10,
+                      "opacity": 0.22,
+                      "id": "zXx7b"
+                    },
+                    {
+                      "type": "path",
+                      "name": "Иконка clock",
+                      "width": 28,
+                      "height": 28,
+                      "viewBox": [
+                        0,
+                        0,
+                        24,
+                        24
+                      ],
+                      "fill": "#fff8f1",
+                      "fillRule": "evenodd",
+                      "geometry": "M12 2A10 10 0 1 1 12 22A10 10 0 1 1 12 2ZM10.8 7V10.8H7V13.2H10.8V17H13.2V13.2H17V10.8H13.2V7Z",
+                      "x": 14,
+                      "y": 14,
+                      "id": "mqkZz"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Голодание",
+                      "fontFamily": "Roboto",
+                      "fontSize": 14,
+                      "fill": "#fff8f1",
+                      "opacity": 0.8,
+                      "x": 14,
+                      "y": 68,
+                      "id": "A7yZj"
+                    },
+                    {
+                      "type": "text",
+                      "content": "16:8",
+                      "fontFamily": "Roboto Condensed",
+                      "fontSize": 46,
+                      "fill": "#fff8f1",
+                      "fontWeight": "bold",
+                      "lineHeight": 1.17,
+                      "x": 14,
+                      "y": 84,
+                      "id": "TyWI5"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Настроить окно еды",
+                      "fontFamily": "Roboto",
+                      "fontSize": 13,
+                      "fill": "#fff8f1",
+                      "fontWeight": "500",
+                      "x": 14,
+                      "y": 143,
+                      "id": "xa9aA"
+                    }
+                  ],
+                  "id": "3XC5e"
+                }
+              ],
+              "id": "UdbEP"
+            }
+          ],
+          "id": "boxPF"
+        }
+      ],
+      "id": "aMacC"
     }
   ]
 }
