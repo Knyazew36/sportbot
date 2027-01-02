@@ -12,8 +12,8 @@ internal data class FastingWidgetView(
   /** FILL — фиолетовая заливка (есть нельзя), CALM — мятная заливка (окно еды); DONE пока не используется */
   val tone: FastingWidgetTone,
   val icon: FastingWidgetIcon,
-  /** Уровень заливки карточки 0..1: в голоде прибывает, в окне еды убывает */
-  val level: Float,
+  /** Пройденная часть фазы 0..1, в обеих фазах растёт; null — фазы нет, шкала пустая и без точки */
+  val progress: Float?,
   val label: String,
   /** Крупное значение: абсолютное время, оно не устаревает между обновлениями виджета */
   val value: String,
@@ -51,7 +51,7 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
     return FastingWidgetView(
       tone = FastingWidgetTone.FILL,
       icon = FastingWidgetIcon.PLUS,
-      level = 0f,
+      progress = null,
       label = "Голодание",
       value = protocol,
       note = "Настроить окно еды",
@@ -69,7 +69,7 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
   val leftMs = (((if (fasting) snapshot.fastMinutes.toDouble() else MINUTES_IN_DAY) - sinceStart) * MINUTE_MS).roundToLong()
   // Целые часы: виджет обновляется редко, и минуты на нём расходились бы с отсчётом в приложении
   val hours = leftMs / HOUR_MS
-  val note = if (hours > 0) "Ещё больше $hours ч" else "Меньше часа"
+  val note = if (hours > 0) "ещё $hours ч" else "меньше часа"
   // Счётчик часов уменьшится либо состояние сменится — что раньше
   val nextAt = now + if (hours > 0) leftMs - hours * HOUR_MS else leftMs
 
@@ -77,8 +77,8 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
     return FastingWidgetView(
       tone = FastingWidgetTone.FILL,
       icon = FastingWidgetIcon.MOON,
-      level = (sinceStart / snapshot.fastMinutes).toFloat(),
-      label = "Не ешь до",
+      progress = (sinceStart / snapshot.fastMinutes).toFloat(),
+      label = "Не есть",
       value = clockOf(now + leftMs),
       note = note,
       url = URL_FASTING,
@@ -90,8 +90,8 @@ internal fun fastingWidgetView(snapshot: FastingWidgetSnapshot, now: Long): Fast
   return FastingWidgetView(
     tone = FastingWidgetTone.DONE,
     icon = FastingWidgetIcon.BOWL,
-    level = ((MINUTES_IN_DAY - sinceStart) / eatMinutes).toFloat(),
-    label = "Можно есть до",
+    progress = ((sinceStart - snapshot.fastMinutes) / eatMinutes).toFloat(),
+    label = "Можно есть",
     value = clockOf(now + leftMs),
     note = note,
     url = URL_FASTING,

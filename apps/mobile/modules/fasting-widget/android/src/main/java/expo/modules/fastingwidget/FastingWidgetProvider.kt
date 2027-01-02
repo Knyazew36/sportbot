@@ -11,7 +11,7 @@ class FastingWidgetSmallProvider : AppWidgetProvider() {
     FastingWidgetUpdater.updateAll(context.applicationContext)
   }
 
-  // Виджет растянули: заливку надо нарисовать под новый размер
+  // Виджет растянули: шкалу надо нарисовать под новый размер
   override fun onAppWidgetOptionsChanged(
     context: Context,
     appWidgetManager: AppWidgetManager,
