@@ -1,5 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 import { PrismaService } from 'prisma/prisma.service';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -7,6 +9,8 @@ import { LinkMergeService } from '@/link/link-merge.service';
 import { PlanDayService } from '@/plan/plan-day.service';
 import { ProfileService } from '@/profile/profile.service';
 import { UploadService } from '@/upload/upload.service';
+import { CreateVacuumSessionDto } from '@/vacuum/dto/create-vacuum-session.dto';
+import { UpdateVacuumSessionDto } from '@/vacuum/dto/update-vacuum-session.dto';
 import { VacuumService } from '@/vacuum/vacuum.service';
 
 import { createAthlete } from '../support/fixtures';
@@ -90,6 +94,78 @@ describe('Занятия вакуумом', () => {
     expect(rows[0].holds).toEqual([10, 10, 10]);
   });
 
+  it('поза сохраняется и возвращается', async () => {
+    const saved = await vacuum.create(userId, {
+      ...payload([10]),
+      pose: 'STANDING',
+    });
+
+    expect(saved.pose).toBe('STANDING');
+    expect((await vacuum.one(userId, saved.id)).pose).toBe('STANDING');
+    expect((await vacuum.list(userId, {})).items[0].pose).toBe('STANDING');
+  });
+
+  it('без позы она берётся по уровню', async () => {
+    const poses: string[] = [];
+    for (const level of [1, 2, 3, 4, 5, 6]) {
+      const saved = await vacuum.create(userId, {
+        ...payload([10], `11111111-1111-4111-8111-11111111111${level}`),
+        level,
+      });
+      poses.push(saved.pose);
+    }
+
+    expect(poses).toEqual([
+      'LYING',
+      'LYING',
+      'ALL_FOURS',
+      'ALL_FOURS',
+      'STANDING',
+      'STANDING',
+    ]);
+  });
+
+  it('повтор с другой позой или без неё позу не меняет', async () => {
+    await vacuum.create(userId, { ...payload([10]), pose: 'STANDING' });
+
+    const other = await vacuum.create(userId, {
+      ...payload([10, 10]),
+      pose: 'ALL_FOURS',
+    });
+    const without = await vacuum.create(userId, payload([10, 10, 10]));
+
+    expect(other).toMatchObject({ pose: 'STANDING', holds: [10, 10] });
+    expect(without).toMatchObject({ pose: 'STANDING', holds: [10, 10, 10] });
+  });
+
+  it('правкой позу можно сменить, а правка без неё её не трогает', async () => {
+    const { id } = await vacuum.create(userId, payload([10]));
+
+    await vacuum.update(userId, id, { pose: 'ALL_FOURS' });
+    const updated = await vacuum.update(userId, id, { level: 5 });
+
+    expect(updated).toMatchObject({ pose: 'ALL_FOURS', level: 5 });
+  });
+
+  it('null и неизвестную позу не принимает ни создание, ни правка', async () => {
+    const failed = async (dto: object) =>
+      (await validate(dto)).map((error) => error.property);
+
+    for (const pose of [null, 'SITTING']) {
+      expect(
+        await failed(
+          plainToInstance(CreateVacuumSessionDto, { ...payload([10]), pose }),
+        ),
+      ).toEqual(['pose']);
+      expect(
+        await failed(plainToInstance(UpdateVacuumSessionDto, { pose })),
+      ).toEqual(['pose']);
+    }
+    expect(
+      await failed(plainToInstance(CreateVacuumSessionDto, payload([10]))),
+    ).toEqual([]);
+  });
+
   it('чужое занятие не прочитать, не изменить и не удалить', async () => {
     const own = await vacuum.create(userId, payload([10]));
 
@@ -160,14 +236,18 @@ describe('Занятия вакуумом', () => {
     ).toHaveLength(1);
   });
 
-  it('объединение аккаунтов переносит все занятия', async () => {
+  it('объединение аккаунтов переносит все занятия вместе с позой', async () => {
     await vacuum.create(userId, payload([10]));
-    await vacuum.create(strangerId, payload([10], OTHER_ID));
+    await vacuum.create(strangerId, {
+      ...payload([10], OTHER_ID),
+      pose: 'STANDING',
+    });
 
     await prisma.$transaction((tx) => merge.absorb(tx, userId, strangerId));
 
-    const { meta } = await vacuum.list(userId, {});
+    const { items, meta } = await vacuum.list(userId, {});
     expect(meta.total).toBe(2);
+    expect(items.map((s) => s.pose).sort()).toEqual(['LYING', 'STANDING']);
   });
 
   it('удаление и сброс данных стирают занятия', async () => {

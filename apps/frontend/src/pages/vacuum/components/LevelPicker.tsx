@@ -5,7 +5,7 @@ import { ChoiceGroup } from '@/shared/ui/kit/ChoiceTile'
 import { SoftSection } from '@/shared/ui/kit/SoftSection'
 import { Poster } from '@/shared/ui/kit/Typography'
 
-// Уровень предлагает приложение, но взять можно любой: выбранный станет уровнем последнего занятия
+// Уровень предлагает приложение, но взять можно любой: выбранный станет уровнем последнего занятия в этой позе
 export const LevelPicker = ({ value, onChange }: { value: number; onChange: (level: number) => void }) => (
   <SoftSection
     title='Уровень'

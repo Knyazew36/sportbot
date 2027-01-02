@@ -1,13 +1,16 @@
-import type { VacuumLevel } from './types'
+import type { VacuumLevel, VacuumPose } from './types'
 
-// Таблица и источники — docs/decisions/vacuum-method.md
+/** Позы от простой к сложной: в этом порядке их показываем */
+export const VACUUM_POSES = ['LYING', 'ALL_FOURS', 'STANDING'] as const satisfies readonly VacuumPose[]
+
+// Таблица и источники — docs/decisions/vacuum-method.md. Лестница одна на все позы
 export const VACUUM_LEVELS: readonly VacuumLevel[] = [
-  { level: 1, holds: 3, seconds: 5, pose: 'LYING' },
-  { level: 2, holds: 4, seconds: 10, pose: 'LYING' },
-  { level: 3, holds: 4, seconds: 15, pose: 'ALL_FOURS' },
-  { level: 4, holds: 4, seconds: 20, pose: 'ALL_FOURS' },
-  { level: 5, holds: 5, seconds: 25, pose: 'STANDING' },
-  { level: 6, holds: 5, seconds: 30, pose: 'STANDING' },
+  { level: 1, holds: 3, seconds: 5 },
+  { level: 2, holds: 4, seconds: 10 },
+  { level: 3, holds: 4, seconds: 15 },
+  { level: 4, holds: 4, seconds: 20 },
+  { level: 5, holds: 5, seconds: 25 },
+  { level: 6, holds: 5, seconds: 30 },
 ]
 
 export const VACUUM_MAX_LEVEL = VACUUM_LEVELS.length

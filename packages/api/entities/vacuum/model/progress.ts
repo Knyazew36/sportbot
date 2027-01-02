@@ -1,5 +1,5 @@
 import { VACUUM_MAX_LEVEL, VACUUM_SUCCESS_DAYS } from './levels'
-import type { VacuumSessionProgress } from './types'
+import type { VacuumPose, VacuumSessionProgress } from './types'
 
 /** Все подходы цели сделаны и каждый из них не короче цели */
 export function isSuccessful({
@@ -13,10 +13,19 @@ export function isSuccessful({
 const newestFirst = (sessions: readonly VacuumSessionProgress[]) =>
   [...sessions].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
 
-/** Сколько разных дней с успешным занятием в непрерывном хвосте истории этого уровня */
-export function successDays(sessions: readonly VacuumSessionProgress[], level: number): number {
+/** Поза для следующего занятия — как в последнем; без истории «лёжа» */
+export function suggestedPose(sessions: readonly VacuumSessionProgress[]): VacuumPose {
+  return newestFirst(sessions)[0]?.pose ?? 'LYING'
+}
+
+// У каждой позы свой прогресс: занятия в других для неё как будто не было
+const inPose = (sessions: readonly VacuumSessionProgress[], pose: VacuumPose) =>
+  newestFirst(sessions.filter(session => session.pose === pose))
+
+/** Сколько разных дней с успешным занятием в непрерывном хвосте истории этой позы на этом уровне */
+export function successDays(sessions: readonly VacuumSessionProgress[], pose: VacuumPose, level: number): number {
   const days = new Set<string>()
-  for (const session of newestFirst(sessions)) {
+  for (const session of inPose(sessions, pose)) {
     if (session.level !== level) break
     if (isSuccessful(session)) days.add(session.date)
   }
@@ -24,11 +33,11 @@ export function successDays(sessions: readonly VacuumSessionProgress[], level: n
 }
 
 /**
- * Уровень для следующего занятия — из истории (порядок любой). Берётся уровень последнего занятия:
- * выбранный вручную действует сам собой. Неуспешные занятия уровень не понижают.
+ * Уровень для следующего занятия в позе — из истории (порядок любой). Берётся уровень последнего занятия
+ * в этой позе: выбранный вручную действует сам собой. Неуспешные занятия уровень не понижают.
  */
-export function suggestedLevel(sessions: readonly VacuumSessionProgress[]): number {
-  const level = newestFirst(sessions)[0]?.level
+export function suggestedLevel(sessions: readonly VacuumSessionProgress[], pose: VacuumPose): number {
+  const level = inPose(sessions, pose)[0]?.level
   if (level === undefined) return 1
-  return successDays(sessions, level) >= VACUUM_SUCCESS_DAYS ? Math.min(VACUUM_MAX_LEVEL, level + 1) : level
+  return successDays(sessions, pose, level) >= VACUUM_SUCCESS_DAYS ? Math.min(VACUUM_MAX_LEVEL, level + 1) : level
 }

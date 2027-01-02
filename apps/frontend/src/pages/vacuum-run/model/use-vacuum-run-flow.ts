@@ -8,6 +8,7 @@ import {
   VACUUM_PREPARE_SECONDS,
   VACUUM_REST_SECONDS,
   type VacuumLevel,
+  type VacuumPose,
 } from '@sportbot/api/entities/vacuum'
 import { newClientId } from '@sportbot/api/entities/workout'
 import { useWakeLock } from '@/shared/lib/hooks/use-wake-lock'
@@ -15,13 +16,14 @@ import { timerEndSignal } from '@/shared/lib/signal'
 
 export type VacuumPhase = 'prepare' | 'hold' | 'rest' | 'done'
 
-const newSession = (level: VacuumLevel) => {
+const newSession = (level: VacuumLevel, pose: VacuumPose) => {
   const now = new Date()
   return {
     clientId: newClientId(),
     date: format(now, 'yyyy-MM-dd'),
     startedAt: now.toISOString(),
     level: level.level,
+    pose,
     targetHolds: level.holds,
     targetSeconds: level.seconds,
   }
@@ -31,8 +33,8 @@ const newSession = (level: VacuumLevel) => {
  * Занятие: подготовка → удержание → отдых по подходам → итог. Время считается от отметок, а не по тикам:
  * свёрнутая вкладка отсчёт не сбивает. Занятие сохраняется после каждого подхода целиком
  */
-export const useVacuumRunFlow = (level: VacuumLevel, onEmptyFinish: () => void) => {
-  const [session] = useState(() => newSession(level))
+export const useVacuumRunFlow = (level: VacuumLevel, pose: VacuumPose, onEmptyFinish: () => void) => {
+  const [session] = useState(() => newSession(level, pose))
   const [holds, setHolds] = useState<number[]>([])
   const [step, setStep] = useState(() => {
     const now = Date.now()

@@ -4,6 +4,7 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { VacuumPose } from './vacuumPose';
 
 export interface VacuumSessionResponseDto {
   id: number;
@@ -12,6 +13,7 @@ export interface VacuumSessionResponseDto {
   date: string;
   startedAt: string;
   level: number;
+  pose: VacuumPose;
   targetHolds: number;
   targetSeconds: number;
   /** Подходы, секунды */

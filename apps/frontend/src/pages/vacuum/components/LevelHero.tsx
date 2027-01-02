@@ -5,6 +5,7 @@ import {
   VACUUM_MAX_LEVEL,
   VACUUM_SUCCESS_DAYS,
   type VacuumLevel,
+  type VacuumPose,
   type VacuumSession,
 } from '@sportbot/api/entities/vacuum'
 import { SET_FORMS } from '@/shared/lib/plural-forms'
@@ -13,11 +14,11 @@ import { SegmentBar } from '@/shared/ui/kit/SegmentBar'
 import { Poster, Text } from '@/shared/ui/kit/Typography'
 import { POSE_LABEL } from '@/widgets/vacuum/labels'
 
-type LevelHeroProps = { level: VacuumLevel; suggested: boolean; history: VacuumSession[] }
+type LevelHeroProps = { level: VacuumLevel; pose: VacuumPose; suggested: boolean; history: VacuumSession[] }
 
 // Выбранный уровень крупно: цель и сколько успешных дней осталось до следующего
-export const LevelHero = ({ level, suggested, history }: LevelHeroProps) => {
-  const days = Math.min(VACUUM_SUCCESS_DAYS, successDays(history, level.level))
+export const LevelHero = ({ level, pose, suggested, history }: LevelHeroProps) => {
+  const days = Math.min(VACUUM_SUCCESS_DAYS, successDays(history, pose, level.level))
 
   return (
     <div className='px-gutter'>
@@ -42,7 +43,7 @@ export const LevelHero = ({ level, suggested, history }: LevelHeroProps) => {
         <HeroStats>
           <HeroStat
             value={level.holds}
-            label={pluralize(level.holds, SET_FORMS)}
+            label={pluralize(level.holds, SET_FORMS, { withCount: false })}
           />
           <HeroStat
             value={`${level.seconds} с`}
@@ -51,10 +52,10 @@ export const LevelHero = ({ level, suggested, history }: LevelHeroProps) => {
           <HeroStat
             // «на четвереньках» в плакатную цифру не влезает: мельче и в две строки
             value={
-              level.pose === 'ALL_FOURS' ? (
+              pose === 'ALL_FOURS' ? (
                 <span className='block text-[16px] leading-[1.1] whitespace-normal'>на четве&shy;реньках</span>
               ) : (
-                POSE_LABEL[level.pose]
+                POSE_LABEL[pose]
               )
             }
             label='поза'

@@ -1,15 +1,19 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsEnum,
   IsInt,
   IsISO8601,
   IsUUID,
   Matches,
   Max,
   Min,
+  ValidateIf,
 } from 'class-validator';
+
+import { VacuumPose } from '@/generated/prisma/client';
 
 import {
   VACUUM_MAX_HOLD_SECONDS,
@@ -41,6 +45,16 @@ export class CreateVacuumSessionDto {
   @Min(1)
   @Max(VACUUM_MAX_LEVEL)
   level: number;
+
+  @ApiPropertyOptional({
+    enum: VacuumPose,
+    enumName: 'VacuumPose',
+    description: 'Поза; без неё берётся по уровню',
+  })
+  // Не IsOptional: он пропустил бы null, а колонка обязательная
+  @ValidateIf((_, value) => value !== undefined)
+  @IsEnum(VacuumPose, { message: 'Неизвестная поза' })
+  pose?: VacuumPose;
 
   @ApiProperty({ description: 'Цель: сколько подходов' })
   @IsInt()

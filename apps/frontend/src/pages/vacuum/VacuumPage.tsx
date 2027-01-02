@@ -1,30 +1,32 @@
-import { useState } from 'react'
-
-import { suggestedLevel, useVacuumSessions, vacuumLevel } from '@sportbot/api/entities/vacuum'
-import { buildPath, ROUTES } from '@/shared/config/paths'
+import { useVacuumSessions } from '@sportbot/api/entities/vacuum'
+import { ROUTES } from '@/shared/config/paths'
+import { useBack } from '@/shared/lib/hooks/use-back'
 import { KeyLink } from '@/shared/ui/kit/KeyButton'
 import { QueryScreen } from '@/shared/ui/kit/QueryScreen'
 import { Screen, StickyFooter } from '@/shared/ui/kit/Screen'
 import { SoftTopBar } from '@/shared/ui/kit/SoftTopBar'
+import { vacuumRunPath } from '@/widgets/vacuum/run-path'
 
 import { ContraNote } from './components/ContraNote'
 import { LevelHero } from './components/LevelHero'
 import { LevelPicker } from './components/LevelPicker'
+import { PosePicker } from './components/PosePicker'
 import { Technique } from './components/Technique'
+import { useVacuumFlow } from './model/use-vacuum-flow'
 
-// Вакуум живота: предложенный уровень, противопоказания и техника — всё видно до кнопки «Начать»
+// Вакуум живота: поза, предложенный в ней уровень, противопоказания и техника — всё видно до кнопки «Начать»
 const VacuumPage = () => {
   const sessions = useVacuumSessions()
-  const [picked, setPicked] = useState<number>()
-  const suggested = suggestedLevel(sessions.data ?? [])
-  const level = vacuumLevel(picked ?? suggested)
+  // Сюда приходят из «Программ» и с «Сегодня»: «Назад» возвращает туда, откуда пришли
+  const back = useBack(ROUTES.PROGRAMS)
+  const { pose, level, suggested, pickPose, pickLevel } = useVacuumFlow(sessions.data ?? [])
 
   return (
     <Screen
       header={
         <SoftTopBar
           sticky
-          backTo={ROUTES.PROGRAMS}
+          onBack={back}
           title='Вакуум живота'
         />
       }
@@ -33,7 +35,7 @@ const VacuumPage = () => {
           <StickyFooter className='block'>
             <KeyLink
               tone='blue'
-              to={`${buildPath(ROUTES.VACUUM_RUN)}?level=${level.level}`}
+              to={vacuumRunPath(level.level, pose)}
             >
               Начать
             </KeyLink>
@@ -47,12 +49,17 @@ const VacuumPage = () => {
           <>
             <LevelHero
               level={level}
-              suggested={level.level === suggested}
+              pose={pose}
+              suggested={suggested}
               history={history}
+            />
+            <PosePicker
+              value={pose}
+              onChange={pickPose}
             />
             <LevelPicker
               value={level.level}
-              onChange={setPicked}
+              onChange={pickLevel}
             />
             <ContraNote />
             <Technique />

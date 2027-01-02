@@ -21,7 +21,7 @@ type RunStageProps = { flow: VacuumRunFlow; level: VacuumLevel; onClose: () => v
 export const RunStage = ({ flow, level, onClose }: RunStageProps) => {
   const { phase, holds, elapsed, duration } = flow
   const set = holds.length + 1
-  const pose = POSE_LABEL[level.pose]
+  const pose = POSE_LABEL[flow.session.pose]
   const left = Math.ceil(duration - elapsed)
 
   const view =
@@ -53,7 +53,7 @@ export const RunStage = ({ flow, level, onClose }: RunStageProps) => {
             value: left,
             caption: pluralize(left, SECOND_FORMS),
             fill: 1 - elapsed / duration,
-            hint: PREPARE_HINT[level.pose],
+            hint: PREPARE_HINT[flow.session.pose],
           }
 
   return (

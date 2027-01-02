@@ -19,6 +19,7 @@ import { PermissionBanner } from './components/PermissionBanner'
 import { PlanChange } from './components/PlanChange'
 import { TodaySkeleton } from './components/TodaySkeleton'
 import { TodayTop } from './components/TodayTop'
+import { VacuumBlock } from './components/VacuumBlock'
 import { VariantSwitch } from './components/VariantSwitch'
 import { usePrefetchSections } from './model/use-prefetch-sections'
 import { useTrainingDay } from './model/use-training-day'
@@ -74,6 +75,7 @@ const TodayPage = () => {
               )}
               {/* Без программы главная занята первым шагом — побочное не показываем */}
               {!empty && <FastingBlock />}
+              {!empty && <VacuumBlock />}
               {complex && <ExerciseRail complex={complex} />}
               {day.state === 'DONE' && day.workout && <DoneResults workoutId={day.workout.id} />}
               {(day.state === 'DONE' || day.state === 'MISSED' || (day.state === 'PAUSE' && !day.pause?.expired)) && (
