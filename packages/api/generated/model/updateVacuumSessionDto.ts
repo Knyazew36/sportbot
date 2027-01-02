@@ -4,6 +4,7 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { VacuumPose } from './vacuumPose';
 
 export interface UpdateVacuumSessionDto {
   /** День занятия по часам пользователя */
@@ -15,6 +16,8 @@ export interface UpdateVacuumSessionDto {
      * @maximum 6
      */
   level?: number;
+  /** Поза; без неё берётся по уровню */
+  pose?: VacuumPose;
   /** Цель: сколько подходов */
   targetHolds?: number;
   /** Цель: секунд удержания в подходе */

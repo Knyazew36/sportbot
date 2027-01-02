@@ -603,6 +603,13 @@ model Fast {
   @@index([userId, updatedAt]) /// pull офлайн-синка
 }
 
+/// Поза вакуума: от простой к сложной
+enum VacuumPose {
+  LYING
+  ALL_FOURS
+  STANDING
+}
+
 /// Занятие вакуумом живота. Не Workout: в статистику, серию и очередь тренировок не идёт.
 model VacuumSession {
   id       Int    @id @default(autoincrement())
@@ -614,6 +621,8 @@ model VacuumSession {
   date      DateTime @db.Date /// день занятия по часам пользователя
   startedAt DateTime
   level     Int
+  /// у каждой позы свой прогресс по уровням. Дефолт нужен, чтобы старый код не падал на вставке во время деплоя
+  pose      VacuumPose @default(LYING)
   /// цель на момент занятия: правка таблицы уровней старые записи не переоценивает
   targetHolds   Int
   targetSeconds Int

@@ -4,6 +4,7 @@
  * api
  * OpenAPI spec version: 0.0.1
  */
+import type { VacuumPose } from './vacuumPose';
 
 export interface CreateVacuumSessionDto {
   /** uuid занятия с клиента: повтор не создаёт вторую запись */
@@ -17,6 +18,8 @@ export interface CreateVacuumSessionDto {
      * @maximum 6
      */
   level: number;
+  /** Поза; без неё берётся по уровню */
+  pose?: VacuumPose;
   /** Цель: сколько подходов */
   targetHolds: number;
   /** Цель: секунд удержания в подходе */

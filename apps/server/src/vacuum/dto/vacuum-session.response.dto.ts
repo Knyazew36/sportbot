@@ -1,5 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+import { VacuumPose } from '@/generated/prisma/client';
+
 export class VacuumSessionResponseDto {
   @ApiProperty()
   id: number;
@@ -15,6 +17,9 @@ export class VacuumSessionResponseDto {
 
   @ApiProperty()
   level: number;
+
+  @ApiProperty({ enum: VacuumPose, enumName: 'VacuumPose' })
+  pose: VacuumPose;
 
   @ApiProperty()
   targetHolds: number;

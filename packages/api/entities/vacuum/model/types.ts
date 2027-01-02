@@ -7,7 +7,6 @@ export type VacuumLevel = {
   holds: number
   /** Сколько секунд держать в каждом */
   seconds: number
-  pose: VacuumPose
 }
 
 /** То, что нужно для оценки занятия и подбора уровня */
@@ -16,6 +15,7 @@ export type VacuumSessionProgress = {
   date: string
   startedAt: string
   level: number
+  pose: VacuumPose
   targetHolds: number
   targetSeconds: number
   /** Фактическое удержание по подходам, секунды */

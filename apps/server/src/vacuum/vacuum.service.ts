@@ -13,6 +13,7 @@ import { CreateVacuumSessionDto } from './dto/create-vacuum-session.dto';
 import { UpdateVacuumSessionDto } from './dto/update-vacuum-session.dto';
 import { VacuumSessionListQueryDto } from './dto/vacuum-session-list-query.dto';
 import { VacuumSessionResponseDto } from './dto/vacuum-session.response.dto';
+import { vacuumPoseByLevel } from './vacuum.constants';
 
 const NOT_FOUND = 'Занятие не найдено.';
 
@@ -70,13 +71,14 @@ export class VacuumService {
           date: new Date(dto.date),
           startedAt: new Date(dto.startedAt),
           level: dto.level,
+          pose: dto.pose ?? vacuumPoseByLevel(dto.level),
           targetHolds: dto.targetHolds,
           targetSeconds: dto.targetSeconds,
           holds: dto.holds,
         },
       });
       this.logger.log(
-        `Занятие записано: id=${session.id}, userId=${userId}, уровень=${session.level}, подходов=${session.holds.length}`,
+        `Занятие записано: id=${session.id}, userId=${userId}, уровень=${session.level}, поза=${session.pose}, подходов=${session.holds.length}`,
       );
       return this.toResponse(session);
     } catch (error) {
@@ -150,6 +152,7 @@ export class VacuumService {
       date: session.date.toISOString().slice(0, 10),
       startedAt: session.startedAt.toISOString(),
       level: session.level,
+      pose: session.pose,
       targetHolds: session.targetHolds,
       targetSeconds: session.targetSeconds,
       holds: session.holds,

@@ -864,6 +864,7 @@ export * from './vacuumControllerListParams';
 export * from './vacuumControllerOne200';
 export * from './vacuumControllerRemove200';
 export * from './vacuumControllerUpdate200';
+export * from './vacuumPose';
 export * from './vacuumSessionDeletedResponseDto';
 export * from './vacuumSessionListQueryDto';
 export * from './vacuumSessionListQueryDtoOrder';

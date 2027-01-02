@@ -33,7 +33,7 @@ export const RunSummary = ({ flow, level, history, onClose }: RunSummaryProps) =
           onBack={onClose}
           backIcon={XIcon}
           title={title}
-          subtitle={`Уровень ${level.level} · ${POSE_LABEL[level.pose]}`}
+          subtitle={`Уровень ${level.level} · ${POSE_LABEL[session.pose]}`}
         />
       }
       footer={
