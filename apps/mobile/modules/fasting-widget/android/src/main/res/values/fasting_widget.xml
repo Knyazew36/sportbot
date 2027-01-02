@@ -10,7 +10,7 @@
   <color name="fasting_widget_mint">#d1ffca</color>
 
   <!-- Тон карточки задаёт обёртка раскладки через android:theme: цвета на тему реагируют сами, без перерисовки.
-       Значки и шкала красятся android:tint, а не app:tint: виджет раздувает лаунчер платформенным ImageView, без appcompat -->
+       Значки и заливка красятся android:tint, а не app:tint: виджет раздувает лаунчер платформенным ImageView, без appcompat -->
   <attr name="fastingWidgetText" format="color" />
   <attr name="fastingWidgetAccent" format="color" />
 
