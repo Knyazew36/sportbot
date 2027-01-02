@@ -35,6 +35,10 @@ export class LinkMergeService {
       where: { userId: loserId },
       data: { userId: keeperId },
     });
+    await tx.vacuumSession.updateMany({
+      where: { userId: loserId },
+      data: { userId: keeperId },
+    });
     await this.moveRegime(tx, keeperId, loserId);
     await this.moveStretching(tx, keeperId, loserId);
     await this.moveSocial(tx, keeperId, loserId);

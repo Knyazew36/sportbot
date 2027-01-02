@@ -157,6 +157,7 @@ export class ProfileService {
       await tx.stretchSession.deleteMany({ where: { userId } });
       await tx.bodyWeight.deleteMany({ where: { userId } });
       await tx.fast.deleteMany({ where: { userId } });
+      await tx.vacuumSession.deleteMany({ where: { userId } });
       // Незаконченный диалог бота ссылается на стёртое
       await tx.botSession.deleteMany({ where: { userId } });
       // Настройки остаются; обнуляется только то, что считалось по стёртым данным или указывало на них

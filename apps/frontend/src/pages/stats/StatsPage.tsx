@@ -14,6 +14,7 @@ import { TonnageSection } from '@/widgets/stats/TonnageSection'
 
 import { AddWorkoutButton } from './components/AddWorkoutButton'
 import { FastingTab } from './components/FastingTab'
+import { VacuumTab } from './components/VacuumTab'
 import { useStatsTabs } from './model/use-stats-tabs'
 import { useTab } from './model/use-tab'
 
@@ -21,9 +22,11 @@ import { useTab } from './model/use-tab'
 // «хожу ли регулярно?». С главной в посещения ведёт плашка недели. Вес тела — в профиле. Цифры считает бэк — те же, что в боте.
 // В посещениях период стоит у графика, а не над календарём: календарь листается по месяцам и от периода не зависит
 const StatsPage = () => {
-  const [tab, setTab] = useTab()
+  const [picked, setTab] = useTab()
   const [period] = usePeriod()
   const tabs = useStatsTabs()
+  // Удалили последнее занятие — вкладки «Вакуум» больше нет, показываем первую
+  const tab = picked === 'vacuum' && !tabs.some(option => option.value === picked) ? 'progress' : picked
 
   return (
     <Screen
@@ -68,6 +71,7 @@ const StatsPage = () => {
         </>
       )}
       {tab === 'fasting' && <FastingTab />}
+      {tab === 'vacuum' && <VacuumTab />}
     </Screen>
   )
 }
