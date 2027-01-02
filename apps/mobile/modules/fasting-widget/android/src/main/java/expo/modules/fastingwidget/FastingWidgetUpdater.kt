@@ -18,18 +18,18 @@ internal object FastingWidgetUpdater {
   /** Точность будильника: минуты хватает, а системе есть с чем его объединить */
   private const val TICK_WINDOW_MS = 60_000L
 
-  /** Ширина карточки, пока лаунчер не сообщил свою */
-  private const val DEFAULT_WIDTH_DP = 170
+  /** Размер карточки, пока лаунчер не сообщил свой */
+  private const val DEFAULT_SIZE_DP = 170
 
-  /** Поля раскладки слева и справа: шкала занимает ширину между ними */
-  private const val SIDE_PADDINGS_DP = 24
+  /** Заливка ровная: плотнее 2x не нужно, а картинка в RemoteViews ограничена по памяти */
+  private const val MAX_LEVEL_DENSITY = 2f
 
   /** Перерисовать все поставленные виджеты по текущему времени и завести будильник на следующую смену */
   fun updateAll(context: Context) {
     val manager = AppWidgetManager.getInstance(context)
     val view = fastingWidgetView(FastingWidgetStore.read(context), System.currentTimeMillis())
     val ids = manager.getAppWidgetIds(ComponentName(context, FastingWidgetSmallProvider::class.java))
-    // По одному: размеры у поставленных виджетов разные, а шкала рисуется под размер
+    // По одному: размеры у поставленных виджетов разные, а заливка рисуется под размер
     ids.forEach { id -> manager.updateAppWidget(id, render(context, view, manager.getAppWidgetOptions(id))) }
 
     schedule(context, if (ids.isNotEmpty()) view.nextAt else null)
@@ -42,17 +42,16 @@ internal object FastingWidgetUpdater {
     }
     val views = RemoteViews(context.packageName, layout)
 
-    // В портрете ширина виджета — минимальная из сообщённых
-    val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: DEFAULT_WIDTH_DP
+    // Портретные размеры: ширина — минимальная из сообщённых, высота — максимальная
+    val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: DEFAULT_SIZE_DP
+    val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: DEFAULT_SIZE_DP
     val icon = when (view.icon) {
       FastingWidgetIcon.PLUS -> R.drawable.fasting_widget_icon_plus
       FastingWidgetIcon.MOON -> R.drawable.fasting_widget_icon_moon
       FastingWidgetIcon.BOWL -> R.drawable.fasting_widget_icon_bowl
     }
-    views.setImageViewBitmap(
-      R.id.fasting_widget_track,
-      FastingWidgetTrack.draw(width - SIDE_PADDINGS_DP, context.resources.displayMetrics.density, view.progress)
-    )
+    val density = minOf(context.resources.displayMetrics.density, MAX_LEVEL_DENSITY)
+    views.setImageViewBitmap(R.id.fasting_widget_level, FastingWidgetLevel.draw(width, height, density, view.progress))
     views.setViewVisibility(R.id.fasting_widget_prefix, if (view.progress == null) View.INVISIBLE else View.VISIBLE)
     views.setImageViewResource(R.id.fasting_widget_icon, icon)
     views.setTextViewText(R.id.fasting_widget_label, view.label)
