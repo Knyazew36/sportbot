@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft, type LucideIcon } from 'lucide-react-native';
 
 import { cn } from '@/shared/lib/utils';
 
@@ -15,18 +15,20 @@ type SoftTopBarProps = {
   backTo?: Href;
   /** Своё действие «Назад» вместо перехода */
   onBack?: () => void;
+  /** Крестик вместо стрелки: экран закрывают, а не возвращаются с него */
+  backIcon?: LucideIcon;
   action?: ReactNode;
   className?: string;
 };
 
 // Шапка вложенного экрана: назад, заголовок, одно действие. Отдаётся в <Screen header={…}> — там она липкая
-export const SoftTopBar = ({ title, subtitle, backTo, onBack, action, className }: SoftTopBarProps) => (
+export const SoftTopBar = ({ title, subtitle, backTo, onBack, backIcon = ArrowLeft, action, className }: SoftTopBarProps) => (
   <View className={cn('px-gutter min-h-14 flex-row items-center gap-3 py-1.5', className)}>
     {Boolean(backTo) || Boolean(onBack) ? (
       <SoftButton
         variant="tonal"
         size="icon"
-        icon={ArrowLeft}
+        icon={backIcon}
         accessibilityLabel="Назад"
         onPress={() => {
           if (onBack) onBack();

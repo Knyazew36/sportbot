@@ -1,0 +1,487 @@
+{
+  "version": 2,
+  "id": "d16dce1a-d76d-4e26-a2a5-fe0388863ed0",
+  "changeId": "vakuum-mobilka-ekrany-vacuum-s-3875",
+  "title": "Вакуум: экраны в мобильном приложении",
+  "task": "«Вакуум, мобилка, экраны: /vacuum с выбором позы, занятие, вкладка статистики, вход из «Программ» и блок на «Сегодня» в apps/mobile. Данные и офлайн уже есть в ветке main» нужно реализовать экраны в mobile",
+  "projectPath": "E:/sport-bot",
+  "worktreePath": "C:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875",
+  "branch": "purpleflow/vakuum-mobilka-ekrany-vacuum-s-3875",
+  "baseCommit": "9255190da3185171d57975f368bba7f499be664c",
+  "baseBranch": "main",
+  "testCommand": "(cd apps/server && npx vitest run -c vitest.integration.config.ts) && (cd apps/mobile && yarn test)",
+  "setupCommand": "yarn install",
+  "lintCommand": "yarn lint && yarn check-types",
+  "mode": "task",
+  "workspace": "worktree",
+  "autopilot": true,
+  "writeTests": false,
+  "runCommand": "yarn dev",
+  "appUrl": "http://localhost:{port}",
+  "visualNotes": "Фронт ходит на API http://localhost:4003/api (apps/frontend/.env.development), сервер берёт порт из PORT=4003 в apps/server/.env. Нужны запущенный PostgreSQL по DATABASE_URL из apps/server/.env, миграции (npx prisma migrate deploy в apps/server) и сид (npx prisma db seed), после которого есть платформенный админ с PLATFORM_ADMIN_EMAIL / PLATFORM_ADMIN_PASSWORD из apps/server/.env. Для входа в Mini App без Telegram: ALLOW_UNSIGNED_INITDATA=1 в apps/server/.env (только development) и VITE_DEV_TG_USER_ID в apps/frontend/.env.local (или ?devUser=<id> в адресе). Маршруты фронта не проверял; после входа открыть главную страницу http://localhost:{port}.",
+  "envFiles": [
+    "apps/frontend/.env.development",
+    "apps/mobile/.env",
+    "apps/server/.env"
+  ],
+  "prepared": true,
+  "models": {
+    "planner": "sonnet",
+    "executor": "sonnet",
+    "reviewer": "sonnet",
+    "visual": "haiku",
+    "manager": "haiku",
+    "scan": "haiku"
+  },
+  "agents": {
+    "planner": "claude",
+    "executor": "claude",
+    "reviewer": "claude",
+    "visual": "claude"
+  },
+  "status": "finished",
+  "next": "finish",
+  "attempts": [
+    {
+      "stage": "baseline",
+      "attempt": 1,
+      "startedAt": "2027-01-02T14:03:17.342Z",
+      "status": "done",
+      "endedAt": "2027-01-02T14:07:03.033Z",
+      "summary": "Красные до задачи: линтер"
+    },
+    {
+      "stage": "clarify",
+      "attempt": 1,
+      "startedAt": "2027-01-02T14:03:17.361Z",
+      "status": "done",
+      "model": "sonnet",
+      "tokens": {
+        "input": 6,
+        "output": 1178,
+        "cacheRead": 114254,
+        "cacheWrite": 93964,
+        "costUsd": 0.39907339999999997
+      },
+      "endedAt": "2027-01-02T14:03:35.288Z",
+      "summary": "Задача понятна — вопросов нет"
+    },
+    {
+      "stage": "plan",
+      "attempt": 1,
+      "startedAt": "2027-01-02T14:03:35.307Z",
+      "status": "done",
+      "model": "sonnet",
+      "tokens": {
+        "input": 26,
+        "output": 22372,
+        "cacheRead": 1471255,
+        "cacheWrite": 220644,
+        "costUsd": 1.2534735000000001
+      },
+      "endedAt": "2027-01-02T14:10:16.108Z",
+      "summary": "План: перенести в `apps/mobile` веб-экраны вакуума (`/vacuum`, занятие, вкладка статистики, вход из «Программ», блок на «Сегодня») поверх готовых локальных данн"
+    },
+    {
+      "stage": "baseline",
+      "attempt": 2,
+      "startedAt": "2027-01-02T14:10:16.135Z",
+      "status": "done",
+      "endedAt": "2027-01-02T14:10:16.152Z",
+      "summary": "Красные до задачи: тесты"
+    },
+    {
+      "stage": "gate1",
+      "attempt": 1,
+      "startedAt": "2027-01-02T14:10:16.168Z",
+      "status": "done",
+      "endedAt": "2027-01-02T14:10:17.039Z",
+      "summary": "Принято"
+    },
+    {
+      "stage": "implement",
+      "attempt": 1,
+      "startedAt": "2027-01-02T14:10:22.781Z",
+      "status": "done",
+      "model": "sonnet",
+      "tokens": {
+        "input": 50,
+        "output": 60048,
+        "cacheRead": 4344858,
+        "cacheWrite": 288353,
+        "costUsd": 2.1884778
+      },
+      "output": "Экраны вакуума в `apps/mobile` готовы, все 21 пункт `tasks.md` отмечены. На устройстве и эмуляторе я ничего не запускал: вёрстка и поведение проверены только по коду.\n\n**Что сделано**\n- **Данные:** хуки списка, сохранения и удаления поверх базы телефона (`shared/local/entities/vacuum/api.ts`).\n- **Экраны:** `/vacuum` и `/vacuum/run` с подготовкой, удержанием, отдыхом и итогом.\n- **Статистика:** вкладка «Вакуум» с графиком и историей с удалением.\n- **Входы:** строка внизу «Программ», плитка и скрываемое промо на «Сегодня».\n- **Кит:** в `HeroStat` добавил `wrap` (чтобы «на четвереньках» переносилось), в `SoftTopBar` — `backIcon` (крестик на итоге).\n\n**Сверх плана**\n- «Готово» на итоге не срабатывает первую секунду: оно встаёт на место «Отпустил», и двойной тап закрыл бы итог.\n- Если поверх занятия открыт другой экран (например, тренировка по живой полосе), подготовка начинается заново, как при сворачивании.\n- Страницу вакуума можно обновить, потянув вниз.\n\n**Проверки**\n- **Тесты мобилки:** 38 из 38 прошли. Сначала они не запускались без Prisma-клиента, поэтому я выполнил `prisma generate` в `apps/server`.\n- **ESLint** по изменённым файлам: ошибок нет.\n- **`yarn lint`** падает на старых ошибках: `server` (в основном окончания строк CRLF) и `mobile` (например, `FastHistory.tsx`).\n- **`yarn check-types`** падает на старых ошибках: три пакета `support-chat-*` и `mobile` (`_layout.tsx`, `FastHistory.tsx`).\n- **Двойное «Начать»:** сделано через `router.navigate`. Поведение сверено с кодом установленного `expo-router` 58.0.26, а не с документацией.\n\n**Что посмотреть на устройстве**\n- Ширина 375px и крупный шрифт: «на четвереньках» на карточке уровня и плитке, шесть уровней в ряд, строка истории с пятью подходами.\n- Пять вкладок статистики: по моей оценке, в 375px они не помещаются и будут прокручиваться.\n- Занятие: подзаголовок «Подход 5 из 5 · на четвереньках» может обрезаться. Прокрутки там нет, поэтому на низком экране проверьте, помещается ли подсказка.\n- Сворачивание на подготовке и удержании, негаснущий экран, вибрация, двойные тапы, системная «Назад».\n\n**На ревью**\n- Под цифрой в кольце при отдыхе и подготовке число повторяется («60 секунд отдыха»). Так в вебе, перенёс дословно.\n- Свёрнутое до конца удержание засчитывается целиком, как описано в `proposal.md`.\n\nПеред выходом сборки на сервере должен быть задеплоен синк вакуума.",
+      "endedAt": "2027-01-02T14:21:04.786Z",
+      "summary": "Экраны вакуума в `apps/mobile` готовы, все 21 пункт `tasks.md` отмечены. На устройстве и эмуляторе я ничего не запускал: вёрстка и поведение проверены только по"
+    },
+    {
+      "stage": "tests",
+      "attempt": 1,
+      "startedAt": "2027-01-02T14:21:05.018Z",
+      "status": "done",
+      "endedAt": "2027-01-02T14:26:35.405Z",
+      "summary": "Линтер — как до задачи, тесты — нестабильные"
+    },
+    {
+      "stage": "review",
+      "attempt": 1,
+      "startedAt": "2027-01-02T14:21:05.028Z",
+      "status": "done",
+      "model": "sonnet",
+      "tokens": {
+        "input": 32,
+        "output": 29709,
+        "cacheRead": 2078738,
+        "cacheWrite": 171640,
+        "costUsd": 1.1915878000000002
+      },
+      "endedAt": "2027-01-02T14:24:55.451Z",
+      "summary": "Без блокирующих, заметок: 7"
+    },
+    {
+      "stage": "gate2",
+      "attempt": 1,
+      "startedAt": "2027-01-02T14:26:35.423Z",
+      "status": "done",
+      "endedAt": "2027-01-02T14:50:44.584Z",
+      "summary": "Принято"
+    },
+    {
+      "stage": "finish",
+      "attempt": 1,
+      "startedAt": "2027-01-02T14:50:45.204Z",
+      "status": "done",
+      "endedAt": "2027-01-02T14:50:45.774Z",
+      "summary": "Коммит в purpleflow/vakuum-mobilka-ekrany-vacuum-s-3875"
+    }
+  ],
+  "planRetries": 0,
+  "implAttemptsUsed": 1,
+  "implAttemptsLimit": 3,
+  "tests": [
+    {
+      "at": "2027-01-02T14:21:30.815Z",
+      "command": "yarn lint && yarn check-types && (cd apps/server && npx vitest run -c vitest.integration.config.ts) && (cd apps/mobile && yarn test)",
+      "passed": true,
+      "exitCode": 0,
+      "durationMs": 37555,
+      "output": "$ yarn lint && yarn check-types\n…\n\u001b[0m\u001b[0m  \u001b[2m70:5\u001b[22m  \u001b[31merror\u001b[39m  Error: This value cannot be modified\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mModifying component props or hook arguments is not allowed. Consider using a local variable instead.\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\shared\\ui\\kit\\UndoBar.tsx:70:5\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  68 |   const x = useSharedValue(0);\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  69 |   const mark = (value: boolean) => {\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 70 |     swiped.current = value;\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     |     ^^^^^^ `swiped` cannot be modified\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  71 |   };\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  72 |\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  73 |   const pan = Gesture.Pan()\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mHint: If this value is a Ref (value returned by `useRef()`), rename the variable to end in \"Ref\"  \u001b[2mreact-hooks/immutability\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[4mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\live-workout-bar\\use-timer-running.ts\u001b[24m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  \u001b[2m34:5\u001b[22m  \u001b[31merror\u001b[39m  Error: Calling setState synchronously within an effect can trigger cascading renders\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m* Update external systems with the latest state from React.\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\live-workout-bar\\use-timer-running.ts:34:5\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  32 |   // Будильник ровно на конец таймера: полоса сама перекрашивается обратно в мятную\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  33 |   useEffect(() => {\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 34 |     setNow(Date.now());\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     |     ^^^^^^ Avoid calling setState() directly within an effect\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  35 |     if (!endsAt) return;\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  36 |     const wait = endsAt - Date.now();\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  37 |     if (wait <= 0) return;  \u001b[2mreact-hooks/set-state-in-effect\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[4mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\live-workout-bar\\workout-screen-bar.ts\u001b[24m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  \u001b[2m29:3\u001b[22m  \u001b[31merror\u001b[39m  Error: Cannot reassign variables declared outside of the component/hook\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mVariable `onReturn` is declared outside of the component/hook. Reassigning this value during render is a form of side effect, which can cause unpredictable behavior depending on when the component happens to re-render. If this variable is used in rendering, use useState instead. Otherwise, consider updating it in an effect. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#side-effects-must-run-outside-of-render).\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\live-workout-bar\\workout-screen-bar.ts:29:3\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  27 | /** Экран тренировки: что сейчас нужно полосе */\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  28 | export const useWorkoutScreenBar = (state: ScreenBar) => {\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 29 |   onReturn = state.onReturn;\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     |   ^^^^^^^^ `onReturn` cannot be reassigned\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  30 |   // До отрисовки кадра: иначе при входе с открытым фокусом полоса мелькнёт и уедет\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  31 |   useLayoutEffect(() => setHidden(state.hidden), [state.hidden]);\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  32 |   useLayoutEffect(  \u001b[2mreact-hooks/globals\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[4mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\muscle-body\\use-muscle-body.ts\u001b[24m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  \u001b[2m41:28\u001b[22m  \u001b[31merror\u001b[39m  Error: Cannot access refs during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\muscle-body\\use-muscle-body.ts:41:28\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  39 |   const profile = useProfile()\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  40 |   const isFemale = profile.isPending ? null : profile.data?.gender === 'FEMALE'\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 41 |   const [scene] = useState(() =>\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     |                            ^^^^^\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 42 |     createBodyScene({\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     | ^^^^^^^^^^^^^^^^^^^^^\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 43 |       onFrame: next => picture.set(next),\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     …\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     | ^^^^^^^^^^^^^^^^^^^^^\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 54 |       reveal,\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     | ^^^^^^^^^^^^^^^^^^^^^\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 55 |     }),\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     | ^^^^^^^ Passing a ref to a function may read its value during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  56 |   )\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  57 |\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  58 |   useEffect(() => () => scene.dispose(), [scene])  \u001b[2mreact-hooks/refs\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[4mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\program-editor\\ExercisePlanForm.tsx\u001b[24m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   \u001b[2m97:30\u001b[22m  \u001b[31merror\u001b[39m  Error: Cannot access refs during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\program-editor\\ExercisePlanForm.tsx:97:30\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   95 |               placeholder={placeholder}\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   96 |               onChangeText={field.onChange}\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m>  97 |               onFocus={() => focus(name)}\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m      |                              ^^^^^ Passing a ref to a function may read its value during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   98 |               onBlur={() => {\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   99 |                 field.onBlur();\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  100 |                 blur(name);                                \u001b[2mreact-hooks/refs\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  \u001b[2m100:17\u001b[22m  \u001b[31merror\u001b[39m  Error: Cannot access refs during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\program-editor\\ExercisePlanForm.tsx:100:17\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   98 |               onBlur={() => {\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   99 |                 field.onBlur();\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 100 |                 blur(name);\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m      |                 ^^^^ Passing a ref to a function may read its value during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  101 |               }}\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  102 |               onSubmitEditing={() => void save()}\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  103 |               // Двоеточие для «мм:сс» есть только на клавиатуре со знаками; минуты и повторы — числа  \u001b[2mreact-hooks/refs\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[31m\u001b[1m✖ 14 problems (7 errors, 7 warnings)\u001b[22m\u001b[39m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[31m\u001b[1m\u001b[22m\u001b[39m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[2K\u001b[1G\u001b[31merror\u001b[39m Command failed with exit code 1.\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[2K\u001b[1G\u001b[34minfo\u001b[39m Visit \u001b[1mhttps://yarnpkg.com/en/docs/cli/run\u001b[22m for documentation about this command.\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[2K\u001b[1G\u001b[31merror\u001b[39m Command failed with exit code 1.\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[2K\u001b[1G\u001b[34minfo\u001b[39m Visit \u001b[1mhttps://yarnpkg.com/en/docs/cli/run\u001b[22m for documentation about this command.\n\n\u001b[1m Tasks:    \u001b[32m\u001b[1m1 successful\u001b[0m, 3 total\u001b[0m\n\u001b[1mCached:    \u001b[1m1 cached\u001b[0m, 3 total\u001b[0m\n\u001b[1m  Time:    \u001b[1m5.488s\u001b[0m \u001b[0m\n\u001b[1mFailed:    \u001b[31m\u001b[1m@sportbot/mobile#lint\u001b[0m\u001b[0m\n\n\u001b[2K\u001b[1G\u001b[34minfo\u001b[39m Visit \u001b[1mhttps://yarnpkg.com/en/docs/cli/run\u001b[22m for documentation about this command.\n\n\u001b[1m@sportbot/mobile#lint: \u001b[0m\u001b[31m\u001b[1m ERROR \u001b[0m \u001b[31m\u001b[1mcommand (C:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile) C:\\Users\\knyaz\\AppData\\Local\\Temp\\yarn--1798899665490-0.12276961023946198\\yarn.cmd run lint exited (1)\u001b[0m\n\u001b[31;40m ERROR \u001b[0m \u001b[31;49mrun failed: command  exited (1)\u001b[0m\n\u001b[2K\u001b[1G\u001b[31merror\u001b[39m Command failed with exit code 1.\n\n$ (cd apps/server && npx vitest run -c vitest.integration.config.ts) && (cd apps/mobile && yarn test)\n\u001b[1m\u001b[46m RUN \u001b[49m\u001b[22m \u001b[36mv3.2.7 \u001b[39m\u001b[90mC:/Users/knyaz/AppData/Roaming/PurpleFlow/data/worktrees/sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875/apps/server\u001b[39m\n\n \u001b[31m❯\u001b[39m test/training/a-display.int-spec.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 40\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m A. Отображение без действий\u001b[2m > \u001b[22mA1: будущие дни в календаре — FUTURE, прошлые без записи — REST\n   \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m A. Отображение без действий\u001b[2m > \u001b[22mA2: неделя — впереди тренировочный PLAN, выходные REST, прошлые без записи REST\n   \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m A. Отображение без действий\u001b[2m > \u001b[22mA3: сегодняшний PENDING — «ждёт ответа» в календаре и PLAN в неделе\n \u001b[32m✓\u001b[39m test/vacuum/sync.int-spec.ts \u001b[2m(\u001b[22m\u001b[2m15 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 10454\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mсохранение создаёт занятие с позой и отдаёт серверный id \u001b[33m 937\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mповтор той же операции и новая с тем же занятием не плодят записей \u001b[33m 739\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mболее короткий список не затирает длинный \u001b[33m 675\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mневерные поля — отказ, записи нет \u001b[33m 632\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mчужое занятие не меняется и не удаляется \u001b[33m 683\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mудаление и его повтор не ошибка \u001b[33m 639\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mудалённое занятие не воскресает отложенным сохранением \u001b[33m 627\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mзапись гостя переживает след стирания и дальше дописывается как обычно \u001b[33m 680\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpull\u001b[2m > \u001b[22mполный снимок — свои занятия с позой \u001b[33m 739\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpull\u001b[2m > \u001b[22mс курсором — только изменённые \u001b[33m 713\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpull\u001b[2m > \u001b[22mудаление приходит надгробием, чужому — нет \u001b[33m 666\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mслияние гостя\u001b[2m > \u001b[22mповтор не плодит дублей; без позы — по уровню \u001b[33m 655\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mслияние гостя\u001b[2m > \u001b[22mсборка без вакуума шлёт слияние без поля \u001b[33m 640\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mслияние гостя\u001b[2m > \u001b[22mчужой clientId не меняется и считается непринятым \u001b[33m 634\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mслияние гостя\u001b[2m > \u001b[22mпроверки — те же, что при записи занятия \u001b[33m 595\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m test/vacuum/vacuum.int-spec.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 9115\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mповтор дописывает подходы в ту же запись \u001b[33m 965\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mболее короткий список не затирает длинный \u001b[33m 658\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mпараллельные отправки дают одну запись с длинным списком \u001b[33m 703\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mпоза сохраняется и возвращается \u001b[33m 615\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mбез позы она берётся по уровню \u001b[33m 594\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mповтор с другой позой или без неё позу не меняет \u001b[33m 693\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mправкой позу можно сменить, а правка без неё её не трогает \u001b[33m 662\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mnull и неизвестную позу не принимает ни создание, ни правка \u001b[33m 617\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mчужое занятие не прочитать, не изменить и не удалить \u001b[33m 663\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mсписок — только свои занятия, новые сверху, страницами \u001b[33m 680\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mправка и удаление своего занятия \u001b[33m 627\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mобъединение аккаунтов переносит все занятия вместе с позой \u001b[33m 721\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mудаление и сброс данных стирают занятия \u001b[33m 706\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m test/vacuum/levels.int-spec.ts \u001b[2m(\u001b[22m\u001b[2m16 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 19\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[31m1 failed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[1m\u001b[32m3 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m44 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[90m (47)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:25:28\n\u001b[2m   Duration \u001b[22m 29.75s\u001b[2m (transform 900ms, setup 43ms, collect 5.98s, tests 19.63s, environment 1ms, prepare 514ms)\u001b[22m\n\n\n\n\u001b[31m⎯⎯⎯⎯⎯⎯\u001b[39m\u001b[1m\u001b[41m Failed Suites 1 \u001b[49m\u001b[22m\u001b[31m⎯⎯⎯⎯⎯⎯⎯\u001b[39m\n\n\u001b[41m\u001b[1m FAIL \u001b[22m\u001b[49m test/training/a-display.int-spec.ts\u001b[2m > \u001b[22mA. Отображение без действий\n\u001b[31m\u001b[1mError\u001b[22m: Nest can't resolve dependencies of the CooldownService (PrismaService, ?). Please make sure that the argument StretchExclusionService at index [1] is available in the RootTestModule module.\n\nPotential solutions:\n- Is RootTestModule a valid NestJS module?\n- If StretchExclusionService is a provider, is it part of the current RootTestModule?\n- If StretchExclusionService is exported from a separate @Module, is that module imported within RootTestModule?\n  @Module({\n    imports: [ /* the Module containing StretchExclusionService */ ]\n  })\n\nFor more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m TestingInjector.lookupComponentInParentModules ../../node_modules/@nestjs/core/injector/injector.js:\u001b[2m346:19\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m TestingInjector.resolveComponentWrapper ../../node_modules/@nestjs/testing/testing-injector.js:\u001b[2m16:45\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m resolveParam ../../node_modules/@nestjs/core/injector/injector.js:\u001b[2m150:38\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m TestingInjector.resolveConstructorParams ../../node_modules/@nestjs/core/injector/injector.js:\u001b[2m182:27\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m TestingInjector.loadInstance ../../node_modules/@nestjs/core/injector/injector.js:\u001b[2m76:13\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m TestingInjector.loadProvider ../../node_modules/@nestjs/core/injector/injector.js:\u001b[2m110:9\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m ../../node_modules/@nestjs/core/injector/instance-loader.js:\u001b[2m58:13\u001b[22m\u001b[39m\n\n\u001b[31m\u001b[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\u001b[22m\u001b[39m",
+      "checks": [
+        {
+          "kind": "lint",
+          "command": "yarn lint && yarn check-types",
+          "passed": false,
+          "exitCode": 1,
+          "durationMs": 6019,
+          "output": "…\n\u001b[0m\u001b[0m  \u001b[2m70:5\u001b[22m  \u001b[31merror\u001b[39m  Error: This value cannot be modified\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mModifying component props or hook arguments is not allowed. Consider using a local variable instead.\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\shared\\ui\\kit\\UndoBar.tsx:70:5\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  68 |   const x = useSharedValue(0);\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  69 |   const mark = (value: boolean) => {\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 70 |     swiped.current = value;\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     |     ^^^^^^ `swiped` cannot be modified\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  71 |   };\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  72 |\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  73 |   const pan = Gesture.Pan()\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mHint: If this value is a Ref (value returned by `useRef()`), rename the variable to end in \"Ref\"  \u001b[2mreact-hooks/immutability\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[4mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\live-workout-bar\\use-timer-running.ts\u001b[24m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  \u001b[2m34:5\u001b[22m  \u001b[31merror\u001b[39m  Error: Calling setState synchronously within an effect can trigger cascading renders\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m* Update external systems with the latest state from React.\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m* Subscribe for updates from some external system, calling setState in a callback function when external state changes.\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\live-workout-bar\\use-timer-running.ts:34:5\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  32 |   // Будильник ровно на конец таймера: полоса сама перекрашивается обратно в мятную\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  33 |   useEffect(() => {\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 34 |     setNow(Date.now());\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     |     ^^^^^^ Avoid calling setState() directly within an effect\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  35 |     if (!endsAt) return;\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  36 |     const wait = endsAt - Date.now();\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  37 |     if (wait <= 0) return;  \u001b[2mreact-hooks/set-state-in-effect\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[4mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\live-workout-bar\\workout-screen-bar.ts\u001b[24m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  \u001b[2m29:3\u001b[22m  \u001b[31merror\u001b[39m  Error: Cannot reassign variables declared outside of the component/hook\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mVariable `onReturn` is declared outside of the component/hook. Reassigning this value during render is a form of side effect, which can cause unpredictable behavior depending on when the component happens to re-render. If this variable is used in rendering, use useState instead. Otherwise, consider updating it in an effect. (https://react.dev/reference/rules/components-and-hooks-must-be-pure#side-effects-must-run-outside-of-render).\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\live-workout-bar\\workout-screen-bar.ts:29:3\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  27 | /** Экран тренировки: что сейчас нужно полосе */\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  28 | export const useWorkoutScreenBar = (state: ScreenBar) => {\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 29 |   onReturn = state.onReturn;\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     |   ^^^^^^^^ `onReturn` cannot be reassigned\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  30 |   // До отрисовки кадра: иначе при входе с открытым фокусом полоса мелькнёт и уедет\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  31 |   useLayoutEffect(() => setHidden(state.hidden), [state.hidden]);\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  32 |   useLayoutEffect(  \u001b[2mreact-hooks/globals\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[4mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\muscle-body\\use-muscle-body.ts\u001b[24m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  \u001b[2m41:28\u001b[22m  \u001b[31merror\u001b[39m  Error: Cannot access refs during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\muscle-body\\use-muscle-body.ts:41:28\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  39 |   const profile = useProfile()\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  40 |   const isFemale = profile.isPending ? null : profile.data?.gender === 'FEMALE'\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 41 |   const [scene] = useState(() =>\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     |                            ^^^^^\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 42 |     createBodyScene({\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     | ^^^^^^^^^^^^^^^^^^^^^\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 43 |       onFrame: next => picture.set(next),\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     …\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     | ^^^^^^^^^^^^^^^^^^^^^\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 54 |       reveal,\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     | ^^^^^^^^^^^^^^^^^^^^^\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 55 |     }),\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m     | ^^^^^^^ Passing a ref to a function may read its value during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  56 |   )\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  57 |\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  58 |   useEffect(() => () => scene.dispose(), [scene])  \u001b[2mreact-hooks/refs\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[4mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\program-editor\\ExercisePlanForm.tsx\u001b[24m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   \u001b[2m97:30\u001b[22m  \u001b[31merror\u001b[39m  Error: Cannot access refs during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\program-editor\\ExercisePlanForm.tsx:97:30\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   95 |               placeholder={placeholder}\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   96 |               onChangeText={field.onChange}\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m>  97 |               onFocus={() => focus(name)}\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m      |                              ^^^^^ Passing a ref to a function may read its value during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   98 |               onBlur={() => {\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   99 |                 field.onBlur();\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  100 |                 blur(name);                                \u001b[2mreact-hooks/refs\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  \u001b[2m100:17\u001b[22m  \u001b[31merror\u001b[39m  Error: Cannot access refs during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mReact refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0mC:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile\\src\\widgets\\program-editor\\ExercisePlanForm.tsx:100:17\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   98 |               onBlur={() => {\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m   99 |                 field.onBlur();\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m> 100 |                 blur(name);\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m      |                 ^^^^ Passing a ref to a function may read its value during render\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  101 |               }}\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  102 |               onSubmitEditing={() => void save()}\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m  103 |               // Двоеточие для «мм:сс» есть только на клавиатуре со знаками; минуты и повторы — числа  \u001b[2mreact-hooks/refs\u001b[22m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[31m\u001b[1m✖ 14 problems (7 errors, 7 warnings)\u001b[22m\u001b[39m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[0m\u001b[31m\u001b[1m\u001b[22m\u001b[39m\u001b[0m\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[2K\u001b[1G\u001b[31merror\u001b[39m Command failed with exit code 1.\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[2K\u001b[1G\u001b[34minfo\u001b[39m Visit \u001b[1mhttps://yarnpkg.com/en/docs/cli/run\u001b[22m for documentation about this command.\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[2K\u001b[1G\u001b[31merror\u001b[39m Command failed with exit code 1.\n\u001b[36m@sportbot/mobile:lint: \u001b[0m\u001b[2K\u001b[1G\u001b[34minfo\u001b[39m Visit \u001b[1mhttps://yarnpkg.com/en/docs/cli/run\u001b[22m for documentation about this command.\n\n\u001b[1m Tasks:    \u001b[32m\u001b[1m1 successful\u001b[0m, 3 total\u001b[0m\n\u001b[1mCached:    \u001b[1m1 cached\u001b[0m, 3 total\u001b[0m\n\u001b[1m  Time:    \u001b[1m5.488s\u001b[0m \u001b[0m\n\u001b[1mFailed:    \u001b[31m\u001b[1m@sportbot/mobile#lint\u001b[0m\u001b[0m\n\n\u001b[2K\u001b[1G\u001b[34minfo\u001b[39m Visit \u001b[1mhttps://yarnpkg.com/en/docs/cli/run\u001b[22m for documentation about this command.\n\n\u001b[1m@sportbot/mobile#lint: \u001b[0m\u001b[31m\u001b[1m ERROR \u001b[0m \u001b[31m\u001b[1mcommand (C:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\mobile) C:\\Users\\knyaz\\AppData\\Local\\Temp\\yarn--1798899665490-0.12276961023946198\\yarn.cmd run lint exited (1)\u001b[0m\n\u001b[31;40m ERROR \u001b[0m \u001b[31;49mrun failed: command  exited (1)\u001b[0m\n\u001b[2K\u001b[1G\u001b[31merror\u001b[39m Command failed with exit code 1.",
+          "preexisting": {
+            "before": 61482,
+            "after": 7
+          }
+        },
+        {
+          "kind": "test",
+          "command": "(cd apps/server && npx vitest run -c vitest.integration.config.ts) && (cd apps/mobile && yarn test)",
+          "passed": false,
+          "exitCode": 1,
+          "durationMs": 31628,
+          "output": "\u001b[1m\u001b[46m RUN \u001b[49m\u001b[22m \u001b[36mv3.2.7 \u001b[39m\u001b[90mC:/Users/knyaz/AppData/Roaming/PurpleFlow/data/worktrees/sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875/apps/server\u001b[39m\n\n \u001b[31m❯\u001b[39m test/training/a-display.int-spec.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[2m)\u001b[22m\u001b[32m 40\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m A. Отображение без действий\u001b[2m > \u001b[22mA1: будущие дни в календаре — FUTURE, прошлые без записи — REST\n   \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m A. Отображение без действий\u001b[2m > \u001b[22mA2: неделя — впереди тренировочный PLAN, выходные REST, прошлые без записи REST\n   \u001b[2m\u001b[90m↓\u001b[39m\u001b[22m A. Отображение без действий\u001b[2m > \u001b[22mA3: сегодняшний PENDING — «ждёт ответа» в календаре и PLAN в неделе\n \u001b[32m✓\u001b[39m test/vacuum/sync.int-spec.ts \u001b[2m(\u001b[22m\u001b[2m15 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 10454\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mсохранение создаёт занятие с позой и отдаёт серверный id \u001b[33m 937\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mповтор той же операции и новая с тем же занятием не плодят записей \u001b[33m 739\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mболее короткий список не затирает длинный \u001b[33m 675\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mневерные поля — отказ, записи нет \u001b[33m 632\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mчужое занятие не меняется и не удаляется \u001b[33m 683\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mудаление и его повтор не ошибка \u001b[33m 639\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mудалённое занятие не воскресает отложенным сохранением \u001b[33m 627\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpush\u001b[2m > \u001b[22mзапись гостя переживает след стирания и дальше дописывается как обычно \u001b[33m 680\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpull\u001b[2m > \u001b[22mполный снимок — свои занятия с позой \u001b[33m 739\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpull\u001b[2m > \u001b[22mс курсором — только изменённые \u001b[33m 713\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mpull\u001b[2m > \u001b[22mудаление приходит надгробием, чужому — нет \u001b[33m 666\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mслияние гостя\u001b[2m > \u001b[22mповтор не плодит дублей; без позы — по уровню \u001b[33m 655\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mслияние гостя\u001b[2m > \u001b[22mсборка без вакуума шлёт слияние без поля \u001b[33m 640\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mслияние гостя\u001b[2m > \u001b[22mчужой clientId не меняется и считается непринятым \u001b[33m 634\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Синк занятий вакуумом\u001b[2m > \u001b[22mслияние гостя\u001b[2m > \u001b[22mпроверки — те же, что при записи занятия \u001b[33m 595\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m test/vacuum/vacuum.int-spec.ts \u001b[2m(\u001b[22m\u001b[2m13 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 9115\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mповтор дописывает подходы в ту же запись \u001b[33m 965\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mболее короткий список не затирает длинный \u001b[33m 658\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mпараллельные отправки дают одну запись с длинным списком \u001b[33m 703\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mпоза сохраняется и возвращается \u001b[33m 615\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mбез позы она берётся по уровню \u001b[33m 594\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mповтор с другой позой или без неё позу не меняет \u001b[33m 693\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mправкой позу можно сменить, а правка без неё её не трогает \u001b[33m 662\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mnull и неизвестную позу не принимает ни создание, ни правка \u001b[33m 617\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mчужое занятие не прочитать, не изменить и не удалить \u001b[33m 663\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mсписок — только свои занятия, новые сверху, страницами \u001b[33m 680\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mправка и удаление своего занятия \u001b[33m 627\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mобъединение аккаунтов переносит все занятия вместе с позой \u001b[33m 721\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m Занятия вакуумом\u001b[2m > \u001b[22mудаление и сброс данных стирают занятия \u001b[33m 706\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m test/vacuum/levels.int-spec.ts \u001b[2m(\u001b[22m\u001b[2m16 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 19\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[31m1 failed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[1m\u001b[32m3 passed\u001b[39m\u001b[22m\u001b[90m (4)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m44 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m3 skipped\u001b[39m\u001b[90m (47)\u001b[39m\n\u001b[2m   Start at \u001b[22m 17:25:28\n\u001b[2m   Duration \u001b[22m 29.75s\u001b[2m (transform 900ms, setup 43ms, collect 5.98s, tests 19.63s, environment 1ms, prepare 514ms)\u001b[22m\n\n\n\n\u001b[31m⎯⎯⎯⎯⎯⎯\u001b[39m\u001b[1m\u001b[41m Failed Suites 1 \u001b[49m\u001b[22m\u001b[31m⎯⎯⎯⎯⎯⎯⎯\u001b[39m\n\n\u001b[41m\u001b[1m FAIL \u001b[22m\u001b[49m test/training/a-display.int-spec.ts\u001b[2m > \u001b[22mA. Отображение без действий\n\u001b[31m\u001b[1mError\u001b[22m: Nest can't resolve dependencies of the CooldownService (PrismaService, ?). Please make sure that the argument StretchExclusionService at index [1] is available in the RootTestModule module.\n\nPotential solutions:\n- Is RootTestModule a valid NestJS module?\n- If StretchExclusionService is a provider, is it part of the current RootTestModule?\n- If StretchExclusionService is exported from a separate @Module, is that module imported within RootTestModule?\n  @Module({\n    imports: [ /* the Module containing StretchExclusionService */ ]\n  })\n\nFor more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m TestingInjector.lookupComponentInParentModules ../../node_modules/@nestjs/core/injector/injector.js:\u001b[2m346:19\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m TestingInjector.resolveComponentWrapper ../../node_modules/@nestjs/testing/testing-injector.js:\u001b[2m16:45\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m resolveParam ../../node_modules/@nestjs/core/injector/injector.js:\u001b[2m150:38\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m TestingInjector.resolveConstructorParams ../../node_modules/@nestjs/core/injector/injector.js:\u001b[2m182:27\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m TestingInjector.loadInstance ../../node_modules/@nestjs/core/injector/injector.js:\u001b[2m76:13\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m TestingInjector.loadProvider ../../node_modules/@nestjs/core/injector/injector.js:\u001b[2m110:9\u001b[22m\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m ../../node_modules/@nestjs/core/injector/instance-loader.js:\u001b[2m58:13\u001b[22m\u001b[39m\n\n\u001b[31m\u001b[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\u001b[22m\u001b[39m",
+          "unstable": {
+            "reason": "base",
+            "tests": [
+              "test/training/a-display.int-spec.ts > A. Отображение без действий"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2027-01-02T14:24:55.451Z",
+      "blocking": [],
+      "notes": [
+        {
+          "file": "apps/mobile/src/pages/vacuum-run/model/use-vacuum-run-flow.ts",
+          "line": 74,
+          "message": "Реши, устраивает ли это (в proposal помечено «проверить на ревью»). Если свернуть приложение на 2-й секунде 30-секундного удержания и вернуться через две минуты, запишется 30 с «по цели», и они пойдут в зачёт уровня. Отдых к этому моменту уже вышел, поэтому сразу после возврата начнётся подготовка, а через 5 с — следующее удержание без нажатия. Так же ведёт себя веб."
+        },
+        {
+          "file": "apps/mobile/src/pages/vacuum-run/components/RunSummary.tsx",
+          "line": 51,
+          "message": "Подтверди задержку в 1 с: «Пропустить отдых» и «Готово» первую секунду не нажимаются, в вебе такой задержки нет. Про «Пропустить отдых» это записано в proposal, про «Готово» — нет."
+        },
+        {
+          "file": "apps/mobile/src/pages/vacuum/components/ContraNote.tsx",
+          "line": 13,
+          "message": "Закрытая крестиком плашка противопоказаний не возвращается после занятия: /vacuum остаётся в стеке, а `closed` не сбрасывается. В вебе страница перемонтируется и плашка видна снова, и комментарий над компонентом обещает то же. Если это важно, сбрасывай `closed` при возврате на экран, как выбор позы и уровня в use-vacuum-flow."
+        },
+        {
+          "file": "apps/mobile/src/pages/stats/model/use-tab.ts",
+          "line": 8,
+          "message": "Посмотри на устройстве в 375px. По прикидке из кода пять вкладок в ширину не помещаются, и «Вакуум» видно только после горизонтального свайпа по ленте, без подсказки, что она листается."
+        },
+        {
+          "file": "apps/mobile/src/pages/vacuum-run/components/RunStage.tsx",
+          "line": 72,
+          "message": "Проверь на низком экране с крупным системным шрифтом: прокрутки нет (`scroll={false}`), и «Вдох — полный выдох» в две строки вместе с кольцом и длинной подсказкой может залезть под шапку или футер. Там же посмотри «на четвереньках» в карточке уровня и на плитке, шесть уровней в ряд и строку истории с 5 подходами."
+        },
+        {
+          "file": null,
+          "line": null,
+          "message": "Проверка типов мобилки падает на двух старых ошибках вне правок: TS2882 (global.css в src/app/_layout.tsx) и TS17001 (pages/fasting/components/FastHistory.tsx:61)."
+        },
+        {
+          "file": null,
+          "line": null,
+          "message": "До выпуска сборки убедись, что на проде задеплоен сервер с синком вакуума из прошлой части."
+        }
+      ],
+      "passed": [
+        "Двойной тап «Начать»: в expo-router 58.0.26 `navigate` на уже открытый `vacuum/run` второй экран не создаёт",
+        "Занятие пишется после каждого подхода с одним clientId, список подходов не укорачивается, без подходов записи нет",
+        "Удержание записывается не длиннее цели, подготовка при свёрнутом приложении не переходит в удержание",
+        "Удаление идёт по clientId и работает для неотправленного занятия",
+        "Локальная база, синк, перенос гостя, веб, сервер и packages/api не изменены",
+        "Тексты подсказок, техники и противопоказаний совпадают с вебом",
+        "eslint по изменённым файлам мобилки без ошибок, новых ошибок tsc нет"
+      ],
+      "plan": [
+        {
+          "task": "1.1 api.ts и index.ts вакуума: список, сохранение, удаление",
+          "status": "done",
+          "note": "shared/local/entities/vacuum/api.ts, index.ts"
+        },
+        {
+          "task": "1.2 Маршруты VACUUM, VACUUM_RUN и тонкие роуты",
+          "status": "done",
+          "note": "shared/config/routes.ts, app/(app)/vacuum/index.tsx и run.tsx"
+        },
+        {
+          "task": "1.3 labels.ts и SET_OF_FORMS",
+          "status": "done",
+          "note": "widgets/vacuum/labels.ts, shared/lib/plural-forms.ts"
+        },
+        {
+          "task": "2.1 use-vacuum-flow со сбросом выбора после занятия",
+          "status": "done",
+          "note": "useVacuumFlow: markStarted и useFocusEffect"
+        },
+        {
+          "task": "2.2 Блоки страницы вакуума и technique-steps",
+          "status": "done",
+          "note": "pages/vacuum/components/"
+        },
+        {
+          "task": "2.3 VacuumPage: шапка, загрузка и ошибка, липкая «Начать»",
+          "status": "done",
+          "note": "pages/vacuum/VacuumPage.tsx"
+        },
+        {
+          "task": "2.4 Двойное «Начать» открывает один экран",
+          "status": "done",
+          "note": "widgets/vacuum/open-run.ts (navigate), используется на странице и на плитке"
+        },
+        {
+          "task": "3.1 use-vacuum-run-flow: время от отметок, сохранение, вибрация",
+          "status": "done",
+          "note": "useVacuumRunFlow"
+        },
+        {
+          "task": "3.2 AppState вместо visibilitychange",
+          "status": "done",
+          "note": "useVacuumRunFlow: tick и слушатель AppState"
+        },
+        {
+          "task": "3.3 RunStage, RunRing, SetBars, run-texts, useKeepAwake",
+          "status": "done",
+          "note": "pages/vacuum-run/components/, lib/run-texts.ts"
+        },
+        {
+          "task": "3.4 «Пропустить отдых» не нажимается первую секунду",
+          "status": "done",
+          "note": "skipRest, DOUBLE_TAP_MS"
+        },
+        {
+          "task": "3.5 RunSummary",
+          "status": "done",
+          "note": "components/RunSummary.tsx"
+        },
+        {
+          "task": "3.6 VacuumRunPage: редирект, без ожидания истории, закрытие",
+          "status": "done",
+          "note": "VacuumRunPage.tsx, model/use-close-run.ts"
+        },
+        {
+          "task": "4.1 Вкладка vacuum в статистике и возврат на «Прогресс»",
+          "status": "done",
+          "note": "use-tab.ts, use-stats-tabs.ts, StatsPage.tsx"
+        },
+        {
+          "task": "4.2 VacuumTab и VacuumHoldChart",
+          "status": "done",
+          "note": "pages/stats/components/"
+        },
+        {
+          "task": "4.3 VacuumHistory и history-text",
+          "status": "done",
+          "note": "порции по 20, ConfirmAction, удаление по clientId"
+        },
+        {
+          "task": "4.4 VacuumEntry в «Программах»",
+          "status": "done",
+          "note": "widgets/vacuum/VacuumEntry.tsx, ProgramsPage.tsx"
+        },
+        {
+          "task": "4.5 «Сегодня»: блок, плитка, промо",
+          "status": "done",
+          "note": "VacuumBlock, VacuumTile, VacuumPromo, use-vacuum-promo.ts, TodayPage.tsx"
+        },
+        {
+          "task": "5.1 yarn lint && yarn check-types без ошибок в новых файлах",
+          "status": "done",
+          "note": "в ревью перепроверены tsc и eslint мобилки; две старые ошибки tsc вне правок"
+        },
+        {
+          "task": "5.2 yarn test в apps/mobile",
+          "status": "done",
+          "note": "прогон проверяется отдельно от ревью"
+        },
+        {
+          "task": "5.3 Вёрстка при 375px и крупном шрифте",
+          "status": "partial",
+          "note": "в диффе видна только правка под «на четвереньках» (HeroStat wrap); результата проверки и списка, что смотреть на устройстве, в изменении нет"
+        }
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "gate": "gate1",
+      "at": "2027-01-02T14:10:17.039Z",
+      "decision": "approve",
+      "comment": "Автопилот"
+    },
+    {
+      "gate": "gate2",
+      "at": "2027-01-02T14:50:44.584Z",
+      "decision": "approve"
+    }
+  ],
+  "totals": {
+    "input": 114,
+    "output": 113307,
+    "cacheRead": 8009105,
+    "cacheWrite": 774601,
+    "costUsd": 5.032612500000001
+  },
+  "createdAt": "2027-01-02T14:03:13.832Z",
+  "updatedAt": "2027-01-02T14:50:45.782Z",
+  "baseChecks": [
+    {
+      "kind": "lint",
+      "command": "yarn lint && yarn check-types",
+      "passed": false,
+      "exitCode": 1,
+      "durationMs": 39209,
+      "output": "…\n   Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m392:37\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m393:5\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m394:14\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m395:22\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m396:72\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m397:5\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m398:2\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m399:1\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m400:4\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m401:89\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m402:83\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m403:4\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m404:33\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m405:22\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m406:19\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m407:22\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m408:16\u001b[22m   \u001b[33mwarning\u001b[39m  Unsafe spread of an `any` value in an array                                                                                              \u001b[2m@typescript-eslint/no-unsafe-assignment\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m408:30\u001b[22m   \u001b[33mwarning\u001b[39m  Unsafe spread of an `any` value in an array                                                                                              \u001b[2m@typescript-eslint/no-unsafe-assignment\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m408:48\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m409:19\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m410:75\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m411:34\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m412:42\u001b[22m   \u001b[33mwarning\u001b[39m  Unsafe member access .name on a type that cannot be resolved                                                                             \u001b[2m@typescript-eslint/no-unsafe-member-access\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m412:61\u001b[22m   \u001b[33mwarning\u001b[39m  Unsafe argument of type error typed assigned to a parameter of type `{ holdSeconds: number; perSide: boolean; }`                         \u001b[2m@typescript-eslint/no-unsafe-argument\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m412:75\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m413:54\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m414:61\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m415:30\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m416:40\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m417:41\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m418:50\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m419:7\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m420:4\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m421:33\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m422:13\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m423:28\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m424:73\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m425:60\u001b[22m   \u001b[33mwarning\u001b[39m  Unsafe member access .id on a type that cannot be resolved                                                                               \u001b[2m@typescript-eslint/no-unsafe-member-access\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m425:68\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m426:9\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m427:9\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m428:7\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m429:60\u001b[22m   \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m430:6\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m  \u001b[2m431:2\u001b[22m    \u001b[31merror\u001b[39m    Delete `␍`                                                                                                                               \u001b[2mprettier/prettier\u001b[22m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m\u001b[31m\u001b[1m✖ 71864 problems (61482 errors, 10382 warnings)\u001b[22m\u001b[39m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m\u001b[31m\u001b[1m\u001b[22m\u001b[39m\u001b[31m\u001b[1m  61402 errors and 0 warnings potentially fixable with the `--fix` option.\u001b[22m\u001b[39m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[0m\u001b[31m\u001b[1m\u001b[22m\u001b[39m\u001b[0m\n\u001b[35mserver:lint: \u001b[0m\u001b[2K\u001b[1G\u001b[31merror\u001b[39m Command failed with exit code 1.\n\u001b[35mserver:lint: \u001b[0m\u001b[2K\u001b[1G\u001b[34minfo\u001b[39m Visit \u001b[1mhttps://yarnpkg.com/en/docs/cli/run\u001b[22m for documentation about this command.\n\n\u001b[1m Tasks:    \u001b[32m\u001b[1m1 successful\u001b[0m, 3 total\u001b[0m\n\u001b[1mCached:    \u001b[1m1 cached\u001b[0m, 3 total\u001b[0m\n\u001b[1m  Time:    \u001b[1m35.353s\u001b[0m \u001b[0m\n\u001b[1mFailed:    \u001b[31m\u001b[1mserver#lint\u001b[0m\u001b[0m\n\n\u001b[2K\u001b[1G\u001b[34minfo\u001b[39m Visit \u001b[1mhttps://yarnpkg.com/en/docs/cli/run\u001b[22m for documentation about this command.\n\n\u001b[1mserver#lint: \u001b[0m\u001b[31m\u001b[1m ERROR \u001b[0m \u001b[31m\u001b[1mcommand (C:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\apps\\server) C:\\Users\\knyaz\\AppData\\Local\\Temp\\yarn--1798898823405-0.0390606702551366\\yarn.cmd run lint exited (1)\u001b[0m\n\u001b[31;40m ERROR \u001b[0m \u001b[31;49mrun failed: command  exited (1)\u001b[0m\n\u001b[2K\u001b[1G\u001b[31merror\u001b[39m Command failed with exit code 1."
+    },
+    {
+      "kind": "test",
+      "command": "(cd apps/mobile && yarn test vacuum)",
+      "passed": false,
+      "exitCode": 1,
+      "durationMs": 6620,
+      "output": "\u001b[2K\u001b[1G\u001b[2m$ vitest run vacuum\u001b[22m\n\n\u001b[1m\u001b[46m RUN \u001b[49m\u001b[22m \u001b[36mv3.2.7 \u001b[39m\u001b[90mC:/Users/knyaz/AppData/Roaming/PurpleFlow/data/worktrees/sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875/apps/mobile\u001b[39m\n\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[31m1 failed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[2mno tests\u001b[22m\n\u001b[2m   Start at \u001b[22m 17:10:17\n\u001b[2m   Duration \u001b[22m 4.69s\u001b[2m (transform 288ms, setup 18ms, collect 0ms, tests 0ms, environment 0ms, prepare 141ms)\u001b[22m\n\n\u001b[2K\u001b[1G\u001b[34minfo\u001b[39m Visit \u001b[1mhttps://yarnpkg.com/en/docs/cli/run\u001b[22m for documentation about this command.\n\n\n\u001b[31m⎯⎯⎯⎯⎯⎯\u001b[39m\u001b[1m\u001b[41m Failed Suites 1 \u001b[49m\u001b[22m\u001b[31m⎯⎯⎯⎯⎯⎯⎯\u001b[39m\n\n\u001b[41m\u001b[1m FAIL \u001b[22m\u001b[49m test/vacuum-sync.int-spec.ts\u001b[2m [ test/vacuum-sync.int-spec.ts ]\u001b[22m\n\u001b[31m\u001b[1mError\u001b[22m: Cannot find package 'src/generated/prisma/client' imported from 'C:/Users/knyaz/AppData/Roaming/PurpleFlow/data/worktrees/sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875/apps/server/prisma/prisma.service.ts'\u001b[39m\n\u001b[36m \u001b[2m❯\u001b[22m ../server/prisma/prisma.service.ts:\u001b[2m3:1\u001b[22m\u001b[39m\n    \u001b[90m  1| \u001b[39m\u001b[35mimport\u001b[39m { \u001b[33mInjectable\u001b[39m } \u001b[35mfrom\u001b[39m \u001b[32m'@nestjs/common'\u001b[39m\u001b[33m;\u001b[39m\n    \u001b[90m  2| \u001b[39m\u001b[35mimport\u001b[39m { \u001b[33mPrismaPg\u001b[39m } \u001b[35mfrom\u001b[39m \u001b[32m'@prisma/adapter-pg'\u001b[39m\u001b[33m;\u001b[39m\n    \u001b[90m  3| \u001b[39m\u001b[35mimport\u001b[39m { \u001b[33mPrismaClient\u001b[39m } \u001b[35mfrom\u001b[39m \u001b[32m'src/generated/prisma/client'\u001b[39m\u001b[33m;\u001b[39m\n    \u001b[90m   | \u001b[39m\u001b[31m^\u001b[39m\n    \u001b[90m  4| \u001b[39m\n    \u001b[90m  5| \u001b[39m\u001b[33m@\u001b[39m\u001b[33mInjectable\u001b[39m()\n\n\u001b[31m\u001b[1mCaused by: Error\u001b[22m: Failed to load url src/generated/prisma/client (resolved id: src/generated/prisma/client) in C:/Users/knyaz/AppData/Roaming/PurpleFlow/data/worktrees/sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875/apps/server/prisma/prisma.service.ts. Does the file exist?\u001b[39m\n\u001b[90m \u001b[2m❯\u001b[22m loadAndTransform ../../node_modules/vitest/node_modules/vite/dist/node/chunks/config.js:\u001b[2m22907:33\u001b[22m\u001b[39m\n\n\u001b[31m\u001b[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\u001b[22m\u001b[39m\n\n\u001b[2K\u001b[1G\u001b[31merror\u001b[39m Command failed with exit code 1."
+    }
+  ],
+  "focusTestCommand": "(cd apps/mobile && yarn test vacuum)",
+  "titleFromPlan": true,
+  "executorSession": "6f58a396-1ee4-46e7-94aa-ad0dfb0a4a15",
+  "executorSessionAgent": "claude",
+  "executorSessionModel": "claude-sonnet-5-6",
+  "taskMap": {
+    "attempt": 1,
+    "groups": [
+      {
+        "title": "1. Основа: данные, маршруты, подписи",
+        "files": [
+          "apps/mobile/src/shared/local/entities/vacuum/api.ts",
+          "apps/mobile/src/shared/local/entities/vacuum/index.ts",
+          "apps/mobile/src/shared/config/routes.ts",
+          "apps/mobile/src/app/(app)/vacuum/index.tsx",
+          "apps/mobile/src/app/(app)/vacuum/run.tsx",
+          "apps/mobile/src/widgets/vacuum/labels.ts",
+          "apps/mobile/src/shared/lib/plural-forms.ts"
+        ]
+      },
+      {
+        "title": "2. Страница /vacuum",
+        "files": [
+          "apps/mobile/src/pages/vacuum/VacuumPage.tsx",
+          "apps/mobile/src/pages/vacuum/model/use-vacuum-flow.ts",
+          "apps/mobile/src/pages/vacuum/components/ContraNote.tsx",
+          "apps/mobile/src/pages/vacuum/components/LevelHero.tsx",
+          "apps/mobile/src/pages/vacuum/components/LevelPicker.tsx",
+          "apps/mobile/src/pages/vacuum/components/PosePicker.tsx",
+          "apps/mobile/src/pages/vacuum/components/Technique.tsx",
+          "apps/mobile/src/pages/vacuum/components/technique-steps.ts",
+          "apps/mobile/src/widgets/vacuum/open-run.ts"
+        ]
+      },
+      {
+        "title": "3. Занятие /vacuum/run",
+        "files": [
+          "apps/mobile/src/pages/vacuum-run/VacuumRunPage.tsx",
+          "apps/mobile/src/pages/vacuum-run/components/RunRing.tsx",
+          "apps/mobile/src/pages/vacuum-run/components/RunStage.tsx",
+          "apps/mobile/src/pages/vacuum-run/components/RunSummary.tsx",
+          "apps/mobile/src/pages/vacuum-run/components/SetBars.tsx",
+          "apps/mobile/src/pages/vacuum-run/components/VacuumRun.tsx",
+          "apps/mobile/src/pages/vacuum-run/lib/run-texts.ts",
+          "apps/mobile/src/pages/vacuum-run/model/use-close-run.ts",
+          "apps/mobile/src/pages/vacuum-run/model/use-vacuum-run-flow.ts"
+        ]
+      },
+      {
+        "title": "4.1–4.3 Статистика: вкладка, график, история",
+        "files": [
+          "apps/mobile/src/pages/stats/StatsPage.tsx",
+          "apps/mobile/src/pages/stats/model/use-stats-tabs.ts",
+          "apps/mobile/src/pages/stats/model/use-tab.ts",
+          "apps/mobile/src/pages/stats/components/VacuumTab.tsx",
+          "apps/mobile/src/pages/stats/components/VacuumHoldChart.tsx",
+          "apps/mobile/src/pages/stats/components/VacuumHistory.tsx",
+          "apps/mobile/src/pages/stats/components/history-text.ts"
+        ]
+      },
+      {
+        "title": "4.4–4.5 Входы: «Программы» и «Сегодня»",
+        "files": [
+          "apps/mobile/src/widgets/vacuum/VacuumEntry.tsx",
+          "apps/mobile/src/pages/programs/ProgramsPage.tsx",
+          "apps/mobile/src/pages/today/TodayPage.tsx",
+          "apps/mobile/src/pages/today/components/VacuumBlock.tsx",
+          "apps/mobile/src/pages/today/components/VacuumPromo.tsx",
+          "apps/mobile/src/pages/today/components/VacuumTile.tsx",
+          "apps/mobile/src/pages/today/model/use-vacuum-promo.ts"
+        ]
+      },
+      {
+        "title": "Вне плана",
+        "files": [
+          "apps/mobile/src/shared/ui/kit/HeroCard.tsx",
+          "apps/mobile/src/shared/ui/kit/SoftTopBar.tsx"
+        ]
+      }
+    ]
+  },
+  "changeSummary": {
+    "at": "2027-01-02T14:26:47.801Z",
+    "text": "**Что сделано**\n- Появился экран «Вакуум живота» с выбором позы и уровня, техникой и противопоказаниями. Войти можно из «Программ» и с «Сегодня».\n- Занятие идёт по таймеру (подготовка → удержание → отдых → итог) и сохраняется после каждого подхода.\n- В статистике есть вкладка «Вакуум» с графиком удержания, историей и удалением записей. Она видна, если есть хотя бы одно занятие.\n- На «Сегодня» (кроме пустого состояния без программы) тем, кто уже занимался, показана плитка с кнопкой «Начать», остальным — скрываемый баннер.\n\n**Что затронуто**\nМобильное приложение: UI и роутинг, хуки локальных данных (`shared/local/entities/vacuum`), общие `HeroCard` и `SoftTopBar`.\n\n**На что посмотреть**\n- **Фон во время удержания** (`use-vacuum-run-flow.ts`): если свернуть приложение и вернуться после окончания цели, подход засчитается полностью и повлияет на уровень.\n- **Противопоказания:** плитка на «Сегодня» запускает занятие сразу, минуя страницу с предупреждением. Расчёт на то, что при прошлых занятиях его уже видели.\n- **Не видно в диффе:** изменения `HeroCard.tsx` и `SoftTopBar.tsx` (могут задеть другие экраны), а также `VacuumEntry`, `open-run.ts` и `labels.ts`.",
+    "attempt": 1
+  },
+  "archivedPath": "C:\\Users\\knyaz\\AppData\\Roaming\\PurpleFlow\\data\\worktrees\\sport-bot-vakuum-mobilka-ekrany-vacuum-s-3875\\openspec\\changes\\archive\\2027-01-02-vakuum-mobilka-ekrany-vacuum-s-3875\\run.json",
+  "finishedAt": "2027-01-02T14:50:45.782Z"
+}
