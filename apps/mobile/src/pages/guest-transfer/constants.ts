@@ -30,5 +30,5 @@ export const eraseText = (side: Exclude<Side, 'merge'>, phone: GuestData, accoun
   if (side === 'account')
     return `С телефона сотрутся записи без аккаунта: ${workoutsText(phone.workouts)}, ${programsText(phone.programs)}, вес тела и настройки. Вернуть их будет нельзя.`;
   const pending = accountPending ? ' Пропадут и правки аккаунта, которые ещё не ушли с этого телефона.' : '';
-  return `Из аккаунта сотрутся ${workoutsText(account.workouts)}, ${programsText(account.programs)}, вес тела, паузы, ограничения и растяжка.${pending} Вернуть их будет нельзя. Вход и друзья останутся. Пол, дни тренировок и другие настройки, заданные на телефоне, заменят настройки аккаунта.`;
+  return `Из аккаунта сотрутся ${workoutsText(account.workouts)}, ${programsText(account.programs)}, вес тела, паузы, ограничения, растяжка и вакуум.${pending} Вернуть их будет нельзя. Вход и друзья останутся. Пол, дни тренировок и другие настройки, заданные на телефоне, заменят настройки аккаунта.`;
 };

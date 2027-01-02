@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * Поза; без неё берётся по уровню
+ */
 export type VacuumPose = typeof VacuumPose[keyof typeof VacuumPose];
 
 

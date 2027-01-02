@@ -27,6 +27,7 @@ const OWN_TABLES = [
   t.stretchSessions,
   t.bodyWeights,
   t.fasts,
+  t.vacuumSessions,
 ] as const;
 
 // Таблицы, где у строк, созданных на телефоне, есть id экрана localId
@@ -72,6 +73,9 @@ const removeByEntity = (tx: Tx, entity: string, ids: string[]) => {
     }
     case 'StretchSession':
       tx.delete(t.stretchSessions).where(inArray(t.stretchSessions.clientId, ids)).run();
+      return;
+    case 'VacuumSession':
+      tx.delete(t.vacuumSessions).where(inArray(t.vacuumSessions.clientId, ids)).run();
       return;
     case 'Complex':
       tx.delete(t.complexExercises).where(inArray(t.complexExercises.complexClientId, ids)).run();
@@ -182,6 +186,7 @@ export const applyPull = (db: LocalDb, res: SyncPullResponseDto, syncedAt: strin
     upsertRows(tx, t.stretchSessions, t.stretchSessions.clientId, fresh(res.stretchSessions));
     upsertRows(tx, t.bodyWeights, t.bodyWeights.clientId, fresh(res.bodyWeights));
     upsertRows(tx, t.fasts, t.fasts.clientId, fresh(res.fasts ?? []));
+    upsertRows(tx, t.vacuumSessions, t.vacuumSessions.clientId, fresh(res.vacuumSessions ?? []));
 
     for (const { table, rows } of localIds)
       for (const row of rows)

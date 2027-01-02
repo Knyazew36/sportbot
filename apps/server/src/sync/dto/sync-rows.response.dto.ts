@@ -11,6 +11,7 @@ import {
   ProgramPublication,
   RepsReserve,
   TrackingMode,
+  VacuumPose,
   WeightAskFrequency,
   WorkoutStatus,
 } from '@/generated/prisma/client';
@@ -636,6 +637,38 @@ export class SyncFastRowDto {
 
   @ApiProperty({ description: 'Цель на момент старта, мин' })
   targetMinutes: number;
+
+  @ApiProperty(time)
+  updatedAt: string;
+}
+
+export class SyncVacuumSessionRowDto {
+  @ApiProperty()
+  id: number;
+
+  @ApiProperty()
+  clientId: string;
+
+  @ApiProperty(day)
+  date: string;
+
+  @ApiProperty(time)
+  startedAt: string;
+
+  @ApiProperty()
+  level: number;
+
+  @ApiProperty({ enum: VacuumPose, enumName: 'VacuumPose' })
+  pose: VacuumPose;
+
+  @ApiProperty({ description: 'Цель: сколько подходов' })
+  targetHolds: number;
+
+  @ApiProperty({ description: 'Цель: секунд удержания в подходе' })
+  targetSeconds: number;
+
+  @ApiProperty({ type: [Number], description: 'Выполненные подходы, секунды' })
+  holds: number[];
 
   @ApiProperty(time)
   updatedAt: string;

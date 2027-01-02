@@ -13,6 +13,7 @@ import {
   SyncProgramRowDto,
   SyncStretchExclusionRowDto,
   SyncStretchSessionRowDto,
+  SyncVacuumSessionRowDto,
   SyncWorkoutExerciseRowDto,
   SyncWorkoutRowDto,
   SyncWorkoutSetRowDto,
@@ -80,6 +81,9 @@ export class SyncPullResponseDto {
 
   @ApiProperty({ type: [SyncFastRowDto] })
   fasts: SyncFastRowDto[];
+
+  @ApiProperty({ type: [SyncVacuumSessionRowDto] })
+  vacuumSessions: SyncVacuumSessionRowDto[];
 
   @ApiProperty({
     type: [SyncDeletedRowDto],

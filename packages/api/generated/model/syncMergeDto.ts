@@ -11,6 +11,7 @@ import type { SyncMergePauseDto } from './syncMergePauseDto';
 import type { SyncMergeProgramDto } from './syncMergeProgramDto';
 import type { SyncMergeStretchExclusionDto } from './syncMergeStretchExclusionDto';
 import type { SyncMergeStretchSessionDto } from './syncMergeStretchSessionDto';
+import type { SyncMergeVacuumSessionDto } from './syncMergeVacuumSessionDto';
 import type { SyncMergeWorkoutDto } from './syncMergeWorkoutDto';
 
 export interface SyncMergeDto {
@@ -23,6 +24,8 @@ export interface SyncMergeDto {
   stretchSessions: SyncMergeStretchSessionDto[];
   /** Голодания гостя; сборки до голодания поле не шлют */
   fasts?: SyncMergeFastDto[];
+  /** Занятия вакуумом гостя; сборки до вакуума поле не шлют */
+  vacuumSessions?: SyncMergeVacuumSessionDto[];
   /**
      * Активная программа гостя — берётся, только если в аккаунте своей нет
      * @nullable

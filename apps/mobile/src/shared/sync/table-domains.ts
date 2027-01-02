@@ -31,6 +31,7 @@ export const TABLE_DOMAINS: Record<string, string[]> = {
   templates: ['onboarding'],
   stretch_routines: CATALOG,
   stretch_sessions: ['stretch-session'],
+  vacuum_sessions: ['vacuum'],
   outbox: ['outbox'],
 };
 

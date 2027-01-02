@@ -15,6 +15,7 @@ import { SyncMergePauseDto } from './sync-merge-pause.dto';
 import { SyncMergeProgramDto } from './sync-merge-program.dto';
 import { SyncMergeStretchExclusionDto } from './sync-merge-stretch-exclusion.dto';
 import { SyncMergeStretchSessionDto } from './sync-merge-stretch-session.dto';
+import { SyncMergeVacuumSessionDto } from './sync-merge-vacuum-session.dto';
 import { SyncMergeWorkoutDto } from './sync-merge-workout.dto';
 
 /** Предел строк одного вида в пачке — телефон режет записи на части сам */
@@ -81,6 +82,18 @@ export class SyncMergeDto {
   @ValidateNested({ each: true })
   @Type(() => SyncMergeFastDto)
   fasts?: SyncMergeFastDto[];
+
+  @ApiProperty({
+    type: [SyncMergeVacuumSessionDto],
+    required: false,
+    description: 'Занятия вакуумом гостя; сборки до вакуума поле не шлют',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(SYNC_MERGE_LIMIT)
+  @ValidateNested({ each: true })
+  @Type(() => SyncMergeVacuumSessionDto)
+  vacuumSessions?: SyncMergeVacuumSessionDto[];
 
   @ApiProperty({
     type: String,
