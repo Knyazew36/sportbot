@@ -25,6 +25,7 @@ const WITH_SERVER_ID = [
   t.bodyWeights,
   t.stretchSessions,
   t.fasts,
+  t.vacuumSessions,
 ] as const;
 
 /**
@@ -105,6 +106,9 @@ export const applyPush = (db: LocalDb, sent: OutboxRow[], results: SyncOpResultD
       // Эта растяжка на сервере уже есть в заминке своей строкой: наша копия задвоила бы её
       if (result.status === 'skipped' && op.type === 'cooldown.add')
         tx.delete(t.workoutStretches).where(inArray(t.workoutStretches.clientId, op.touched)).run();
+      // Занятие удалили на другом устройстве, пока телефон был без сети: копию убираем вслед
+      if (result.status === 'skipped' && op.type === 'vacuum.save')
+        tx.delete(t.vacuumSessions).where(eq(t.vacuumSessions.clientId, op.clientId)).run();
       // День или вес за день уже были на сервере со своим clientId (день завёл крон, вес записан в боте):
       // наша копия без серверного id лишняя, pull привезёт серверную
       if (op.entity === 'PlanDay')

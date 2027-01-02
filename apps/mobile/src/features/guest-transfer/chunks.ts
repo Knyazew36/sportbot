@@ -11,6 +11,7 @@ const KINDS = [
   'limitations',
   'stretchExclusions',
   'stretchSessions',
+  'vacuumSessions',
 ] as const;
 
 /** Пачки по порядку видов: программы должны лечь раньше тренировок, которые на них ссылаются */
@@ -24,6 +25,7 @@ export const chunkGuestData = (data: GuestMergeData): GuestMergeData[] => {
     limitations: [],
     stretchExclusions: [],
     stretchSessions: [],
+    vacuumSessions: [],
     activeProgramClientId: data.activeProgramClientId,
     nextComplexClientId: data.nextComplexClientId,
   });

@@ -22,6 +22,8 @@ import m0019 from './0019_natural_brother_voodoo.sql';
 import m0020 from './0020_news_enabled.sql';
 import m0021 from './0021_fasting_remind_start.sql';
 import m0022 from './0022_resync_after_fasting.sql';
+import m0023 from './0023_vacuum_sessions.sql';
+import m0024 from './0024_resync_after_vacuum.sql';
 
   export default {
     journal,
@@ -48,7 +50,9 @@ m0018,
 m0019,
 m0020,
 m0021,
-m0022
+m0022,
+m0023,
+m0024
     }
   }
   

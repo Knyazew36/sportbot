@@ -20,6 +20,7 @@ import type {
   SyncTemplateComplexDto,
   TrackingMode,
   FastingStreakMode,
+  VacuumPose,
   WeightAskFrequency,
   WorkoutStatus,
 } from '@sportbot/api/generated/model';
@@ -429,6 +430,26 @@ export const stretchSessions = sqliteTable(
     updatedAt: text('updatedAt').notNull(),
   },
   (t) => [index('stretch_sessions_startedAt').on(t.startedAt)],
+);
+
+// ── Вакуум живота ───────────────────────────────────────────────────────────
+
+export const vacuumSessions = sqliteTable(
+  'vacuum_sessions',
+  {
+    clientId: text('clientId').primaryKey(),
+    id: integer('id'),
+    date: text('date').notNull(),
+    startedAt: text('startedAt').notNull(),
+    level: integer('level').notNull(),
+    pose: text('pose').$type<VacuumPose>().notNull(),
+    targetHolds: integer('targetHolds').notNull(),
+    targetSeconds: integer('targetSeconds').notNull(),
+    /** Выполненные подходы, секунды */
+    holds: json<number[]>('holds').notNull(),
+    updatedAt: text('updatedAt').notNull(),
+  },
+  (t) => [index('vacuum_sessions_startedAt').on(t.startedAt)],
 );
 
 // ── Служебное ───────────────────────────────────────────────────────────────

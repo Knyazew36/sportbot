@@ -3,6 +3,7 @@ import { PrismaService } from 'prisma/prisma.service';
 
 import { Prisma } from '@/generated/prisma/client';
 import { PlanDayService } from '@/plan/plan-day.service';
+import { vacuumPoseByLevel } from '@/vacuum/vacuum.constants';
 
 import { SyncMergeProgramDto } from './dto/merge/sync-merge-program.dto';
 import { SyncMergeWorkoutDto } from './dto/merge/sync-merge-workout.dto';
@@ -56,6 +57,7 @@ export class SyncMergeService {
           lost += await this.addWorkout(tx, userId, workout, known);
         lost += await this.addBodyWeights(tx, userId, dto);
         await this.addFasts(tx, userId, dto);
+        await this.addVacuumSessions(tx, userId, dto);
         lost += await this.addPauses(tx, userId, dto);
         lost += await this.addLimitations(tx, userId, dto);
         lost += await this.addStretching(tx, userId, dto, known);
@@ -461,6 +463,29 @@ export class SyncMergeService {
     });
   }
 
+  /** Занятия вакуумом — история, переезжают все */
+  private async addVacuumSessions(
+    tx: Tx,
+    userId: number,
+    dto: SyncMergeDto,
+  ): Promise<void> {
+    if (!dto.vacuumSessions?.length) return;
+    await tx.vacuumSession.createMany({
+      data: dto.vacuumSessions.map((s) => ({
+        userId,
+        clientId: s.clientId,
+        date: dayOf(s.date),
+        startedAt: new Date(s.startedAt),
+        level: s.level,
+        pose: s.pose ?? vacuumPoseByLevel(s.level),
+        targetHolds: s.targetHolds,
+        targetSeconds: s.targetSeconds,
+        holds: s.holds,
+      })),
+      skipDuplicates: true,
+    });
+  }
+
   /** Прошедшие паузы — история. Действующую поверх действующей паузы аккаунта не ставим */
   private async addPauses(
     tx: Tx,
@@ -593,6 +618,9 @@ export class SyncMergeService {
       await tx.limitation.count({ where: where(dto.limitations) }),
       await tx.stretchExclusion.count({ where: where(dto.stretchExclusions) }),
       await tx.stretchSession.count({ where: where(dto.stretchSessions) }),
+      await tx.vacuumSession.count({
+        where: where(dto.vacuumSessions ?? []),
+      }),
     ];
     return counts.reduce((sum, count) => sum + count, 0);
   }

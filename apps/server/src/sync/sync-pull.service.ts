@@ -76,6 +76,7 @@ export class SyncPullService {
       stretchSessions,
       bodyWeights,
       fasts,
+      vacuumSessions,
       deleted,
     ] = await Promise.all([
       // Профиль — одна строка, отдаём всегда: аватар и пояс живут не только в ней,
@@ -145,6 +146,7 @@ export class SyncPullService {
       this.prisma.stretchSession.findMany({ where: { userId, ...changed } }),
       this.prisma.bodyWeight.findMany({ where: { userId, ...changed } }),
       this.prisma.fast.findMany({ where: { userId, ...changed } }),
+      this.prisma.vacuumSession.findMany({ where: { userId, ...changed } }),
       full
         ? Promise.resolve([])
         : this.prisma.syncTombstone.findMany({
@@ -375,6 +377,18 @@ export class SyncPullService {
         skipped: f.skipped,
         targetMinutes: f.targetMinutes,
         updatedAt: timeOf(f.updatedAt),
+      })),
+      vacuumSessions: vacuumSessions.map((s) => ({
+        id: s.id,
+        clientId: s.clientId,
+        date: dayOf(s.date),
+        startedAt: timeOf(s.startedAt),
+        level: s.level,
+        pose: s.pose,
+        targetHolds: s.targetHolds,
+        targetSeconds: s.targetSeconds,
+        holds: s.holds,
+        updatedAt: timeOf(s.updatedAt),
       })),
       deleted,
     };

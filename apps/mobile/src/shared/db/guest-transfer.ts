@@ -71,14 +71,22 @@ const openMigrated = async (key: DbKey): Promise<LocalDb> => {
 };
 
 // Всё, что человек завёл сам: настройки и пустой профиль записями не считаются
-const RECORD_TABLES = [t.bodyWeights, t.fasts, t.limitations, t.pauses, t.stretchSessions, t.stretchExclusions] as const;
+const RECORD_TABLES = [
+  t.bodyWeights,
+  t.fasts,
+  t.limitations,
+  t.pauses,
+  t.stretchSessions,
+  t.stretchExclusions,
+  t.vacuumSessions,
+] as const;
 
 export type GuestData = {
   workouts: number;
   /** День первой тренировки, YYYY-MM-DD */
   since: string | null;
   programs: number;
-  /** Тренировки, программы, вес, ограничения, паузы и растяжка вместе */
+  /** Тренировки, программы, вес, ограничения, паузы, растяжка и вакуум вместе */
   records: number;
   /** Неотправленные операции: всё, что гость сделал, лежит в очереди */
   ops: number;
@@ -134,6 +142,10 @@ const prepareGuestDb = (db: LocalDb, accountName: string): void =>
         tx.update(t.outbox).set({ payload }).where(eq(t.outbox.opId, op.opId)).run();
       else tx.delete(t.outbox).where(eq(t.outbox.opId, op.opId)).run();
     }
+    // Аккаунт перед переносом могли стереть вместе с занятиями из прерванного слияния: сервер не должен
+    // принять след этого стирания за удаление занятия человеком и пропустить гостевую запись
+    for (const op of tx.select().from(t.outbox).where(eq(t.outbox.type, 'vacuum.save')).all())
+      tx.update(t.outbox).set({ payload: { ...op.payload, fromGuest: true } }).where(eq(t.outbox.opId, op.opId)).run();
     if (accountName) tx.update(t.profile).set({ displayName: accountName }).where(eq(t.profile.displayName, GUEST_NAME)).run();
   });
 
@@ -321,6 +333,20 @@ const readSnapshot = (db: LocalDb): GuestMergeData => {
         date: s.date,
         startedAt: s.startedAt,
         finishedAt: s.finishedAt,
+      })),
+    vacuumSessions: db
+      .select()
+      .from(t.vacuumSessions)
+      .all()
+      .map((v) => ({
+        clientId: v.clientId,
+        date: v.date,
+        startedAt: v.startedAt,
+        level: v.level,
+        pose: v.pose,
+        targetHolds: v.targetHolds,
+        targetSeconds: v.targetSeconds,
+        holds: v.holds,
       })),
     activeProgramClientId: profile?.activeProgramClientId ?? null,
     nextComplexClientId: profile?.nextComplexClientId ?? null,

@@ -7,8 +7,12 @@ import { PrismaService } from 'prisma/prisma.service';
 import { resetDatabase } from '../../server/test/support/harness';
 import { createAthlete } from '../../server/test/support/fixtures';
 import { PlanDayService } from '../../server/src/plan/plan-day.service';
+import { ProfileService } from '../../server/src/profile/profile.service';
 import { SyncMergeDto } from '../../server/src/sync/dto/merge/sync-merge.dto';
 import { SyncMergeService } from '../../server/src/sync/sync-merge.service';
+import { SyncPushService } from '../../server/src/sync/sync-push.service';
+import { VacuumSyncService } from '../../server/src/vacuum/vacuum-sync.service';
+import { VacuumService } from '../../server/src/vacuum/vacuum.service';
 
 import { newPhone } from './support/expo-sqlite';
 
@@ -90,6 +94,7 @@ const load = async () => ({
   state: await import('@/shared/api/model/guest-transfer'),
   push: await import('@/shared/sync/apply-push'),
   outbox: await import('@/shared/sync/outbox'),
+  vacuum: await import('@/shared/local/entities/vacuum/write-vacuum'),
   migrations: (await import('@/shared/db/migrations/migrations')).default,
   t: await import('@/shared/db/schema'),
 });
@@ -526,6 +531,101 @@ describe('оставить одно', () => {
 
     expect(phone.guest.hasGuestData()).toBe(true);
     expect((await open(userId)).select().from(phone.t.workouts).all()).toHaveLength(0);
+  });
+});
+
+// ── Вакуум ──────────────────────────────────────────────────────────────────
+
+const vacuumSession = () => ({
+  clientId: randomUUID(),
+  date: '2026-03-03',
+  startedAt: at('2026-03-03'),
+  level: 2,
+  pose: 'STANDING' as const,
+  targetHolds: 4,
+  targetSeconds: 10,
+  holds: [10, 9],
+});
+
+/** Гость, который только занимался вакуумом */
+const seedVacuumGuest = async () => {
+  phone.guest.enterGuest();
+  phone.guest.leaveGuest();
+  const db = await open('guest');
+  (await import('@/shared/db/guest-profile')).seedGuestProfile(db);
+  const session = vacuumSession();
+  phone.vacuum.saveVacuumSession(db, session);
+  return session;
+};
+
+describe('вакуум', () => {
+  it('только занятия и непустой аккаунт: предлагается выбор, записи на месте', async () => {
+    await seedVacuumGuest();
+
+    expect(await run()).toBeNull();
+
+    expect(phone.state.getTransferRequest(userId)).toEqual({ type: 'choose' });
+    expect(phone.guest.hasGuestData()).toBe(true);
+    expect((await open('guest')).select().from(phone.t.vacuumSessions).all()).toHaveLength(1);
+  });
+
+  it('объединить: занятие переезжает с позой, повтор после обрыва дублей не даёт', async () => {
+    const session = await seedVacuumGuest();
+    net.merge = async (chunk) => {
+      await serverMerge(chunk);
+      return offline();
+    };
+    choose('merge');
+    expect(await run()).toBe('merge');
+
+    net.merge = serverMerge;
+    expect(await run()).toBeNull();
+
+    expect(await prisma.vacuumSession.findMany({ where: { userId } })).toMatchObject([
+      { clientId: session.clientId, pose: 'STANDING', level: 2, holds: [10, 9] },
+    ]);
+    expect(phone.copies.listKeptCopies()).toEqual([expect.objectContaining({ rejected: false })]);
+  });
+
+  it('пустой аккаунт: занятие и его операция переезжают в базу аккаунта', async () => {
+    await seedVacuumGuest();
+    net.summary = { empty: true, name: 'Аккаунт' };
+
+    expect(await run()).toBeNull();
+
+    const db = await open(userId);
+    expect(db.select().from(phone.t.vacuumSessions).all()).toMatchObject([{ pose: 'STANDING', holds: [10, 9] }]);
+    expect(phone.outbox.pendingCount(db)).toBe(1);
+  });
+
+  it('слияние с потерянным ответом → отмена → «с телефона»: занятие переживает стирание аккаунта', async () => {
+    const session = await seedVacuumGuest();
+    net.merge = async (chunk) => {
+      await serverMerge(chunk);
+      return offline();
+    };
+    choose('merge');
+    expect(await run()).toBe('merge');
+    phone.transfer.cancelTransfer(userId);
+
+    // Стирание пишет надгробия с теми же clientId, что лежат в очереди гостя
+    net.merge = serverMerge;
+    choose('replace');
+    const profiles = new ProfileService(prisma, { deleteByRelativePath() {} } as never);
+    expect(await run(() => profiles.resetSportData(userId))).toBeNull();
+    expect(await prisma.vacuumSession.count()).toBe(0);
+
+    const push = new SyncPushService(prisma);
+    new VacuumSyncService(prisma, push, new VacuumService(prisma)).onModuleInit();
+    const db = await open(userId);
+    const sent = phone.push.nextBatch(db);
+    const results = await push.push(userId, JSON.parse(JSON.stringify(sent)));
+    phone.push.applyPush(db, sent, results);
+
+    expect(results.map((r) => r.status)).toEqual(['applied']);
+    const rows = await prisma.vacuumSession.findMany({ where: { userId } });
+    expect(rows).toMatchObject([{ clientId: session.clientId, pose: 'STANDING', holds: [10, 9] }]);
+    expect(db.select().from(phone.t.vacuumSessions).all()).toMatchObject([{ id: rows[0]!.id, holds: [10, 9] }]);
   });
 });
 

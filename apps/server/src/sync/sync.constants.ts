@@ -24,4 +24,5 @@ export const SYNC_ENTITIES = [
   'StretchSession',
   'BodyWeight',
   'Fast',
+  'VacuumSession',
 ] as const;
