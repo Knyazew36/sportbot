@@ -29,9 +29,13 @@ export const LevelHero = ({ level, pose, suggested, history }: LevelHeroProps) =
           <Text size="sm" className="opacity-85">
             {suggested ? 'Предложенный уровень' : 'Выбранный уровень'}
           </Text>
-          <Poster size="2xl" accessibilityRole="header">
-            {`Уровень ${level.level}`}
-          </Poster>
+          {/* У «У» хвост ниже базовой линии, а при плакатном межстрочном Android его срезает: строка выше,
+              лишнее гасит отступ обёртки (на самом Poster marginTop занят под iOS) */}
+          <View className="-my-2">
+            <Poster size="2xl" accessibilityRole="header" className="leading-[55px]">
+              {`Уровень ${level.level}`}
+            </Poster>
+          </View>
         </View>
         <HeroStats>
           <HeroStat value={level.holds} label={pluralize(level.holds, SET_FORMS, { withCount: false })} />

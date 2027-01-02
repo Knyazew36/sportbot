@@ -1,0 +1,2466 @@
+{
+  "version": "2.25",
+  "variables": {},
+  "children": [
+    {
+      "type": "frame",
+      "name": "Бот · карточка результата 1280",
+      "width": 1280,
+      "height": 1280,
+      "layout": "none",
+      "clip": true,
+      "fill": "#fff8f1",
+      "x": 1540,
+      "y": 0,
+      "id": "daii5",
+      "children": [
+        {
+          "type": "rectangle",
+          "name": "Плитка «засчитано»",
+          "x": 24,
+          "y": 24,
+          "width": 1232,
+          "height": 556,
+          "cornerRadius": 56,
+          "fill": "#0a0a0a",
+          "id": "4iw0b"
+        },
+        {
+          "type": "rectangle",
+          "name": "Чип",
+          "x": 64,
+          "y": 64,
+          "width": 418,
+          "height": 64,
+          "cornerRadius": 32,
+          "fill": "#fff8f126",
+          "id": "dhUaj"
+        },
+        {
+          "type": "text",
+          "name": "Тренировка засчитана",
+          "content": "Тренировка засчитана",
+          "x": 92,
+          "y": 80.12,
+          "fontFamily": "Golos Text",
+          "fontSize": 32,
+          "fontWeight": "600",
+          "lineHeight": 1,
+          "fill": "#fff8f1",
+          "id": "LGJm5"
+        },
+        {
+          "type": "text",
+          "name": "02.01.2027",
+          "content": "02.01.2027",
+          "x": 506,
+          "y": 80.12,
+          "fontFamily": "Golos Text",
+          "fontSize": 32,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#fff8f1a6",
+          "id": "V8xmY"
+        },
+        {
+          "type": "path",
+          "name": "Знак · тень",
+          "x": 995,
+          "y": 73,
+          "width": 56,
+          "height": 56,
+          "viewBox": [
+            0,
+            0,
+            56,
+            56
+          ],
+          "geometry": "M16.1 8.4L52.5 29.866666666666667L16.1 51.333333333333336Z",
+          "fill": "#006eff",
+          "id": "jBrJa"
+        },
+        {
+          "type": "path",
+          "name": "Знак · треугольник",
+          "x": 995,
+          "y": 73,
+          "width": 56,
+          "height": 56,
+          "viewBox": [
+            0,
+            0,
+            56,
+            56
+          ],
+          "geometry": "M12.366666666666667 4.666666666666667L48.766666666666666 26.133333333333333L12.366666666666667 47.6Z",
+          "fill": "#fff8f1",
+          "id": "WBCJe"
+        },
+        {
+          "type": "text",
+          "name": "Спортбот",
+          "content": "Спортбот",
+          "x": 996,
+          "y": 80.12,
+          "fontFamily": "Golos Text",
+          "fontSize": 32,
+          "fontWeight": "600",
+          "lineHeight": 1,
+          "fill": "#fff8f1b3",
+          "textGrowth": "fixed-width",
+          "width": 220,
+          "textAlign": "right",
+          "id": "VojBa"
+        },
+        {
+          "type": "text",
+          "name": "День А",
+          "content": "День А",
+          "x": 64,
+          "y": 167.52,
+          "fontFamily": "Golos Text",
+          "fontSize": 72,
+          "fontWeight": "600",
+          "lineHeight": 1,
+          "fill": "#fff8f1",
+          "id": "3xY8A"
+        },
+        {
+          "type": "rectangle",
+          "name": "Плитка · поднято",
+          "x": 64,
+          "y": 276,
+          "width": 373.3333333333333,
+          "height": 264,
+          "cornerRadius": 36,
+          "fill": "#006eff",
+          "id": "J3pAA"
+        },
+        {
+          "type": "frame",
+          "name": "Число · поднято",
+          "x": 88,
+          "y": 340,
+          "gap": 6,
+          "alignItems": "end",
+          "children": [
+            {
+              "type": "text",
+              "content": "6 307",
+              "fontFamily": "Oswald",
+              "fontSize": 80,
+              "fontWeight": "bold",
+              "lineHeight": 1.2,
+              "fill": "#fff8f1",
+              "id": "tLE3K"
+            },
+            {
+              "type": "frame",
+              "padding": [
+                0,
+                0,
+                12,
+                0
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "content": "кг",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 32,
+                  "fill": "#fff8f1a6",
+                  "id": "26fDU"
+                }
+              ],
+              "id": "Fdzuo"
+            }
+          ],
+          "id": "iR4zx"
+        },
+        {
+          "type": "text",
+          "name": "поднято",
+          "content": "поднято",
+          "x": 88,
+          "y": 440.12,
+          "fontFamily": "Golos Text",
+          "fontSize": 32,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#fff8f1b3",
+          "id": "QWT2K"
+        },
+        {
+          "type": "rectangle",
+          "name": "Плитка · время",
+          "x": 453.3333333333333,
+          "y": 276,
+          "width": 373.3333333333333,
+          "height": 264,
+          "cornerRadius": 36,
+          "fill": "#fff8f11a",
+          "id": "YdcFX"
+        },
+        {
+          "type": "frame",
+          "name": "Число · время",
+          "x": 477.3333333333333,
+          "y": 340,
+          "gap": 6,
+          "alignItems": "end",
+          "children": [
+            {
+              "type": "text",
+              "content": "54",
+              "fontFamily": "Oswald",
+              "fontSize": 80,
+              "fontWeight": "bold",
+              "lineHeight": 1.2,
+              "fill": "#fff8f1",
+              "id": "Gv2VF"
+            },
+            {
+              "type": "frame",
+              "padding": [
+                0,
+                0,
+                12,
+                0
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "content": "мин",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 32,
+                  "fill": "#fff8f1a6",
+                  "id": "bCwao"
+                }
+              ],
+              "id": "yNTeo"
+            }
+          ],
+          "id": "g43x2"
+        },
+        {
+          "type": "text",
+          "name": "время",
+          "content": "время",
+          "x": 477.3333333333333,
+          "y": 440.12,
+          "fontFamily": "Golos Text",
+          "fontSize": 32,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#fff8f1b3",
+          "id": "Zu59Y"
+        },
+        {
+          "type": "rectangle",
+          "name": "Плитка · упражнения",
+          "x": 842.6666666666666,
+          "y": 276,
+          "width": 373.3333333333333,
+          "height": 264,
+          "cornerRadius": 36,
+          "fill": "#fff8f11a",
+          "id": "cm5Ho"
+        },
+        {
+          "type": "frame",
+          "name": "Число · упражнения",
+          "x": 866.6666666666666,
+          "y": 340,
+          "gap": 6,
+          "alignItems": "end",
+          "children": [
+            {
+              "type": "text",
+              "content": "4",
+              "fontFamily": "Oswald",
+              "fontSize": 80,
+              "fontWeight": "bold",
+              "lineHeight": 1.2,
+              "fill": "#fff8f1",
+              "id": "f4bJr"
+            }
+          ],
+          "id": "yWWIZ"
+        },
+        {
+          "type": "text",
+          "name": "упражнения",
+          "content": "упражнения",
+          "x": 866.6666666666666,
+          "y": 440.12,
+          "fontFamily": "Golos Text",
+          "fontSize": 32,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#fff8f1b3",
+          "id": "IYLHi"
+        },
+        {
+          "type": "rectangle",
+          "name": "Плитка «что сделано»",
+          "x": 24,
+          "y": 604,
+          "width": 1232,
+          "height": 652,
+          "cornerRadius": 56,
+          "fill": "#fffdf9",
+          "id": "N70h2"
+        },
+        {
+          "type": "text",
+          "name": "Что сделано",
+          "content": "Что сделано",
+          "x": 64,
+          "y": 646.4,
+          "fontFamily": "Golos Text",
+          "fontSize": 40,
+          "fontWeight": "600",
+          "lineHeight": 1,
+          "fill": "#0a0a0a",
+          "id": "mz3f6"
+        },
+        {
+          "type": "text",
+          "name": "Жим штанги лёжа",
+          "content": "Жим штанги лёжа",
+          "x": 64,
+          "y": 736.08,
+          "fontFamily": "Golos Text",
+          "fontSize": 38,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#0a0a0a",
+          "id": "1MYNl"
+        },
+        {
+          "type": "text",
+          "name": "4 подхода",
+          "content": "4 подхода",
+          "x": 64,
+          "y": 778.8,
+          "fontFamily": "Golos Text",
+          "fontSize": 30,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#0a0a0a8c",
+          "id": "KTdBk"
+        },
+        {
+          "type": "text",
+          "name": "65 × 6",
+          "content": "65 × 6",
+          "x": 796,
+          "y": 736.96,
+          "fontFamily": "Oswald",
+          "fontSize": 52,
+          "fontWeight": "bold",
+          "lineHeight": 1.2,
+          "fill": "#0a0a0a",
+          "textGrowth": "fixed-width",
+          "width": 420,
+          "textAlign": "right",
+          "id": "9vgoe"
+        },
+        {
+          "type": "rectangle",
+          "name": "Черта",
+          "x": 64,
+          "y": 824,
+          "width": 1152,
+          "height": 2,
+          "cornerRadius": 0,
+          "fill": "#0a0a0a14",
+          "id": "uja7E"
+        },
+        {
+          "type": "text",
+          "name": "Тяга верхнего блока",
+          "content": "Тяга верхнего блока",
+          "x": 64,
+          "y": 844.08,
+          "fontFamily": "Golos Text",
+          "fontSize": 38,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#0a0a0a",
+          "id": "4FCAB"
+        },
+        {
+          "type": "text",
+          "name": "4 подхода",
+          "content": "4 подхода",
+          "x": 64,
+          "y": 886.8,
+          "fontFamily": "Golos Text",
+          "fontSize": 30,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#0a0a0a8c",
+          "id": "ZA46u"
+        },
+        {
+          "type": "text",
+          "name": "55 × 12",
+          "content": "55 × 12",
+          "x": 796,
+          "y": 844.96,
+          "fontFamily": "Oswald",
+          "fontSize": 52,
+          "fontWeight": "bold",
+          "lineHeight": 1.2,
+          "fill": "#0a0a0a",
+          "textGrowth": "fixed-width",
+          "width": 420,
+          "textAlign": "right",
+          "id": "2aBP4"
+        },
+        {
+          "type": "rectangle",
+          "name": "Суперсет · плитка",
+          "x": 44,
+          "y": 940,
+          "width": 1192,
+          "height": 280,
+          "cornerRadius": 36,
+          "fill": "#0a0a0a0d",
+          "id": "yS20R"
+        },
+        {
+          "type": "text",
+          "name": "Суперсет A",
+          "content": "Суперсет A",
+          "x": 68,
+          "y": 960.8,
+          "fontFamily": "Golos Text",
+          "fontSize": 30,
+          "fontWeight": "600",
+          "lineHeight": 1,
+          "fill": "#0a0a0a99",
+          "id": "1OOgW"
+        },
+        {
+          "type": "text",
+          "name": "Подъём гантелей на бицепс",
+          "content": "Подъём гантелей на бицепс",
+          "x": 68,
+          "y": 1016.08,
+          "fontFamily": "Golos Text",
+          "fontSize": 38,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#0a0a0a",
+          "id": "GWwvS"
+        },
+        {
+          "type": "text",
+          "name": "3 подхода",
+          "content": "3 подхода",
+          "x": 68,
+          "y": 1058.8,
+          "fontFamily": "Golos Text",
+          "fontSize": 30,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#0a0a0a8c",
+          "id": "B4czY"
+        },
+        {
+          "type": "text",
+          "name": "2×14 × 12",
+          "content": "2×14 × 12",
+          "x": 792,
+          "y": 1016.96,
+          "fontFamily": "Oswald",
+          "fontSize": 52,
+          "fontWeight": "bold",
+          "lineHeight": 1.2,
+          "fill": "#0a0a0a",
+          "textGrowth": "fixed-width",
+          "width": 420,
+          "textAlign": "right",
+          "id": "Y18Pe"
+        },
+        {
+          "type": "text",
+          "name": "Разгибания рук на блоке",
+          "content": "Разгибания рук на блоке",
+          "x": 68,
+          "y": 1124.08,
+          "fontFamily": "Golos Text",
+          "fontSize": 38,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#0a0a0a",
+          "id": "cYpbY"
+        },
+        {
+          "type": "text",
+          "name": "3 подхода",
+          "content": "3 подхода",
+          "x": 68,
+          "y": 1166.8,
+          "fontFamily": "Golos Text",
+          "fontSize": 30,
+          "fontWeight": "normal",
+          "lineHeight": 1,
+          "fill": "#0a0a0a8c",
+          "id": "E7TiE"
+        },
+        {
+          "type": "text",
+          "name": "25 × 15",
+          "content": "25 × 15",
+          "x": 792,
+          "y": 1124.96,
+          "fontFamily": "Oswald",
+          "fontSize": 52,
+          "fontWeight": "bold",
+          "lineHeight": 1.2,
+          "fill": "#0a0a0a",
+          "textGrowth": "fixed-width",
+          "width": 420,
+          "textAlign": "right",
+          "id": "6zDM9"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "name": "Бот · сообщение с результатом",
+      "x": 2900,
+      "y": 0,
+      "width": 390,
+      "layout": "vertical",
+      "gap": 4,
+      "padding": [
+        16,
+        12
+      ],
+      "fill": "#A9C7A0",
+      "id": "gSk1t",
+      "children": [
+        {
+          "type": "frame",
+          "name": "Сообщение",
+          "width": "fill_container",
+          "layout": "vertical",
+          "cornerRadius": 14,
+          "clip": true,
+          "fill": "#FFFFFF",
+          "id": "FqyH5",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Картинка",
+              "width": 366,
+              "height": 366,
+              "layout": "none",
+              "clip": true,
+              "fill": "#fff8f1",
+              "id": "MmyDG",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "name": "Плитка «засчитано»",
+                  "x": 6.862500000000001,
+                  "y": 6.862500000000001,
+                  "width": 352.27500000000003,
+                  "height": 158.98125000000002,
+                  "cornerRadius": 16.01,
+                  "fill": "#0a0a0a",
+                  "id": "RkzOe"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Чип",
+                  "x": 18.3025,
+                  "y": 18.3025,
+                  "width": 119.52187500000001,
+                  "height": 18.3,
+                  "cornerRadius": 9.15,
+                  "fill": "#fff8f126",
+                  "id": "qJNpf"
+                },
+                {
+                  "type": "text",
+                  "name": "Тренировка засчитана",
+                  "content": "Тренировка засчитана",
+                  "x": 26.302500000000002,
+                  "y": 22.9125,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 9.15,
+                  "fontWeight": "600",
+                  "lineHeight": 1,
+                  "fill": "#fff8f1",
+                  "id": "x7ZtO"
+                },
+                {
+                  "type": "text",
+                  "name": "02.01.2027",
+                  "content": "02.01.2027",
+                  "x": 144.68437500000002,
+                  "y": 22.9125,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 9.15,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#fff8f1a6",
+                  "id": "H94D7"
+                },
+                {
+                  "type": "path",
+                  "name": "Знак · тень",
+                  "x": 284.5075,
+                  "y": 20.872500000000002,
+                  "width": 16.01,
+                  "height": 16.01,
+                  "viewBox": [
+                    0,
+                    0,
+                    56,
+                    56
+                  ],
+                  "geometry": "M16.1 8.4L52.5 29.866666666666667L16.1 51.333333333333336Z",
+                  "fill": "#006eff",
+                  "id": "OUdZr"
+                },
+                {
+                  "type": "path",
+                  "name": "Знак · треугольник",
+                  "x": 284.5075,
+                  "y": 20.872500000000002,
+                  "width": 16.01,
+                  "height": 16.01,
+                  "viewBox": [
+                    0,
+                    0,
+                    56,
+                    56
+                  ],
+                  "geometry": "M12.366666666666667 4.666666666666667L48.766666666666666 26.133333333333333L12.366666666666667 47.6Z",
+                  "fill": "#fff8f1",
+                  "id": "wcgt3"
+                },
+                {
+                  "type": "text",
+                  "name": "Спортбот",
+                  "content": "Спортбот",
+                  "x": 284.7975,
+                  "y": 22.9125,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 9.15,
+                  "fontWeight": "600",
+                  "lineHeight": 1,
+                  "fill": "#fff8f1b3",
+                  "textGrowth": "fixed-width",
+                  "width": 62.91,
+                  "textAlign": "right",
+                  "id": "oyE8r"
+                },
+                {
+                  "type": "text",
+                  "name": "День А",
+                  "content": "День А",
+                  "x": 18.3025,
+                  "y": 47.9025,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 20.59,
+                  "fontWeight": "600",
+                  "lineHeight": 1,
+                  "fill": "#fff8f1",
+                  "id": "fOCcE"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Плитка · поднято",
+                  "x": 18.3,
+                  "y": 78.91875,
+                  "width": 106.75,
+                  "height": 75.4875,
+                  "cornerRadius": 10.29,
+                  "fill": "#006eff",
+                  "id": "WyToO"
+                },
+                {
+                  "type": "frame",
+                  "name": "Число · поднято",
+                  "x": 25.1625,
+                  "y": 97.22375000000001,
+                  "gap": 1.72,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "6 307",
+                      "fontFamily": "Oswald",
+                      "fontSize": 22.88,
+                      "fontWeight": "bold",
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "id": "KR2lK"
+                    },
+                    {
+                      "type": "frame",
+                      "padding": [
+                        0,
+                        0,
+                        3.43,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "кг",
+                          "fontFamily": "Golos Text",
+                          "fontSize": 9.15,
+                          "fill": "#fff8f1a6",
+                          "id": "nlEBw"
+                        }
+                      ],
+                      "id": "53Bq7"
+                    }
+                  ],
+                  "id": "1a6QY"
+                },
+                {
+                  "type": "text",
+                  "name": "поднято",
+                  "content": "поднято",
+                  "x": 25.1625,
+                  "y": 125.84375,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 9.15,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#fff8f1b3",
+                  "id": "8pJpf"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Плитка · время",
+                  "x": 129.625,
+                  "y": 78.91875,
+                  "width": 106.75,
+                  "height": 75.4875,
+                  "cornerRadius": 10.29,
+                  "fill": "#fff8f11a",
+                  "id": "a9lUq"
+                },
+                {
+                  "type": "frame",
+                  "name": "Число · время",
+                  "x": 136.4875,
+                  "y": 97.22375000000001,
+                  "gap": 1.72,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "54",
+                      "fontFamily": "Oswald",
+                      "fontSize": 22.88,
+                      "fontWeight": "bold",
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "id": "hsmbI"
+                    },
+                    {
+                      "type": "frame",
+                      "padding": [
+                        0,
+                        0,
+                        3.43,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "мин",
+                          "fontFamily": "Golos Text",
+                          "fontSize": 9.15,
+                          "fill": "#fff8f1a6",
+                          "id": "vabb1"
+                        }
+                      ],
+                      "id": "GybP4"
+                    }
+                  ],
+                  "id": "JUhRJ"
+                },
+                {
+                  "type": "text",
+                  "name": "время",
+                  "content": "время",
+                  "x": 136.4875,
+                  "y": 125.84375,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 9.15,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#fff8f1b3",
+                  "id": "Zx37M"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Плитка · упражнения",
+                  "x": 240.95,
+                  "y": 78.91875,
+                  "width": 106.75,
+                  "height": 75.4875,
+                  "cornerRadius": 10.29,
+                  "fill": "#fff8f11a",
+                  "id": "QfE0q"
+                },
+                {
+                  "type": "frame",
+                  "name": "Число · упражнения",
+                  "x": 247.8125,
+                  "y": 97.22375000000001,
+                  "gap": 1.72,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "4",
+                      "fontFamily": "Oswald",
+                      "fontSize": 22.88,
+                      "fontWeight": "bold",
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "id": "T2SqC"
+                    }
+                  ],
+                  "id": "o5qyd"
+                },
+                {
+                  "type": "text",
+                  "name": "упражнения",
+                  "content": "упражнения",
+                  "x": 247.8125,
+                  "y": 125.84375,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 9.15,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#fff8f1b3",
+                  "id": "Vsd3h"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Плитка «что сделано»",
+                  "x": 6.862500000000001,
+                  "y": 172.70625,
+                  "width": 352.27500000000003,
+                  "height": 186.43125,
+                  "cornerRadius": 16.01,
+                  "fill": "#fffdf9",
+                  "id": "sfMYq"
+                },
+                {
+                  "type": "text",
+                  "name": "Что сделано",
+                  "content": "Что сделано",
+                  "x": 18.3,
+                  "y": 184.83499999999998,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 11.44,
+                  "fontWeight": "600",
+                  "lineHeight": 1,
+                  "fill": "#0a0a0a",
+                  "id": "kg0AO"
+                },
+                {
+                  "type": "text",
+                  "name": "Жим штанги лёжа",
+                  "content": "Жим штанги лёжа",
+                  "x": 18.3025,
+                  "y": 210.47656250000003,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 10.87,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#0a0a0a",
+                  "id": "6Eurs"
+                },
+                {
+                  "type": "text",
+                  "name": "4 подхода",
+                  "content": "4 подхода",
+                  "x": 18.3025,
+                  "y": 222.68656249999998,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 8.58,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#0a0a0a8c",
+                  "id": "xKfeg"
+                },
+                {
+                  "type": "text",
+                  "name": "65 × 6",
+                  "content": "65 × 6",
+                  "x": 227.6075,
+                  "y": 210.72656250000003,
+                  "fontFamily": "Oswald",
+                  "fontSize": 14.87,
+                  "fontWeight": "bold",
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a",
+                  "textGrowth": "fixed-width",
+                  "width": 120.09,
+                  "textAlign": "right",
+                  "id": "RQlPB"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Черта",
+                  "x": 18.3,
+                  "y": 235.6125,
+                  "width": 329.40000000000003,
+                  "height": 0.57,
+                  "cornerRadius": 0,
+                  "fill": "#0a0a0a14",
+                  "id": "WSzb4"
+                },
+                {
+                  "type": "text",
+                  "name": "Тяга верхнего блока",
+                  "content": "Тяга верхнего блока",
+                  "x": 18.3025,
+                  "y": 241.3496875,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 10.87,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#0a0a0a",
+                  "id": "pQbYA"
+                },
+                {
+                  "type": "text",
+                  "name": "4 подхода",
+                  "content": "4 подхода",
+                  "x": 18.3025,
+                  "y": 253.5696875,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 8.58,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#0a0a0a8c",
+                  "id": "p7Iyw"
+                },
+                {
+                  "type": "text",
+                  "name": "55 × 12",
+                  "content": "55 × 12",
+                  "x": 227.6075,
+                  "y": 241.6096875,
+                  "fontFamily": "Oswald",
+                  "fontSize": 14.87,
+                  "fontWeight": "bold",
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a",
+                  "textGrowth": "fixed-width",
+                  "width": 120.09,
+                  "textAlign": "right",
+                  "id": "5kOjF"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Суперсет · плитка",
+                  "x": 12.58125,
+                  "y": 268.78125,
+                  "width": 340.83750000000003,
+                  "height": 80.0625,
+                  "cornerRadius": 10.29,
+                  "fill": "#0a0a0a0d",
+                  "id": "JbGeO"
+                },
+                {
+                  "type": "text",
+                  "name": "Суперсет A",
+                  "content": "Суперсет A",
+                  "x": 19.44375,
+                  "y": 274.73125,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 8.58,
+                  "fontWeight": "600",
+                  "lineHeight": 1,
+                  "fill": "#0a0a0a99",
+                  "id": "jrGHf"
+                },
+                {
+                  "type": "text",
+                  "name": "Подъём гантелей на бицепс",
+                  "content": "Подъём гантелей на бицепс",
+                  "x": 19.4425,
+                  "y": 290.53281250000003,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 10.87,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#0a0a0a",
+                  "id": "xQNN2"
+                },
+                {
+                  "type": "text",
+                  "name": "3 подхода",
+                  "content": "3 подхода",
+                  "x": 19.4425,
+                  "y": 302.7528125,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 8.58,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#0a0a0a8c",
+                  "id": "Q3uKl"
+                },
+                {
+                  "type": "text",
+                  "name": "2×14 × 12",
+                  "content": "2×14 × 12",
+                  "x": 226.4675,
+                  "y": 290.78281250000003,
+                  "fontFamily": "Oswald",
+                  "fontSize": 14.87,
+                  "fontWeight": "bold",
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a",
+                  "textGrowth": "fixed-width",
+                  "width": 120.09,
+                  "textAlign": "right",
+                  "id": "SInKM"
+                },
+                {
+                  "type": "text",
+                  "name": "Разгибания рук на блоке",
+                  "content": "Разгибания рук на блоке",
+                  "x": 19.4425,
+                  "y": 321.41593750000004,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 10.87,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#0a0a0a",
+                  "id": "wWIrN"
+                },
+                {
+                  "type": "text",
+                  "name": "3 подхода",
+                  "content": "3 подхода",
+                  "x": 19.4425,
+                  "y": 333.6359375,
+                  "fontFamily": "Golos Text",
+                  "fontSize": 8.58,
+                  "fontWeight": "normal",
+                  "lineHeight": 1,
+                  "fill": "#0a0a0a8c",
+                  "id": "exROo"
+                },
+                {
+                  "type": "text",
+                  "name": "25 × 15",
+                  "content": "25 × 15",
+                  "x": 226.4675,
+                  "y": 321.6659375,
+                  "fontFamily": "Oswald",
+                  "fontSize": 14.87,
+                  "fontWeight": "bold",
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a",
+                  "textGrowth": "fixed-width",
+                  "width": 120.09,
+                  "textAlign": "right",
+                  "id": "C76G1"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "name": "Подпись",
+              "width": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                8,
+                12,
+                6,
+                12
+              ],
+              "gap": 2,
+              "children": [
+                {
+                  "type": "text",
+                  "content": "День А, тренировка засчитана ✅\n\nВремя: 54 мин, 14 подходов, 4 упражнения\nПоднято: 6 307 кг\n\nЧто сделано:\n\n1. Жим штанги лёжа\n60 кг × 10, 10, 8; 65 кг × 6\n\n2. Тяга верхнего блока\n55 кг × 12, 10, 10, 10\n\nСуперсет A\n┃ 3. Подъём гантелей на бицепс\n┃ 2×14 кг × 12, 12, 10\n┃ 4. Разгибания рук на блоке\n┃ 25 кг × 15, 12, 12",
+                  "fontFamily": "Roboto",
+                  "fontSize": 15,
+                  "lineHeight": 1.35,
+                  "fill": "#0F1419",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "id": "cs4xX"
+                },
+                {
+                  "type": "text",
+                  "content": "18:42",
+                  "fontFamily": "Roboto",
+                  "fontSize": 12,
+                  "lineHeight": 1.35,
+                  "fill": "#8D969C",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "textAlign": "right",
+                  "id": "DbiRd"
+                }
+              ],
+              "id": "qmqnA"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "Кнопка «Смотреть результат»",
+          "width": "fill_container",
+          "height": 44,
+          "cornerRadius": 10,
+          "justifyContent": "center",
+          "alignItems": "center",
+          "gap": 6,
+          "fill": "#00000040",
+          "children": [
+            {
+              "type": "text",
+              "content": "Смотреть результат",
+              "fontFamily": "Roboto",
+              "fontSize": 14,
+              "fontWeight": "500",
+              "fill": "#FFFFFF",
+              "id": "eU1vB"
+            },
+            {
+              "type": "icon",
+              "library": "lucide",
+              "icon": "arrow-up-right",
+              "width": 14,
+              "height": 14,
+              "fill": "#FFFFFF",
+              "id": "rrpVL"
+            }
+          ],
+          "id": "HGXDI"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "name": "Вариант A · главная цифра",
+      "x": 3390,
+      "y": 0,
+      "width": 1280,
+      "height": 1280,
+      "layout": "vertical",
+      "clip": true,
+      "fill": "#0a0a0a",
+      "padding": 64,
+      "justifyContent": "space_between",
+      "children": [
+        {
+          "type": "frame",
+          "layout": "horizontal",
+          "width": "fill_container",
+          "alignItems": "center",
+          "justifyContent": "space_between",
+          "children": [
+            {
+              "type": "text",
+              "content": "День А · 02.01.2027",
+              "fontFamily": "Golos Text",
+              "fontSize": 34,
+              "lineHeight": 1.2,
+              "fill": "#fff8f1A6",
+              "id": "Cveci"
+            },
+            {
+              "type": "frame",
+              "gap": 4,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "layout": "none",
+                  "width": 56,
+                  "height": 56,
+                  "children": [
+                    {
+                      "type": "path",
+                      "layoutPosition": "absolute",
+                      "x": 0,
+                      "y": 0,
+                      "width": 56,
+                      "height": 56,
+                      "viewBox": [
+                        0,
+                        0,
+                        56,
+                        56
+                      ],
+                      "geometry": "M16.1 8.4L52.5 29.866666666666667L16.1 51.333333333333336Z",
+                      "fill": "#006eff",
+                      "id": "FWVG2"
+                    },
+                    {
+                      "type": "path",
+                      "layoutPosition": "absolute",
+                      "x": 0,
+                      "y": 0,
+                      "width": 56,
+                      "height": 56,
+                      "viewBox": [
+                        0,
+                        0,
+                        56,
+                        56
+                      ],
+                      "geometry": "M12.366666666666667 4.666666666666667L48.766666666666666 26.133333333333333L12.366666666666667 47.6Z",
+                      "fill": "#fff8f1",
+                      "id": "766ux"
+                    }
+                  ],
+                  "id": "KvrjF"
+                },
+                {
+                  "type": "text",
+                  "content": "Спортбот",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 32,
+                  "lineHeight": 1.2,
+                  "fill": "#fff8f1",
+                  "fontWeight": "600",
+                  "id": "32Un3"
+                }
+              ],
+              "id": "UUOs0"
+            }
+          ],
+          "id": "9C9jJ"
+        },
+        {
+          "type": "frame",
+          "layout": "vertical",
+          "width": "fill_container",
+          "gap": 0,
+          "children": [
+            {
+              "type": "text",
+              "content": "Поднято за тренировку",
+              "fontFamily": "Golos Text",
+              "fontSize": 40,
+              "lineHeight": 1.2,
+              "fill": "#fff8f1B3",
+              "id": "9CLEQ"
+            },
+            {
+              "type": "frame",
+              "gap": 20,
+              "alignItems": "end",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "6 307",
+                  "fontFamily": "Oswald",
+                  "fontSize": 340,
+                  "lineHeight": 1.15,
+                  "fill": "#fff8f1",
+                  "fontWeight": "bold",
+                  "id": "Prg1a"
+                },
+                {
+                  "type": "frame",
+                  "padding": [
+                    0,
+                    0,
+                    86,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "кг",
+                      "fontFamily": "Oswald",
+                      "fontSize": 96,
+                      "lineHeight": 1.2,
+                      "fill": "#006eff",
+                      "fontWeight": "bold",
+                      "id": "4jL2E"
+                    }
+                  ],
+                  "id": "nhSOA"
+                }
+              ],
+              "id": "SOliW"
+            },
+            {
+              "type": "text",
+              "content": "54 минуты  ·  4 упражнения  ·  тренировка засчитана",
+              "fontFamily": "Golos Text",
+              "fontSize": 36,
+              "lineHeight": 1.2,
+              "fill": "#fff8f1",
+              "id": "4CmpZ"
+            }
+          ],
+          "id": "nr8IL"
+        },
+        {
+          "type": "frame",
+          "layout": "vertical",
+          "width": "fill_container",
+          "gap": 0,
+          "children": [
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 0,
+              "children": [
+                {
+                  "type": "rectangle",
+                  "width": "fill_container",
+                  "height": 2,
+                  "fill": "#fff8f126",
+                  "id": "NaZoO"
+                },
+                {
+                  "type": "frame",
+                  "layout": "horizontal",
+                  "width": "fill_container",
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "padding": [
+                    20,
+                    0
+                  ],
+                  "height": 100,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Жим штанги лёжа",
+                      "fontFamily": "Golos Text",
+                      "fontSize": 38,
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "id": "JCrBC"
+                    },
+                    {
+                      "type": "text",
+                      "content": "65 × 6",
+                      "fontFamily": "Oswald",
+                      "fontSize": 52,
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "fontWeight": "bold",
+                      "id": "oiJVG"
+                    }
+                  ],
+                  "id": "AwQ1I"
+                }
+              ],
+              "id": "T9wpT"
+            },
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 0,
+              "children": [
+                {
+                  "type": "rectangle",
+                  "width": "fill_container",
+                  "height": 2,
+                  "fill": "#fff8f126",
+                  "id": "wDXv9"
+                },
+                {
+                  "type": "frame",
+                  "layout": "horizontal",
+                  "width": "fill_container",
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "padding": [
+                    20,
+                    0
+                  ],
+                  "height": 100,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Тяга верхнего блока",
+                      "fontFamily": "Golos Text",
+                      "fontSize": 38,
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "id": "CduyI"
+                    },
+                    {
+                      "type": "text",
+                      "content": "55 × 12",
+                      "fontFamily": "Oswald",
+                      "fontSize": 52,
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "fontWeight": "bold",
+                      "id": "uMgfx"
+                    }
+                  ],
+                  "id": "foX31"
+                }
+              ],
+              "id": "r9Qjy"
+            },
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 0,
+              "children": [
+                {
+                  "type": "rectangle",
+                  "width": "fill_container",
+                  "height": 2,
+                  "fill": "#fff8f126",
+                  "id": "D3EmE"
+                },
+                {
+                  "type": "frame",
+                  "layout": "horizontal",
+                  "width": "fill_container",
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "padding": [
+                    20,
+                    0
+                  ],
+                  "height": 100,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Подъём гантелей на бицепс",
+                      "fontFamily": "Golos Text",
+                      "fontSize": 38,
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "id": "JWu8x"
+                    },
+                    {
+                      "type": "text",
+                      "content": "2×14 × 12",
+                      "fontFamily": "Oswald",
+                      "fontSize": 52,
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "fontWeight": "bold",
+                      "id": "uxY3m"
+                    }
+                  ],
+                  "id": "glowm"
+                }
+              ],
+              "id": "M9HQ8"
+            },
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 0,
+              "children": [
+                {
+                  "type": "rectangle",
+                  "width": "fill_container",
+                  "height": 2,
+                  "fill": "#fff8f126",
+                  "id": "iymoh"
+                },
+                {
+                  "type": "frame",
+                  "layout": "horizontal",
+                  "width": "fill_container",
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "padding": [
+                    20,
+                    0
+                  ],
+                  "height": 100,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Разгибания рук на блоке",
+                      "fontFamily": "Golos Text",
+                      "fontSize": 38,
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "id": "z6fxe"
+                    },
+                    {
+                      "type": "text",
+                      "content": "25 × 15",
+                      "fontFamily": "Oswald",
+                      "fontSize": 52,
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "fontWeight": "bold",
+                      "id": "eDrlE"
+                    }
+                  ],
+                  "id": "gtCic"
+                }
+              ],
+              "id": "DgNpg"
+            }
+          ],
+          "id": "yBOWq"
+        }
+      ],
+      "id": "2XEdM"
+    },
+    {
+      "type": "frame",
+      "name": "Вариант B · протокол",
+      "x": 4750,
+      "y": 0,
+      "width": 1280,
+      "height": 1280,
+      "layout": "vertical",
+      "clip": true,
+      "fill": "#fff8f1",
+      "children": [
+        {
+          "type": "frame",
+          "layout": "vertical",
+          "width": "fill_container",
+          "padding": [
+            56,
+            64
+          ],
+          "gap": 20,
+          "fill": "#006eff",
+          "children": [
+            {
+              "type": "frame",
+              "layout": "horizontal",
+              "width": "fill_container",
+              "alignItems": "center",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "02.01.2027 · засчитана",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 32,
+                  "lineHeight": 1.2,
+                  "fill": "#FFFFFFCC",
+                  "id": "R22Ar"
+                },
+                {
+                  "type": "frame",
+                  "gap": 4,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "layout": "none",
+                      "width": 56,
+                      "height": 56,
+                      "children": [
+                        {
+                          "type": "path",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "width": 56,
+                          "height": 56,
+                          "viewBox": [
+                            0,
+                            0,
+                            56,
+                            56
+                          ],
+                          "geometry": "M16.1 8.4L52.5 29.866666666666667L16.1 51.333333333333336Z",
+                          "fill": "#006eff",
+                          "id": "G64Vl"
+                        },
+                        {
+                          "type": "path",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "width": 56,
+                          "height": 56,
+                          "viewBox": [
+                            0,
+                            0,
+                            56,
+                            56
+                          ],
+                          "geometry": "M12.366666666666667 4.666666666666667L48.766666666666666 26.133333333333333L12.366666666666667 47.6Z",
+                          "fill": "#FFFFFF",
+                          "id": "IpvU0"
+                        }
+                      ],
+                      "id": "K0O8C"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Спортбот",
+                      "fontFamily": "Golos Text",
+                      "fontSize": 32,
+                      "lineHeight": 1.2,
+                      "fill": "#FFFFFF",
+                      "fontWeight": "600",
+                      "id": "M2wJS"
+                    }
+                  ],
+                  "id": "ZBmOd"
+                }
+              ],
+              "id": "xV0SG"
+            },
+            {
+              "type": "text",
+              "content": "ДЕНЬ А",
+              "fontFamily": "Oswald",
+              "fontSize": 160,
+              "lineHeight": 1.15,
+              "fill": "#FFFFFF",
+              "fontWeight": "bold",
+              "id": "gRQYr"
+            }
+          ],
+          "id": "5Qa45"
+        },
+        {
+          "type": "frame",
+          "layout": "horizontal",
+          "width": "fill_container",
+          "alignItems": "center",
+          "justifyContent": "space_between",
+          "padding": [
+            36,
+            64
+          ],
+          "gap": 32,
+          "children": [
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "content": "6 307 кг",
+                  "fontFamily": "Oswald",
+                  "fontSize": 80,
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a",
+                  "fontWeight": "bold",
+                  "id": "I7u8w"
+                },
+                {
+                  "type": "text",
+                  "content": "поднято",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 30,
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a8C",
+                  "id": "4KXg8"
+                }
+              ],
+              "id": "3btOl"
+            },
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "content": "54 мин",
+                  "fontFamily": "Oswald",
+                  "fontSize": 80,
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a",
+                  "fontWeight": "bold",
+                  "id": "OSsTA"
+                },
+                {
+                  "type": "text",
+                  "content": "время",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 30,
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a8C",
+                  "id": "l49EG"
+                }
+              ],
+              "id": "LZ9j4"
+            },
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "content": "4",
+                  "fontFamily": "Oswald",
+                  "fontSize": 80,
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a",
+                  "fontWeight": "bold",
+                  "id": "x88XP"
+                },
+                {
+                  "type": "text",
+                  "content": "упражнения",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 30,
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a8C",
+                  "id": "C7Qo6"
+                }
+              ],
+              "id": "4xUGx"
+            }
+          ],
+          "id": "wDPVP"
+        },
+        {
+          "type": "frame",
+          "layout": "vertical",
+          "width": "fill_container",
+          "padding": [
+            0,
+            64,
+            40,
+            64
+          ],
+          "height": "fill_container",
+          "children": [
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "height": "fill_container",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "width": "fill_container",
+                  "height": 6,
+                  "fill": "#0a0a0a",
+                  "id": "D3rJi"
+                },
+                {
+                  "type": "frame",
+                  "layout": "horizontal",
+                  "width": "fill_container",
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "height": "fill_container",
+                  "gap": 28,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "1",
+                      "fontFamily": "Oswald",
+                      "fontSize": 48,
+                      "lineHeight": 1.2,
+                      "fill": "#006eff",
+                      "fontWeight": "bold",
+                      "textGrowth": "fixed-width",
+                      "width": 40,
+                      "id": "5FaqN"
+                    },
+                    {
+                      "type": "frame",
+                      "layout": "vertical",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Жим штанги лёжа",
+                          "fontFamily": "Golos Text",
+                          "fontSize": 38,
+                          "lineHeight": 1.2,
+                          "fill": "#0a0a0a",
+                          "id": "qIkNM"
+                        },
+                        {
+                          "type": "text",
+                          "content": "4 подхода",
+                          "fontFamily": "Golos Text",
+                          "fontSize": 28,
+                          "lineHeight": 1.2,
+                          "fill": "#0a0a0a8C",
+                          "id": "sxfC4"
+                        }
+                      ],
+                      "id": "EieMv"
+                    },
+                    {
+                      "type": "text",
+                      "content": "65 × 6",
+                      "fontFamily": "Oswald",
+                      "fontSize": 56,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "bold",
+                      "id": "SQvN1"
+                    }
+                  ],
+                  "id": "nIPAc"
+                }
+              ],
+              "id": "0SdYk"
+            },
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "height": "fill_container",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "width": "fill_container",
+                  "height": 2,
+                  "fill": "#0a0a0a1F",
+                  "id": "kq1PS"
+                },
+                {
+                  "type": "frame",
+                  "layout": "horizontal",
+                  "width": "fill_container",
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "height": "fill_container",
+                  "gap": 28,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "2",
+                      "fontFamily": "Oswald",
+                      "fontSize": 48,
+                      "lineHeight": 1.2,
+                      "fill": "#006eff",
+                      "fontWeight": "bold",
+                      "textGrowth": "fixed-width",
+                      "width": 40,
+                      "id": "rUONR"
+                    },
+                    {
+                      "type": "frame",
+                      "layout": "vertical",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Тяга верхнего блока",
+                          "fontFamily": "Golos Text",
+                          "fontSize": 38,
+                          "lineHeight": 1.2,
+                          "fill": "#0a0a0a",
+                          "id": "FI0Dh"
+                        },
+                        {
+                          "type": "text",
+                          "content": "4 подхода",
+                          "fontFamily": "Golos Text",
+                          "fontSize": 28,
+                          "lineHeight": 1.2,
+                          "fill": "#0a0a0a8C",
+                          "id": "pdSxH"
+                        }
+                      ],
+                      "id": "kIT26"
+                    },
+                    {
+                      "type": "text",
+                      "content": "55 × 12",
+                      "fontFamily": "Oswald",
+                      "fontSize": 56,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "bold",
+                      "id": "iwV0H"
+                    }
+                  ],
+                  "id": "HByfl"
+                }
+              ],
+              "id": "UiH42"
+            },
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "height": "fill_container",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "width": "fill_container",
+                  "height": 2,
+                  "fill": "#0a0a0a1F",
+                  "id": "cHVLg"
+                },
+                {
+                  "type": "frame",
+                  "layout": "horizontal",
+                  "width": "fill_container",
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "height": "fill_container",
+                  "gap": 28,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "3",
+                      "fontFamily": "Oswald",
+                      "fontSize": 48,
+                      "lineHeight": 1.2,
+                      "fill": "#006eff",
+                      "fontWeight": "bold",
+                      "textGrowth": "fixed-width",
+                      "width": 40,
+                      "id": "GYXh1"
+                    },
+                    {
+                      "type": "frame",
+                      "layout": "vertical",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Подъём гантелей на бицепс",
+                          "fontFamily": "Golos Text",
+                          "fontSize": 38,
+                          "lineHeight": 1.2,
+                          "fill": "#0a0a0a",
+                          "id": "YOZ3p"
+                        },
+                        {
+                          "type": "text",
+                          "content": "3 подхода · суперсет",
+                          "fontFamily": "Golos Text",
+                          "fontSize": 28,
+                          "lineHeight": 1.2,
+                          "fill": "#0a0a0a8C",
+                          "id": "6dFq2"
+                        }
+                      ],
+                      "id": "xMfHp"
+                    },
+                    {
+                      "type": "text",
+                      "content": "2×14 × 12",
+                      "fontFamily": "Oswald",
+                      "fontSize": 56,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "bold",
+                      "id": "mhun7"
+                    }
+                  ],
+                  "id": "jnoxR"
+                }
+              ],
+              "id": "9LUOu"
+            },
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "height": "fill_container",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "width": "fill_container",
+                  "height": 2,
+                  "fill": "#0a0a0a1F",
+                  "id": "lGqtE"
+                },
+                {
+                  "type": "frame",
+                  "layout": "horizontal",
+                  "width": "fill_container",
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "height": "fill_container",
+                  "gap": 28,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "4",
+                      "fontFamily": "Oswald",
+                      "fontSize": 48,
+                      "lineHeight": 1.2,
+                      "fill": "#006eff",
+                      "fontWeight": "bold",
+                      "textGrowth": "fixed-width",
+                      "width": 40,
+                      "id": "vIsFW"
+                    },
+                    {
+                      "type": "frame",
+                      "layout": "vertical",
+                      "width": "fill_container",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Разгибания рук на блоке",
+                          "fontFamily": "Golos Text",
+                          "fontSize": 38,
+                          "lineHeight": 1.2,
+                          "fill": "#0a0a0a",
+                          "id": "lKnh3"
+                        },
+                        {
+                          "type": "text",
+                          "content": "3 подхода · суперсет",
+                          "fontFamily": "Golos Text",
+                          "fontSize": 28,
+                          "lineHeight": 1.2,
+                          "fill": "#0a0a0a8C",
+                          "id": "BnUH2"
+                        }
+                      ],
+                      "id": "UA0El"
+                    },
+                    {
+                      "type": "text",
+                      "content": "25 × 15",
+                      "fontFamily": "Oswald",
+                      "fontSize": 56,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "bold",
+                      "id": "WmcNn"
+                    }
+                  ],
+                  "id": "rFrp5"
+                }
+              ],
+              "id": "bJ3ue"
+            }
+          ],
+          "id": "v5xvZ"
+        }
+      ],
+      "id": "i9dMe"
+    },
+    {
+      "type": "frame",
+      "name": "Вариант C · плитки",
+      "x": 6110,
+      "y": 0,
+      "width": 1280,
+      "height": 1280,
+      "layout": "vertical",
+      "clip": true,
+      "fill": "#fff8f1",
+      "padding": 24,
+      "gap": 16,
+      "children": [
+        {
+          "type": "frame",
+          "layout": "vertical",
+          "width": "fill_container",
+          "padding": 40,
+          "gap": 24,
+          "cornerRadius": 48,
+          "fill": "#0a0a0a",
+          "children": [
+            {
+              "type": "frame",
+              "layout": "horizontal",
+              "width": "fill_container",
+              "alignItems": "center",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Тренировка засчитана · 02.01.2027",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 32,
+                  "lineHeight": 1.2,
+                  "fill": "#fff8f1A6",
+                  "id": "Hg1IK"
+                },
+                {
+                  "type": "frame",
+                  "gap": 4,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "layout": "none",
+                      "width": 56,
+                      "height": 56,
+                      "children": [
+                        {
+                          "type": "path",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "width": 56,
+                          "height": 56,
+                          "viewBox": [
+                            0,
+                            0,
+                            56,
+                            56
+                          ],
+                          "geometry": "M16.1 8.4L52.5 29.866666666666667L16.1 51.333333333333336Z",
+                          "fill": "#006eff",
+                          "id": "vA15W"
+                        },
+                        {
+                          "type": "path",
+                          "layoutPosition": "absolute",
+                          "x": 0,
+                          "y": 0,
+                          "width": 56,
+                          "height": 56,
+                          "viewBox": [
+                            0,
+                            0,
+                            56,
+                            56
+                          ],
+                          "geometry": "M12.366666666666667 4.666666666666667L48.766666666666666 26.133333333333333L12.366666666666667 47.6Z",
+                          "fill": "#fff8f1",
+                          "id": "1GxLP"
+                        }
+                      ],
+                      "id": "nTrcB"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Спортбот",
+                      "fontFamily": "Golos Text",
+                      "fontSize": 32,
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1",
+                      "fontWeight": "600",
+                      "id": "imiw4"
+                    }
+                  ],
+                  "id": "p6oj7"
+                }
+              ],
+              "id": "cUsmK"
+            },
+            {
+              "type": "frame",
+              "layout": "horizontal",
+              "width": "fill_container",
+              "alignItems": "end",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "День А",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 88,
+                  "lineHeight": 1.2,
+                  "fill": "#fff8f1",
+                  "fontWeight": "600",
+                  "id": "D1xA5"
+                },
+                {
+                  "type": "frame",
+                  "layout": "vertical",
+                  "width": "fit_content",
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "6 307 кг",
+                      "fontFamily": "Oswald",
+                      "fontSize": 88,
+                      "lineHeight": 1.2,
+                      "fill": "#006eff",
+                      "fontWeight": "bold",
+                      "id": "01qlo"
+                    },
+                    {
+                      "type": "text",
+                      "content": "за 54 минуты",
+                      "fontFamily": "Golos Text",
+                      "fontSize": 32,
+                      "lineHeight": 1.2,
+                      "fill": "#fff8f1A6",
+                      "id": "4fgzZ"
+                    }
+                  ],
+                  "id": "87jla"
+                }
+              ],
+              "id": "8z3to"
+            }
+          ],
+          "id": "D7ep8"
+        },
+        {
+          "type": "frame",
+          "layout": "horizontal",
+          "width": "fill_container",
+          "alignItems": "center",
+          "justifyContent": "space_between",
+          "gap": 16,
+          "height": "fill_container",
+          "children": [
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "height": "fill_container",
+              "padding": 36,
+              "gap": 12,
+              "cornerRadius": 40,
+              "fill": "#fffdf9",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Жим штанги лёжа",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 36,
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "fontWeight": "600",
+                  "id": "7zRWM"
+                },
+                {
+                  "type": "frame",
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "65 × 6",
+                      "fontFamily": "Oswald",
+                      "fontSize": 80,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "bold",
+                      "id": "dtIIz"
+                    },
+                    {
+                      "type": "text",
+                      "content": "4 подхода",
+                      "fontFamily": "Golos Text",
+                      "fontSize": 28,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a8C",
+                      "id": "ZfDkI"
+                    }
+                  ],
+                  "id": "8iBgo"
+                }
+              ],
+              "id": "YuwRW"
+            },
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "height": "fill_container",
+              "padding": 36,
+              "gap": 12,
+              "cornerRadius": 40,
+              "fill": "#fffdf9",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Тяга верхнего блока",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 36,
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "fontWeight": "600",
+                  "id": "3wBsO"
+                },
+                {
+                  "type": "frame",
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "55 × 12",
+                      "fontFamily": "Oswald",
+                      "fontSize": 80,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "bold",
+                      "id": "1Qo4v"
+                    },
+                    {
+                      "type": "text",
+                      "content": "4 подхода",
+                      "fontFamily": "Golos Text",
+                      "fontSize": 28,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a8C",
+                      "id": "D3NjS"
+                    }
+                  ],
+                  "id": "tRn5X"
+                }
+              ],
+              "id": "0EgLm"
+            }
+          ],
+          "id": "kZoDY"
+        },
+        {
+          "type": "frame",
+          "layout": "horizontal",
+          "width": "fill_container",
+          "alignItems": "center",
+          "justifyContent": "space_between",
+          "gap": 16,
+          "height": "fill_container",
+          "children": [
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "height": "fill_container",
+              "padding": 36,
+              "gap": 12,
+              "cornerRadius": 40,
+              "fill": "#E3EEFF",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Подъём гантелей на бицепс",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 36,
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "fontWeight": "600",
+                  "id": "ueTt6"
+                },
+                {
+                  "type": "frame",
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "2×14 × 12",
+                      "fontFamily": "Oswald",
+                      "fontSize": 80,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "bold",
+                      "id": "WBMep"
+                    },
+                    {
+                      "type": "text",
+                      "content": "3 подхода · суперсет",
+                      "fontFamily": "Golos Text",
+                      "fontSize": 28,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a8C",
+                      "id": "cjoSj"
+                    }
+                  ],
+                  "id": "lgnXZ"
+                }
+              ],
+              "id": "XhsBr"
+            },
+            {
+              "type": "frame",
+              "layout": "vertical",
+              "width": "fill_container",
+              "height": "fill_container",
+              "padding": 36,
+              "gap": 12,
+              "cornerRadius": 40,
+              "fill": "#E3EEFF",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Разгибания рук на блоке",
+                  "fontFamily": "Golos Text",
+                  "fontSize": 36,
+                  "lineHeight": 1.2,
+                  "fill": "#0a0a0a",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "fontWeight": "600",
+                  "id": "dRSWc"
+                },
+                {
+                  "type": "frame",
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "25 × 15",
+                      "fontFamily": "Oswald",
+                      "fontSize": 80,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a",
+                      "fontWeight": "bold",
+                      "id": "0ZP8l"
+                    },
+                    {
+                      "type": "text",
+                      "content": "3 подхода · суперсет",
+                      "fontFamily": "Golos Text",
+                      "fontSize": 28,
+                      "lineHeight": 1.2,
+                      "fill": "#0a0a0a8C",
+                      "id": "4r814"
+                    }
+                  ],
+                  "id": "FE6uq"
+                }
+              ],
+              "id": "raVxM"
+            }
+          ],
+          "id": "Ht7iQ"
+        }
+      ],
+      "id": "0bhPX"
+    }
+  ]
+}
