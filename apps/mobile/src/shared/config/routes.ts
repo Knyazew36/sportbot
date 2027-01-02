@@ -48,6 +48,9 @@ export const ROUTES = {
   /** Интервальное голодание: таймер и история; настройка режима — отдельным экраном */
   FASTING: '/fasting',
   FASTING_SETUP: '/fasting/setup',
+  /** Вакуум живота: выбор позы и уровня, занятие — отдельным экраном поверх */
+  VACUUM: '/vacuum',
+  VACUUM_RUN: '/vacuum/run',
   ME: '/me',
   ME_SECTION: '/me-section/[section]',
   ME_DEVELOPER: '/me-developer',

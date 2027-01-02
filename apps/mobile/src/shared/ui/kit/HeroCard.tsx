@@ -74,14 +74,28 @@ export const HeroStats = ({ children, className }: { children: ReactNode; classN
   <View className={cn('flex-row items-stretch gap-2', className)}>{children}</View>
 );
 
-type HeroStatProps = { value: ReactNode; unit?: string; label: string; className?: string };
+type HeroStatProps = {
+  value: ReactNode;
+  unit?: string;
+  label: string;
+  /** Длинное слово вместо цифры: мелко и с переносом, а не ужатое в одну строку */
+  wrap?: boolean;
+  className?: string;
+};
 
 /** Одна цифра итога: крупно значение, под ним подпись */
-export const HeroStat = ({ value, unit, label, className }: HeroStatProps) => {
+export const HeroStat = ({ value, unit, label, wrap, className }: HeroStatProps) => {
   const { soft } = useHeroColors();
   return (
     <View className={cn('rounded-inner min-w-0 flex-1 justify-end gap-2 p-3', soft, className)}>
-      <Poster size="md" fit className="self-stretch">
+      <Poster
+        size={wrap ? 'xs' : 'md'}
+        fit={!wrap}
+        // Колонка узкая: при крупном системном шрифте слово рвалось бы посередине слога
+        maxFontSizeMultiplier={wrap ? 1.1 : undefined}
+        android_hyphenationFrequency={wrap ? 'normal' : undefined}
+        className="self-stretch"
+      >
         {value}
         {unit ? <Unit>{` ${unit}`}</Unit> : null}
       </Poster>

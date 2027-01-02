@@ -7,6 +7,7 @@ import { ScreenTitle } from '@/shared/ui/kit/ScreenTitle';
 import { SoftEmpty } from '@/shared/ui/kit/SoftEmpty';
 import { SoftQueryState } from '@/shared/ui/kit/SoftQueryState';
 import { FastingEntry } from '@/widgets/fasting/FastingEntry';
+import { VacuumEntry } from '@/widgets/vacuum/VacuumEntry';
 
 import { ActiveProgram } from './components/ActiveProgram';
 import { CatalogPicks } from './components/CatalogPicks';
@@ -54,6 +55,7 @@ const ProgramsPage = () => {
       </SoftQueryState>
       {/* В самом низу: к программам не относится, но режим питания ищут рядом с ними */}
       <FastingEntry title="Интервальное голодание" />
+      <VacuumEntry title="Вакуум живота" />
     </Screen>
   );
 };

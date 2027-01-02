@@ -5,6 +5,7 @@ export const TABS = [
   { value: 'muscles', label: 'Мышцы' },
   { value: 'attendance', label: 'Посещения' },
   { value: 'fasting', label: 'Голодание' },
+  { value: 'vacuum', label: 'Вакуум' },
 ] as const;
 
 type Tab = (typeof TABS)[number]['value'];

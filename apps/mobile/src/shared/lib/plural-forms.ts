@@ -11,3 +11,6 @@ export const STRETCH_FORMS: PluralForms = ['растяжка', 'растяжки
 
 /** После «из»: «из 1 упражнения», «из 5 упражнений» */
 export const EXERCISE_OF_FORMS: PluralForms = ['упражнения', 'упражнений', 'упражнений'];
+
+/** После «из»: «из 1 подхода», «из 4 подходов» */
+export const SET_OF_FORMS: PluralForms = ['подхода', 'подходов', 'подходов'];
