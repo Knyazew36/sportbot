@@ -45,6 +45,8 @@ export const miniappRoutes: AppRoute[] = [
   { path: ROUTES.STATS_DAY, lazy: () => import('@/pages/stats-day/StatsDayPage') },
   { path: ROUTES.FASTING, lazy: () => import('@/pages/fasting/FastingPage') },
   { path: ROUTES.FASTING_SETUP, lazy: () => import('@/pages/fasting-setup/FastingSetupPage') },
+  { path: ROUTES.VACUUM, lazy: () => import('@/pages/vacuum/VacuumPage') },
+  { path: ROUTES.VACUUM_RUN, lazy: () => import('@/pages/vacuum-run/VacuumRunPage') },
   { path: ROUTES.ME, Component: MePage },
   { path: ROUTES.ME_SECTION, lazy: () => import('@/pages/me-section/MeSectionPage') },
   { path: ROUTES.ME_EMAIL, lazy: () => import('@/pages/me-email/MeEmailPage') },

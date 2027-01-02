@@ -1,0 +1,4557 @@
+{
+  "version": "2.25",
+  "variables": {
+    "paper": {
+      "type": "color",
+      "value": "#FFF8F1"
+    },
+    "sheet": {
+      "type": "color",
+      "value": "#FFFDF9"
+    },
+    "ink": {
+      "type": "color",
+      "value": "#0A0A0A"
+    },
+    "ink-6": {
+      "type": "color",
+      "value": "#0A0A0A0F"
+    },
+    "ink-8": {
+      "type": "color",
+      "value": "#0A0A0A14"
+    },
+    "ink-55": {
+      "type": "color",
+      "value": "#0A0A0A8C"
+    },
+    "ink-70": {
+      "type": "color",
+      "value": "#0A0A0AB3"
+    },
+    "blue": {
+      "type": "color",
+      "value": "#006EFF"
+    },
+    "on-blue-70": {
+      "type": "color",
+      "value": "#FFF8F1D9"
+    },
+    "on-blue-15": {
+      "type": "color",
+      "value": "#FFF8F126"
+    },
+    "voltage": {
+      "type": "color",
+      "value": "#FFF100"
+    },
+    "rest": {
+      "type": "color",
+      "value": "#FFDCAE"
+    },
+    "rest-ink": {
+      "type": "color",
+      "value": "#B86A00"
+    },
+    "radius-tile": {
+      "type": "number",
+      "value": 22
+    },
+    "radius-hero": {
+      "type": "number",
+      "value": 32
+    },
+    "radius-key": {
+      "type": "number",
+      "value": 22
+    },
+    "radius-key-cap": {
+      "type": "number",
+      "value": 16
+    },
+    "radius-pill": {
+      "type": "number",
+      "value": 60
+    },
+    "font-sans": {
+      "type": "string",
+      "value": "Golos Text"
+    },
+    "font-display": {
+      "type": "string",
+      "value": "Oswald"
+    }
+  },
+  "children": [
+    {
+      "type": "frame",
+      "name": "1 · Вакуум — страница (весь скролл)",
+      "children": [
+        {
+          "type": "frame",
+          "name": "Top bar",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Round button",
+              "children": [
+                {
+                  "type": "icon",
+                  "library": "lucide",
+                  "icon": "arrow-left",
+                  "width": 18,
+                  "height": 18,
+                  "fill": "$ink",
+                  "id": "VUWn1"
+                }
+              ],
+              "width": 44,
+              "height": 44,
+              "cornerRadius": "$radius-pill",
+              "fill": "$ink-6",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "id": "fkdgF"
+            },
+            {
+              "type": "frame",
+              "name": "Titles",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Вакуум живота",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 18,
+                  "fill": "$ink",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "10FlI"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 2,
+              "id": "MAaFe"
+            }
+          ],
+          "width": "fill_container",
+          "padding": [
+            6,
+            12
+          ],
+          "gap": 12,
+          "alignItems": "center",
+          "id": "GnFjn"
+        },
+        {
+          "type": "frame",
+          "name": "Content",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Hero",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Value",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Предложенный уровень",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 14,
+                      "fill": "$on-blue-70",
+                      "lineHeight": 1.3,
+                      "id": "APRbT"
+                    },
+                    {
+                      "type": "text",
+                      "content": "УРОВЕНЬ 2",
+                      "fontFamily": "$font-display",
+                      "fontSize": 44,
+                      "fontWeight": "bold",
+                      "fill": "$paper",
+                      "lineHeight": 1.1,
+                      "id": "RSMYt"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "gap": 4,
+                  "id": "m1Avw"
+                },
+                {
+                  "type": "frame",
+                  "name": "Stats",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "HeroStat подхода",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "4",
+                          "fontFamily": "$font-display",
+                          "fontSize": 24,
+                          "fontWeight": "bold",
+                          "fill": "$paper",
+                          "lineHeight": 1.1,
+                          "id": "4ciiK"
+                        },
+                        {
+                          "type": "text",
+                          "content": "подхода",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 12,
+                          "fill": "$on-blue-70",
+                          "lineHeight": 1.3,
+                          "id": "RzvFy"
+                        }
+                      ],
+                      "layout": "vertical",
+                      "width": "fill_container",
+                      "padding": 12,
+                      "gap": 4,
+                      "cornerRadius": 18,
+                      "fill": "$on-blue-15",
+                      "id": "R9b5H"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "HeroStat удержание",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "10 с",
+                          "fontFamily": "$font-display",
+                          "fontSize": 24,
+                          "fontWeight": "bold",
+                          "fill": "$paper",
+                          "lineHeight": 1.1,
+                          "id": "TeXpG"
+                        },
+                        {
+                          "type": "text",
+                          "content": "удержание",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 12,
+                          "fill": "$on-blue-70",
+                          "lineHeight": 1.3,
+                          "id": "bhFoS"
+                        }
+                      ],
+                      "layout": "vertical",
+                      "width": "fill_container",
+                      "padding": 12,
+                      "gap": 4,
+                      "cornerRadius": 18,
+                      "fill": "$on-blue-15",
+                      "id": "fwc8n"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "HeroStat поза",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "лёжа",
+                          "fontFamily": "$font-display",
+                          "fontSize": 24,
+                          "fontWeight": "bold",
+                          "fill": "$paper",
+                          "lineHeight": 1.1,
+                          "id": "0xoie"
+                        },
+                        {
+                          "type": "text",
+                          "content": "поза",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 12,
+                          "fill": "$on-blue-70",
+                          "lineHeight": 1.3,
+                          "id": "FOAUX"
+                        }
+                      ],
+                      "layout": "vertical",
+                      "width": "fill_container",
+                      "padding": 12,
+                      "gap": 4,
+                      "cornerRadius": 18,
+                      "fill": "$on-blue-15",
+                      "id": "mxURv"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "gap": 8,
+                  "id": "uZYQI"
+                },
+                {
+                  "type": "frame",
+                  "name": "Progress",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Days",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "name": "Day 1",
+                          "width": "fill_container",
+                          "height": 6,
+                          "cornerRadius": 4,
+                          "fill": "$paper",
+                          "id": "5o4l4"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Day 2",
+                          "width": "fill_container",
+                          "height": 6,
+                          "cornerRadius": 4,
+                          "fill": "$paper",
+                          "id": "Z6Jig"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Day 3",
+                          "width": "fill_container",
+                          "height": 6,
+                          "cornerRadius": 4,
+                          "fill": "$paper",
+                          "id": "PMnmt"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Day 4",
+                          "width": "fill_container",
+                          "height": 6,
+                          "cornerRadius": 4,
+                          "fill": "$on-blue-15",
+                          "id": "dCadK"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Day 5",
+                          "width": "fill_container",
+                          "height": 6,
+                          "cornerRadius": 4,
+                          "fill": "$on-blue-15",
+                          "id": "XvnMS"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Day 6",
+                          "width": "fill_container",
+                          "height": 6,
+                          "cornerRadius": 4,
+                          "fill": "$on-blue-15",
+                          "id": "7SXPX"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "gap": 4,
+                      "id": "IOnYj"
+                    },
+                    {
+                      "type": "text",
+                      "content": "3 из 6 успешных дней до уровня 3",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 13,
+                      "fill": "$on-blue-70",
+                      "lineHeight": 1.3,
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "id": "AG2aE"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "id": "whH8g"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "padding": 20,
+              "gap": 16,
+              "cornerRadius": "$radius-hero",
+              "fill": "$blue",
+              "id": "Giyh7"
+            },
+            {
+              "type": "frame",
+              "name": "Levels",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Section head",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Уровень",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 20,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "bold",
+                      "id": "76jwr"
+                    },
+                    {
+                      "type": "text",
+                      "content": "можно выбрать другой",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 13,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "jZmPY"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    0,
+                    8
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "end",
+                  "id": "PyQwA"
+                },
+                {
+                  "type": "frame",
+                  "name": "Pills",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Level 1",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "1",
+                          "fontFamily": "$font-display",
+                          "fontSize": 18,
+                          "fontWeight": "bold",
+                          "fill": "$ink-70",
+                          "lineHeight": 1.1,
+                          "id": "72xED"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "height": 44,
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "fill": "$ink-6",
+                      "id": "1I43N"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Level 2",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "2",
+                          "fontFamily": "$font-display",
+                          "fontSize": 18,
+                          "fontWeight": "bold",
+                          "fill": "$paper",
+                          "lineHeight": 1.1,
+                          "id": "oePML"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "height": 44,
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "fill": "$ink",
+                      "id": "vwdTY"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Level 3",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "3",
+                          "fontFamily": "$font-display",
+                          "fontSize": 18,
+                          "fontWeight": "bold",
+                          "fill": "$ink-70",
+                          "lineHeight": 1.1,
+                          "id": "t7b5K"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "height": 44,
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "fill": "$ink-6",
+                      "id": "cB5AH"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Level 4",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "4",
+                          "fontFamily": "$font-display",
+                          "fontSize": 18,
+                          "fontWeight": "bold",
+                          "fill": "$ink-70",
+                          "lineHeight": 1.1,
+                          "id": "aSRa0"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "height": 44,
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "fill": "$ink-6",
+                      "id": "sJr1i"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Level 5",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "5",
+                          "fontFamily": "$font-display",
+                          "fontSize": 18,
+                          "fontWeight": "bold",
+                          "fill": "$ink-70",
+                          "lineHeight": 1.1,
+                          "id": "NLGcA"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "height": 44,
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "fill": "$ink-6",
+                      "id": "ybGgg"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Level 6",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "6",
+                          "fontFamily": "$font-display",
+                          "fontSize": 18,
+                          "fontWeight": "bold",
+                          "fill": "$ink-70",
+                          "lineHeight": 1.1,
+                          "id": "PJLun"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "height": 44,
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "fill": "$ink-6",
+                      "id": "rOM0P"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "gap": 6,
+                  "id": "HSqoO"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 10,
+              "id": "o3pP6"
+            },
+            {
+              "type": "frame",
+              "name": "Warning",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Title row",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Sign",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "library": "lucide",
+                          "icon": "triangle-alert",
+                          "width": 16,
+                          "height": 16,
+                          "fill": "$voltage",
+                          "id": "LTSGT"
+                        }
+                      ],
+                      "width": 28,
+                      "height": 28,
+                      "cornerRadius": "$radius-pill",
+                      "fill": "#0A0A0A",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "id": "Vtb5x"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Кому вакуум нельзя",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 15,
+                      "fill": "$paper",
+                      "lineHeight": 1.3,
+                      "fontWeight": "bold",
+                      "id": "7BTmD"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "id": "ZXps9"
+                },
+                {
+                  "type": "text",
+                  "content": "Беременность, менструация и 4–5 дней после неё; болезни ЖКТ, органов брюшной полости и малого таза, недавние операции на них; высокое неконтролируемое давление и болезни сердца (в том числе АВ-блокада); тромбоз, глаукома; инфекции и острые воспаления; злокачественные образования, миома, внутриматочная спираль, грыжа.",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 13,
+                  "fill": "$paper",
+                  "lineHeight": 1.5,
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "id": "6uOm8"
+                },
+                {
+                  "type": "text",
+                  "content": "При боли, головокружении или тошноте — прекрати.",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 13,
+                  "fill": "$paper",
+                  "lineHeight": 1.3,
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "fontWeight": "600",
+                  "id": "vx3Lu"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "padding": 16,
+              "gap": 10,
+              "cornerRadius": "$radius-tile",
+              "fill": "$ink",
+              "id": "NOv4L"
+            },
+            {
+              "type": "frame",
+              "name": "How",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Section head",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Как делать",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 20,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "bold",
+                      "id": "Rr5td"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    0,
+                    8
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "end",
+                  "id": "qNOlC"
+                },
+                {
+                  "type": "text",
+                  "content": "Натощак или через 2–3 часа после еды",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 13,
+                  "fill": "$ink-55",
+                  "lineHeight": 1.3,
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "id": "JxwFb"
+                },
+                {
+                  "type": "frame",
+                  "name": "Steps",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Step 1",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Num",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "1",
+                              "fontFamily": "$font-display",
+                              "fontSize": 14,
+                              "fontWeight": "bold",
+                              "fill": "$ink",
+                              "lineHeight": 1.1,
+                              "id": "vLMc7"
+                            }
+                          ],
+                          "width": 28,
+                          "height": 28,
+                          "cornerRadius": "$radius-pill",
+                          "fill": "$ink-6",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "id": "lrM7e"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Texts",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "Полный выдох",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "fontWeight": "500",
+                              "id": "xNheL"
+                            },
+                            {
+                              "type": "text",
+                              "content": "Выдохни весь воздух из лёгких.",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.45,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "vATVS"
+                            }
+                          ],
+                          "layout": "vertical",
+                          "width": "fill_container",
+                          "gap": 4,
+                          "id": "CVdMr"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "gap": 12,
+                      "id": "aqgFz"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Step 2",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Num",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "2",
+                              "fontFamily": "$font-display",
+                              "fontSize": 14,
+                              "fontWeight": "bold",
+                              "fill": "$ink",
+                              "lineHeight": 1.1,
+                              "id": "DUc9h"
+                            }
+                          ],
+                          "width": 28,
+                          "height": 28,
+                          "cornerRadius": "$radius-pill",
+                          "fill": "$ink-6",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "id": "Fsnkg"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Texts",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "Втяни живот",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "fontWeight": "500",
+                              "id": "4vm86"
+                            },
+                            {
+                              "type": "text",
+                              "content": "Внутрь и немного вверх, к рёбрам.",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.45,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "Gl8vy"
+                            }
+                          ],
+                          "layout": "vertical",
+                          "width": "fill_container",
+                          "gap": 4,
+                          "id": "wZesG"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "gap": 12,
+                      "id": "WJbIT"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Step 3",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Num",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "3",
+                              "fontFamily": "$font-display",
+                              "fontSize": 14,
+                              "fontWeight": "bold",
+                              "fill": "$ink",
+                              "lineHeight": 1.1,
+                              "id": "qZQNL"
+                            }
+                          ],
+                          "width": 28,
+                          "height": 28,
+                          "cornerRadius": "$radius-pill",
+                          "fill": "$ink-6",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "id": "oQ4y1"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Texts",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "Держи и дыши",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "fontWeight": "500",
+                              "id": "MGFc7"
+                            },
+                            {
+                              "type": "text",
+                              "content": "Не задерживай дыхание: мелкие спокойные вдохи.",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.45,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "PGIz3"
+                            }
+                          ],
+                          "layout": "vertical",
+                          "width": "fill_container",
+                          "gap": 4,
+                          "id": "bK42h"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "gap": 12,
+                      "id": "ki3DX"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Step 4",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Num",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "4",
+                              "fontFamily": "$font-display",
+                              "fontSize": 14,
+                              "fontWeight": "bold",
+                              "fill": "$ink",
+                              "lineHeight": 1.1,
+                              "id": "Z4LX1"
+                            }
+                          ],
+                          "width": 28,
+                          "height": 28,
+                          "cornerRadius": "$radius-pill",
+                          "fill": "$ink-6",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "id": "LVw1v"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Texts",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "Расслабься",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "fontWeight": "500",
+                              "id": "yM4zN"
+                            },
+                            {
+                              "type": "text",
+                              "content": "Отдохни 60 секунд перед следующим подходом.",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.45,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "66SPp"
+                            }
+                          ],
+                          "layout": "vertical",
+                          "width": "fill_container",
+                          "gap": 4,
+                          "id": "C9jUr"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "gap": 12,
+                      "id": "sF7S1"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "cornerRadius": "$radius-tile",
+                  "fill": "$sheet",
+                  "id": "RoNcp"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 10,
+              "id": "l8rnj"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "padding": [
+            8,
+            12,
+            24,
+            12
+          ],
+          "gap": 20,
+          "id": "dIL9R"
+        },
+        {
+          "type": "frame",
+          "name": "Sticky footer",
+          "children": [
+            {
+              "type": "frame",
+              "name": "KeyButton",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Key cap",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "play",
+                      "width": 20,
+                      "height": 20,
+                      "fill": "$blue",
+                      "id": "kvWRJ"
+                    }
+                  ],
+                  "width": 48,
+                  "height": 48,
+                  "cornerRadius": "$radius-key-cap",
+                  "fill": "#0A0A0A",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "id": "HIZG8"
+                },
+                {
+                  "type": "text",
+                  "content": "Начать",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 18,
+                  "fill": "$paper",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "iVYSC"
+                }
+              ],
+              "width": "fill_container",
+              "height": 64,
+              "padding": [
+                0,
+                20,
+                0,
+                8
+              ],
+              "gap": 12,
+              "alignItems": "center",
+              "cornerRadius": "$radius-key",
+              "fill": "$blue",
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0A0A0A",
+                "offset": {
+                  "x": 0,
+                  "y": 6
+                },
+                "blur": 0,
+                "spread": 0
+              },
+              "id": "BZlQz"
+            }
+          ],
+          "width": "fill_container",
+          "padding": [
+            12,
+            12,
+            30,
+            12
+          ],
+          "id": "2eSHx"
+        }
+      ],
+      "layout": "vertical",
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": "fit_content",
+      "fill": "$paper",
+      "clip": true,
+      "id": "i1TQU"
+    },
+    {
+      "type": "frame",
+      "name": "2 · Занятие — подготовка",
+      "children": [
+        {
+          "type": "frame",
+          "name": "Top bar",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Round button",
+              "children": [
+                {
+                  "type": "icon",
+                  "library": "lucide",
+                  "icon": "arrow-left",
+                  "width": 18,
+                  "height": 18,
+                  "fill": "$ink",
+                  "id": "GgnFQ"
+                }
+              ],
+              "width": 44,
+              "height": 44,
+              "cornerRadius": "$radius-pill",
+              "fill": "$ink-6",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "id": "B8voD"
+            },
+            {
+              "type": "frame",
+              "name": "Titles",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Уровень 2",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 18,
+                  "fill": "$ink",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "zKFRU"
+                },
+                {
+                  "type": "text",
+                  "content": "Подход 1 из 4 · лёжа",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 13,
+                  "fill": "$ink-55",
+                  "lineHeight": 1.3,
+                  "id": "pooSN"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 2,
+              "id": "KhyGx"
+            },
+            {
+              "type": "frame",
+              "name": "Finish",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Закончить",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 14,
+                  "fill": "$ink",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "nXmaO"
+                }
+              ],
+              "height": 40,
+              "padding": [
+                0,
+                16
+              ],
+              "cornerRadius": "$radius-pill",
+              "fill": "$ink-6",
+              "alignItems": "center",
+              "id": "1N7jE"
+            }
+          ],
+          "width": "fill_container",
+          "padding": [
+            6,
+            12
+          ],
+          "gap": 12,
+          "alignItems": "center",
+          "id": "6MNNG"
+        },
+        {
+          "type": "frame",
+          "name": "Sets",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Bars",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "name": "Set 1",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$ink-55",
+                  "id": "9u8K4"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Set 2",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$ink-8",
+                  "id": "WClF0"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Set 3",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$ink-8",
+                  "id": "YiAzH"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Set 4",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$ink-8",
+                  "id": "0iLDb"
+                }
+              ],
+              "width": "fill_container",
+              "gap": 4,
+              "id": "Me3oJ"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "padding": [
+            4,
+            20
+          ],
+          "id": "xJyDr"
+        },
+        {
+          "type": "frame",
+          "name": "Body",
+          "children": [
+            {
+              "type": "text",
+              "content": "ВДОХ — ПОЛНЫЙ ВЫДОХ",
+              "fontFamily": "$font-display",
+              "fontSize": 30,
+              "fontWeight": "bold",
+              "fill": "$ink",
+              "lineHeight": 1.1,
+              "textAlign": "center",
+              "id": "sX71H"
+            },
+            {
+              "type": "frame",
+              "name": "Ring",
+              "children": [
+                {
+                  "type": "ellipse",
+                  "name": "Track",
+                  "x": 0,
+                  "y": 0,
+                  "width": 280,
+                  "height": 280,
+                  "innerRadius": 0.93,
+                  "fill": "$ink-8",
+                  "startAngle": 90,
+                  "sweepAngle": 360,
+                  "id": "cfbRL"
+                },
+                {
+                  "type": "ellipse",
+                  "name": "Arc",
+                  "x": 0,
+                  "y": 0,
+                  "width": 280,
+                  "height": 280,
+                  "innerRadius": 0.93,
+                  "fill": "$ink",
+                  "startAngle": -90,
+                  "sweepAngle": 216,
+                  "id": "Hj0sT"
+                },
+                {
+                  "type": "frame",
+                  "name": "Center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "3",
+                      "fontFamily": "$font-display",
+                      "fontSize": 104,
+                      "fontWeight": "bold",
+                      "fill": "$ink",
+                      "lineHeight": 1.1,
+                      "id": "wqJqQ"
+                    },
+                    {
+                      "type": "text",
+                      "content": "секунды",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 15,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "rCrFS"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "x": 20,
+                  "y": 62,
+                  "width": 240,
+                  "gap": 4,
+                  "alignItems": "center",
+                  "id": "OCfat"
+                }
+              ],
+              "width": 280,
+              "height": 280,
+              "layout": "none",
+              "id": "sIIDN"
+            },
+            {
+              "type": "text",
+              "content": "Ляг на спину, согни колени. Выдохни весь воздух и приготовься втянуть живот.",
+              "fontFamily": "$font-sans",
+              "fontSize": 16,
+              "fill": "$ink-70",
+              "lineHeight": 1.45,
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "textAlign": "center",
+              "id": "3cKNV"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "height": "fill_container",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "gap": 28,
+          "padding": [
+            0,
+            24
+          ],
+          "id": "Tphgq"
+        },
+        {
+          "type": "frame",
+          "name": "Footer",
+          "children": [],
+          "layout": "vertical",
+          "width": "fill_container",
+          "height": 106,
+          "padding": [
+            12,
+            12,
+            30,
+            12
+          ],
+          "id": "lkSKT"
+        }
+      ],
+      "layout": "vertical",
+      "x": 430,
+      "y": 0,
+      "width": 390,
+      "height": 844,
+      "fill": "$paper",
+      "clip": true,
+      "id": "1sYA8"
+    },
+    {
+      "type": "frame",
+      "name": "3 · Занятие — удержание",
+      "children": [
+        {
+          "type": "frame",
+          "name": "Top bar",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Round button",
+              "children": [
+                {
+                  "type": "icon",
+                  "library": "lucide",
+                  "icon": "arrow-left",
+                  "width": 18,
+                  "height": 18,
+                  "fill": "$ink",
+                  "id": "BOoeD"
+                }
+              ],
+              "width": 44,
+              "height": 44,
+              "cornerRadius": "$radius-pill",
+              "fill": "$ink-6",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "id": "iNeVi"
+            },
+            {
+              "type": "frame",
+              "name": "Titles",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Уровень 2",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 18,
+                  "fill": "$ink",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "SO5Tc"
+                },
+                {
+                  "type": "text",
+                  "content": "Подход 2 из 4 · лёжа",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 13,
+                  "fill": "$ink-55",
+                  "lineHeight": 1.3,
+                  "id": "7KnkU"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 2,
+              "id": "m83jn"
+            },
+            {
+              "type": "frame",
+              "name": "Finish",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Закончить",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 14,
+                  "fill": "$ink",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "CCESS"
+                }
+              ],
+              "height": 40,
+              "padding": [
+                0,
+                16
+              ],
+              "cornerRadius": "$radius-pill",
+              "fill": "$ink-6",
+              "alignItems": "center",
+              "id": "poNtm"
+            }
+          ],
+          "width": "fill_container",
+          "padding": [
+            6,
+            12
+          ],
+          "gap": 12,
+          "alignItems": "center",
+          "id": "n0NRq"
+        },
+        {
+          "type": "frame",
+          "name": "Sets",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Bars",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "name": "Set 1",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$blue",
+                  "id": "DSzC2"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Set 2",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$ink-55",
+                  "id": "8j9Dk"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Set 3",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$ink-8",
+                  "id": "KA6S7"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Set 4",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$ink-8",
+                  "id": "HKTiK"
+                }
+              ],
+              "width": "fill_container",
+              "gap": 4,
+              "id": "DnIWE"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "padding": [
+            4,
+            20
+          ],
+          "id": "2fcYQ"
+        },
+        {
+          "type": "frame",
+          "name": "Body",
+          "children": [
+            {
+              "type": "text",
+              "content": "ДЕРЖИ",
+              "fontFamily": "$font-display",
+              "fontSize": 30,
+              "fontWeight": "bold",
+              "fill": "$blue",
+              "lineHeight": 1.1,
+              "textAlign": "center",
+              "id": "qeF8q"
+            },
+            {
+              "type": "frame",
+              "name": "Ring",
+              "children": [
+                {
+                  "type": "ellipse",
+                  "name": "Track",
+                  "x": 0,
+                  "y": 0,
+                  "width": 280,
+                  "height": 280,
+                  "innerRadius": 0.93,
+                  "fill": "$ink-8",
+                  "startAngle": 90,
+                  "sweepAngle": 360,
+                  "id": "36SE6"
+                },
+                {
+                  "type": "ellipse",
+                  "name": "Arc",
+                  "x": 0,
+                  "y": 0,
+                  "width": 280,
+                  "height": 280,
+                  "innerRadius": 0.93,
+                  "fill": "$blue",
+                  "startAngle": -90,
+                  "sweepAngle": 251.99999999999997,
+                  "id": "cfwRq"
+                },
+                {
+                  "type": "frame",
+                  "name": "Center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "7",
+                      "fontFamily": "$font-display",
+                      "fontSize": 104,
+                      "fontWeight": "bold",
+                      "fill": "$ink",
+                      "lineHeight": 1.1,
+                      "id": "GXefE"
+                    },
+                    {
+                      "type": "text",
+                      "content": "из 10 секунд",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 15,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "rE0HD"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "x": 20,
+                  "y": 62,
+                  "width": 240,
+                  "gap": 4,
+                  "alignItems": "center",
+                  "id": "g4EJM"
+                }
+              ],
+              "width": 280,
+              "height": 280,
+              "layout": "none",
+              "id": "4j5fU"
+            },
+            {
+              "type": "text",
+              "content": "Живот внутрь и вверх. Дыши мелко и спокойно, дыхание не задерживай.",
+              "fontFamily": "$font-sans",
+              "fontSize": 16,
+              "fill": "$ink-70",
+              "lineHeight": 1.45,
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "textAlign": "center",
+              "id": "6uLNG"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "height": "fill_container",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "gap": 28,
+          "padding": [
+            0,
+            24
+          ],
+          "id": "fuxsb"
+        },
+        {
+          "type": "frame",
+          "name": "Footer",
+          "children": [
+            {
+              "type": "frame",
+              "name": "KeyButton",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Key cap",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "hand",
+                      "width": 20,
+                      "height": 20,
+                      "fill": "$ink",
+                      "id": "tpt2Z"
+                    }
+                  ],
+                  "width": 48,
+                  "height": 48,
+                  "cornerRadius": "$radius-key-cap",
+                  "fill": "$paper",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "id": "aQBks"
+                },
+                {
+                  "type": "text",
+                  "content": "Отпустил",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 18,
+                  "fill": "$paper",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "JBER4"
+                }
+              ],
+              "width": "fill_container",
+              "height": 64,
+              "padding": [
+                0,
+                20,
+                0,
+                8
+              ],
+              "gap": 12,
+              "alignItems": "center",
+              "cornerRadius": "$radius-key",
+              "fill": "$ink",
+              "id": "8XRjl"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "height": 106,
+          "padding": [
+            12,
+            12,
+            30,
+            12
+          ],
+          "id": "0IL7G"
+        }
+      ],
+      "layout": "vertical",
+      "x": 860,
+      "y": 0,
+      "width": 390,
+      "height": 844,
+      "fill": "$paper",
+      "clip": true,
+      "id": "snFAI"
+    },
+    {
+      "type": "frame",
+      "name": "4 · Занятие — отдых",
+      "children": [
+        {
+          "type": "frame",
+          "name": "Top bar",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Round button",
+              "children": [
+                {
+                  "type": "icon",
+                  "library": "lucide",
+                  "icon": "arrow-left",
+                  "width": 18,
+                  "height": 18,
+                  "fill": "$ink",
+                  "id": "Lf1Vj"
+                }
+              ],
+              "width": 44,
+              "height": 44,
+              "cornerRadius": "$radius-pill",
+              "fill": "$ink-6",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "id": "WXowK"
+            },
+            {
+              "type": "frame",
+              "name": "Titles",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Уровень 2",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 18,
+                  "fill": "$ink",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "AaIgp"
+                },
+                {
+                  "type": "text",
+                  "content": "Дальше подход 3 из 4",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 13,
+                  "fill": "$ink-55",
+                  "lineHeight": 1.3,
+                  "id": "Q7c7N"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 2,
+              "id": "s5p3M"
+            },
+            {
+              "type": "frame",
+              "name": "Finish",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Закончить",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 14,
+                  "fill": "$ink",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "HsU7Z"
+                }
+              ],
+              "height": 40,
+              "padding": [
+                0,
+                16
+              ],
+              "cornerRadius": "$radius-pill",
+              "fill": "$ink-6",
+              "alignItems": "center",
+              "id": "5bxfR"
+            }
+          ],
+          "width": "fill_container",
+          "padding": [
+            6,
+            12
+          ],
+          "gap": 12,
+          "alignItems": "center",
+          "id": "v51Mx"
+        },
+        {
+          "type": "frame",
+          "name": "Sets",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Bars",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "name": "Set 1",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$blue",
+                  "id": "YCIj1"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Set 2",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$blue",
+                  "id": "pmfQ1"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Set 3",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$ink-55",
+                  "id": "VGf30"
+                },
+                {
+                  "type": "rectangle",
+                  "name": "Set 4",
+                  "width": "fill_container",
+                  "height": 6,
+                  "cornerRadius": 4,
+                  "fill": "$ink-8",
+                  "id": "vZUlT"
+                }
+              ],
+              "width": "fill_container",
+              "gap": 4,
+              "id": "HV1Ba"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "padding": [
+            4,
+            20
+          ],
+          "id": "Jfu7h"
+        },
+        {
+          "type": "frame",
+          "name": "Body",
+          "children": [
+            {
+              "type": "text",
+              "content": "ОТДЫХ",
+              "fontFamily": "$font-display",
+              "fontSize": 30,
+              "fontWeight": "bold",
+              "fill": "$rest-ink",
+              "lineHeight": 1.1,
+              "textAlign": "center",
+              "id": "KVx5T"
+            },
+            {
+              "type": "frame",
+              "name": "Ring",
+              "children": [
+                {
+                  "type": "ellipse",
+                  "name": "Track",
+                  "x": 0,
+                  "y": 0,
+                  "width": 280,
+                  "height": 280,
+                  "innerRadius": 0.93,
+                  "fill": "$ink-8",
+                  "startAngle": 90,
+                  "sweepAngle": 360,
+                  "id": "RjbnR"
+                },
+                {
+                  "type": "ellipse",
+                  "name": "Arc",
+                  "x": 0,
+                  "y": 0,
+                  "width": 280,
+                  "height": 280,
+                  "innerRadius": 0.93,
+                  "fill": "$rest-ink",
+                  "startAngle": -90,
+                  "sweepAngle": 259.2,
+                  "id": "bBmrB"
+                },
+                {
+                  "type": "frame",
+                  "name": "Center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "43",
+                      "fontFamily": "$font-display",
+                      "fontSize": 104,
+                      "fontWeight": "bold",
+                      "fill": "$ink",
+                      "lineHeight": 1.1,
+                      "id": "W87xb"
+                    },
+                    {
+                      "type": "text",
+                      "content": "секунды отдыха",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 15,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "6guJ9"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "x": 20,
+                  "y": 62,
+                  "width": 240,
+                  "gap": 4,
+                  "alignItems": "center",
+                  "id": "DOJjp"
+                }
+              ],
+              "width": 280,
+              "height": 280,
+              "layout": "none",
+              "id": "H31nk"
+            },
+            {
+              "type": "text",
+              "content": "Расслабь живот и дыши как обычно. Дальше: 10 секунд, лёжа.",
+              "fontFamily": "$font-sans",
+              "fontSize": 16,
+              "fill": "$ink-70",
+              "lineHeight": 1.45,
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "textAlign": "center",
+              "id": "JhDMt"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "height": "fill_container",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "gap": 28,
+          "padding": [
+            0,
+            24
+          ],
+          "id": "zp5Xg"
+        },
+        {
+          "type": "frame",
+          "name": "Footer",
+          "children": [
+            {
+              "type": "frame",
+              "name": "KeyButton",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Key cap",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "skip-forward",
+                      "width": 20,
+                      "height": 20,
+                      "fill": "$rest",
+                      "id": "yLGRq"
+                    }
+                  ],
+                  "width": 48,
+                  "height": 48,
+                  "cornerRadius": "$radius-key-cap",
+                  "fill": "#0A0A0A",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "id": "LLXgs"
+                },
+                {
+                  "type": "text",
+                  "content": "Пропустить отдых",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 18,
+                  "fill": "#0A0A0A",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "1fPW7"
+                }
+              ],
+              "width": "fill_container",
+              "height": 64,
+              "padding": [
+                0,
+                20,
+                0,
+                8
+              ],
+              "gap": 12,
+              "alignItems": "center",
+              "cornerRadius": "$radius-key",
+              "fill": "$rest",
+              "id": "vFhvk"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "height": 106,
+          "padding": [
+            12,
+            12,
+            30,
+            12
+          ],
+          "id": "LTaGa"
+        }
+      ],
+      "layout": "vertical",
+      "x": 1290,
+      "y": 0,
+      "width": 390,
+      "height": 844,
+      "fill": "$paper",
+      "clip": true,
+      "id": "IUEwv"
+    },
+    {
+      "type": "frame",
+      "name": "5 · Занятие — итог",
+      "children": [
+        {
+          "type": "frame",
+          "name": "Top bar",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Round button",
+              "children": [
+                {
+                  "type": "icon",
+                  "library": "lucide",
+                  "icon": "x",
+                  "width": 18,
+                  "height": 18,
+                  "fill": "$ink",
+                  "id": "htUao"
+                }
+              ],
+              "width": 44,
+              "height": 44,
+              "cornerRadius": "$radius-pill",
+              "fill": "$ink-6",
+              "justifyContent": "center",
+              "alignItems": "center",
+              "id": "lcGVs"
+            },
+            {
+              "type": "frame",
+              "name": "Titles",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Занятие сохранено",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 18,
+                  "fill": "$ink",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "iZ17e"
+                },
+                {
+                  "type": "text",
+                  "content": "Уровень 2 · лёжа",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 13,
+                  "fill": "$ink-55",
+                  "lineHeight": 1.3,
+                  "id": "HXIHW"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 2,
+              "id": "QJeQT"
+            }
+          ],
+          "width": "fill_container",
+          "padding": [
+            6,
+            12
+          ],
+          "gap": 12,
+          "alignItems": "center",
+          "id": "f7oZf"
+        },
+        {
+          "type": "frame",
+          "name": "Content",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Hero",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Удержано всего",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 14,
+                  "fill": "$on-blue-70",
+                  "lineHeight": 1.3,
+                  "id": "q0Xm2"
+                },
+                {
+                  "type": "text",
+                  "content": "37 СЕК",
+                  "fontFamily": "$font-display",
+                  "fontSize": 56,
+                  "fontWeight": "bold",
+                  "fill": "$paper",
+                  "lineHeight": 1.1,
+                  "id": "3p2hL"
+                },
+                {
+                  "type": "text",
+                  "content": "По цели 3 подхода из 4 — к новому уровню это занятие не засчитано. Уровень остаётся 2.",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 14,
+                  "fill": "$paper",
+                  "lineHeight": 1.45,
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "id": "8gNzW"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "padding": 20,
+              "gap": 10,
+              "cornerRadius": "$radius-hero",
+              "fill": "$blue",
+              "id": "V2HBk"
+            },
+            {
+              "type": "frame",
+              "name": "Sets list",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Set row 1",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Подход 1",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 16,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "500",
+                      "id": "zfra7"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Trail",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "10 с",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "id": "6mxgm"
+                        },
+                        {
+                          "type": "icon",
+                          "library": "lucide",
+                          "icon": "check",
+                          "width": 16,
+                          "height": 16,
+                          "fill": "$blue",
+                          "id": "eUd6l"
+                        }
+                      ],
+                      "gap": 8,
+                      "alignItems": "center",
+                      "id": "nDpDM"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    16,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "id": "QDoiV"
+                },
+                {
+                  "type": "frame",
+                  "name": "Set row 2",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Подход 2",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 16,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "500",
+                      "id": "7oUp5"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Trail",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "7 с",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "id": "ZpVKV"
+                        },
+                        {
+                          "type": "icon",
+                          "library": "lucide",
+                          "icon": "minus",
+                          "width": 16,
+                          "height": 16,
+                          "fill": "$ink-55",
+                          "id": "yahE1"
+                        }
+                      ],
+                      "gap": 8,
+                      "alignItems": "center",
+                      "id": "Yzuiu"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    16,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "id": "eBvnh"
+                },
+                {
+                  "type": "frame",
+                  "name": "Set row 3",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Подход 3",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 16,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "500",
+                      "id": "f1dVj"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Trail",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "10 с",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "id": "bXtwv"
+                        },
+                        {
+                          "type": "icon",
+                          "library": "lucide",
+                          "icon": "check",
+                          "width": 16,
+                          "height": 16,
+                          "fill": "$blue",
+                          "id": "5ALcI"
+                        }
+                      ],
+                      "gap": 8,
+                      "alignItems": "center",
+                      "id": "7xykI"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    16,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "id": "K6Q7a"
+                },
+                {
+                  "type": "frame",
+                  "name": "Set row 4",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Подход 4",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 16,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "500",
+                      "id": "MPwrD"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Trail",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "10 с",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "id": "ErmMs"
+                        },
+                        {
+                          "type": "icon",
+                          "library": "lucide",
+                          "icon": "check",
+                          "width": 16,
+                          "height": 16,
+                          "fill": "$blue",
+                          "id": "I7zM9"
+                        }
+                      ],
+                      "gap": 8,
+                      "alignItems": "center",
+                      "id": "YyKtk"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    16,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "justifyContent": "space_between",
+                  "id": "D54Iw"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "cornerRadius": "$radius-tile",
+              "fill": "$sheet",
+              "id": "bs7qo"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "height": "fill_container",
+          "padding": [
+            16,
+            12
+          ],
+          "gap": 16,
+          "id": "fTjAc"
+        },
+        {
+          "type": "frame",
+          "name": "Footer",
+          "children": [
+            {
+              "type": "frame",
+              "name": "KeyButton",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Key cap",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "check",
+                      "width": 20,
+                      "height": 20,
+                      "fill": "$blue",
+                      "id": "HMOLr"
+                    }
+                  ],
+                  "width": 48,
+                  "height": 48,
+                  "cornerRadius": "$radius-key-cap",
+                  "fill": "#0A0A0A",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "id": "nnYgx"
+                },
+                {
+                  "type": "text",
+                  "content": "Готово",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 18,
+                  "fill": "$paper",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "RUNfb"
+                }
+              ],
+              "width": "fill_container",
+              "height": 64,
+              "padding": [
+                0,
+                20,
+                0,
+                8
+              ],
+              "gap": 12,
+              "alignItems": "center",
+              "cornerRadius": "$radius-key",
+              "fill": "$blue",
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#0A0A0A",
+                "offset": {
+                  "x": 0,
+                  "y": 6
+                },
+                "blur": 0,
+                "spread": 0
+              },
+              "id": "6ec1i"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "padding": [
+            12,
+            12,
+            30,
+            12
+          ],
+          "id": "e4M1I"
+        }
+      ],
+      "layout": "vertical",
+      "x": 1720,
+      "y": 0,
+      "width": 390,
+      "height": 844,
+      "fill": "$paper",
+      "clip": true,
+      "id": "yTxJ2"
+    },
+    {
+      "type": "frame",
+      "name": "6 · Статистика — вкладка «Вакуум»",
+      "children": [
+        {
+          "type": "frame",
+          "name": "Header",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Screen title",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Статистика",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 32,
+                  "fill": "$ink",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "b0RiK"
+                }
+              ],
+              "width": "fill_container",
+              "padding": [
+                0,
+                20
+              ],
+              "id": "uVeXw"
+            },
+            {
+              "type": "frame",
+              "name": "Tabs wrap",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "SoftTabs",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Tab Мышцы",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Мышцы",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "fontWeight": "600",
+                          "id": "8Z2aN"
+                        }
+                      ],
+                      "height": 40,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "id": "Fe1Bb"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Tab Посещения",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Посещения",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "fontWeight": "600",
+                          "id": "rwUbQ"
+                        }
+                      ],
+                      "height": 40,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "id": "KSSnE"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Tab Голодание",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Голодание",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "fontWeight": "600",
+                          "id": "H2evq"
+                        }
+                      ],
+                      "height": 40,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "id": "mFugK"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Tab Вакуум",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Вакуум",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink",
+                          "lineHeight": 1.3,
+                          "fontWeight": "600",
+                          "id": "NUlSj"
+                        }
+                      ],
+                      "height": 40,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "fill": "$sheet",
+                      "id": "W2dlA"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "height": 48,
+                  "padding": 4,
+                  "cornerRadius": "$radius-pill",
+                  "fill": "$ink-6",
+                  "clip": true,
+                  "justifyContent": "end",
+                  "id": "KLuZ9"
+                }
+              ],
+              "width": "fill_container",
+              "padding": [
+                0,
+                12
+              ],
+              "id": "jjXXt"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "padding": [
+            16,
+            0,
+            0,
+            0
+          ],
+          "gap": 16,
+          "id": "Hdi5s"
+        },
+        {
+          "type": "frame",
+          "name": "Content",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Chart section",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Section head",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Удержание",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 20,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "bold",
+                      "id": "XAodY"
+                    },
+                    {
+                      "type": "text",
+                      "content": "лучшее за день",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 13,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "ilJoU"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    0,
+                    8
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "end",
+                  "id": "MI94N"
+                },
+                {
+                  "type": "frame",
+                  "name": "Tile",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Value row",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Picked",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "10 с",
+                              "fontFamily": "$font-display",
+                              "fontSize": 24,
+                              "fontWeight": "bold",
+                              "fill": "$ink",
+                              "lineHeight": 1.1,
+                              "id": "nPu0l"
+                            },
+                            {
+                              "type": "text",
+                              "content": "сб, 2 янв · уровень 2",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.3,
+                              "id": "Uslzg"
+                            }
+                          ],
+                          "layout": "vertical",
+                          "gap": 4,
+                          "id": "pLJ47"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Hint",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "pointer",
+                              "width": 14,
+                              "height": 14,
+                              "fill": "$ink-55",
+                              "id": "kvRoD"
+                            },
+                            {
+                              "type": "text",
+                              "content": "нажми на день",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 12,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.3,
+                              "id": "Ta1qb"
+                            }
+                          ],
+                          "gap": 4,
+                          "alignItems": "center",
+                          "id": "aoZcm"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "end",
+                      "id": "QbBIF"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Max",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "10 с",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 12,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "id": "4yDBz"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "justifyContent": "end",
+                      "id": "fwI2Y"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Bars",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "name": "Bar 0",
+                          "width": "fill_container",
+                          "height": 65,
+                          "cornerRadius": [
+                            8,
+                            8,
+                            0,
+                            0
+                          ],
+                          "fill": "$blue",
+                          "opacity": 0.45,
+                          "id": "H3mus"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Bar 1",
+                          "width": "fill_container",
+                          "height": 65,
+                          "cornerRadius": [
+                            8,
+                            8,
+                            0,
+                            0
+                          ],
+                          "fill": "$blue",
+                          "opacity": 0.45,
+                          "id": "F085N"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Bar 2",
+                          "width": "fill_container",
+                          "height": 65,
+                          "cornerRadius": [
+                            8,
+                            8,
+                            0,
+                            0
+                          ],
+                          "fill": "$blue",
+                          "opacity": 0.45,
+                          "id": "tyq6q"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Bar 3",
+                          "width": "fill_container",
+                          "height": 91,
+                          "cornerRadius": [
+                            8,
+                            8,
+                            0,
+                            0
+                          ],
+                          "fill": "$blue",
+                          "opacity": 0.45,
+                          "id": "13wYj"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Bar 4",
+                          "width": "fill_container",
+                          "height": 130,
+                          "cornerRadius": [
+                            8,
+                            8,
+                            0,
+                            0
+                          ],
+                          "fill": "$blue",
+                          "opacity": 0.45,
+                          "id": "7YLWR"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Bar 5",
+                          "width": "fill_container",
+                          "height": 130,
+                          "cornerRadius": [
+                            8,
+                            8,
+                            0,
+                            0
+                          ],
+                          "fill": "$blue",
+                          "opacity": 0.45,
+                          "id": "fqnto"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Bar 6",
+                          "width": "fill_container",
+                          "height": 104,
+                          "cornerRadius": [
+                            8,
+                            8,
+                            0,
+                            0
+                          ],
+                          "fill": "$blue",
+                          "opacity": 0.45,
+                          "id": "ST0yK"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Bar 7",
+                          "width": "fill_container",
+                          "height": 130,
+                          "cornerRadius": [
+                            8,
+                            8,
+                            0,
+                            0
+                          ],
+                          "fill": "$blue",
+                          "opacity": 0.45,
+                          "id": "P7Y4L"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Bar 8",
+                          "width": "fill_container",
+                          "height": 130,
+                          "cornerRadius": [
+                            8,
+                            8,
+                            0,
+                            0
+                          ],
+                          "fill": "$blue",
+                          "opacity": 0.45,
+                          "id": "0Jcsp"
+                        },
+                        {
+                          "type": "rectangle",
+                          "name": "Bar 9",
+                          "width": "fill_container",
+                          "height": 130,
+                          "cornerRadius": [
+                            8,
+                            8,
+                            0,
+                            0
+                          ],
+                          "fill": "$blue",
+                          "opacity": 1,
+                          "id": "1o3qm"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "height": 130,
+                      "gap": 4,
+                      "alignItems": "end",
+                      "stroke": "$ink-8",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "id": "tMT3U"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Axis",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "14 дек",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 12,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "id": "zNHvK"
+                        },
+                        {
+                          "type": "text",
+                          "content": "24 дек",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 12,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "id": "I0PPi"
+                        },
+                        {
+                          "type": "text",
+                          "content": "2 янв",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 12,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "id": "c2OyW"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "id": "CMa4p"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "padding": 16,
+                  "gap": 8,
+                  "cornerRadius": "$radius-tile",
+                  "fill": "$sheet",
+                  "id": "cMvlu"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 10,
+              "id": "Rp356"
+            },
+            {
+              "type": "frame",
+              "name": "History section",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Section head",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "История",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 20,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "bold",
+                      "id": "TCzzb"
+                    },
+                    {
+                      "type": "text",
+                      "content": "записей: 12",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 13,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "IszJ8"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    0,
+                    8
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "end",
+                  "id": "JzNja"
+                },
+                {
+                  "type": "frame",
+                  "name": "Rows",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "History row",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Texts",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "Сб, 2 янв",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "fontWeight": "500",
+                              "id": "JnOXb"
+                            },
+                            {
+                              "type": "text",
+                              "content": "Уровень 2 · 4 из 4 подходов",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.3,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "i3sb0"
+                            },
+                            {
+                              "type": "text",
+                              "content": "10 · 10 · 10 · 10 с",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "9REUL"
+                            }
+                          ],
+                          "layout": "vertical",
+                          "width": "fill_container",
+                          "gap": 4,
+                          "id": "S56Qf"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Round button",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "trash",
+                              "width": 18,
+                              "height": 18,
+                              "fill": "$ink",
+                              "id": "kaaNB"
+                            }
+                          ],
+                          "width": 44,
+                          "height": 44,
+                          "cornerRadius": "$radius-pill",
+                          "fill": "$ink-6",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "id": "3FGiT"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        8,
+                        12,
+                        16
+                      ],
+                      "gap": 8,
+                      "alignItems": "center",
+                      "id": "wKZf4"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "History row",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Texts",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "Чт, 31 дек",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "fontWeight": "500",
+                              "id": "5L7GL"
+                            },
+                            {
+                              "type": "text",
+                              "content": "Уровень 2 · 3 из 4 по цели",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.3,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "ANp6k"
+                            },
+                            {
+                              "type": "text",
+                              "content": "10 · 7 · 10 · 10 с",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "E7IyR"
+                            }
+                          ],
+                          "layout": "vertical",
+                          "width": "fill_container",
+                          "gap": 4,
+                          "id": "oGUhk"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Round button",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "trash",
+                              "width": 18,
+                              "height": 18,
+                              "fill": "$ink",
+                              "id": "ltEs8"
+                            }
+                          ],
+                          "width": 44,
+                          "height": 44,
+                          "cornerRadius": "$radius-pill",
+                          "fill": "$ink-6",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "id": "QXTv8"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        8,
+                        12,
+                        16
+                      ],
+                      "gap": 8,
+                      "alignItems": "center",
+                      "id": "ErxkI"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "History row",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Texts",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "Вт, 29 дек",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "fontWeight": "500",
+                              "id": "kwPXM"
+                            },
+                            {
+                              "type": "text",
+                              "content": "Уровень 2 · 4 из 4 подходов",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.3,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "Ka3SS"
+                            },
+                            {
+                              "type": "text",
+                              "content": "10 · 10 · 10 · 10 с",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "Syy9T"
+                            }
+                          ],
+                          "layout": "vertical",
+                          "width": "fill_container",
+                          "gap": 4,
+                          "id": "eQyCq"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Round button",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "trash",
+                              "width": 18,
+                              "height": 18,
+                              "fill": "$ink",
+                              "id": "M2LJS"
+                            }
+                          ],
+                          "width": 44,
+                          "height": 44,
+                          "cornerRadius": "$radius-pill",
+                          "fill": "$ink-6",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "id": "E11ql"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        8,
+                        12,
+                        16
+                      ],
+                      "gap": 8,
+                      "alignItems": "center",
+                      "id": "3HOdC"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "cornerRadius": "$radius-tile",
+                  "fill": "$sheet",
+                  "id": "9yDQt"
+                },
+                {
+                  "type": "frame",
+                  "name": "More",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Показать ещё",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 15,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "bold",
+                      "id": "ZluFB"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "fill": "$ink-6",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "id": "SCjaH"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 10,
+              "id": "x4U30"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "padding": [
+            16,
+            12,
+            24,
+            12
+          ],
+          "gap": 24,
+          "id": "64VA6"
+        },
+        {
+          "type": "frame",
+          "name": "Nav wrap",
+          "children": [
+            {
+              "type": "frame",
+              "name": "BottomNav",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Nav Сегодня",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "house",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "ReHel"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Сегодня",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "mnBHm"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "JIpbz"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Программы",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "layers",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "TFKAb"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Программы",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "n1eLL"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "k280Y"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Справочник",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "book-open",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "dSYKW"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Справочник",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "EmgYh"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "GFvQk"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Статистика",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "chart-no-axes-column",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "S6AuY"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Статистика",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "Uzy0a"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "7FMAh",
+                  "fill": "$ink-6"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Профиль",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "user-round",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "HbgeB"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Профиль",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "DwSUc"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "1aQS6"
+                }
+              ],
+              "width": "fill_container",
+              "height": 62,
+              "padding": 6,
+              "cornerRadius": "$radius-pill",
+              "fill": "$sheet",
+              "stroke": "$ink-8",
+              "strokeWidth": 1,
+              "id": "mRpgz"
+            }
+          ],
+          "width": "fill_container",
+          "padding": [
+            0,
+            12,
+            12,
+            12
+          ],
+          "id": "fJ24z"
+        }
+      ],
+      "layout": "vertical",
+      "x": 2150,
+      "y": 0,
+      "width": 390,
+      "height": "fit_content",
+      "fill": "$paper",
+      "clip": true,
+      "id": "pOKWF"
+    },
+    {
+      "type": "frame",
+      "name": "7 · Статистика — одно занятие",
+      "children": [
+        {
+          "type": "frame",
+          "name": "Header",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Screen title",
+              "children": [
+                {
+                  "type": "text",
+                  "content": "Статистика",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 32,
+                  "fill": "$ink",
+                  "lineHeight": 1.3,
+                  "fontWeight": "bold",
+                  "id": "hiJ4p"
+                }
+              ],
+              "width": "fill_container",
+              "padding": [
+                0,
+                20
+              ],
+              "id": "ez35s"
+            },
+            {
+              "type": "frame",
+              "name": "Tabs wrap",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "SoftTabs",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Tab Мышцы",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Мышцы",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "fontWeight": "600",
+                          "id": "pDRLP"
+                        }
+                      ],
+                      "height": 40,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "id": "YsagK"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Tab Посещения",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Посещения",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "fontWeight": "600",
+                          "id": "0f69i"
+                        }
+                      ],
+                      "height": 40,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "id": "5FUKH"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Tab Голодание",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Голодание",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink-55",
+                          "lineHeight": 1.3,
+                          "fontWeight": "600",
+                          "id": "foKzb"
+                        }
+                      ],
+                      "height": 40,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "id": "BcwM0"
+                    },
+                    {
+                      "type": "frame",
+                      "name": "Tab Вакуум",
+                      "children": [
+                        {
+                          "type": "text",
+                          "content": "Вакуум",
+                          "fontFamily": "$font-sans",
+                          "fontSize": 14,
+                          "fill": "$ink",
+                          "lineHeight": 1.3,
+                          "fontWeight": "600",
+                          "id": "zKpVk"
+                        }
+                      ],
+                      "height": 40,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "cornerRadius": "$radius-pill",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "fill": "$sheet",
+                      "id": "ZFJou"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "height": 48,
+                  "padding": 4,
+                  "cornerRadius": "$radius-pill",
+                  "fill": "$ink-6",
+                  "clip": true,
+                  "justifyContent": "end",
+                  "id": "OMDu8"
+                }
+              ],
+              "width": "fill_container",
+              "padding": [
+                0,
+                12
+              ],
+              "id": "461Pl"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "padding": [
+            16,
+            0,
+            0,
+            0
+          ],
+          "gap": 16,
+          "id": "LEwJ0"
+        },
+        {
+          "type": "frame",
+          "name": "Content",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Chart section",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Section head",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Удержание",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 20,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "bold",
+                      "id": "qI7ex"
+                    },
+                    {
+                      "type": "text",
+                      "content": "лучшее за день",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 13,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "e4wyM"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    0,
+                    8
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "end",
+                  "id": "UWEmZ"
+                },
+                {
+                  "type": "frame",
+                  "name": "Tile",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "График по дням появится после занятий в два разных дня.",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 14,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.45,
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "id": "mpDlW"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "padding": 16,
+                  "cornerRadius": "$radius-tile",
+                  "fill": "$sheet",
+                  "id": "oFBzd"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 10,
+              "id": "451Ab"
+            },
+            {
+              "type": "frame",
+              "name": "History section",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Section head",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "История",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 20,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "bold",
+                      "id": "6LISL"
+                    },
+                    {
+                      "type": "text",
+                      "content": "записей: 1",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 13,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "i1GeZ"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    0,
+                    8
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "end",
+                  "id": "9fW8v"
+                },
+                {
+                  "type": "frame",
+                  "name": "Rows",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "History row",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Texts",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "Сб, 2 янв",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "fontWeight": "500",
+                              "id": "QbLiN"
+                            },
+                            {
+                              "type": "text",
+                              "content": "Уровень 1 · 3 из 3 подходов",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.3,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "0ICku"
+                            },
+                            {
+                              "type": "text",
+                              "content": "5 · 5 · 5 с",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "smcWU"
+                            }
+                          ],
+                          "layout": "vertical",
+                          "width": "fill_container",
+                          "gap": 4,
+                          "id": "WhZSB"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Round button",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "trash",
+                              "width": 18,
+                              "height": 18,
+                              "fill": "$ink",
+                              "id": "AGnUJ"
+                            }
+                          ],
+                          "width": 44,
+                          "height": 44,
+                          "cornerRadius": "$radius-pill",
+                          "fill": "$ink-6",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "id": "xSaJE"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        8,
+                        12,
+                        16
+                      ],
+                      "gap": 8,
+                      "alignItems": "center",
+                      "id": "FKW2k"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "cornerRadius": "$radius-tile",
+                  "fill": "$sheet",
+                  "id": "WrfOA"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 10,
+              "id": "t12zv"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "height": "fill_container",
+          "padding": [
+            16,
+            12,
+            24,
+            12
+          ],
+          "gap": 24,
+          "id": "SYnBt"
+        },
+        {
+          "type": "frame",
+          "name": "Nav wrap",
+          "children": [
+            {
+              "type": "frame",
+              "name": "BottomNav",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Nav Сегодня",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "house",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "cIDkK"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Сегодня",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "YgCmc"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "3YQAa"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Программы",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "layers",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "qaDAk"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Программы",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "R0xVg"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "p5rDQ"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Справочник",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "book-open",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "DVAHy"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Справочник",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "RiPKZ"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "vGczl"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Статистика",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "chart-no-axes-column",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "D2OAM"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Статистика",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "CMpSP"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "FcEzE",
+                  "fill": "$ink-6"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Профиль",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "user-round",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "5RHwT"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Профиль",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "jLNVN"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "JLmLY"
+                }
+              ],
+              "width": "fill_container",
+              "height": 62,
+              "padding": 6,
+              "cornerRadius": "$radius-pill",
+              "fill": "$sheet",
+              "stroke": "$ink-8",
+              "strokeWidth": 1,
+              "id": "U46sG"
+            }
+          ],
+          "width": "fill_container",
+          "padding": [
+            0,
+            12,
+            12,
+            12
+          ],
+          "id": "4b56z"
+        }
+      ],
+      "layout": "vertical",
+      "x": 2580,
+      "y": 0,
+      "width": 390,
+      "height": 844,
+      "fill": "$paper",
+      "clip": true,
+      "id": "VzaVx"
+    },
+    {
+      "type": "frame",
+      "name": "8 · Программы — вход в вакуум (низ экрана)",
+      "children": [
+        {
+          "type": "frame",
+          "name": "Content",
+          "children": [
+            {
+              "type": "frame",
+              "name": "Fasting section",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Section head",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Интервальное голодание",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 20,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "bold",
+                      "id": "bB2zd"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    0,
+                    8
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "end",
+                  "id": "hLe04"
+                },
+                {
+                  "type": "frame",
+                  "name": "Rows",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Row",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Icon",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "timer",
+                              "width": 18,
+                              "height": 18,
+                              "fill": "$ink",
+                              "id": "DJyzg"
+                            }
+                          ],
+                          "width": 40,
+                          "height": 40,
+                          "cornerRadius": "$radius-pill",
+                          "fill": "$ink-6",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "id": "77RTG"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Texts",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "Выключено",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "fontWeight": "500",
+                              "id": "t42GE"
+                            },
+                            {
+                              "type": "text",
+                              "content": "Окно еды по часам, напоминания и серия",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.3,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "iKRTs"
+                            }
+                          ],
+                          "layout": "vertical",
+                          "width": "fill_container",
+                          "gap": 4,
+                          "id": "DvbUP"
+                        },
+                        {
+                          "type": "icon",
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "width": 20,
+                          "height": 20,
+                          "fill": "$ink-55",
+                          "id": "w8ETo"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "gap": 12,
+                      "alignItems": "center",
+                      "id": "kGzre"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "cornerRadius": "$radius-tile",
+                  "fill": "$sheet",
+                  "id": "MhYLx"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 10,
+              "padding": [
+                0,
+                12
+              ],
+              "id": "25E4r"
+            },
+            {
+              "type": "frame",
+              "name": "Vacuum section",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Section head",
+                  "children": [
+                    {
+                      "type": "text",
+                      "content": "Вакуум живота",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 20,
+                      "fill": "$ink",
+                      "lineHeight": 1.3,
+                      "fontWeight": "bold",
+                      "id": "8HLHj"
+                    }
+                  ],
+                  "width": "fill_container",
+                  "padding": [
+                    0,
+                    8
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "end",
+                  "id": "Mewtt"
+                },
+                {
+                  "type": "frame",
+                  "name": "Rows",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "name": "Row",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "name": "Icon",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "library": "lucide",
+                              "icon": "wind",
+                              "width": 18,
+                              "height": 18,
+                              "fill": "$ink",
+                              "id": "PS81g"
+                            }
+                          ],
+                          "width": 40,
+                          "height": 40,
+                          "cornerRadius": "$radius-pill",
+                          "fill": "$ink-6",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "id": "Cv3xY"
+                        },
+                        {
+                          "type": "frame",
+                          "name": "Texts",
+                          "children": [
+                            {
+                              "type": "text",
+                              "content": "Уровень 2",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 16,
+                              "fill": "$ink",
+                              "lineHeight": 1.3,
+                              "fontWeight": "500",
+                              "id": "TRUkR"
+                            },
+                            {
+                              "type": "text",
+                              "content": "4 подхода по 10 с, лёжа",
+                              "fontFamily": "$font-sans",
+                              "fontSize": 13,
+                              "fill": "$ink-55",
+                              "lineHeight": 1.3,
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "id": "V7iIX"
+                            }
+                          ],
+                          "layout": "vertical",
+                          "width": "fill_container",
+                          "gap": 4,
+                          "id": "pWfAK"
+                        },
+                        {
+                          "type": "icon",
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "width": 20,
+                          "height": 20,
+                          "fill": "$ink-55",
+                          "id": "DIv4i"
+                        }
+                      ],
+                      "width": "fill_container",
+                      "padding": [
+                        12,
+                        16
+                      ],
+                      "gap": 12,
+                      "alignItems": "center",
+                      "id": "7fInN"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "cornerRadius": "$radius-tile",
+                  "fill": "$sheet",
+                  "id": "tsF1H"
+                }
+              ],
+              "layout": "vertical",
+              "width": "fill_container",
+              "gap": 10,
+              "padding": [
+                0,
+                12
+              ],
+              "id": "fCNF3"
+            }
+          ],
+          "layout": "vertical",
+          "width": "fill_container",
+          "height": "fill_container",
+          "justifyContent": "end",
+          "padding": [
+            0,
+            0,
+            16,
+            0
+          ],
+          "gap": 24,
+          "id": "o8CZc"
+        },
+        {
+          "type": "frame",
+          "name": "Nav wrap",
+          "children": [
+            {
+              "type": "frame",
+              "name": "BottomNav",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "Nav Сегодня",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "house",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "r85N6"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Сегодня",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "H7a9D"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "jIerK"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Программы",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "layers",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "qTzaG"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Программы",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "hRc3e"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "qMGqT",
+                  "fill": "$ink-6"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Справочник",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "book-open",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "hGlxe"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Справочник",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "jnM1O"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "3PZmV"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Статистика",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "chart-no-axes-column",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "nnUh3"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Статистика",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "Oa9Fl"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "mX5QF"
+                },
+                {
+                  "type": "frame",
+                  "name": "Nav Профиль",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "library": "lucide",
+                      "icon": "user-round",
+                      "width": 18,
+                      "height": 18,
+                      "fill": "$ink-55",
+                      "id": "rsew7"
+                    },
+                    {
+                      "type": "text",
+                      "content": "Профиль",
+                      "fontFamily": "$font-sans",
+                      "fontSize": 10,
+                      "fill": "$ink-55",
+                      "lineHeight": 1.3,
+                      "id": "MSNqp"
+                    }
+                  ],
+                  "layout": "vertical",
+                  "width": "fill_container",
+                  "height": 48,
+                  "cornerRadius": "$radius-pill",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "gap": 3,
+                  "id": "SM9e1"
+                }
+              ],
+              "width": "fill_container",
+              "height": 62,
+              "padding": 6,
+              "cornerRadius": "$radius-pill",
+              "fill": "$sheet",
+              "stroke": "$ink-8",
+              "strokeWidth": 1,
+              "id": "vp6Xs"
+            }
+          ],
+          "width": "fill_container",
+          "padding": [
+            0,
+            12,
+            12,
+            12
+          ],
+          "id": "SXlIX"
+        }
+      ],
+      "layout": "vertical",
+      "x": 3010,
+      "y": 0,
+      "width": 390,
+      "height": 844,
+      "fill": "$paper",
+      "clip": true,
+      "id": "nANr0"
+    }
+  ]
+}

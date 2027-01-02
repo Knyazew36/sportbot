@@ -25,6 +25,9 @@ export const ROUTES = {
   // Интервальное голодание: таймер с историей и настройка окна
   FASTING: '/fasting',
   FASTING_SETUP: '/fasting/setup',
+  // Вакуум живота: техника с уровнями и само занятие
+  VACUUM: '/vacuum',
+  VACUUM_RUN: '/vacuum/run',
   ME: '/me',
   ME_SECTION: '/me/:section',
   ME_DEVELOPER: '/me/developer',

@@ -68,6 +68,7 @@ model User {
   stretchSessions    StretchSession[]
   bodyWeights        BodyWeight[]
   fasts              Fast[]
+  vacuumSessions     VacuumSession[]
   botSessions        BotSession[]
   authoredExercises  Exercise[]          @relation("ExerciseAuthor")
   authoredStretches  Stretch[]           @relation("StretchAuthor")
@@ -594,6 +595,29 @@ model Fast {
   targetMinutes  Int /// цель на момент старта: смена режима старые записи не пересчитывает
   goalNotifiedAt DateTime? /// не используется: удалить после деплоя с fastGoalRemindedAt
   skipped        Boolean   @default(false) /// «не считать»: отрезок остаётся в истории, но в серию не идёт
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([userId, startedAt])
+  @@index([userId, updatedAt]) /// pull офлайн-синка
+}
+
+/// Занятие вакуумом живота. Не Workout: в статистику, серию и очередь тренировок не идёт.
+model VacuumSession {
+  id       Int    @id @default(autoincrement())
+  /// uuid с клиента: повторная отправка того же занятия не создаёт дубль; на нём же будет офлайн-синк
+  clientId String @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId   Int
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  date      DateTime @db.Date /// день занятия по часам пользователя
+  startedAt DateTime
+  level     Int
+  /// цель на момент занятия: правка таблицы уровней старые записи не переоценивает
+  targetHolds   Int
+  targetSeconds Int
+  holds         Int[] /// фактическое удержание по подходам, секунды
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt

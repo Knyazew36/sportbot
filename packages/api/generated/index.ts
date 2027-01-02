@@ -40,5 +40,6 @@ export * from './sync/sync';
 export * from './telegram/telegram';
 export * from './user/user';
 export * from './user-block/user-block';
+export * from './vacuum/vacuum';
 export * from './vk-id/vk-id';
 export * from './workout/workout';

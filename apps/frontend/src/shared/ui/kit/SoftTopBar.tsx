@@ -1,4 +1,4 @@
-import { ArrowLeftIcon } from 'lucide-react'
+import { ArrowLeftIcon, type LucideIcon } from 'lucide-react'
 
 import type { ReactNode } from 'react'
 
@@ -13,13 +13,15 @@ type SoftTopBarProps = {
   /** Куда ведёт «Назад»; с ним onBack — действие при уходе */
   backTo?: string
   onBack?: () => void
+  /** Знак кнопки «Назад» без backTo: крестик, когда экран закрывают */
+  backIcon?: LucideIcon
   action?: ReactNode
   sticky?: boolean
   className?: string
 }
 
 // Шапка вложенного экрана: назад, заголовок, одно действие
-export const SoftTopBar = ({ title, subtitle, backTo, onBack, action, sticky, className }: SoftTopBarProps) => (
+export const SoftTopBar = ({ title, subtitle, backTo, onBack, backIcon: BackIcon = ArrowLeftIcon, action, sticky, className }: SoftTopBarProps) => (
   <header
     className={cn(
       'px-gutter text-sb-ink flex min-h-14 items-center gap-3 py-1.5',
@@ -46,7 +48,7 @@ export const SoftTopBar = ({ title, subtitle, backTo, onBack, action, sticky, cl
           size='icon'
           aria-label='Назад'
         >
-          <ArrowLeftIcon aria-hidden />
+          <BackIcon aria-hidden />
         </SoftButton>
       )
     )}

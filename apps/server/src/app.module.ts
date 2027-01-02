@@ -61,6 +61,7 @@ import { SocialModule } from './social/social.module';
 import { StarsModule } from './stars/stars.module';
 import { StatsModule } from './stats/stats.module';
 import { SyncModule } from './sync/sync.module';
+import { VacuumModule } from './vacuum/vacuum.module';
 import { VkIdModule } from './vk-id/vk-id.module';
 import { WorkoutModule } from './workout/workout.module';
 
@@ -122,6 +123,7 @@ import { WorkoutModule } from './workout/workout.module';
     StretchSessionModule,
     BodyWeightModule,
     FastingModule,
+    VacuumModule,
     StarsModule,
     StatsModule,
     SyncModule,
